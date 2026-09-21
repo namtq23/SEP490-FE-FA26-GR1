@@ -9,6 +9,7 @@ import { RuleListPage } from '@/features/rules';
 import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
+import { PriceRepositoryPage } from '@/features/price-repository';
 
 export const router = createBrowserRouter([
   {
@@ -38,6 +39,8 @@ export const router = createBrowserRouter([
             <PriceSheetEditorPage />
           </RoleProtectedRoute>
         ),
+      },
+      {
         path: 'department/dashboard',
         element: <DeptDashboardPage />,
       },
@@ -48,6 +51,10 @@ export const router = createBrowserRouter([
       {
         path: 'department/shared-rules',
         element: <SharedRuleApprovalPage />,
+      },
+      {
+        path: 'department/price-repository',
+        element: <PriceRepositoryPage />,
       },
       {
         path: 'overview',

@@ -1,0 +1,118 @@
+.timelineList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4, 16px);
+  position: relative;
+  padding-left: 24px;
+}
+
+.timelineList::before {
+  content: '';
+  position: absolute;
+  left: 7px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: var(--color-border, #e2e8f0);
+}
+
+.timelineItem {
+  position: relative;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: var(--radius-md, 8px);
+  padding: var(--space-4, 16px);
+  transition: all 0.2s ease;
+}
+
+.timelineItem:hover {
+  border-color: var(--color-primary, #3182ce);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.timelineDot {
+  position: absolute;
+  left: -24px;
+  top: 18px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #3182ce;
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 1px #3182ce;
+}
+
+.timelineHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-2, 8px);
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.versionTitle {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--color-text, #2d3748);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.validPeriod {
+  font-size: 12.5px;
+  color: var(--color-text-muted, #718096);
+}
+
+.detailsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-3, 12px);
+  background: #f8fafc;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm, 6px);
+  margin-bottom: var(--space-3, 12px);
+}
+
+.detailItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.detailLabel {
+  font-size: 11px;
+  color: var(--color-text-muted, #718096);
+  font-weight: 500;
+}
+
+.detailValue {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--color-text, #2d3748);
+}
+
+.priceIncrease {
+  color: #c53030;
+  font-size: 12px;
+  font-weight: 600;
+  margin-left: 4px;
+}
+
+.noteBox {
+  font-size: 12.5px;
+  color: var(--color-text-muted, #4a5568);
+  line-height: 1.5;
+  font-style: italic;
+  background: #fffaf0;
+  padding: 8px 12px;
+  border-radius: 4px;
+  border-left: 3px solid #dd6b20;
+}
+
+.emptyState {
+  text-align: center;
+  padding: 32px;
+  color: var(--color-text-muted, #718096);
+}
