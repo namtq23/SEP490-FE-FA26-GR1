@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { PriceCell, RoomType, MarketSegment } from '../../services/price.types';
+import type { PriceCell, PriceRoomType, MarketSegment } from '../../services/price.types';
 import { Modal, ModalFooter } from '@/components/Modal';
 import { Button } from '@/components/Button';
 import { Field } from '@/components/Field';
@@ -8,7 +8,7 @@ import styles from './PriceCellModal.module.css';
 interface PriceCellModalProps {
   isOpen: boolean;
   cell?: PriceCell;
-  roomType?: RoomType;
+  roomType?: PriceRoomType;
   segment?: MarketSegment;
   onClose: () => void;
   onSave: (updatedCell: PriceCell) => void;

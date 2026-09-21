@@ -38,6 +38,8 @@ export const router = createBrowserRouter([
             <PriceSheetEditorPage />
           </RoleProtectedRoute>
         ),
+      },
+      {
         path: 'department/dashboard',
         element: <DeptDashboardPage />,
       },
