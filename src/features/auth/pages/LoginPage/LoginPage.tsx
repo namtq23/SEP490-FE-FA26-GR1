@@ -9,7 +9,7 @@ const ROLE_LANDING_ROUTES: Record<string, string> = {
   staff: '/',
   manager: '/approval',
   department_head: '/department/dashboard',
-  seller: '/hotels',
+  seller: '/seller/dashboard',
   admin: '/overview',
 };
 

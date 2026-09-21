@@ -164,6 +164,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'BÁO GIÁ & KINH DOANH (SELLER)',
     items: [
       {
+        to: '/seller/dashboard',
+        icon: '📊',
+        label: 'Bảng điều khiển Seller',
+        roles: ['seller', 'manager', 'admin'],
+        roleTag: 'SELLER',
+      },
+      {
         to: '/seller/price-lookup',
         icon: '🔎',
         label: 'Tra cứu giá phòng',

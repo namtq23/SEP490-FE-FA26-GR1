@@ -19,6 +19,7 @@ import { SeasonManagementPage } from '@/features/seasons';
 import { StarRatingManagementPage } from '@/features/catalog/star-ratings';
 import { RolePermissionPage } from '@/features/admin/role-permissions';
 import { PriceLookupPage } from '@/features/seller-price-lookup';
+import { SellerDashboardPage } from '@/features/seller-dashboard';
 
 export const router = createBrowserRouter([
   {
@@ -164,6 +165,10 @@ export const router = createBrowserRouter([
       {
         path: 'quotes',
         element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
+      },
+      {
+        path: 'seller/dashboard',
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><SellerDashboardPage /></RoleProtectedRoute>,
       },
       {
         path: 'seller/price-lookup',
