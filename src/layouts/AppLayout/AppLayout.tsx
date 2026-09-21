@@ -39,6 +39,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roles: ['department_head', 'manager', 'admin'],
         roleTag: 'HEAD',
       },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'manager', 'admin'],
+        roleTag: 'HEAD',
+      },
     ],
   },
   {
