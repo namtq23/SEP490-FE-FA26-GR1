@@ -15,6 +15,7 @@ import { PriceRepositoryPage } from '@/features/price-repository';
 import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
+import { UserListPage } from '@/features/admin';
 
 export const router = createBrowserRouter([
   {
@@ -157,7 +158,6 @@ export const router = createBrowserRouter([
           </RoleProtectedRoute>
         ),
       },
-      {
         path: 'quotes',
         element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
       },
@@ -177,6 +177,13 @@ export const router = createBrowserRouter([
           </RoleProtectedRoute>
         ),
       },
+      {
+        path: 'admin/users',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <UserListPage />
+          </RoleProtectedRoute>
+        ),
       },
     ],
   },
