@@ -5,6 +5,7 @@ import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
 import { HotelListPage, HotelDetailPage } from '@/features/accommodation';
+import { PartnerListPage, PartnerDetailPage } from '@/features/partners';
 import { RuleListPage } from '@/features/rules';
 import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
@@ -66,6 +67,22 @@ export const router = createBrowserRouter([
       {
         path: 'hotels/:id',
         element: <HotelDetailPage />,
+      },
+      {
+        path: 'partners',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin', 'staff']}>
+            <PartnerListPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'partners/:id',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin', 'staff']}>
+            <PartnerDetailPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'approval',
