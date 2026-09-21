@@ -1,3 +1,7 @@
+export * from './AuditStats';
+export * from './AuditFilterBar';
+export * from './AuditLogTable';
+export * from './AuditDetailModal';
 export * from './UserStats';
 export * from './UserFilterBar';
 export * from './UserTable';

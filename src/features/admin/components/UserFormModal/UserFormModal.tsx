@@ -35,7 +35,7 @@ export function UserFormModal({
   const [department, setDepartment] = useState(DEPARTMENTS[0]);
   const [position, setPosition] = useState('');
   const [role, setRole] = useState<Role>('staff');
-  const [initialPassword, setInitialPassword] = useState('TravelERP@2026');
+  const [initialPassword, setInitialPassword] = useState('BBKTravel@2026');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -56,7 +56,7 @@ export function UserFormModal({
       setDepartment(DEPARTMENTS[0]);
       setPosition('Chuyên viên');
       setRole('staff');
-      setInitialPassword('TravelERP@2026');
+      setInitialPassword('BBKTravel@2026');
     }
     setError(null);
   }, [user, mode, isOpen]);

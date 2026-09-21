@@ -184,6 +184,14 @@ const NAV_SECTIONS: NavSectionDef[] = [
       },
       {
         to: '/admin/seasons',
+        to: '/admin/audit-logs',
+        icon: '📜',
+        label: 'Nhật ký kiểm toán',
+        roles: ['admin', 'department_head', 'manager'],
+        roleTag: 'ADMIN',
+      },
+      {
+        to: '/catalog/seasons',
         icon: '🗓',
         label: 'Quản lý Mùa du lịch',
         roles: ['admin', 'manager', 'department_head', 'staff'],
@@ -226,7 +234,7 @@ export function AppLayout() {
         <div className={styles.brand}>
           <div className={styles.logoIcon}>✈</div>
           <div>
-            <h1 className={styles.brandName}>ERP Travel</h1>
+            <h1 className={styles.brandName}>BBK Travel</h1>
             <span className={styles.brandSubtitle}>Hệ thống Báo giá Tour</span>
           </div>
         </div>
@@ -336,7 +344,7 @@ export function AppLayout() {
       <div className={styles.mainWrapper}>
         <header className={styles.header}>
           <div className={styles.headerLeft}>
-            <span className={styles.breadcrumb}>ERP Travel / Hệ thống định giá tour</span>
+            <span className={styles.breadcrumb}>BBK Travel / Hệ thống định giá tour</span>
             <span className={styles.activeRoleNotice}>
               Đang thao tác với quyền: <strong>{avatarInfo.title}</strong> ({user.name})
             </span>

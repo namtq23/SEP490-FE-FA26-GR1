@@ -196,7 +196,7 @@ export const partnerMockService: PartnerService = {
       totalServices: 0,
       isActive: true,
       website: input.website,
-      description: input.description || 'Đối tác mới được tạo trên hệ thống ERP Travel.',
+      description: input.description || 'Đối tác mới được tạo trên hệ thống BBK Travel.',
       contract: {
         contractCode: input.contractCode,
         signedDate: input.contractValidFrom,
