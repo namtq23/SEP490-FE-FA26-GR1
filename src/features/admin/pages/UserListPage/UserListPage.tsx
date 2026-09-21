@@ -78,7 +78,7 @@ export function UserListPage() {
       {/* Page Header */}
       <div className={styles.header}>
         <div className={styles.titleArea}>
-          <h1 className={styles.title}>👥 Quản lý Người dùng & Phân quyền</h1>
+          <h1 className={styles.title}>👥 Quản lý Người dùng</h1>
           <p className={styles.subtitle}>
             Quản trị danh sách nhân sự, phân vai trò nghiệp vụ (RBAC), kiểm soát tài khoản và trạng thái truy cập hệ thống.
           </p>
