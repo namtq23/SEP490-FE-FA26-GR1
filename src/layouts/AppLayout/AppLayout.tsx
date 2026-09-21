@@ -183,11 +183,11 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roleTag: 'ADMIN',
       },
       {
-        to: '/catalog/seasons',
+        to: '/admin/seasons',
         icon: '🗓',
-        label: 'Mùa / Phân khúc / Sao',
-        roles: ['admin', 'manager', 'staff', 'department_head'],
-        roleTag: 'CHUNG',
+        label: 'Quản lý Mùa du lịch',
+        roles: ['admin', 'manager', 'department_head', 'staff'],
+        roleTag: 'ADMIN',
       },
       {
         to: '/admin/users',

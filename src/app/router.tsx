@@ -15,6 +15,7 @@ import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
 import { UserListPage } from '@/features/admin';
+import { SeasonManagementPage } from '@/features/seasons';
 
 export const router = createBrowserRouter([
   {
@@ -174,6 +175,22 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
             <SegmentManagementPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/seasons',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
+            <SeasonManagementPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'catalog/seasons',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager', 'staff']}>
+            <SeasonManagementPage />
           </RoleProtectedRoute>
         ),
       },
