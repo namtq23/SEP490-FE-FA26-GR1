@@ -1,9 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button, Badge, Modal, Field } from '@/components';
 import { USE_MOCK } from '@/services/config';
 import styles from './HomePage.module.css';
 
 export function HomePage() {
+  const navigate = useNavigate();
   const [showDemoModal, setShowDemoModal] = useState(false);
   const [demoInput, setDemoInput] = useState('');
 
@@ -53,7 +55,9 @@ export function HomePage() {
             Manager duyệt bảng giá do Staff nhập đối chiếu song song với tài liệu hợp đồng PDF gốc.
           </p>
           <div className={styles.cardAction}>
-            <Badge variant="warning">Quy trình 2 bước</Badge>
+            <Button variant="primary" size="sm" onClick={() => navigate('/approval')}>
+              Vào hàng đợi duyệt →
+            </Button>
           </div>
         </div>
 

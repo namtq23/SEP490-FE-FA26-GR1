@@ -1,0 +1,234 @@
+.container {
+  display: flex;
+  flex-direction: column;
+  background-color: #525659;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  height: 100%;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #323639;
+  color: #f1f1f1;
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--text-xs);
+  flex-shrink: 0;
+  border-bottom: 1px solid #222;
+}
+
+.fileInfo {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 40%;
+}
+
+.pdfIcon {
+  color: #ff5e57;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.fileName {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-weight: 500;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.btnTool {
+  background: transparent;
+  border: none;
+  color: #ccc;
+  padding: 4px 8px;
+  border-radius: var(--radius-xs);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--text-xs);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.btnTool:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #fff;
+}
+
+.btnTool:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageIndicator {
+  color: #fff;
+  padding: 0 var(--space-1);
+}
+
+.zoomIndicator {
+  color: #fff;
+  min-width: 45px;
+  text-align: center;
+}
+
+.viewport {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--space-4);
+  display: flex;
+  justify-content: center;
+  background-color: #525659;
+  max-height: calc(100vh - 280px);
+}
+
+.paper {
+  background-color: #ffffff;
+  color: #222222;
+  width: 100%;
+  max-width: 620px;
+  padding: 36px 32px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.35);
+  font-family: 'Times New Roman', Times, serif;
+  line-height: 1.5;
+  font-size: 13px;
+  transition: transform 0.2s ease;
+  transform-origin: top center;
+}
+
+.docHeader {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 2px solid #333;
+  padding-bottom: 12px;
+  margin-bottom: 16px;
+}
+
+.docBrand {
+  font-weight: bold;
+  font-size: 14px;
+  text-transform: uppercase;
+  color: #1a443a;
+}
+
+.docBrandSub {
+  font-size: 10px;
+  color: #555;
+}
+
+.docMeta {
+  text-align: right;
+  font-size: 10px;
+  color: #555;
+}
+
+.docTitle {
+  text-align: center;
+  margin: 16px 0 6px 0;
+  font-size: 16px;
+  font-weight: bold;
+  text-transform: uppercase;
+  color: #111;
+}
+
+.docSubtitle {
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  color: #555;
+  margin-bottom: 20px;
+}
+
+.sectionTitle {
+  font-weight: bold;
+  font-size: 12px;
+  margin: 14px 0 6px 0;
+  color: #1a443a;
+  text-transform: uppercase;
+  border-bottom: 1px dashed #ccc;
+  padding-bottom: 2px;
+}
+
+.docTable {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 10px 0;
+  font-size: 11px;
+}
+
+.docTable th,
+.docTable td {
+  border: 1px solid #555;
+  padding: 5px 6px;
+  text-align: left;
+}
+
+.docTable th {
+  background-color: #f2f2f2;
+  font-weight: bold;
+}
+
+.highlightRow {
+  background-color: #fff9db;
+}
+
+.docNote {
+  background-color: #f8f9fa;
+  border-left: 3px solid #0f6e6b;
+  padding: 8px 10px;
+  margin: 12px 0;
+  font-size: 11px;
+  color: #333;
+}
+
+.signatures {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 32px;
+  padding-top: 10px;
+}
+
+.signBlock {
+  text-align: center;
+  width: 45%;
+}
+
+.signTitle {
+  font-weight: bold;
+  font-size: 11px;
+  text-transform: uppercase;
+}
+
+.signRole {
+  font-size: 10px;
+  font-style: italic;
+  color: #666;
+  margin-bottom: 40px;
+}
+
+.stampMock {
+  display: inline-block;
+  border: 2px dashed #d9383a;
+  color: #d9383a;
+  padding: 4px 10px;
+  border-radius: var(--radius-xs);
+  font-size: 10px;
+  font-weight: bold;
+  transform: rotate(-5deg);
+  margin-bottom: 10px;
+}
+
+.signName {
+  font-weight: bold;
+  font-size: 11px;
+}
