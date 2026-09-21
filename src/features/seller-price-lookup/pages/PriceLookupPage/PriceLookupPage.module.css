@@ -1,0 +1,22 @@
+.page { max-width: 1500px; margin: 0 auto; padding: var(--space-5); display: grid; gap: var(--space-4); }
+.header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: var(--space-4); }
+.header h1 { margin: var(--space-1) 0; font-size: var(--text-2xl); }
+.header p { margin: 0; color: var(--color-ink-soft); }
+.header .eyebrow { color: var(--color-primary); font-size: var(--text-xs); font-weight: 700; letter-spacing: .08em; }
+.notice { padding: var(--space-3) var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-sm); background: var(--color-info-weak); font-size: var(--text-sm); }
+.filters { display: flex; flex-wrap: wrap; align-items: end; gap: var(--space-3); padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+.filters label { display: grid; gap: var(--space-1); color: var(--color-ink-soft); font-size: var(--text-sm); }
+.filters .search { flex: 1 1 250px; }
+.filters input:not([type=checkbox]), .filters select { width: 100%; min-width: 125px; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); color: var(--color-ink); background: var(--color-surface); font: inherit; }
+.filters .check { display: flex; align-items: center; gap: var(--space-2); min-height: 36px; }
+.summary { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-3); color: var(--color-ink-soft); font-size: var(--text-sm); }
+.summary strong { color: var(--color-ink); font-size: var(--text-lg); }
+.error { padding: var(--space-3); border-radius: var(--radius-sm); background: var(--color-danger-weak); color: var(--color-danger); }
+.compare { padding: var(--space-4); background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); }
+.compareHead { display: flex; justify-content: space-between; align-items: center; }
+.compare h2 { margin: 0 0 var(--space-3); font-size: var(--text-lg); }
+.compareHead button { border: 0; background: none; color: var(--color-primary); cursor: pointer; }
+.compareGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3); }
+.compare article { display: grid; gap: var(--space-2); padding: var(--space-3); border: 1px solid var(--color-line); border-radius: var(--radius-sm); }
+.compare article span, .compare article small { color: var(--color-ink-soft); }
+.compare article b { color: var(--color-primary); font-size: var(--text-xl); }

@@ -1,0 +1,11 @@
+.wrap { overflow-x: auto; background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); box-shadow: var(--shadow-sm); }
+.table { width: 100%; min-width: 880px; border-collapse: collapse; font-size: var(--text-sm); }
+.table th { text-align: left; padding: var(--space-3); color: var(--color-ink-soft); background: var(--color-surface-2); }
+.table td { padding: var(--space-3); border-top: 1px solid var(--color-line); vertical-align: middle; }
+.table tr:hover td { background: var(--color-bg); }
+.table td span:not(.valid):not(.expired) { display: block; margin-top: var(--space-1); color: var(--color-ink-soft); font-size: var(--text-xs); }
+.price { color: var(--color-primary); white-space: nowrap; }
+.valid, .expired { display: inline-block; padding: var(--space-1) var(--space-2); border-radius: var(--radius-full); white-space: nowrap; font-size: var(--text-xs); font-weight: 700; }
+.valid { color: var(--color-success); background: var(--color-success-weak); }
+.expired { color: var(--color-danger); background: var(--color-danger-weak); }
+.empty { text-align: center; padding: var(--space-8) !important; color: var(--color-muted); }
