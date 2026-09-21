@@ -31,8 +31,8 @@ export function HomePage() {
             Quản lý khách sạn, cấu hình hạng phòng và nhập ma trận bảng giá đa chiều theo Mùa × Quốc tịch × Loại giá.
           </p>
           <div className={styles.cardAction}>
-            <Button variant="secondary" size="sm" onClick={() => setShowDemoModal(true)}>
-              Xem popup thử nghiệm
+            <Button variant="primary" size="sm" onClick={() => navigate('/hotels')}>
+              Quản lý khách sạn →
             </Button>
           </div>
         </div>

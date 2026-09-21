@@ -4,6 +4,7 @@ import { RoleProtectedRoute } from '@/components';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
+import { HotelListPage, HotelDetailPage } from '@/features/accommodation';
 import { RuleListPage } from '@/features/rules';
 import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
@@ -50,6 +51,14 @@ export const router = createBrowserRouter([
             <HomePage />
           </RoleProtectedRoute>
         ),
+      },
+      {
+        path: 'hotels',
+        element: <HotelListPage />,
+      },
+      {
+        path: 'hotels/:id',
+        element: <HotelDetailPage />,
       },
       {
         path: 'approval',

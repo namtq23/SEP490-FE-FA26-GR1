@@ -5,3 +5,6 @@ export * from './PriceCellModal';
 export * from './CopySeasonModal';
 export * from './PdfViewerPanel';
 export * from './SubmitApprovalModal';
+export * from './HotelStats';
+export * from './HotelFormModal';
+export * from './RoomTypeModal';
