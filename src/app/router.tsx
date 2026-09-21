@@ -3,6 +3,7 @@ import { AppLayout } from '@/layouts/AppLayout';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
+import { RuleListPage } from '@/features/rules';
 
 export const router = createBrowserRouter([
   {
@@ -28,6 +29,10 @@ export const router = createBrowserRouter([
       {
         path: 'approval/:id',
         element: <PriceReviewPage />,
+      },
+      {
+        path: 'rules',
+        element: <RuleListPage />,
       },
     ],
   },

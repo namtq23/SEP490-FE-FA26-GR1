@@ -80,6 +80,15 @@ export function AppLayout() {
             <span>Duyệt bảng giá</span>
           </NavLink>
           <NavLink
+            to="/rules"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <span className={styles.navIcon}>⚖️</span>
+            <span>Quy tắc & Ngoại lệ giá</span>
+          </NavLink>
+          <NavLink
             to="/quotes"
             className={({ isActive }) =>
               `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
