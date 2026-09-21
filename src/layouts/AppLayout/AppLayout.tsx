@@ -176,6 +176,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roleTag: 'ADMIN',
       },
       {
+        to: '/admin/audit-logs',
+        icon: '📜',
+        label: 'Nhật ký kiểm toán',
+        roles: ['admin', 'department_head', 'manager'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/catalog/seasons',
         icon: '🗓',
         label: 'Mùa / Phân khúc / Sao',

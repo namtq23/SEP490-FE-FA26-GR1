@@ -1,0 +1,280 @@
+.tableCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  margin-bottom: var(--space-4);
+}
+
+.tableWrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  background: var(--color-surface-2);
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+  color: var(--color-ink);
+}
+
+.tableRow:hover td {
+  background-color: var(--color-surface-2);
+}
+
+/* Time Cell */
+.timeCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.dateText {
+  font-weight: 600;
+  color: var(--color-ink);
+  font-size: var(--text-xs);
+}
+
+.timeText {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+  font-family: var(--font-mono);
+}
+
+.logIdBadge {
+  display: inline-block;
+  font-size: 10px;
+  font-family: var(--font-mono);
+  background: var(--color-surface-3);
+  padding: 1px 4px;
+  border-radius: var(--radius-xs);
+  color: var(--color-ink-soft);
+  margin-top: 2px;
+  width: fit-content;
+}
+
+/* Actor Cell */
+.actorCell {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.avatarCircle {
+  width: 28px;
+  height: 28px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.actorInfo {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.actorName {
+  font-weight: 600;
+  color: var(--color-ink);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actorEmail {
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.actorRoleTag {
+  margin-top: 2px;
+}
+
+.roleBadge {
+  font-size: 10px;
+  padding: 1px 6px;
+  text-transform: uppercase;
+}
+
+/* Action Cell */
+.actionCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.actionTag {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: var(--radius-xs);
+  border: 1px solid;
+  background: var(--color-surface);
+  width: fit-content;
+}
+
+.moduleName {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+}
+
+/* Target Cell */
+.targetCell {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.targetRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+
+.targetTitle {
+  font-size: var(--text-sm);
+  color: var(--color-ink);
+}
+
+.targetCodeBadge {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  background: var(--color-primary-weak);
+  color: var(--color-primary);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  font-weight: 600;
+}
+
+.summaryText {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Status Cell */
+.statusCell {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.severityRow {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--color-ink-soft);
+}
+
+.severityDot {
+  width: 8px;
+  height: 8px;
+  border-radius: var(--radius-full);
+}
+
+.severityDot[data-severity="low"] {
+  background-color: var(--color-muted);
+}
+.severityDot[data-severity="medium"] {
+  background-color: var(--color-info);
+}
+.severityDot[data-severity="high"] {
+  background-color: var(--color-warning);
+}
+.severityDot[data-severity="critical"] {
+  background-color: var(--color-danger);
+}
+
+.severityLabel {
+  font-weight: 500;
+}
+
+/* Network Cell */
+.networkCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ipAddress {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+}
+
+.deviceText {
+  font-size: 11px;
+  color: var(--color-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 150px;
+}
+
+/* View Button */
+.viewBtn {
+  white-space: nowrap;
+  font-size: var(--text-xs);
+  padding: 4px 8px;
+}
+
+/* Empty & Loading State */
+.emptyState {
+  padding: var(--space-8) var(--space-4);
+  text-align: center;
+}
+
+.emptyIcon, .spinnerIcon {
+  font-size: 32px;
+  margin-bottom: var(--space-2);
+}
+
+.emptyTitle {
+  font-size: var(--text-md);
+  font-weight: 600;
+  color: var(--color-ink);
+  margin: 0 0 var(--space-1);
+}
+
+.emptyText {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+  margin: 0;
+}
