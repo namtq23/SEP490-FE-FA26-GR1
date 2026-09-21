@@ -1,0 +1,92 @@
+:root {
+  /* Màu thương hiệu & ngữ cảnh */
+  --color-primary: #0f6e6b;
+  --color-primary-hover: #0c5654;
+  --color-primary-weak: #dcebe9;
+  --color-accent: #b87a22;
+  --color-accent-hover: #98641c;
+  --color-danger: #b4472e;
+  --color-danger-hover: #963a24;
+  --color-danger-weak: #fbeae6;
+  --color-success: #2e7d5b;
+  --color-success-weak: #e3f3ec;
+  --color-warning: #c2820a;
+  --color-warning-weak: #fef4e2;
+  --color-info: #1d72b8;
+  --color-info-weak: #e5f1fa;
+
+  /* Nền & bề mặt */
+  --color-bg: #f7f4ef;
+  --color-surface: #ffffff;
+  --color-surface-2: #f0ebe2;
+  --color-surface-3: #e8e2d6;
+
+  /* Chữ & đường viền */
+  --color-ink: #21303a;
+  --color-ink-soft: #54626b;
+  --color-muted: #8a9299;
+  --color-line: #e3dbcd;
+  --color-line-strong: #c8beac;
+
+  /* Spacing (thang 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+
+  /* Bo góc */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 9999px;
+
+  /* Đổ bóng */
+  --shadow-sm: 0 1px 2px rgba(33, 48, 58, 0.05);
+  --shadow-md: 0 1px 2px rgba(33, 48, 58, 0.05), 0 8px 22px rgba(33, 48, 58, 0.06);
+  --shadow-lg: 0 4px 6px -1px rgba(33, 48, 58, 0.08), 0 16px 36px rgba(33, 48, 58, 0.12);
+
+  /* Typography */
+  --font-sans: 'Be Vietnam Pro', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+
+  /* Z-index layers */
+  --z-dropdown: 100;
+  --z-sticky: 200;
+  --z-modal-backdrop: 500;
+  --z-modal: 510;
+  --z-toast: 1000;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --color-bg: #131a1e;
+    --color-surface: #1b252b;
+    --color-surface-2: #212e34;
+    --color-surface-3: #28373f;
+    --color-ink: #ece9e1;
+    --color-ink-soft: #b0b9be;
+    --color-muted: #7c868c;
+    --color-line: #2c3941;
+    --color-line-strong: #3b4c56;
+    --color-primary: #52c2b7;
+    --color-primary-hover: #67d6cb;
+    --color-primary-weak: #143430;
+    --color-accent: #e59d3d;
+    --color-danger: #e26346;
+    --color-success: #49aa80;
+    --shadow-md: 0 1px 3px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+}
