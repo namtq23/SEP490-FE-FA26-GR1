@@ -11,6 +11,7 @@ import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
 import { PriceRepositoryPage } from '@/features/price-repository';
+import { ManagerDashboardPage } from '@/features/manager-dashboard';
 
 export const router = createBrowserRouter([
   {
@@ -110,6 +111,22 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
             <RuleListPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'manager/dashboard',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'manager',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
           </RoleProtectedRoute>
         ),
       },
