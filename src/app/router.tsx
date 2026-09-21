@@ -14,6 +14,7 @@ import { PriceRepositoryPage } from '@/features/price-repository';
 import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
+import { AuditLogPage } from '@/features/admin';
 import { UserListPage } from '@/features/admin';
 
 export const router = createBrowserRouter([
@@ -178,6 +179,10 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'admin/audit-logs',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
+            <AuditLogPage />
         path: 'admin/users',
         element: (
           <RoleProtectedRoute allowedRoles={['admin']}>
