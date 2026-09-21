@@ -47,7 +47,7 @@ export function LoginPage() {
         <div className={styles.bannerTop}>
           <div className={styles.logoIcon}>✈</div>
           <div>
-            <h1 className={styles.brandName}>ERP Travel</h1>
+            <h1 className={styles.brandName}>BBK Travel</h1>
             <span className={styles.brandDesc}>Hệ thống Báo giá Tour Du lịch</span>
           </div>
         </div>
@@ -112,7 +112,7 @@ export function LoginPage() {
           <div className={styles.formHeaderMobile}>
             <div className={styles.logoIcon} style={{ width: 36, height: 36, fontSize: 18 }}>✈</div>
             <div>
-              <h2 className={styles.brandName} style={{ color: 'var(--color-primary)', fontSize: 20 }}>ERP Travel</h2>
+              <h2 className={styles.brandName} style={{ color: 'var(--color-primary)', fontSize: 20 }}>BBK Travel</h2>
             </div>
           </div>
 

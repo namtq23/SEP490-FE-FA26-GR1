@@ -158,6 +158,7 @@ export const router = createBrowserRouter([
           </RoleProtectedRoute>
         ),
       },
+      {
         path: 'quotes',
         element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
       },

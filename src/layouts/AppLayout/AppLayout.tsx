@@ -226,7 +226,7 @@ export function AppLayout() {
         <div className={styles.brand}>
           <div className={styles.logoIcon}>✈</div>
           <div>
-            <h1 className={styles.brandName}>ERP Travel</h1>
+            <h1 className={styles.brandName}>BBK Travel</h1>
             <span className={styles.brandSubtitle}>Hệ thống Báo giá Tour</span>
           </div>
         </div>
@@ -336,7 +336,7 @@ export function AppLayout() {
       <div className={styles.mainWrapper}>
         <header className={styles.header}>
           <div className={styles.headerLeft}>
-            <span className={styles.breadcrumb}>ERP Travel / Hệ thống định giá tour</span>
+            <span className={styles.breadcrumb}>BBK Travel / Hệ thống định giá tour</span>
             <span className={styles.activeRoleNotice}>
               Đang thao tác với quyền: <strong>{avatarInfo.title}</strong> ({user.name})
             </span>
