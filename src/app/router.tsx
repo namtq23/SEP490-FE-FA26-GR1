@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
 import { RoleProtectedRoute } from '@/components';
+import { LoginPage, AuthGuard, PublicOnlyRoute } from '@/features/auth';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
@@ -12,11 +13,25 @@ import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
 import { PriceRepositoryPage } from '@/features/price-repository';
 import { ManagerDashboardPage } from '@/features/manager-dashboard';
+import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
+import { SegmentManagementPage } from '@/features/segments';
 
 export const router = createBrowserRouter([
   {
+    path: '/login',
+    element: (
+      <PublicOnlyRoute>
+        <LoginPage />
+      </PublicOnlyRoute>
+    ),
+  },
+  {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <AuthGuard>
+        <AppLayout />
+      </AuthGuard>
+    ),
     children: [
       {
         index: true,
@@ -44,15 +59,27 @@ export const router = createBrowserRouter([
       },
       {
         path: 'department/dashboard',
-        element: <DeptDashboardPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <DeptDashboardPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'department/reports',
-        element: <DeptReportPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <DeptReportPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'department/shared-rules',
-        element: <SharedRuleApprovalPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <SharedRuleApprovalPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'department/price-repository',
@@ -130,7 +157,32 @@ export const router = createBrowserRouter([
           </RoleProtectedRoute>
         ),
       },
+      {
+        path: 'quotes',
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
+      },
+      {
+        path: 'quotes/new',
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationEditorPage /></RoleProtectedRoute>,
+      },
+      {
+        path: 'quotes/:id',
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationEditorPage /></RoleProtectedRoute>,
+      },
+      {
+        path: 'admin/segments',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
+            <SegmentManagementPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      },
     ],
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
   },
 ]);
 

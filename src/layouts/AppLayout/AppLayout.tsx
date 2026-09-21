@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Badge } from '@/components';
-import { useAuth, MOCK_USERS } from '@/app/authContext';
+import { useAuth } from '@/app/authContext';
+import { UserMenu } from '@/features/auth';
 import { USE_MOCK } from '@/services/config';
 import type { Role } from '@/types/common';
 import styles from './AppLayout.module.css';
@@ -39,6 +40,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roles: ['department_head', 'manager', 'admin'],
         roleTag: 'HEAD',
       },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'manager', 'admin'],
+        roleTag: 'HEAD',
+      },
     ],
   },
   {
@@ -70,6 +78,32 @@ const NAV_SECTIONS: NavSectionDef[] = [
         icon: '📚',
         label: 'Kho dữ liệu giá (Read-only)',
         roles: ['department_head', 'manager', 'admin'],
+        roleTag: 'HEAD',
+      },
+    ],
+  },
+  {
+    title: 'TRƯỞNG BỘ PHẬN (DEPARTMENT HEAD)',
+    items: [
+      {
+        to: '/department/dashboard',
+        icon: '📈',
+        label: 'Dashboard Quản lý',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/reports',
+        icon: '📑',
+        label: 'Báo cáo & Phân tích',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'admin'],
         roleTag: 'HEAD',
       },
     ],
@@ -142,6 +176,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'DANH MỤC NỀN & QUẢN TRỊ',
     items: [
       {
+        to: '/admin/segments',
+        icon: '🌍',
+        label: 'Phân khúc Quốc tịch',
+        roles: ['admin', 'manager', 'department_head'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/catalog/seasons',
         icon: '🗓',
         label: 'Mùa / Phân khúc / Sao',
@@ -168,14 +209,12 @@ const AVATAR_MAP: Record<Role, { text: string; cssClass: string; badgeVariant: '
 };
 
 export function AppLayout() {
-  const { user, setUser } = useAuth();
+  const { user, switchRole } = useAuth();
   const [showAllMenus, setShowAllMenus] = useState(false);
 
   const handleRoleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const selectedRole = e.target.value as Role;
-    if (MOCK_USERS[selectedRole]) {
-      setUser(MOCK_USERS[selectedRole]);
-    }
+    void switchRole(selectedRole);
   };
 
   const avatarInfo = AVATAR_MAP[user.role] ?? AVATAR_MAP.staff;
@@ -304,6 +343,7 @@ export function AppLayout() {
           </div>
           <div className={styles.headerRight}>
             <span className={styles.tag}>Đồ án SEP490 — FA26</span>
+            <UserMenu />
           </div>
         </header>
 
