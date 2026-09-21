@@ -6,7 +6,7 @@ import type {
   MarketSegment,
   PriceSheet,
   PriceCell,
-  RoomType,
+  PriceRoomType,
 } from '../services/price.types';
 import { priceService } from '../services/price.service';
 
@@ -87,7 +87,7 @@ export function usePriceSheet(initialHotelId?: Id, initialSeasonId?: Id) {
       )
     : undefined;
 
-  const activeRoomType: RoomType | undefined = selectedHotel && activeCellCoord
+  const activeRoomType: PriceRoomType | undefined = selectedHotel && activeCellCoord
     ? selectedHotel.roomTypes.find((r) => r.id === activeCellCoord.roomTypeId)
     : undefined;
 
