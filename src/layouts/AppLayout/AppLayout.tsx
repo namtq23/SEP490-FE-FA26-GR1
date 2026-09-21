@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Badge } from '@/components';
-import { useAuth, MOCK_USERS } from '@/app/authContext';
+import { useAuth } from '@/app/authContext';
+import { UserMenu } from '@/features/auth';
 import { USE_MOCK } from '@/services/config';
 import type { Role } from '@/types/common';
 import styles from './AppLayout.module.css';
@@ -37,6 +38,32 @@ const NAV_SECTIONS: NavSectionDef[] = [
         icon: '📈',
         label: 'Báo cáo Tổng thể Bộ phận',
         roles: ['department_head', 'manager', 'admin'],
+        roleTag: 'HEAD',
+      },
+    ],
+  },
+  {
+    title: 'TRƯỞNG BỘ PHẬN (DEPARTMENT HEAD)',
+    items: [
+      {
+        to: '/department/dashboard',
+        icon: '📈',
+        label: 'Dashboard Quản lý',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/reports',
+        icon: '📑',
+        label: 'Báo cáo & Phân tích',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'admin'],
         roleTag: 'HEAD',
       },
     ],
@@ -121,14 +148,12 @@ const AVATAR_MAP: Record<Role, { text: string; cssClass: string; badgeVariant: '
 };
 
 export function AppLayout() {
-  const { user, setUser } = useAuth();
+  const { user, switchRole } = useAuth();
   const [showAllMenus, setShowAllMenus] = useState(false);
 
   const handleRoleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const selectedRole = e.target.value as Role;
-    if (MOCK_USERS[selectedRole]) {
-      setUser(MOCK_USERS[selectedRole]);
-    }
+    void switchRole(selectedRole);
   };
 
   const avatarInfo = AVATAR_MAP[user.role] ?? AVATAR_MAP.staff;
@@ -169,54 +194,6 @@ export function AppLayout() {
             value={user.role}
             onChange={handleRoleChange}
             title="Chọn vai trò người dùng để trải nghiệm luồng nghiệp vụ tương ứng"
-        <nav className={styles.nav}>
-          <div className={styles.navSection}>TỔNG QUAN</div>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📊</span>
-            <span>Bảng điều khiển Nhân viên</span>
-          </NavLink>
-
-          <div className={styles.navSection}>TRƯỞNG BỘ PHẬN</div>
-          <NavLink
-            to="/department/dashboard"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📈</span>
-            <span>Dashboard Quản lý</span>
-          </NavLink>
-          <NavLink
-            to="/department/reports"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📑</span>
-            <span>Báo cáo & Phân tích</span>
-          </NavLink>
-          <NavLink
-            to="/department/shared-rules"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>⚖️</span>
-            <span>Duyệt quy tắc dùng chung</span>
-          </NavLink>
-
-          <div className={styles.navSection}>MODULE LƯU TRÚ</div>
-          <NavLink
-            to="/hotels"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
           >
             <option value="staff">Staff: Nguyễn Văn A (Nhập giá phòng)</option>
             <option value="manager">Manager: Trần Thị Bích (Duyệt giá & Rules)</option>
@@ -305,6 +282,7 @@ export function AppLayout() {
           </div>
           <div className={styles.headerRight}>
             <span className={styles.tag}>Đồ án SEP490 — FA26</span>
+            <UserMenu />
           </div>
         </header>
 

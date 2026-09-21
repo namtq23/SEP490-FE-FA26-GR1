@@ -1,6 +1,7 @@
-import { createBrowserRouter } from 'react-router-dom';
+import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
 import { RoleProtectedRoute } from '@/components';
+import { LoginPage, AuthGuard, PublicOnlyRoute } from '@/features/auth';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
@@ -12,8 +13,20 @@ import { SharedRuleApprovalPage } from '@/features/shared-rules';
 
 export const router = createBrowserRouter([
   {
+    path: '/login',
+    element: (
+      <PublicOnlyRoute>
+        <LoginPage />
+      </PublicOnlyRoute>
+    ),
+  },
+  {
     path: '/',
-    element: <AppLayout />,
+    element: (
+      <AuthGuard>
+        <AppLayout />
+      </AuthGuard>
+    ),
     children: [
       {
         index: true,
@@ -38,16 +51,30 @@ export const router = createBrowserRouter([
             <PriceSheetEditorPage />
           </RoleProtectedRoute>
         ),
+      },
+      {
         path: 'department/dashboard',
-        element: <DeptDashboardPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <DeptDashboardPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'department/reports',
-        element: <DeptReportPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <DeptReportPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'department/shared-rules',
-        element: <SharedRuleApprovalPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <SharedRuleApprovalPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'overview',
@@ -90,6 +117,10 @@ export const router = createBrowserRouter([
         ),
       },
     ],
+  },
+  {
+    path: '*',
+    element: <Navigate to="/" replace />,
   },
 ]);
 
