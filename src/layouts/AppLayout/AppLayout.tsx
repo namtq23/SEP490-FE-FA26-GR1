@@ -201,6 +201,15 @@ export function AppLayout() {
             <span className={styles.navIcon}>📑</span>
             <span>Báo cáo & Phân tích</span>
           </NavLink>
+          <NavLink
+            to="/department/shared-rules"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <span className={styles.navIcon}>⚖️</span>
+            <span>Duyệt quy tắc dùng chung</span>
+          </NavLink>
 
           <div className={styles.navSection}>MODULE LƯU TRÚ</div>
           <NavLink
