@@ -38,6 +38,19 @@ export function HomePage() {
         </div>
 
         <div className={styles.card}>
+          <div className={styles.cardIcon}>🤝</div>
+          <h2 className={styles.cardTitle}>Đối tác Dịch vụ Du lịch</h2>
+          <p className={styles.cardDesc}>
+            Quản lý nhà cung cấp Nhà hàng, Xe vận chuyển, Vé cảnh điểm, HDV, hợp đồng đại lý và đơn giá Net.
+          </p>
+          <div className={styles.cardAction}>
+            <Button variant="primary" size="sm" onClick={() => navigate('/partners')}>
+              Quản lý đối tác →
+            </Button>
+          </div>
+        </div>
+
+        <div className={styles.card}>
           <div className={styles.cardIcon}>🗓</div>
           <h2 className={styles.cardTitle}>Danh mục Nền tảng</h2>
           <p className={styles.cardDesc}>
