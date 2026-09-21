@@ -65,12 +65,14 @@ export function HomePage() {
 
         <div className={styles.card}>
           <div className={styles.cardIcon}>🗓</div>
-          <h2 className={styles.cardTitle}>Danh mục Nền tảng</h2>
+          <h2 className={styles.cardTitle}>Quản lý Mùa Du lịch &amp; Danh mục</h2>
           <p className={styles.cardDesc}>
-            Quản lý các tiêu chí nền: Mùa cao/thấp điểm, Phân khúc thị trường quốc tịch, Hạng sao (3★, 4★, 5★).
+            Thiết lập chu kỳ mùa giá (Cao điểm / Thấp điểm / Lễ Tết), độ phủ giá khách sạn và phân khúc quốc tịch dùng chung.
           </p>
           <div className={styles.cardAction}>
-            <Badge variant="default">Nền tảng dùng chung</Badge>
+            <Button variant="primary" size="sm" onClick={() => navigate('/admin/seasons')}>
+              Quản lý mùa du lịch →
+            </Button>
           </div>
         </div>
 
