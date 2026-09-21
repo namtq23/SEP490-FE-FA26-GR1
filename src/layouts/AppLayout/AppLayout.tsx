@@ -35,7 +35,27 @@ export function AppLayout() {
             }
           >
             <span className={styles.navIcon}>📊</span>
-            <span>Bảng điều khiển</span>
+            <span>Bảng điều khiển Nhân viên</span>
+          </NavLink>
+
+          <div className={styles.navSection}>TRƯỞNG BỘ PHẬN</div>
+          <NavLink
+            to="/department/dashboard"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <span className={styles.navIcon}>📈</span>
+            <span>Dashboard Quản lý</span>
+          </NavLink>
+          <NavLink
+            to="/department/reports"
+            className={({ isActive }) =>
+              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+            }
+          >
+            <span className={styles.navIcon}>📑</span>
+            <span>Báo cáo & Phân tích</span>
           </NavLink>
 
           <div className={styles.navSection}>MODULE LƯU TRÚ</div>

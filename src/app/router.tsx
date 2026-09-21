@@ -4,6 +4,7 @@ import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
 import { RuleListPage } from '@/features/rules';
+import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 
 export const router = createBrowserRouter([
   {
@@ -17,6 +18,14 @@ export const router = createBrowserRouter([
       {
         path: 'dashboard',
         element: <StaffDashboardPage />,
+      },
+      {
+        path: 'department/dashboard',
+        element: <DeptDashboardPage />,
+      },
+      {
+        path: 'department/reports',
+        element: <DeptReportPage />,
       },
       {
         path: 'overview',
