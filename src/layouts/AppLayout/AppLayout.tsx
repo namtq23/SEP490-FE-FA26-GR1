@@ -131,6 +131,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'QUẢN LÝ & KIỂM DUYỆT (MANAGER)',
     items: [
       {
+        to: '/manager/dashboard',
+        icon: '📊',
+        label: 'Bảng điều khiển Manager',
+        roles: ['manager', 'department_head', 'admin'],
+        roleTag: 'MANAGER',
+      },
+      {
         to: '/partners',
         icon: '🤝',
         label: 'Quản lý Đối tác Dịch vụ',

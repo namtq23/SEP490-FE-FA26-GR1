@@ -12,6 +12,7 @@ import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
 import { PriceRepositoryPage } from '@/features/price-repository';
+import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
 
@@ -141,6 +142,21 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'manager/dashboard',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'manager',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
+          </RoleProtectedRoute>
+        ),
+      },
       {
         path: 'quotes',
         element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
