@@ -204,9 +204,16 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roleTag: 'ADMIN',
       },
       {
+        to: '/admin/roles',
+        icon: '🔐',
+        label: 'Vai trò & Phân quyền',
+        roles: ['admin'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/admin/users',
         icon: '👥',
-        label: 'Người dùng & Phân quyền',
+        label: 'Người dùng',
         roles: ['admin'],
         roleTag: 'ADMIN',
       },
