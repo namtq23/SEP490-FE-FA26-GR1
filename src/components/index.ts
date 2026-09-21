@@ -4,3 +4,4 @@ export * from './Modal';
 export * from './DataTable';
 export * from './Badge';
 export * from './Spinner';
+export * from './RoleProtectedRoute';

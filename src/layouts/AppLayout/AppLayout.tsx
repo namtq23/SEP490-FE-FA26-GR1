@@ -1,12 +1,142 @@
+import { useState, type ChangeEvent } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Badge } from '@/components';
+import { useAuth, MOCK_USERS } from '@/app/authContext';
 import { USE_MOCK } from '@/services/config';
+import type { Role } from '@/types/common';
 import styles from './AppLayout.module.css';
 
+interface NavItemDef {
+  to: string;
+  icon: string;
+  label: string;
+  roles: Role[];
+  roleTag: 'STAFF' | 'MANAGER' | 'HEAD' | 'SELLER' | 'ADMIN' | 'CHUNG';
+  end?: boolean;
+}
+
+interface NavSectionDef {
+  title: string;
+  items: NavItemDef[];
+}
+
+const NAV_SECTIONS: NavSectionDef[] = [
+  {
+    title: 'TỔNG QUAN',
+    items: [
+      {
+        to: '/',
+        icon: '📊',
+        label: 'Bảng điều khiển Staff',
+        roles: ['staff', 'manager', 'admin'],
+        roleTag: 'STAFF',
+        end: true,
+      },
+      {
+        to: '/overview',
+        icon: '📈',
+        label: 'Báo cáo Tổng thể Bộ phận',
+        roles: ['department_head', 'manager', 'admin'],
+        roleTag: 'HEAD',
+      },
+    ],
+  },
+  {
+    title: 'PHÂN HỆ LƯU TRÚ (STAFF)',
+    items: [
+      {
+        to: '/price-sheets',
+        icon: '📝',
+        label: 'Nhập Bảng giá Đa chiều',
+        roles: ['staff', 'manager', 'admin'],
+        roleTag: 'STAFF',
+      },
+      {
+        to: '/hotels',
+        icon: '🏨',
+        label: 'Danh sách Khách sạn',
+        roles: ['staff', 'manager', 'department_head', 'seller', 'admin'],
+        roleTag: 'CHUNG',
+      },
+    ],
+  },
+  {
+    title: 'QUẢN LÝ & KIỂM DUYỆT (MANAGER)',
+    items: [
+      {
+        to: '/approval',
+        icon: '✅',
+        label: 'Duyệt bảng giá phòng',
+        roles: ['manager', 'department_head', 'admin'],
+        roleTag: 'MANAGER',
+      },
+      {
+        to: '/rules',
+        icon: '⚖️',
+        label: 'Quy tắc & Ngoại lệ giá',
+        roles: ['manager', 'department_head', 'admin'],
+        roleTag: 'MANAGER',
+      },
+    ],
+  },
+  {
+    title: 'BÁO GIÁ & KINH DOANH (SELLER)',
+    items: [
+      {
+        to: '/quotes',
+        icon: '💼',
+        label: 'Tạo báo giá Tour',
+        roles: ['seller', 'manager', 'admin'],
+        roleTag: 'SELLER',
+      },
+    ],
+  },
+  {
+    title: 'DANH MỤC NỀN & QUẢN TRỊ',
+    items: [
+      {
+        to: '/catalog/seasons',
+        icon: '🗓',
+        label: 'Mùa / Phân khúc / Sao',
+        roles: ['admin', 'manager', 'staff', 'department_head'],
+        roleTag: 'CHUNG',
+      },
+      {
+        to: '/admin/users',
+        icon: '👥',
+        label: 'Người dùng & Phân quyền',
+        roles: ['admin'],
+        roleTag: 'ADMIN',
+      },
+    ],
+  },
+];
+
+const AVATAR_MAP: Record<Role, { text: string; cssClass: string; badgeVariant: 'info' | 'primary' | 'warning' | 'default' | 'success'; title: string }> = {
+  staff: { text: 'NA', cssClass: styles.avatarStaff, badgeVariant: 'info', title: 'Staff Lưu trú' },
+  manager: { text: 'TB', cssClass: styles.avatarManager, badgeVariant: 'primary', title: 'Manager Lưu trú' },
+  department_head: { text: 'HL', cssClass: styles.avatarHead, badgeVariant: 'warning', title: 'Trưởng bộ phận' },
+  seller: { text: 'MT', cssClass: styles.avatarSeller, badgeVariant: 'success', title: 'Seller Thị trường' },
+  admin: { text: 'AD', cssClass: styles.avatarAdmin, badgeVariant: 'default', title: 'Quản trị viên' },
+};
+
 export function AppLayout() {
+  const { user, setUser } = useAuth();
+  const [showAllMenus, setShowAllMenus] = useState(false);
+
+  const handleRoleChange = (e: ChangeEvent<HTMLSelectElement>) => {
+    const selectedRole = e.target.value as Role;
+    if (MOCK_USERS[selectedRole]) {
+      setUser(MOCK_USERS[selectedRole]);
+    }
+  };
+
+  const avatarInfo = AVATAR_MAP[user.role] ?? AVATAR_MAP.staff;
+
   return (
     <div className={styles.layout}>
       <aside className={styles.sidebar}>
+        {/* Brand logo */}
         <div className={styles.brand}>
           <div className={styles.logoIcon}>✈</div>
           <div>
@@ -15,90 +145,99 @@ export function AppLayout() {
           </div>
         </div>
 
+        {/* Thông tin tài khoản người dùng đăng nhập */}
         <div className={styles.userCard}>
-          <div className={styles.avatar}>TB</div>
+          <div className={`${styles.avatar} ${avatarInfo.cssClass}`}>
+            {avatarInfo.text}
+          </div>
           <div className={styles.userInfo}>
-            <span className={styles.userName}>Trần Thị Bích</span>
+            <span className={styles.userName}>{user.name}</span>
             <div className={styles.roleTag}>
-              <Badge variant="primary">Manager Lưu trú</Badge>
+              <Badge variant={avatarInfo.badgeVariant}>
+                {avatarInfo.title}
+              </Badge>
             </div>
+            <span className={styles.userDept}>{user.department}</span>
           </div>
         </div>
 
+        {/* Hộp chuyển đổi vai trò (Role Switcher) phục vụ test & demo */}
+        <div className={styles.roleSwitcherBox}>
+          <div className={styles.roleSwitcherLabel}>Đóng vai để kiểm thử:</div>
+          <select
+            className={styles.roleSelect}
+            value={user.role}
+            onChange={handleRoleChange}
+            title="Chọn vai trò người dùng để trải nghiệm luồng nghiệp vụ tương ứng"
+          >
+            <option value="staff">Staff: Nguyễn Văn A (Nhập giá phòng)</option>
+            <option value="manager">Manager: Trần Thị Bích (Duyệt giá & Rules)</option>
+            <option value="department_head">Tổng quản: Lê Hoàng Long (Báo cáo)</option>
+            <option value="seller">Seller: Phạm Minh Tuấn (Báo giá Tour)</option>
+            <option value="admin">Admin: Quản trị viên (Hệ thống)</option>
+          </select>
+
+          <label className={styles.navModeToggle}>
+            <span>Hiện tất cả menu</span>
+            <input
+              type="checkbox"
+              className={styles.toggleCheckbox}
+              checked={showAllMenus}
+              onChange={(e) => setShowAllMenus(e.target.checked)}
+            />
+          </label>
+        </div>
+
+        {/* Danh sách menu điều hướng theo phân quyền */}
         <nav className={styles.nav}>
-          <div className={styles.navSection}>TỔNG QUAN</div>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📊</span>
-            <span>Bảng điều khiển</span>
-          </NavLink>
+          {NAV_SECTIONS.map((section) => {
+            const visibleItems = section.items.filter(
+              (item) => showAllMenus || item.roles.includes(user.role)
+            );
 
-          <div className={styles.navSection}>MODULE LƯU TRÚ</div>
-          <NavLink
-            to="/hotels"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>🏨</span>
-            <span>Danh sách Khách sạn</span>
-          </NavLink>
-          <NavLink
-            to="/price-sheets"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📝</span>
-            <span>Bảng giá đa chiều</span>
-          </NavLink>
+            if (visibleItems.length === 0) return null;
 
-          <div className={styles.navSection}>DANH MỤC NỀN</div>
-          <NavLink
-            to="/catalog/seasons"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>🗓</span>
-            <span>Mùa / Phân khúc / Sao</span>
-          </NavLink>
-
-          <div className={styles.navSection}>QUẢN LÝ BÁO GIÁ</div>
-          <NavLink
-            to="/approval"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>✅</span>
-            <span>Duyệt bảng giá</span>
-          </NavLink>
-          <NavLink
-            to="/rules"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>⚖️</span>
-            <span>Quy tắc & Ngoại lệ giá</span>
-          </NavLink>
-          <NavLink
-            to="/quotes"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>💼</span>
-            <span>Tạo báo giá Tour</span>
-          </NavLink>
+            return (
+              <div key={section.title}>
+                <div className={styles.navSection}>{section.title}</div>
+                {visibleItems.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    end={item.end}
+                    className={({ isActive }) =>
+                      `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
+                    }
+                  >
+                    <div className={styles.navItemContent}>
+                      <span className={styles.navIcon}>{item.icon}</span>
+                      <span className={styles.navLabel}>{item.label}</span>
+                    </div>
+                    {showAllMenus && item.roleTag !== 'CHUNG' && (
+                      <span
+                        className={`${styles.rolePill} ${
+                          item.roleTag === 'STAFF'
+                            ? styles.pillStaff
+                            : item.roleTag === 'MANAGER'
+                            ? styles.pillManager
+                            : item.roleTag === 'HEAD'
+                            ? styles.pillHead
+                            : item.roleTag === 'SELLER'
+                            ? styles.pillSeller
+                            : styles.pillAdmin
+                        }`}
+                      >
+                        {item.roleTag}
+                      </span>
+                    )}
+                  </NavLink>
+                ))}
+              </div>
+            );
+          })}
         </nav>
 
+        {/* Footer chế độ mock */}
         <div className={styles.sidebarFooter}>
           <div className={styles.statusIndicator}>
             <span className={styles.statusDot} />
@@ -107,10 +246,14 @@ export function AppLayout() {
         </div>
       </aside>
 
+      {/* Main content wrapper */}
       <div className={styles.mainWrapper}>
         <header className={styles.header}>
           <div className={styles.headerLeft}>
             <span className={styles.breadcrumb}>ERP Travel / Hệ thống định giá tour</span>
+            <span className={styles.activeRoleNotice}>
+              Đang thao tác với quyền: <strong>{avatarInfo.title}</strong> ({user.name})
+            </span>
           </div>
           <div className={styles.headerRight}>
             <span className={styles.tag}>Đồ án SEP490 — FA26</span>

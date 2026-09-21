@@ -13,7 +13,7 @@ export interface ListQuery {
   search?: string;
 }
 
-export type Role = 'admin' | 'manager' | 'staff' | 'seller';
+export type Role = 'admin' | 'department_head' | 'manager' | 'staff' | 'seller';
 
 export interface UserSession {
   id: Id;

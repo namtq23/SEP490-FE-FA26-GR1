@@ -1,9 +1,11 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
+import { RoleProtectedRoute } from '@/components';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
 import { RuleListPage } from '@/features/rules';
+import { PriceSheetEditorPage } from '@/features/accommodation';
 
 export const router = createBrowserRouter([
   {
@@ -19,20 +21,52 @@ export const router = createBrowserRouter([
         element: <StaffDashboardPage />,
       },
       {
+        path: 'price-sheets',
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+            <PriceSheetEditorPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'price-sheets/:id',
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+            <PriceSheetEditorPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
         path: 'overview',
-        element: <HomePage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+            <HomePage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'approval',
-        element: <ApprovalQueuePage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ApprovalQueuePage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'approval/:id',
-        element: <PriceReviewPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <PriceReviewPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'rules',
-        element: <RuleListPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <RuleListPage />
+          </RoleProtectedRoute>
+        ),
       },
     ],
   },
