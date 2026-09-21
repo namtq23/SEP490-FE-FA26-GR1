@@ -97,6 +97,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'QUẢN LÝ & KIỂM DUYỆT (MANAGER)',
     items: [
       {
+        to: '/partners',
+        icon: '🤝',
+        label: 'Quản lý Đối tác Dịch vụ',
+        roles: ['manager', 'department_head', 'admin', 'staff'],
+        roleTag: 'MANAGER',
+      },
+      {
         to: '/approval',
         icon: '✅',
         label: 'Duyệt bảng giá phòng',
