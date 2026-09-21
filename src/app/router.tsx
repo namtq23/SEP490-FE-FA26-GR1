@@ -5,6 +5,7 @@ import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
 import { RuleListPage } from '@/features/rules';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
+import { SharedRuleApprovalPage } from '@/features/shared-rules';
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +27,10 @@ export const router = createBrowserRouter([
       {
         path: 'department/reports',
         element: <DeptReportPage />,
+      },
+      {
+        path: 'department/shared-rules',
+        element: <SharedRuleApprovalPage />,
       },
       {
         path: 'overview',
