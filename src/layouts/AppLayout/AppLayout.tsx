@@ -190,7 +190,7 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roleTag: 'ADMIN',
       },
       {
-        to: '/catalog/seasons',
+        to: '/catalog',
         icon: '🗓',
         label: 'Mùa / Phân khúc / Sao',
         roles: ['admin', 'manager', 'staff', 'department_head'],

@@ -1,0 +1,1 @@
+export { CatalogOverviewPage } from './CatalogOverviewPage';
