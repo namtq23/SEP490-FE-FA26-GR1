@@ -16,11 +16,11 @@ export function AppLayout() {
         </div>
 
         <div className={styles.userCard}>
-          <div className={styles.avatar}>NV</div>
+          <div className={styles.avatar}>TB</div>
           <div className={styles.userInfo}>
-            <span className={styles.userName}>Nguyễn Văn A</span>
+            <span className={styles.userName}>Trần Thị Bích</span>
             <div className={styles.roleTag}>
-              <Badge variant="primary">Staff Lưu trú</Badge>
+              <Badge variant="primary">Manager Lưu trú</Badge>
             </div>
           </div>
         </div>
