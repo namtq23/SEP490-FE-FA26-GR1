@@ -1,5 +1,6 @@
 import { createBrowserRouter } from 'react-router-dom';
 import { AppLayout } from '@/layouts/AppLayout';
+import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
 
@@ -10,6 +11,14 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
+        element: <StaffDashboardPage />,
+      },
+      {
+        path: 'dashboard',
+        element: <StaffDashboardPage />,
+      },
+      {
+        path: 'overview',
         element: <HomePage />,
       },
       {
