@@ -119,7 +119,7 @@ export function PdfViewerMock({
                 PHỤ LỤC HỢP ĐỒNG BẢNG GIÁ ĐẠI LÝ LỮ HÀNH
               </div>
               <div className={styles.docSubtitle}>
-                Áp dụng cho đối tác: ERP TRAVEL ERP SYSTEM — {seasonName.toUpperCase()}
+                Áp dụng cho đối tác: BBK TRAVEL SYSTEM — {seasonName.toUpperCase()}
               </div>
 
               <div className={styles.sectionTitle}>
@@ -225,7 +225,7 @@ export function PdfViewerMock({
               <div className={styles.sectionTitle}>
                 V. ĐIỀU KHOẢN BẢO MẬT GIÁ (CONFIDENTIALITY AGREEMENT)
               </div>
-              <p>Bảng giá trong phụ lục này là mức giá ưu đãi mật dành riêng cho ERP Travel. Đại lý cam kết không tiết lộ giá NET trực tiếp cho khách hàng lẻ dưới mọi hình thức, chỉ được công bố dưới dạng trọn gói Tour hoặc gói combo kèm dịch vụ.</p>
+              <p>Bảng giá trong phụ lục này là mức giá ưu đãi mật dành riêng cho BBK Travel. Đại lý cam kết không tiết lộ giá NET trực tiếp cho khách hàng lẻ dưới mọi hình thức, chỉ được công bố dưới dạng trọn gói Tour hoặc gói combo kèm dịch vụ.</p>
 
               <div className={styles.sectionTitle}>
                 VI. HIỆU LỰC HỢP ĐỒNG

@@ -51,6 +51,19 @@ export function HomePage() {
         </div>
 
         <div className={styles.card}>
+          <div className={styles.cardIcon}>📊</div>
+          <h2 className={styles.cardTitle}>Trung tâm Điều hành Manager</h2>
+          <p className={styles.cardDesc}>
+            Bảng điều khiển dành riêng cho Manager Lưu trú & Định giá: Giám sát hàng đợi duyệt, sức khỏe quy tắc, độ phủ mùa và đối tác.
+          </p>
+          <div className={styles.cardAction}>
+            <Button variant="primary" size="sm" onClick={() => navigate('/manager/dashboard')}>
+              Vào bảng điều khiển Manager →
+            </Button>
+          </div>
+        </div>
+
+        <div className={styles.card}>
           <div className={styles.cardIcon}>🗓</div>
           <h2 className={styles.cardTitle}>Danh mục Nền tảng</h2>
           <p className={styles.cardDesc}>

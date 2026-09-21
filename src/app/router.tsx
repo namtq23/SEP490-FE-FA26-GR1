@@ -5,16 +5,17 @@ import { LoginPage, AuthGuard, PublicOnlyRoute } from '@/features/auth';
 import { StaffDashboardPage } from '@/features/dashboard';
 import { HomePage } from '@/pages/HomePage';
 import { ApprovalQueuePage, PriceReviewPage } from '@/features/approval';
-import { HotelListPage, HotelDetailPage } from '@/features/accommodation';
+import { HotelListPage, HotelDetailPage, PriceSheetEditorPage } from '@/features/accommodation';
 import { PartnerListPage, PartnerDetailPage } from '@/features/partners';
 import { RuleListPage } from '@/features/rules';
-import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
 import { PriceRepositoryPage } from '@/features/price-repository';
+import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
 import { AuditLogPage } from '@/features/admin';
+import { UserListPage } from '@/features/admin';
 
 export const router = createBrowserRouter([
   {
@@ -142,6 +143,22 @@ export const router = createBrowserRouter([
         ),
       },
       {
+        path: 'manager/dashboard',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'manager',
+        element: (
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+            <ManagerDashboardPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
         path: 'quotes',
         element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
       },
@@ -166,6 +183,10 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
             <AuditLogPage />
+        path: 'admin/users',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <UserListPage />
           </RoleProtectedRoute>
         ),
       },
