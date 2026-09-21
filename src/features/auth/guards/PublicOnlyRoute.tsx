@@ -7,7 +7,7 @@ const ROLE_DEFAULT_ROUTES: Record<Role, string> = {
   staff: '/',
   manager: '/approval',
   department_head: '/department/dashboard',
-  seller: '/hotels',
+  seller: '/seller/dashboard',
   admin: '/overview',
 };
 

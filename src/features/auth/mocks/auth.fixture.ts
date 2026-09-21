@@ -49,7 +49,7 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     avatarText: 'MT',
     badgeVariant: 'success',
     description: 'Tra cứu khách sạn, so sánh giá dịch vụ, xây dựng báo giá tour',
-    suggestedRoute: '/hotels',
+    suggestedRoute: '/seller/dashboard',
   },
   {
     role: 'admin',
