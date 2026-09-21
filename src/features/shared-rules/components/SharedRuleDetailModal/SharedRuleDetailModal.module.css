@@ -1,0 +1,107 @@
+.detailGrid {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.metaRow {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: var(--space-4);
+  background: var(--color-surface-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+}
+
+.metaItem {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metaLabel {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.metaVal {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.sectionBox {
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sectionTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.sectionContent {
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+  line-height: 1.5;
+}
+
+.calcSimBox {
+  background: var(--color-surface-2);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.calcRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-sm);
+  padding: var(--space-1) 0;
+}
+
+.calcVal {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.calcTotal {
+  border-top: 1px dashed var(--color-line-strong);
+  padding-top: var(--space-2);
+  font-weight: 700;
+  font-size: var(--text-md);
+  color: var(--color-primary);
+}
+
+.reviewAlert {
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.reviewSuccess {
+  background: var(--color-success-weak);
+  border: 1px solid var(--color-success);
+  color: var(--color-success);
+}
+
+.reviewDanger {
+  background: var(--color-danger-weak);
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+}
