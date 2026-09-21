@@ -16,6 +16,7 @@ import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
 import { SegmentManagementPage } from '@/features/segments';
 import { AuditLogPage, UserListPage } from '@/features/admin';
 import { SeasonManagementPage } from '@/features/seasons';
+import { StarRatingManagementPage } from '@/features/catalog/star-ratings';
 
 export const router = createBrowserRouter([
   {
@@ -199,6 +200,14 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['admin', 'department_head', 'manager']}>
             <AuditLogPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin/star-ratings',
+        element: (
+          <RoleProtectedRoute allowedRoles={['admin']}>
+            <StarRatingManagementPage />
           </RoleProtectedRoute>
         ),
       },

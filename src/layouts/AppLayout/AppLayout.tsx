@@ -197,6 +197,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roleTag: 'ADMIN',
       },
       {
+        to: '/admin/star-ratings',
+        icon: '⭐',
+        label: 'Quản lý Hạng sao',
+        roles: ['admin'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/admin/users',
         icon: '👥',
         label: 'Người dùng & Phân quyền',
