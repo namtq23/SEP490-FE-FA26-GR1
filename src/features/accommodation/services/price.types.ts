@@ -1,10 +1,9 @@
 import type { Id } from '@/types/common';
+import type { StarRating, FiveStarClass } from './hotel.types';
 
 export type PriceSheetStatus = 'draft' | 'pending' | 'approved' | 'returned';
-export type StarRating = 3 | 4 | 5;
-export type FiveStarClass = 'international' | 'local' | 'near-threshold';
 
-export interface RoomType {
+export interface PriceRoomType {
   id: Id;
   name: string;
   capacity: number; // số khách tiêu chuẩn
@@ -20,7 +19,7 @@ export interface Hotel {
   fiveStarClass?: FiveStarClass; // chỉ khi star === 5
   area: string;
   address: string;
-  roomTypes: RoomType[];
+  roomTypes: PriceRoomType[];
   contractContact?: string;
   phone?: string;
 }

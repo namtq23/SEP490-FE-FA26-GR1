@@ -8,6 +8,7 @@ import { HotelListPage, HotelDetailPage, PriceSheetEditorPage } from '@/features
 import { RuleListPage } from '@/features/rules';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
+import { SharedRuleApprovalPage } from '@/features/shared-rules';
 
 export const router = createBrowserRouter([
   {
@@ -26,6 +27,10 @@ export const router = createBrowserRouter([
       },
       { path: 'department/dashboard', element: <DeptDashboardPage /> },
       { path: 'department/reports', element: <DeptReportPage /> },
+      {
+        path: 'department/shared-rules',
+        element: <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}><SharedRuleApprovalPage /></RoleProtectedRoute>,
+      },
       {
         path: 'overview',
         element: <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}><HomePage /></RoleProtectedRoute>,
