@@ -135,6 +135,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'DANH MỤC NỀN & QUẢN TRỊ',
     items: [
       {
+        to: '/admin/segments',
+        icon: '🌍',
+        label: 'Phân khúc Quốc tịch',
+        roles: ['admin', 'manager', 'department_head'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/catalog/seasons',
         icon: '🗓',
         label: 'Mùa / Phân khúc / Sao',
