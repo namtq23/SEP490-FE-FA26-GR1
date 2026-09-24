@@ -39,8 +39,6 @@ export function SegmentFormModal({
   const [internationalName, setInternationalName] = useState('');
   const [region, setRegion] = useState<MarketRegion>('inbound_shorthaul');
   const [badgeColor, setBadgeColor] = useState('#3182ce');
-  const [suggestedMarkupMin, setSuggestedMarkupMin] = useState(10);
-  const [suggestedMarkupMax, setSuggestedMarkupMax] = useState(20);
   const [bookingWindowDaysAvg, setBookingWindowDaysAvg] = useState(30);
   const [description, setDescription] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -53,8 +51,6 @@ export function SegmentFormModal({
       setInternationalName(segment.internationalName);
       setRegion(segment.region);
       setBadgeColor(segment.badgeColor || '#3182ce');
-      setSuggestedMarkupMin(segment.suggestedMarkupMin);
-      setSuggestedMarkupMax(segment.suggestedMarkupMax);
       setBookingWindowDaysAvg(segment.bookingWindowDaysAvg);
       setDescription(segment.description);
     } else {
@@ -63,8 +59,6 @@ export function SegmentFormModal({
       setInternationalName('');
       setRegion('inbound_shorthaul');
       setBadgeColor('#3182ce');
-      setSuggestedMarkupMin(10);
-      setSuggestedMarkupMax(20);
       setBookingWindowDaysAvg(30);
       setDescription('');
     }
@@ -83,10 +77,6 @@ export function SegmentFormModal({
       setError('Vui lòng nhập tên phân khúc thị trường.');
       return;
     }
-    if (suggestedMarkupMin > suggestedMarkupMax) {
-      setError('Markup tối thiểu không được lớn hơn markup tối đa.');
-      return;
-    }
 
     try {
       setSubmitting(true);
@@ -99,8 +89,6 @@ export function SegmentFormModal({
           internationalName: internationalName.trim(),
           region,
           badgeColor,
-          suggestedMarkupMin: Number(suggestedMarkupMin),
-          suggestedMarkupMax: Number(suggestedMarkupMax),
           bookingWindowDaysAvg: Number(bookingWindowDaysAvg),
           description: description.trim(),
         });
@@ -111,8 +99,6 @@ export function SegmentFormModal({
           internationalName: internationalName.trim(),
           region,
           badgeColor,
-          suggestedMarkupMin: Number(suggestedMarkupMin),
-          suggestedMarkupMax: Number(suggestedMarkupMax),
           bookingWindowDaysAvg: Number(bookingWindowDaysAvg),
           description: description.trim(),
         });
@@ -233,34 +219,6 @@ export function SegmentFormModal({
               className={styles.input}
               value={bookingWindowDaysAvg}
               onChange={(e) => setBookingWindowDaysAvg(Number(e.target.value))}
-              disabled={submitting}
-            />
-          </div>
-        </div>
-
-        <div className={styles.row}>
-          <div className={styles.col}>
-            <label className={styles.label}>Biên độ Markup gợi ý tối thiểu (%)</label>
-            <input
-              type="number"
-              min="0"
-              max="100"
-              className={styles.input}
-              value={suggestedMarkupMin}
-              onChange={(e) => setSuggestedMarkupMin(Number(e.target.value))}
-              disabled={submitting}
-            />
-          </div>
-
-          <div className={styles.col}>
-            <label className={styles.label}>Biên độ Markup gợi ý tối đa (%)</label>
-            <input
-              type="number"
-              min="0"
-              max="100"
-              className={styles.input}
-              value={suggestedMarkupMax}
-              onChange={(e) => setSuggestedMarkupMax(Number(e.target.value))}
               disabled={submitting}
             />
           </div>

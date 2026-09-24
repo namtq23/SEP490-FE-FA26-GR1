@@ -49,7 +49,7 @@ export function SegmentManagementPage() {
             <span>🌍</span> Quản lý Phân khúc Thị trường theo Quốc tịch
           </h1>
           <p className={styles.subtitle}>
-            Thiết lập danh mục phân khúc khách hàng mục tiêu, quy hoạch quốc gia trực thuộc & cấu hình biên độ markup định giá tour
+            Thiết lập danh mục phân khúc khách hàng mục tiêu, quy hoạch quốc gia trực thuộc
           </p>
         </div>
 

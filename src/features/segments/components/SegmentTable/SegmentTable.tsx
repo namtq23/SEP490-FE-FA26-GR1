@@ -60,7 +60,6 @@ export function SegmentTable({
             <th>Phân khúc thị trường</th>
             <th>Vùng thị trường</th>
             <th>Quốc gia trực thuộc</th>
-            <th>Biên độ Markup & Lead time</th>
             <th>Bảng giá liên kết</th>
             <th>Trạng thái</th>
             <th style={{ textAlign: 'right' }}>Thao tác</th>
@@ -115,17 +114,6 @@ export function SegmentTable({
                         +{remainingCount} quốc gia
                       </button>
                     )}
-                  </div>
-                </td>
-
-                <td>
-                  <div className={styles.markupCell}>
-                    <span className={styles.markupValue}>
-                      {seg.suggestedMarkupMin}% — {seg.suggestedMarkupMax}%
-                    </span>
-                    <span className={styles.leadTimeSub}>
-                      Lead time: ~{seg.bookingWindowDaysAvg} ngày
-                    </span>
                   </div>
                 </td>
 

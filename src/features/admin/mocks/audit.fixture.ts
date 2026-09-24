@@ -23,7 +23,7 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     device: 'Chrome 128 / Windows 11',
     status: 'SUCCESS',
     severity: 'medium',
-    summary: 'Bổ sung danh sách quốc gia trực thuộc (Vương quốc Anh, Đức) và tăng biên độ markup tối thiểu từ 15% lên 18%',
+    summary: 'Bổ sung danh sách quốc gia trực thuộc (Vương quốc Anh, Đức)',
     details: {
       reason: 'Điều chỉnh quy hoạch thị trường trọng điểm quý 4/2026 theo chỉ đạo của Ban Giám đốc',
       changes: [
@@ -32,12 +32,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           label: 'Số quốc gia trực thuộc',
           oldValue: 6,
           newValue: 8,
-        },
-        {
-          field: 'suggestedMarkupMin',
-          label: 'Biên độ Markup tối thiểu (%)',
-          oldValue: 15,
-          newValue: 18,
         },
         {
           field: 'updatedBy',

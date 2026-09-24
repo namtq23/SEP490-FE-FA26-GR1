@@ -21,8 +21,6 @@ export interface NationalitySegment extends Record<string, unknown> {
   countries: Country[];
   description: string;
   badgeColor: string;           // Màu hiển thị tag/badge, e.g. #3182ce, #38a169
-  suggestedMarkupMin: number;   // % markup tối thiểu khuyến nghị
-  suggestedMarkupMax: number;   // % markup tối đa khuyến nghị
   bookingWindowDaysAvg: number; // Số ngày đặt trước trung bình (lead time)
   activePriceSheetsCount: number; // Số bảng giá phòng đang liên kết
   priority: number;             // Thứ tự ưu tiên hiển thị
@@ -51,8 +49,6 @@ export interface CreateSegmentInput {
   region: MarketRegion;
   description: string;
   badgeColor: string;
-  suggestedMarkupMin: number;
-  suggestedMarkupMax: number;
   bookingWindowDaysAvg: number;
   priority?: number;
   countries?: Country[];

@@ -100,8 +100,6 @@ export const nationalitySegmentMockService: NationalitySegmentService = {
       countries: input.countries ?? [],
       description: input.description.trim(),
       badgeColor: input.badgeColor || '#3182ce',
-      suggestedMarkupMin: input.suggestedMarkupMin,
-      suggestedMarkupMax: input.suggestedMarkupMax,
       bookingWindowDaysAvg: input.bookingWindowDaysAvg,
       activePriceSheetsCount: 0,
       priority: input.priority ?? segmentsState.length + 1,

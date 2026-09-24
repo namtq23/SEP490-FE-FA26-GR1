@@ -72,8 +72,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Thị trường Inbound chặng dài cao cấp. Yêu cầu dịch vụ tiêu chuẩn 4-5 sao quốc tế, lịch trình tour trải nghiệm văn hóa sâu sắc, booking window dài (trên 60 ngày).',
     badgeColor: '#3182ce', // Blue
-    suggestedMarkupMin: 15,
-    suggestedMarkupMax: 25,
     bookingWindowDaysAvg: 75,
     activePriceSheetsCount: 38,
     priority: 1,
@@ -96,8 +94,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Thị trường trọng điểm lưu lượng lớn nhất của du lịch miền Trung & Phú Quốc. Thích hợp các resort biển, khách sạn golf và tour combo nghỉ dưỡng gia đình.',
     badgeColor: '#805ad5', // Purple
-    suggestedMarkupMin: 10,
-    suggestedMarkupMax: 18,
     bookingWindowDaysAvg: 35,
     activePriceSheetsCount: 46,
     priority: 2,
@@ -122,8 +118,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Thị trường tăng trưởng nhanh. Yêu cầu đặc thù về dịch vụ ẩm thực (Halal food, món chay Ấn Độ), tour mua sắm và các sự kiện tiệc cưới / MICE cao cấp.',
     badgeColor: '#dd6b20', // Orange
-    suggestedMarkupMin: 8,
-    suggestedMarkupMax: 16,
     bookingWindowDaysAvg: 25,
     activePriceSheetsCount: 29,
     priority: 3,
@@ -144,8 +138,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Khách du lịch chi tiêu cao, thời gian lưu trú trung bình 10-14 ngày. Thường du lịch tránh mùa đông từ tháng 6 đến tháng 9 tại các bãi biển miền Trung.',
     badgeColor: '#319795', // Teal
-    suggestedMarkupMin: 12,
-    suggestedMarkupMax: 20,
     bookingWindowDaysAvg: 60,
     activePriceSheetsCount: 22,
     priority: 4,
@@ -163,8 +155,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Thị trường khách du lịch Việt Nam. Tập trung cao điểm hè (tháng 6-8) và các dịp Lễ Tết 30/4, Tết Nguyên đán. Yêu cầu chính sách trẻ em và phụ thu linh hoạt.',
     badgeColor: '#38a169', // Green
-    suggestedMarkupMin: 5,
-    suggestedMarkupMax: 12,
     bookingWindowDaysAvg: 14,
     activePriceSheetsCount: 52,
     priority: 5,
@@ -187,8 +177,6 @@ export const mockSegments: NationalitySegment[] = [
     description:
       'Phân khúc khách gia đình siêu sang và VIP. Ưu tiên các căn biệt thự biển riêng tư (Pool Villa 3-4 phòng ngủ), dịch vụ quản gia và xe sang đón tiễn.',
     badgeColor: '#d69e2e', // Yellow Gold
-    suggestedMarkupMin: 18,
-    suggestedMarkupMax: 30,
     bookingWindowDaysAvg: 40,
     activePriceSheetsCount: 14,
     priority: 6,
