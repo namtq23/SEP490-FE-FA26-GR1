@@ -1,0 +1,322 @@
+.dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-4);
+}
+
+/* Header & Controls */
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.intro {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.subtitle {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.select {
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  outline: none;
+}
+
+.select:focus {
+  border-color: var(--color-primary);
+}
+
+/* KPI Cards Strip */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.kpiCard {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3) var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  box-shadow: var(--shadow-sm);
+  border-top: 3px solid var(--color-primary);
+}
+
+.kpiCardSuccess {
+  border-top-color: var(--color-success);
+}
+
+.kpiCardWarning {
+  border-top-color: var(--color-warning);
+}
+
+.kpiCardDanger {
+  border-top-color: var(--color-danger);
+}
+
+.kpiLabel {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.kpiValueRow {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+}
+
+.kpiNum {
+  font-size: var(--text-2xl);
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+}
+
+.kpiDelta {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  padding: 2px 6px;
+  border-radius: var(--radius-full);
+}
+
+.deltaPositive {
+  background-color: var(--color-success-weak);
+  color: var(--color-success);
+}
+
+.deltaNegative {
+  background-color: var(--color-danger-weak);
+  color: var(--color-danger);
+}
+
+.kpiHint {
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+/* Chart Box */
+.chartBox {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.chartTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chartLegend {
+  display: flex;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+}
+
+.legendItem {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.legendDot {
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+}
+
+.dotTarget {
+  background-color: var(--color-primary);
+}
+
+.dotActualGood {
+  background-color: var(--color-success);
+}
+
+.dotActualBad {
+  background-color: var(--color-danger);
+}
+
+.dotTours {
+  background-color: var(--color-info);
+  border-radius: var(--radius-full);
+}
+
+.svgContainer {
+  width: 100%;
+  overflow-x: auto;
+}
+
+/* Table of Variance & Solutions */
+.tableBox {
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.tableHeader {
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-line);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tableTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+
+.varianceTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.varianceTable th,
+.varianceTable td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.varianceTable th {
+  background-color: var(--color-surface-2);
+  color: var(--color-ink-soft);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.varianceTable tr:hover td {
+  background-color: var(--color-surface-2);
+}
+
+.segmentCell {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.segmentName {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.starBadge {
+  color: var(--color-warning);
+  font-weight: 600;
+}
+
+.varianceBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+}
+
+.varPositive {
+  background-color: var(--color-success-weak);
+  color: var(--color-success);
+}
+
+.varNegative {
+  background-color: var(--color-danger-weak);
+  color: var(--color-danger);
+}
+
+.tourBadge {
+  background-color: var(--color-primary-weak);
+  color: var(--color-primary);
+  font-family: var(--font-mono);
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-size: 11px;
+}
+
+.solutionBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.riskText {
+  color: var(--color-ink-soft);
+  font-size: 11px;
+}
+
+.solutionText {
+  color: var(--color-primary);
+  font-weight: 600;
+  font-size: 11px;
+}
+
+.guidelineNote {
+  background-color: var(--color-primary-weak);
+  border-left: 4px solid var(--color-primary);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  line-height: 1.6;
+}

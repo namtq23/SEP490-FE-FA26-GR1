@@ -5,9 +5,10 @@ import type {
   PriceException,
   CreatePriceRuleInput,
   CreatePriceExceptionInput,
+  MarkupDashboardData,
   RuleService,
 } from './rule.types';
-import { ruleFixtures, exceptionFixtures } from '../mocks/rules.fixture';
+import { ruleFixtures, exceptionFixtures, markupAnalysisFixtures } from '../mocks/rules.fixture';
 
 const delay = (ms = MOCK_DELAY_MS) => new Promise((r) => setTimeout(r, ms));
 
@@ -192,5 +193,44 @@ export const ruleMockService: RuleService = {
     if (idx !== -1) {
       exceptionsDb.splice(idx, 1);
     }
+  },
+
+  // === MARKUP ANALYSIS DASHBOARD ===
+  async getMarkupAnalysis(filters: { season?: string; starRating?: string } = {}): Promise<MarkupDashboardData> {
+    await delay();
+    let items = [...markupAnalysisFixtures];
+
+    if (filters.season && filters.season !== 'all') {
+      items = items.filter((m) => m.seasonName.toLowerCase().includes(filters.season!.toLowerCase()));
+    }
+
+    if (filters.starRating && filters.starRating !== 'all') {
+      items = items.filter((m) => m.starRating === Number(filters.starRating));
+    }
+
+    const totalToursCount = items.reduce((sum, item) => sum + item.tourCount, 0);
+    const warningToursCount = items
+      .filter((i) => i.status === 'warning')
+      .reduce((sum, item) => sum + item.tourCount, 0);
+    const criticalToursCount = items
+      .filter((i) => i.status === 'critical')
+      .reduce((sum, item) => sum + item.tourCount, 0);
+
+    const totalTarget = items.reduce((sum, item) => sum + item.targetMarginPercent * item.tourCount, 0);
+    const totalActual = items.reduce((sum, item) => sum + item.actualMarginPercent * item.tourCount, 0);
+
+    const avgTargetMargin = totalToursCount > 0 ? Number((totalTarget / totalToursCount).toFixed(1)) : 14.0;
+    const avgActualMargin = totalToursCount > 0 ? Number((totalActual / totalToursCount).toFixed(1)) : 13.5;
+    const overallVariance = Number((avgActualMargin - avgTargetMargin).toFixed(1));
+
+    return {
+      avgTargetMargin,
+      avgActualMargin,
+      overallVariance,
+      totalToursCount,
+      warningToursCount,
+      criticalToursCount,
+      items,
+    };
   },
 };

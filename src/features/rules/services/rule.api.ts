@@ -5,6 +5,7 @@ import type {
   PriceException,
   CreatePriceRuleInput,
   CreatePriceExceptionInput,
+  MarkupDashboardData,
   RuleService,
 } from './rule.types';
 
@@ -91,5 +92,12 @@ export const ruleApiService: RuleService = {
     return httpClient<void>(`/exceptions/${id}`, {
       method: 'DELETE',
     });
+  },
+
+  getMarkupAnalysis(filters: { season?: string; starRating?: string } = {}): Promise<MarkupDashboardData> {
+    const params = new URLSearchParams();
+    if (filters.season && filters.season !== 'all') params.append('season', filters.season);
+    if (filters.starRating && filters.starRating !== 'all') params.append('starRating', filters.starRating);
+    return httpClient<MarkupDashboardData>(`/rules/markup-analysis?${params.toString()}`);
   },
 };
