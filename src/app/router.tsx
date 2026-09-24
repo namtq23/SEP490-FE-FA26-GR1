@@ -20,6 +20,7 @@ import { StarRatingManagementPage } from '@/features/catalog/star-ratings';
 import { RolePermissionPage } from '@/features/admin/role-permissions';
 import { PriceLookupPage } from '@/features/seller-price-lookup';
 import { SellerDashboardPage } from '@/features/seller-dashboard';
+import { HomeIndex } from './HomeIndex';
 
 export const router = createBrowserRouter([
   {
@@ -40,16 +41,20 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: <StaffDashboardPage />,
+        element: <HomeIndex />,
       },
       {
         path: 'dashboard',
-        element: <StaffDashboardPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager']}>
+            <StaffDashboardPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'price-sheets',
         element: (
-          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['staff', 'manager']}>
             <PriceSheetEditorPage />
           </RoleProtectedRoute>
         ),
@@ -57,7 +62,7 @@ export const router = createBrowserRouter([
       {
         path: 'price-sheets/:id',
         element: (
-          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['staff', 'manager']}>
             <PriceSheetEditorPage />
           </RoleProtectedRoute>
         ),
@@ -65,7 +70,7 @@ export const router = createBrowserRouter([
       {
         path: 'department/dashboard',
         element: (
-          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager']}>
             <DeptDashboardPage />
           </RoleProtectedRoute>
         ),
@@ -73,7 +78,7 @@ export const router = createBrowserRouter([
       {
         path: 'department/reports',
         element: (
-          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager']}>
             <DeptReportPage />
           </RoleProtectedRoute>
         ),
@@ -81,35 +86,47 @@ export const router = createBrowserRouter([
       {
         path: 'department/shared-rules',
         element: (
-          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager']}>
             <SharedRuleApprovalPage />
           </RoleProtectedRoute>
         ),
       },
       {
         path: 'department/price-repository',
-        element: <PriceRepositoryPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager']}>
+            <PriceRepositoryPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'overview',
         element: (
-          <RoleProtectedRoute allowedRoles={['department_head', 'manager', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['department_head', 'manager']}>
             <HomePage />
           </RoleProtectedRoute>
         ),
       },
       {
         path: 'hotels',
-        element: <HotelListPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'department_head', 'seller']}>
+            <HotelListPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'hotels/:id',
-        element: <HotelDetailPage />,
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'department_head', 'seller']}>
+            <HotelDetailPage />
+          </RoleProtectedRoute>
+        ),
       },
       {
         path: 'partners',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin', 'staff']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'staff']}>
             <PartnerListPage />
           </RoleProtectedRoute>
         ),
@@ -117,7 +134,7 @@ export const router = createBrowserRouter([
       {
         path: 'partners/:id',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin', 'staff']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'staff']}>
             <PartnerDetailPage />
           </RoleProtectedRoute>
         ),
@@ -125,7 +142,7 @@ export const router = createBrowserRouter([
       {
         path: 'approval',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head']}>
             <ApprovalQueuePage />
           </RoleProtectedRoute>
         ),
@@ -133,7 +150,7 @@ export const router = createBrowserRouter([
       {
         path: 'approval/:id',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head']}>
             <PriceReviewPage />
           </RoleProtectedRoute>
         ),
@@ -141,7 +158,7 @@ export const router = createBrowserRouter([
       {
         path: 'rules',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head']}>
             <RuleListPage />
           </RoleProtectedRoute>
         ),
@@ -149,7 +166,7 @@ export const router = createBrowserRouter([
       {
         path: 'manager/dashboard',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head']}>
             <ManagerDashboardPage />
           </RoleProtectedRoute>
         ),
@@ -157,30 +174,30 @@ export const router = createBrowserRouter([
       {
         path: 'manager',
         element: (
-          <RoleProtectedRoute allowedRoles={['manager', 'department_head', 'admin']}>
+          <RoleProtectedRoute allowedRoles={['manager', 'department_head']}>
             <ManagerDashboardPage />
           </RoleProtectedRoute>
         ),
       },
       {
         path: 'quotes',
-        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationListPage /></RoleProtectedRoute>,
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager']}><QuotationListPage /></RoleProtectedRoute>,
       },
       {
         path: 'seller/dashboard',
-        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><SellerDashboardPage /></RoleProtectedRoute>,
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager']}><SellerDashboardPage /></RoleProtectedRoute>,
       },
       {
         path: 'seller/price-lookup',
-        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><PriceLookupPage /></RoleProtectedRoute>,
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager']}><PriceLookupPage /></RoleProtectedRoute>,
       },
       {
         path: 'quotes/new',
-        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationEditorPage /></RoleProtectedRoute>,
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager']}><QuotationEditorPage /></RoleProtectedRoute>,
       },
       {
         path: 'quotes/:id',
-        element: <RoleProtectedRoute allowedRoles={['seller', 'manager', 'admin']}><QuotationEditorPage /></RoleProtectedRoute>,
+        element: <RoleProtectedRoute allowedRoles={['seller', 'manager']}><QuotationEditorPage /></RoleProtectedRoute>,
       },
       {
         path: 'admin/segments',

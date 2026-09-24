@@ -61,6 +61,6 @@ export const DEMO_ACCOUNTS: DemoAccount[] = [
     avatarText: 'AD',
     badgeVariant: 'default',
     description: 'Quản trị toàn quyền, cấu hình mùa, phân khúc và người dùng',
-    suggestedRoute: '/overview',
+    suggestedRoute: '/admin/users',
   },
 ];

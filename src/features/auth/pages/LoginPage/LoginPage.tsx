@@ -10,7 +10,7 @@ const ROLE_LANDING_ROUTES: Record<string, string> = {
   manager: '/approval',
   department_head: '/department/dashboard',
   seller: '/seller/dashboard',
-  admin: '/overview',
+  admin: '/admin/users',
 };
 
 export function LoginPage() {
