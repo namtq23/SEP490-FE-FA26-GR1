@@ -340,5 +340,6 @@
 .content {
   flex: 1;
   padding: var(--space-6);
-  overflow-y: auto;
+  /* clip (không phải auto) để không tạo scroll container → position: sticky trong trang hoạt động theo window */
+  overflow-x: clip;
 }

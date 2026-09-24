@@ -1,3 +1,4 @@
+import { useRef } from 'react';
 import type { Id } from '@/types/common';
 import type { Hotel, Season, PriceSheet } from '../../services/price.types';
 import { Button } from '@/components/Button';
@@ -20,6 +21,8 @@ interface HotelSeasonHeaderProps {
   onOpenCopyModal: () => void;
   onSaveDraft: () => void;
   onOpenSubmitModal: () => void;
+  onExportExcel: () => void;
+  onImportExcel: (file: File) => void;
 }
 
 export function HotelSeasonHeader({
@@ -38,7 +41,11 @@ export function HotelSeasonHeader({
   onOpenCopyModal,
   onSaveDraft,
   onOpenSubmitModal,
+  onExportExcel,
+  onImportExcel,
 }: HotelSeasonHeaderProps) {
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
   // Render số sao
   const renderStars = (stars: number) => '★'.repeat(stars);
 
@@ -105,6 +112,38 @@ export function HotelSeasonHeader({
           >
             📋 Sao chép mùa cũ
           </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={onExportExcel}
+            title="Tải ma trận giá ra file Excel để sửa hàng loạt"
+          >
+            ⬇️ Xuất Excel
+          </Button>
+
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={saving}
+            title="Nhập lại file Excel đã sửa — sẽ xem trước thay đổi trước khi áp dụng"
+          >
+            ⬆️ Nhập Excel
+          </Button>
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept=".xlsx,.csv,.txt"
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) onImportExcel(file);
+              e.target.value = ''; // cho phép chọn lại cùng 1 file
+            }}
+          />
 
           <Button
             type="button"

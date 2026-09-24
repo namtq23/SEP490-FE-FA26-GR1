@@ -1,0 +1,122 @@
+.fileName {
+  margin: 0 0 var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--color-ink-soft);
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+}
+
+.chipChange,
+.chipSame,
+.chipError,
+.chipWarning {
+  padding: 2px var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.chipChange {
+  background-color: var(--color-primary-weak);
+  color: var(--color-primary);
+}
+
+.chipSame {
+  background-color: var(--color-surface-2);
+  color: var(--color-ink-soft);
+}
+
+.chipError {
+  background-color: var(--color-danger-weak);
+  color: var(--color-danger);
+}
+
+.chipWarning {
+  background-color: var(--color-warning-weak);
+  color: var(--color-warning);
+}
+
+.errorBox,
+.warningBox {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+  max-height: 180px;
+  overflow-y: auto;
+}
+
+.errorBox {
+  background-color: var(--color-danger-weak);
+  border-left: 4px solid var(--color-danger);
+  color: var(--color-danger);
+}
+
+.warningBox {
+  background-color: var(--color-warning-weak);
+  border-left: 4px solid var(--color-warning);
+  color: var(--color-ink);
+}
+
+.tableWrapper {
+  max-height: 420px;
+  overflow: auto;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-sm);
+}
+
+.table th {
+  position: sticky;
+  top: 0;
+  background-color: var(--color-surface-2);
+  text-align: left;
+  font-weight: 600;
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  white-space: nowrap;
+}
+
+.table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-line);
+  vertical-align: top;
+}
+
+.diff {
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  color: var(--color-primary);
+}
+
+.old {
+  color: var(--color-muted);
+}
+
+.same {
+  font-family: var(--font-mono);
+  color: var(--color-ink-soft);
+}
+
+.note {
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  text-align: center;
+  color: var(--color-ink-soft);
+  font-size: var(--text-sm);
+  padding: var(--space-5) 0;
+}

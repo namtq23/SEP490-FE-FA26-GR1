@@ -119,6 +119,15 @@ export function usePriceSheet(initialHotelId?: Id, initialSeasonId?: Id) {
     });
   };
 
+  // Cập nhật nhiều ô giá cùng lúc (vd: nhập từ Excel)
+  const applyCells = (updatedCells: PriceCell[]) => {
+    if (!currentSheet) return;
+    const keyOf = (c: PriceCell) => `${c.roomTypeId}|${c.segmentId}`;
+    const byKey = new Map(currentSheet.cells.map((c) => [keyOf(c), c]));
+    updatedCells.forEach((c) => byKey.set(keyOf(c), c));
+    setCurrentSheet({ ...currentSheet, cells: [...byKey.values()] });
+  };
+
   // Lưu nháp
   const saveDraft = async () => {
     if (!currentSheet) return;
@@ -208,6 +217,7 @@ export function usePriceSheet(initialHotelId?: Id, initialSeasonId?: Id) {
     openCellModal: (roomTypeId: Id, segmentId: Id) => setActiveCellCoord({ roomTypeId, segmentId }),
     closeCellModal: () => setActiveCellCoord(null),
     updateCell,
+    applyCells,
     saveDraft,
     submitApproval,
     copyFromSeason,

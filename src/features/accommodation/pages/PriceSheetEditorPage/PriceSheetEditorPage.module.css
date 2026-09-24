@@ -92,3 +92,9 @@
   gap: var(--space-3);
   color: var(--color-ink-soft);
 }
+
+/* Chừa chỗ cho breadcrumb dính khi cuộn tới vùng làm việc */
+.workspaceSingle,
+.workspaceSplit {
+  scroll-margin-top: 80px;
+}

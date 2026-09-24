@@ -9,6 +9,7 @@ import { RuleListPage } from '@/features/rules';
 import { PriceSheetEditorPage } from '@/features/accommodation';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
+import { SurveyHistoryPage } from '@/features/survey';
 
 export const router = createBrowserRouter([
   {
@@ -36,6 +37,14 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
             <PriceSheetEditorPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'surveys/history',
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+            <SurveyHistoryPage />
           </RoleProtectedRoute>
         ),
       },

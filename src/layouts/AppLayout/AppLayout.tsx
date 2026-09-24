@@ -39,6 +39,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roles: ['department_head', 'manager', 'admin'],
         roleTag: 'HEAD',
       },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
     ],
   },
   {
@@ -48,6 +55,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         to: '/price-sheets',
         icon: '📝',
         label: 'Nhập Bảng giá Đa chiều',
+        roles: ['staff', 'manager', 'admin'],
+        roleTag: 'STAFF',
+      },
+      {
+        to: '/surveys/history',
+        icon: '📝',
+        label: 'Lịch sử khảo sát KS',
         roles: ['staff', 'manager', 'admin'],
         roleTag: 'STAFF',
       },
@@ -169,54 +183,6 @@ export function AppLayout() {
             value={user.role}
             onChange={handleRoleChange}
             title="Chọn vai trò người dùng để trải nghiệm luồng nghiệp vụ tương ứng"
-        <nav className={styles.nav}>
-          <div className={styles.navSection}>TỔNG QUAN</div>
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📊</span>
-            <span>Bảng điều khiển Nhân viên</span>
-          </NavLink>
-
-          <div className={styles.navSection}>TRƯỞNG BỘ PHẬN</div>
-          <NavLink
-            to="/department/dashboard"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📈</span>
-            <span>Dashboard Quản lý</span>
-          </NavLink>
-          <NavLink
-            to="/department/reports"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>📑</span>
-            <span>Báo cáo & Phân tích</span>
-          </NavLink>
-          <NavLink
-            to="/department/shared-rules"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
-          >
-            <span className={styles.navIcon}>⚖️</span>
-            <span>Duyệt quy tắc dùng chung</span>
-          </NavLink>
-
-          <div className={styles.navSection}>MODULE LƯU TRÚ</div>
-          <NavLink
-            to="/hotels"
-            className={({ isActive }) =>
-              `${styles.navItem} ${isActive ? styles.navItemActive : ''}`
-            }
           >
             <option value="staff">Staff: Nguyễn Văn A (Nhập giá phòng)</option>
             <option value="manager">Manager: Trần Thị Bích (Duyệt giá & Rules)</option>
