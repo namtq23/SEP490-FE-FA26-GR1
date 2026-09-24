@@ -29,6 +29,8 @@ export const reportApiService: DeptReportService = {
     if (query.search) params.set('search', query.search);
     if (query.area) params.set('area', query.area);
     if (query.star && query.star !== 'all') params.set('star', String(query.star));
+    if (query.startDate) params.set('startDate', query.startDate);
+    if (query.endDate) params.set('endDate', query.endDate);
     return httpClient<Paginated<PriceVarianceRow>>(`/reports/department/price-variance?${params.toString()}`);
   },
 
@@ -37,6 +39,8 @@ export const reportApiService: DeptReportService = {
     if (query.page) params.set('page', String(query.page));
     if (query.pageSize) params.set('pageSize', String(query.pageSize));
     if (query.search) params.set('search', query.search);
+    if (query.startDate) params.set('startDate', query.startDate);
+    if (query.endDate) params.set('endDate', query.endDate);
     return httpClient<Paginated<ExceptionAuditItem>>(`/reports/department/exceptions?${params.toString()}`);
   },
 

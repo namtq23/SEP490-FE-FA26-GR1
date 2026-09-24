@@ -69,6 +69,8 @@ export interface PriceVarianceRow extends Record<string, unknown> {
   roomType: string;
   seasonName: string;
   seasonType: 'peak' | 'off-peak';
+  validFrom: string; // YYYY-MM-DD - Bắt đầu hiệu lực thời gian giá
+  validTo: string; // YYYY-MM-DD - Hết hạn hiệu lực thời gian giá
   commonPrice: number; // VND
   offerPriceWestern: number; // Khách Âu - Mỹ
   offerPriceEastAsia: number; // Khách Đông Bắc Á (Hàn, Nhật, Trung)
@@ -99,6 +101,8 @@ export interface ReportFilterQuery extends ListQuery {
   seasonId?: string;
   timeRange?: TimeRange;
   search?: string;
+  startDate?: string; // YYYY-MM-DD
+  endDate?: string; // YYYY-MM-DD
 }
 
 export interface ExportReportOptions {
@@ -106,6 +110,8 @@ export interface ExportReportOptions {
   format: 'xlsx' | 'pdf' | 'csv';
   includeNotes: boolean;
   timeRange: TimeRange;
+  startDate?: string;
+  endDate?: string;
 }
 
 export interface DeptReportService {

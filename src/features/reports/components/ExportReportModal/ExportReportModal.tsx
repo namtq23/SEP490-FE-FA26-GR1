@@ -8,6 +8,8 @@ interface ExportReportModalProps {
   onClose: () => void;
   onExport: (options: ExportReportOptions) => Promise<{ downloadUrl: string; fileName: string }>;
   defaultType?: ExportReportOptions['reportType'];
+  startDate?: string;
+  endDate?: string;
 }
 
 export function ExportReportModal({
@@ -15,6 +17,8 @@ export function ExportReportModal({
   onClose,
   onExport,
   defaultType = 'price_variance',
+  startDate,
+  endDate,
 }: ExportReportModalProps) {
   const [reportType, setReportType] = useState<ExportReportOptions['reportType']>(defaultType);
   const [format, setFormat] = useState<'xlsx' | 'pdf' | 'csv'>('xlsx');
@@ -34,6 +38,8 @@ export function ExportReportModal({
         format,
         timeRange,
         includeNotes,
+        startDate: startDate || undefined,
+        endDate: endDate || undefined,
       });
       setDownloadResult(res);
     } finally {
@@ -124,6 +130,21 @@ export function ExportReportModal({
           </div>
 
           <Field label="Phạm vi thời gian">
+            {(startDate || endDate) && (
+              <div
+                style={{
+                  fontSize: 'var(--text-xs)',
+                  color: 'var(--color-primary)',
+                  marginBottom: 'var(--space-2)',
+                  background: 'var(--color-primary-weak)',
+                  padding: 'var(--space-1) var(--space-2)',
+                  borderRadius: 'var(--radius-xs)',
+                }}
+              >
+                📅 Đang áp dụng lọc ngày: <strong>{startDate || '...'}</strong> →{' '}
+                <strong>{endDate || '...'}</strong>
+              </div>
+            )}
             <select
               style={{
                 width: '100%',

@@ -18,6 +18,11 @@ export function useDeptReports() {
   const [selectedStar, setSelectedStar] = useState<3 | 4 | 5 | 'all'>('all');
   const [timeRange, setTimeRange] = useState<TimeRange>('month');
 
+  // Bộ lọc khoảng thời gian
+  const [startDate, setStartDateState] = useState<string>('');
+  const [endDate, setEndDateState] = useState<string>('');
+  const [datePreset, setDatePreset] = useState<string>('all');
+
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
@@ -33,6 +38,61 @@ export function useDeptReports() {
   const [exportLoading, setExportLoading] = useState(false);
   const [error, setError] = useState<string>();
 
+  const setStartDate = (date: string) => {
+    setStartDateState(date);
+    setDatePreset('custom');
+    setPage(1);
+  };
+
+  const setEndDate = (date: string) => {
+    setEndDateState(date);
+    setDatePreset('custom');
+    setPage(1);
+  };
+
+  const clearDateFilter = () => {
+    setStartDateState('');
+    setEndDateState('');
+    setDatePreset('all');
+    setPage(1);
+  };
+
+  const handlePresetChange = (preset: string) => {
+    setDatePreset(preset);
+    setPage(1);
+    switch (preset) {
+      case 'summer_2026':
+        setStartDateState('2026-05-01');
+        setEndDateState('2026-08-31');
+        break;
+      case 'autumn_2026':
+        setStartDateState('2026-09-01');
+        setEndDateState('2026-11-30');
+        break;
+      case 'winter_2026':
+        setStartDateState('2026-12-01');
+        setEndDateState('2026-12-31');
+        break;
+      case 'spring_2026':
+        setStartDateState('2026-01-15');
+        setEndDateState('2026-04-30');
+        break;
+      case 'q2_2026':
+        setStartDateState('2026-04-01');
+        setEndDateState('2026-06-30');
+        break;
+      case 'q3_2026':
+        setStartDateState('2026-07-01');
+        setEndDateState('2026-09-30');
+        break;
+      case 'all':
+      default:
+        setStartDateState('');
+        setEndDateState('');
+        break;
+    }
+  };
+
   const loadReportData = useCallback(async () => {
     setLoading(true);
     setError(undefined);
@@ -44,6 +104,8 @@ export function useDeptReports() {
         area: selectedArea === 'all' ? undefined : selectedArea,
         star: selectedStar,
         timeRange,
+        startDate: startDate.trim() || undefined,
+        endDate: endDate.trim() || undefined,
       };
 
       if (activeTab === 'variance') {
@@ -63,7 +125,7 @@ export function useDeptReports() {
     } finally {
       setLoading(false);
     }
-  }, [activeTab, page, pageSize, search, selectedArea, selectedStar, timeRange]);
+  }, [activeTab, page, pageSize, search, selectedArea, selectedStar, timeRange, startDate, endDate]);
 
   useEffect(() => {
     loadReportData();
@@ -90,6 +152,13 @@ export function useDeptReports() {
     setSelectedStar,
     timeRange,
     setTimeRange,
+    startDate,
+    setStartDate,
+    endDate,
+    setEndDate,
+    datePreset,
+    handlePresetChange,
+    clearDateFilter,
     page,
     setPage,
     pageSize,

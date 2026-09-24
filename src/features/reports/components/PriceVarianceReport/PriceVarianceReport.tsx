@@ -66,6 +66,11 @@ export function PriceVarianceReport({ rows }: PriceVarianceReportProps) {
                   <Badge variant={row.seasonType === 'peak' ? 'warning' : 'default'}>
                     {row.seasonName}
                   </Badge>
+                  {row.validFrom && row.validTo && (
+                    <div className={styles.validityDate}>
+                      📅 {row.validFrom} → {row.validTo}
+                    </div>
+                  )}
                 </td>
                 <td className={`${styles.priceCol} ${styles.commonPrice}`}>
                   {formatVnd(row.commonPrice)}
