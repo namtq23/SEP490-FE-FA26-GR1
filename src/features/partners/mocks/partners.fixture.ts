@@ -167,7 +167,7 @@ export const partnerFixtures: PartnerDetail[] = [
       fileName: 'HopDongVanTai_VietTrans_2026.pdf',
       fileSize: '3.1 MB',
       termsSummary: 'Thanh toán đối soát 2 đợt/tháng (ngày 15 và ngày 30). Lái xe có chứng chỉ nghiệp vụ du lịch, am hiểu cung đường và lịch sự.',
-      depositRequirement: 'Không yêu cầu đặt cọc trong hạn mức công nợ 200 triệu.',
+      depositRequirement: 'Không yêu cầu đặt cọc cho đoàn dưới 20 khách; đoàn trên 20 khách cọc 30% giữ chỗ.',
       cancellationPolicy: 'Hủy trước 48h không phạt; hủy trong vòng 24h phạt 30% giá chuyến.',
     },
     services: [
@@ -292,7 +292,7 @@ export const partnerFixtures: PartnerDetail[] = [
       status: 'active',
       fileName: 'HopDongDaiLy_SunWorld_2026.pdf',
       fileSize: '4.5 MB',
-      termsSummary: 'Chính sách xuất vé điện tử QR Code tức thì qua API kết nối. Quyết toán công nợ theo số lượng quét thực tế tại cổng xoay.',
+      termsSummary: 'Chính sách xuất vé điện tử QR Code tức thì qua API kết nối. Đối soát và thanh toán theo số lượng quét thực tế tại cổng xoay.',
       depositRequirement: 'Bảo lãnh ngân hàng định kỳ 500 triệu đồng.',
       cancellationPolicy: 'Vé chưa qua cổng hoàn tiền 100% trước 22h00 của ngày ghi trên vé.',
     },
