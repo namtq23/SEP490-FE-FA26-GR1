@@ -10,6 +10,7 @@ import { PartnerListPage, PartnerDetailPage } from '@/features/partners';
 import { RuleListPage } from '@/features/rules';
 import { DeptDashboardPage, DeptReportPage } from '@/features/reports';
 import { SharedRuleApprovalPage } from '@/features/shared-rules';
+import { SurveyHistoryPage } from '@/features/survey';
 import { PriceRepositoryPage } from '@/features/price-repository';
 import { ManagerDashboardPage } from '@/features/manager-dashboard';
 import { QuotationListPage, QuotationEditorPage } from '@/features/quotation';
@@ -64,6 +65,14 @@ export const router = createBrowserRouter([
         element: (
           <RoleProtectedRoute allowedRoles={['staff', 'manager']}>
             <PriceSheetEditorPage />
+          </RoleProtectedRoute>
+        ),
+      },
+      {
+        path: 'surveys/history',
+        element: (
+          <RoleProtectedRoute allowedRoles={['staff', 'manager', 'admin']}>
+            <SurveyHistoryPage />
           </RoleProtectedRoute>
         ),
       },

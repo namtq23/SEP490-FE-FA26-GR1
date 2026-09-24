@@ -106,6 +106,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         roles: ['department_head'],
         roleTag: 'HEAD',
       },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'admin'],
+        roleTag: 'HEAD',
+      },
     ],
   },
   {
@@ -116,6 +123,13 @@ const NAV_SECTIONS: NavSectionDef[] = [
         icon: '📝',
         label: 'Nhập Bảng giá Đa chiều',
         roles: ['staff', 'manager'],
+        roleTag: 'STAFF',
+      },
+      {
+        to: '/surveys/history',
+        icon: '📝',
+        label: 'Lịch sử khảo sát KS',
+        roles: ['staff', 'manager', 'admin'],
         roleTag: 'STAFF',
       },
       {

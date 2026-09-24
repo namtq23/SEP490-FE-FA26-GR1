@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { usePriceSheet } from '../../hooks/usePriceSheet';
+import { usePriceExcel } from '../../hooks/usePriceExcel';
 import {
   StatusBanner,
   HotelSeasonHeader,
@@ -8,6 +9,9 @@ import {
   CopySeasonModal,
   PdfViewerPanel,
   SubmitApprovalModal,
+  EntryProgressBreadcrumb,
+  ExcelImportModal,
+  type EntryStepKey,
 } from '../../components';
 import { Spinner } from '@/components/Spinner';
 import styles from './PriceSheetEditorPage.module.css';
@@ -34,6 +38,7 @@ export function PriceSheetEditorPage() {
     openCellModal,
     closeCellModal,
     updateCell,
+    applyCells,
     saveDraft,
     submitApproval,
     copyFromSeason,
@@ -44,6 +49,29 @@ export function PriceSheetEditorPage() {
   const [toastMessage, setToastMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [isCopyModalOpen, setIsCopyModalOpen] = useState(false);
   const [isSubmitModalOpen, setIsSubmitModalOpen] = useState(false);
+  const workspaceRef = useRef<HTMLDivElement>(null);
+
+  // Nhấp vào 1 bước trên breadcrumb → đưa người dùng tới đúng chỗ cần thao tác
+  const handleGoToStep = (step: EntryStepKey) => {
+    switch (step) {
+      case 'hotel':
+        document.getElementById('hotel-select')?.focus();
+        break;
+      case 'season':
+        document.getElementById('season-select')?.focus();
+        break;
+      case 'prices':
+        workspaceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      case 'pdf':
+        if (!isSplitPdfView) toggleSplitPdfView();
+        workspaceRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        break;
+      case 'submit':
+        setIsSubmitModalOpen(true);
+        break;
+    }
+  };
 
   const showToast = (type: 'success' | 'error', text: string) => {
     setToastMessage({ type, text });
@@ -51,6 +79,15 @@ export function PriceSheetEditorPage() {
       setToastMessage(null);
     }, 4000);
   };
+
+  const excel = usePriceExcel({
+    hotel: selectedHotel,
+    season: selectedSeason,
+    segments,
+    sheet: currentSheet,
+    applyCells,
+    notify: showToast,
+  });
 
   const handleSaveDraft = async () => {
     try {
@@ -101,6 +138,15 @@ export function PriceSheetEditorPage() {
         </div>
       </header>
 
+      {/* Breadcrumb tiến trình nhập liệu (dính trên đầu khi cuộn) */}
+      <EntryProgressBreadcrumb
+        hotel={selectedHotel}
+        season={selectedSeason}
+        segments={segments}
+        sheet={currentSheet}
+        onGoToStep={handleGoToStep}
+      />
+
       {/* Thông báo thao tác (Toast Alert) */}
       {toastMessage && (
         <div
@@ -139,6 +185,8 @@ export function PriceSheetEditorPage() {
         onOpenCopyModal={() => setIsCopyModalOpen(true)}
         onSaveDraft={handleSaveDraft}
         onOpenSubmitModal={() => setIsSubmitModalOpen(true)}
+        onExportExcel={excel.exportExcel}
+        onImportExcel={excel.importFile}
       />
 
       {/* Vùng làm việc chính: Hỗ trợ Split View song song giữa Ma trận và Hợp đồng PDF */}
@@ -149,7 +197,10 @@ export function PriceSheetEditorPage() {
       ) : error ? (
         <div className={styles.toastError}>{error}</div>
       ) : (
-        <div className={isSplitPdfView ? styles.workspaceSplit : styles.workspaceSingle}>
+        <div
+          ref={workspaceRef}
+          className={isSplitPdfView ? styles.workspaceSplit : styles.workspaceSingle}
+        >
           {/* 3. Enter price sheet (multi-dimensional) */}
           <PriceMatrix
             hotel={selectedHotel}
@@ -187,6 +238,13 @@ export function PriceSheetEditorPage() {
         currentSeasonId={selectedSeasonId}
         onClose={() => setIsCopyModalOpen(false)}
         onConfirm={handleCopyConfirm}
+      />
+
+      {/* Xem trước dữ liệu nhập từ Excel */}
+      <ExcelImportModal
+        preview={excel.preview}
+        onClose={excel.closePreview}
+        onConfirm={excel.confirmImport}
       />
 
       {/* 5. Submit for approval Modal */}
