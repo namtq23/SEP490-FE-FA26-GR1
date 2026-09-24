@@ -1,0 +1,5 @@
+.switcher { display: inline-flex; gap: var(--space-1); padding: var(--space-1); margin-bottom: var(--space-4); border: 1px solid var(--color-line); border-radius: var(--radius-md); background: var(--color-surface-2); }
+.option { padding: var(--space-2) var(--space-4); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--color-ink-soft); font: inherit; font-size: var(--text-sm); font-weight: 600; cursor: pointer; }
+.option:hover { color: var(--color-ink); }
+.option:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+.active { background: var(--color-surface); color: var(--color-primary); box-shadow: var(--shadow-sm); }

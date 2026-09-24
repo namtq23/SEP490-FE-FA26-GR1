@@ -1,67 +1,91 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Button } from '@/components';
 import { RoleList } from '../../components/RoleList/RoleList';
-import { PermissionMatrix } from '../../components/PermissionMatrix/PermissionMatrix';
+import { UserList } from '../../components/UserList/UserList';
+import { PermissionEditor } from '../../components/PermissionEditor/PermissionEditor';
+import { ScopeSwitcher, type PermissionScope } from '../../components/ScopeSwitcher/ScopeSwitcher';
 import { useRolePermissions } from '../../hooks/useRolePermissions';
-import { GROUP_LABELS, GROUP_ORDER } from '../../services/rolePermission.groups';
+import { useUserPermissions } from '../../hooks/useUserPermissions';
+import { GROUP_ORDER } from '../../services/rolePermission.groups';
 import { USE_MOCK } from '@/services/config';
-import type { PermissionGroup } from '../../services/rolePermission.types';
 import styles from './RolePermissionPage.module.css';
 
 export function RolePermissionPage() {
-  const {
-    roles, permissions, selectedRole, selectRole, activeRole, draftPermissions,
-    dirty, dirtyRoles, loading, saving, error, notice, refresh, togglePermission, discard, save,
-  } = useRolePermissions();
-  const [search, setSearch] = useState('');
-  const [group, setGroup] = useState<PermissionGroup | 'all'>('all');
-  const [onlyGranted, setOnlyGranted] = useState(false);
+  const roleState = useRolePermissions();
+  const { roles, permissions } = roleState;
+  const userState = useUserPermissions(roles, permissions);
+  const [scope, setScope] = useState<PermissionScope>('role');
 
-  const visiblePermissions = useMemo(() => permissions.filter((permission) => {
-    const query = search.trim().toLocaleLowerCase('vi');
-    return (group === 'all' || permission.group === group)
-      && (!onlyGranted || draftPermissions.includes(permission.id))
-      && (!query || `${permission.name} ${permission.description} ${permission.id}`.toLocaleLowerCase('vi').includes(query));
-  }), [permissions, draftPermissions, group, onlyGranted, search]);
+  const current = scope === 'role' ? roleState : userState;
+  const loading = roleState.loading || (scope === 'user' && userState.loading);
   const assignedUsers = roles.reduce((total, role) => total + role.assignedUsers, 0);
+  const refresh = () => { void roleState.refresh(); void userState.refresh(); };
+
+  const { activeRole } = roleState;
+  const { activeUser } = userState;
+  const activeUserRole = activeUser ? roles.find((item) => item.role === activeUser.role) : undefined;
 
   return <main className={styles.page}>
     <div className={styles.breadcrumb}>Quản trị hệ thống <span>/</span> Vai trò & Phân quyền</div>
     <header className={styles.header}>
       <div><span className={styles.eyebrow}>ADMIN · KIỂM SOÁT TRUY CẬP</span><h1>Vai trò & Phân quyền</h1>
-        <p>Xem bộ quyền của từng vai trò và thử cấu hình quyền theo từng nghiệp vụ.</p></div>
-      <Button variant="secondary" onClick={() => { void refresh(); }} disabled={loading || saving}>↻ Làm mới</Button>
+        <p>Cấu hình bộ quyền cho cả vai trò, hoặc giới hạn bớt quyền cho từng người dùng.</p></div>
+      <Button variant="secondary" onClick={refresh} disabled={loading || current.saving}>↻ Làm mới</Button>
     </header>
 
     <section className={styles.stats} aria-label="Tổng quan phân quyền">
       <div><span>Vai trò hệ thống</span><strong>{roles.length}</strong><small>Vai trò cố định theo hệ thống</small></div>
       <div><span>Quyền nghiệp vụ</span><strong>{permissions.length}</strong><small>Chia theo {GROUP_ORDER.length} nhóm chức năng</small></div>
-      <div><span>Tài khoản đã phân vai</span><strong>{assignedUsers}</strong><small>Theo danh sách người dùng hiện có</small></div>
+      <div><span>Tài khoản đã phân vai</span><strong>{assignedUsers}</strong><small>{userState.restrictedUserIds.length} tài khoản đang bị giới hạn quyền</small></div>
     </section>
 
     {USE_MOCK && <div className={styles.notice} role="note"><span aria-hidden="true">ⓘ</span><p>Đây là bản mô phỏng giao diện phân quyền. Thay đổi đã lưu ở màn này chưa thay đổi quyền truy cập thực tế của tài khoản; hệ thống hiện kiểm soát quyền bằng cấu hình route.</p></div>}
-    {error && <div className={styles.error} role="alert">{error}</div>}
-    {notice && <div className={styles.success} role="status">{notice}</div>}
 
-    {loading ? <div className={styles.loading}>Đang tải danh sách vai trò và quyền…</div> : <div className={styles.workspace}>
-      <RoleList roles={roles} selectedRole={selectedRole} dirtyRoles={dirtyRoles} onSelect={selectRole} />
-      {activeRole && <section className={styles.editor} aria-label={`Bộ quyền ${activeRole.name}`}>
-        <div className={styles.roleHeader}>
-          <div><div className={styles.roleTitle}><h2>{activeRole.name}</h2>{activeRole.isSystem && <span className={styles.locked}>🔒 Vai trò cố định</span>}</div>
-            <p>{activeRole.description}</p><span className={styles.meta}>{activeRole.assignedUsers} tài khoản · {draftPermissions.length}/{permissions.length} quyền được chọn</span></div>
-          {dirty && <span className={styles.unsaved}>● Chưa lưu</span>}
-        </div>
-        <div className={styles.toolbar}>
-          <label className={styles.search}><span>Tìm quyền</span><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Tên quyền hoặc mã quyền…" /></label>
-          <label><span>Nhóm chức năng</span><select value={group} onChange={(event) => setGroup(event.target.value as PermissionGroup | 'all')}><option value="all">Tất cả nhóm</option>{GROUP_ORDER.map((item) => <option key={item} value={item}>{GROUP_LABELS[item]}</option>)}</select></label>
-          <label className={styles.onlyGranted}><input type="checkbox" checked={onlyGranted} onChange={(event) => setOnlyGranted(event.target.checked)} /> Chỉ quyền đã cấp</label>
-        </div>
-        {activeRole.isSystem && <div className={styles.readOnlyNote}>Vai trò Admin giữ toàn bộ quyền để tránh khóa quyền quản trị hệ thống.</div>}
-        <PermissionMatrix permissions={visiblePermissions} selected={draftPermissions} readOnly={activeRole.isSystem || saving} onToggle={togglePermission} />
-        <div className={styles.footer}><span>{dirtyRoles.length > 0 ? `${dirtyRoles.length} vai trò có thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}</span>
-          <div><Button variant="secondary" onClick={discard} disabled={!dirty || saving}>Hoàn tác</Button><Button onClick={() => { void save(); }} disabled={!dirty || saving || activeRole.isSystem}>{saving ? 'Đang lưu…' : 'Lưu bộ quyền'}</Button></div>
-        </div>
-      </section>}
+    <ScopeSwitcher value={scope} onChange={setScope} />
+    {current.error && <div className={styles.error} role="alert">{current.error}</div>}
+    {current.notice && <div className={styles.success} role="status">{current.notice}</div>}
+
+    {loading ? <div className={styles.loading}>Đang tải dữ liệu phân quyền…</div> : <div className={styles.workspace}>
+      {scope === 'role' ? <>
+        <RoleList roles={roles} selectedRole={roleState.selectedRole} dirtyRoles={roleState.dirtyRoles} onSelect={roleState.selectRole} />
+        {activeRole && <PermissionEditor
+          title={activeRole.name}
+          description={activeRole.description}
+          meta={`${activeRole.assignedUsers} tài khoản · ${roleState.draftPermissions.length}/${permissions.length} quyền được chọn`}
+          lockedLabel={activeRole.isSystem ? 'Vai trò cố định' : undefined}
+          note={activeRole.isSystem ? 'Vai trò Admin giữ toàn bộ quyền để tránh khóa quyền quản trị hệ thống.' : undefined}
+          permissions={permissions}
+          selected={roleState.draftPermissions}
+          readOnly={activeRole.isSystem}
+          dirty={roleState.dirty}
+          saving={roleState.saving}
+          footerText={roleState.dirtyRoles.length > 0 ? `${roleState.dirtyRoles.length} vai trò có thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}
+          onToggle={roleState.togglePermission}
+          onDiscard={roleState.discard}
+          onSave={() => { void roleState.save(); }}
+        />}
+      </> : <>
+        <UserList users={userState.users} roles={roles} selectedUserId={userState.selectedUserId}
+          restrictedUserIds={userState.restrictedUserIds} dirtyUserIds={userState.dirtyUserIds} onSelect={userState.selectUser} />
+        {activeUser && <PermissionEditor
+          title={activeUser.name}
+          description={<>Vai trò <strong>{activeUserRole?.name ?? activeUser.role}</strong> · {activeUser.email}. Chỉ có thể thu hồi bớt quyền của vai trò, không cấp thêm quyền ngoài vai trò.</>}
+          meta={`${userState.effectivePermissions.length}/${userState.rolePermissions.length} quyền của vai trò đang được dùng · ${userState.revoked.length} quyền bị thu hồi`}
+          lockedLabel={userState.locked ? 'Không thể giới hạn' : undefined}
+          note={userState.locked ? 'Quản trị viên hệ thống luôn giữ toàn bộ quyền của vai trò Admin.' : undefined}
+          permissions={permissions.filter((permission) => userState.rolePermissions.includes(permission.id))}
+          selected={userState.effectivePermissions}
+          revoked={userState.revoked}
+          readOnly={userState.locked}
+          dirty={userState.dirty}
+          saving={userState.saving}
+          footerText={userState.dirtyUserIds.length > 0 ? `${userState.dirtyUserIds.length} người dùng có thay đổi chưa lưu` : 'Không có thay đổi chưa lưu'}
+          extraAction={<Button variant="ghost" onClick={userState.resetToRole} disabled={userState.locked || userState.saving || userState.revoked.length === 0}>Khôi phục theo vai trò</Button>}
+          onToggle={userState.togglePermission}
+          onDiscard={userState.discard}
+          onSave={() => { void userState.save(); }}
+        />}
+      </>}
     </div>}
   </main>;
 }

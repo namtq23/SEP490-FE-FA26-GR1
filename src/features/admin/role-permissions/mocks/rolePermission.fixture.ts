@@ -1,5 +1,5 @@
 import type { Role } from '@/types/common';
-import type { PermissionDefinition } from '../services/rolePermission.types';
+import type { PermissionDefinition, UserPermissionOverride } from '../services/rolePermission.types';
 
 export const permissionFixture: PermissionDefinition[] = [
   { id: 'dashboard.view', group: 'overview', name: 'Xem bảng điều khiển', description: 'Theo dõi thông tin tổng quan và công việc của vai trò.' },
@@ -33,3 +33,8 @@ export const defaultRolePermissions: Record<Role, string[]> = {
   staff: ['dashboard.view', 'hotels.view', 'hotels.manage', 'price-sheets.view', 'price-sheets.edit', 'partners.view'],
   seller: ['dashboard.view', 'hotels.view', 'price-sheets.view', 'quotations.view', 'quotations.manage'],
 };
+
+// Người dùng đang bị giới hạn bớt quyền so với vai trò
+export const defaultUserOverrides: UserPermissionOverride[] = [
+  { userId: 'user-007', revoked: ['hotels.manage'], updatedAt: '2026-09-20T00:00:00.000Z' },
+];
