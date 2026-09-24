@@ -69,7 +69,7 @@ export function LockUserModal({
     >
       <form onSubmit={handleSubmit} className={styles.container}>
         {error && (
-          <div style={{ color: 'var(--color-danger)', fontSize: 'var(--font-size-sm)', background: '#fff5f5', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)' }}>
+          <div style={{ color: 'var(--color-danger)', fontSize: 'var(--text-sm)', background: '#fff5f5', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)' }}>
             {error}
           </div>
         )}

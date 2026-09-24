@@ -74,7 +74,7 @@ export const UserTable: React.FC<UserTableProps> = ({
         <table className={styles.table}>
           <thead>
             <tr>
-              <th>Nhân viên</th>
+              <th>Tài khoản</th>
               <th>Liên hệ</th>
               <th>Phòng ban & Chức danh</th>
               <th>Vai trò hệ thống</th>
@@ -92,7 +92,7 @@ export const UserTable: React.FC<UserTableProps> = ({
 
               return (
                 <tr key={u.id}>
-                  {/* Cột Nhân viên */}
+                  {/* Cột Tài khoản */}
                   <td>
                     <div className={styles.userCell}>
                       <div
@@ -140,7 +140,7 @@ export const UserTable: React.FC<UserTableProps> = ({
 
                   {/* Cột Đăng nhập */}
                   <td>
-                    <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+                    <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-soft)' }}>
                       {u.lastLoginAt || 'Chưa đăng nhập'}
                     </span>
                   </td>

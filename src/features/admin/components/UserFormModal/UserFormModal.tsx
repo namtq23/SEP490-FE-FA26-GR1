@@ -155,11 +155,11 @@ export function UserFormModal({
 
         <div className={styles.row}>
           <div>
-            <label style={{ display: 'block', marginBottom: 'var(--space-1)', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
+            <label style={{ display: 'block', marginBottom: 'var(--space-1)', fontSize: 'var(--text-sm)', fontWeight: '500' }}>
               Phòng ban <span style={{ color: 'var(--color-danger)' }}>*</span>
             </label>
             <select
-              style={{ width: '100%', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', background: 'var(--color-bg)' }}
+              style={{ width: '100%', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-line)', background: 'var(--color-bg)' }}
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
             >
@@ -181,11 +181,11 @@ export function UserFormModal({
         </div>
 
         <div>
-          <label style={{ display: 'block', marginBottom: 'var(--space-1)', fontSize: 'var(--font-size-sm)', fontWeight: 'var(--font-weight-medium)' }}>
+          <label style={{ display: 'block', marginBottom: 'var(--space-1)', fontSize: 'var(--text-sm)', fontWeight: '500' }}>
             Vai trò hệ thống <span style={{ color: 'var(--color-danger)' }}>*</span>
           </label>
           <select
-            style={{ width: '100%', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-border)', background: 'var(--color-bg)' }}
+            style={{ width: '100%', padding: 'var(--space-2)', borderRadius: 'var(--radius-md)', border: '1px solid var(--color-line)', background: 'var(--color-bg)' }}
             value={role}
             onChange={(e) => setRole(e.target.value as Role)}
           >

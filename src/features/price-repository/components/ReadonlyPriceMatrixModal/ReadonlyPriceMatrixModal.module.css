@@ -6,7 +6,7 @@
   padding: var(--space-3, 12px) var(--space-4, 16px);
   border-radius: var(--radius-md, 8px);
   margin-bottom: var(--space-4, 16px);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-line);
 }
 
 .metaCol {
@@ -19,14 +19,14 @@
   font-size: 11px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
   font-weight: 600;
 }
 
 .metaValue {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
 }
 
 .readOnlyBanner {
@@ -44,7 +44,7 @@
 
 .matrixContainer {
   overflow-x: auto;
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md, 8px);
   margin-bottom: var(--space-4, 16px);
 }
@@ -58,16 +58,16 @@
 
 .matrixTable th {
   background: #edf2f7;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
   font-weight: 600;
   padding: 10px 14px;
-  border: 1px solid var(--color-border, #cbd5e0);
+  border: 1px solid var(--color-line-strong);
   white-space: nowrap;
 }
 
 .matrixTable td {
   padding: 10px 14px;
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-line);
   vertical-align: top;
 }
 
@@ -78,12 +78,12 @@
 
 .roomName {
   font-weight: 600;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
 }
 
 .roomCap {
   font-size: 11px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
 }
 
 .segmentHeader {
@@ -93,7 +93,7 @@
 .segmentSub {
   display: block;
   font-size: 11px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
   font-weight: normal;
 }
 
@@ -111,14 +111,14 @@
 
 .commonPrice {
   font-size: 11px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
   text-decoration: line-through;
 }
 
 .commonPriceNoOffer {
   font-size: 13.5px;
   font-weight: 600;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
 }
 
 .surchargeTag {
@@ -133,7 +133,7 @@
 }
 
 .emptyCell {
-  color: var(--color-text-muted, #a0aec0);
+  color: var(--color-muted);
   font-style: italic;
   font-size: 12px;
 }
@@ -143,7 +143,7 @@
   justify-content: space-between;
   align-items: center;
   font-size: 12px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
   padding: var(--space-2, 8px) 0;
-  border-top: 1px solid var(--color-border-subtle, #edf2f7);
+  border-top: 1px solid var(--color-line);
 }

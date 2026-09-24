@@ -10,7 +10,7 @@
   gap: var(--space-3);
   padding: var(--space-4);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   line-height: 1.5;
 }
 
@@ -32,11 +32,11 @@
 }
 
 .userInfoBox {
-  background: var(--color-bg-muted);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   padding: var(--space-3);
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
 }
 
 .formGroup {
@@ -46,29 +46,29 @@
 }
 
 .label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-semibold);
-  color: var(--color-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink);
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
 
 .select {
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
 }
 
 .textarea {
   padding: var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
   background: var(--color-bg);
-  color: var(--color-text);
-  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  font-size: var(--text-sm);
   resize: vertical;
   min-height: 70px;
   font-family: inherit;
@@ -87,5 +87,5 @@
   gap: var(--space-3);
   margin-top: var(--space-2);
   padding-top: var(--space-3);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-line);
 }

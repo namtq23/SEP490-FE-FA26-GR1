@@ -110,7 +110,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
             <div className={styles.sectionTitle}>
               <span>🛡️ Phạm vi quyền hạn: {roleMeta.roleName}</span>
             </div>
-            <p style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)', marginBottom: 'var(--space-2)' }}>
+            <p style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-soft)', marginBottom: 'var(--space-2)' }}>
               {roleMeta.description}
             </p>
             <ul className={styles.permissionsList}>

@@ -1,6 +1,6 @@
 .filterBar {
-  background: var(--color-bg-surface);
-  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-lg);
   padding: var(--space-4);
   margin-bottom: var(--space-6);
@@ -27,11 +27,11 @@
 .searchInput {
   width: 100%;
   padding: var(--space-2) var(--space-3) var(--space-2) 36px;
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md);
-  font-size: var(--font-size-sm);
+  font-size: var(--text-sm);
   background: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-ink);
   outline: none;
   transition: border-color 0.15s ease;
 }
@@ -46,7 +46,7 @@
   top: 50%;
   transform: translateY(-50%);
   font-size: 14px;
-  color: var(--color-text-muted);
+  color: var(--color-ink-soft);
   pointer-events: none;
 }
 
@@ -62,7 +62,7 @@
   gap: var(--space-3);
   flex-wrap: wrap;
   padding-top: var(--space-2);
-  border-top: 1px solid var(--color-border);
+  border-top: 1px solid var(--color-line);
 }
 
 .filterGroup {
@@ -72,19 +72,19 @@
 }
 
 .filterLabel {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--color-ink-soft);
   white-space: nowrap;
 }
 
 .filterSelect {
   padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--color-border);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
-  font-size: var(--font-size-xs);
+  font-size: var(--text-xs);
   background: var(--color-bg);
-  color: var(--color-text);
+  color: var(--color-ink);
   outline: none;
   cursor: pointer;
 }
@@ -96,8 +96,8 @@
 .resetBtn {
   background: none;
   border: none;
-  color: var(--color-text-muted);
-  font-size: var(--font-size-xs);
+  color: var(--color-ink-soft);
+  font-size: var(--text-xs);
   cursor: pointer;
   text-decoration: underline;
   padding: var(--space-1) var(--space-2);
@@ -105,5 +105,5 @@
 }
 
 .resetBtn:hover {
-  color: var(--color-text);
+  color: var(--color-ink);
 }

@@ -78,7 +78,7 @@ export function SeasonCoverageCard({ seasons }: SeasonCoverageCardProps) {
       </div>
 
       <div className={styles.footer}>
-        <span style={{ fontSize: 'var(--font-size-xs)', color: 'var(--color-text-muted)' }}>
+        <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-soft)' }}>
           Mục tiêu tối thiểu trước mùa: <strong>90% độ phủ</strong>
         </span>
         <Button variant="primary" size="sm" onClick={() => navigate('/price-sheets')}>

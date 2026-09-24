@@ -1,6 +1,6 @@
 .tableWrapper {
   background: var(--color-surface, #ffffff);
-  border: 1px solid var(--color-border, #e2e8f0);
+  border: 1px solid var(--color-line);
   border-radius: var(--radius-md, 8px);
   overflow: hidden;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
@@ -15,16 +15,16 @@
 
 .table th {
   background: #f8fafc;
-  color: var(--color-text-muted, #4a5568);
+  color: var(--color-ink-soft);
   font-weight: 600;
   padding: 12px 16px;
-  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  border-bottom: 1px solid var(--color-line);
   white-space: nowrap;
 }
 
 .table td {
   padding: 14px 16px;
-  border-bottom: 1px solid var(--color-border-subtle, #edf2f7);
+  border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
 }
 
@@ -40,7 +40,7 @@
 
 .hotelName {
   font-weight: 600;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
   font-size: 14px;
 }
 
@@ -49,7 +49,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
 }
 
 .sheetCode {
@@ -69,12 +69,12 @@
 
 .seasonName {
   font-weight: 500;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
 }
 
 .seasonPeriod {
   font-size: 11.5px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
 }
 
 .contractCell {
@@ -103,7 +103,7 @@
 
 .priceSub {
   font-size: 11px;
-  color: var(--color-text-muted, #a0aec0);
+  color: var(--color-muted);
 }
 
 .approvalCell {
@@ -115,11 +115,11 @@
 
 .approverName {
   font-weight: 500;
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
 }
 
 .approvalTime {
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
   font-size: 11.5px;
 }
 
@@ -137,10 +137,10 @@
   padding: 6px 10px;
   font-size: 12px;
   font-weight: 500;
-  border: 1px solid var(--color-border, #cbd5e0);
+  border: 1px solid var(--color-line-strong);
   border-radius: 4px;
   background: var(--color-surface, #ffffff);
-  color: var(--color-text, #2d3748);
+  color: var(--color-ink);
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -166,7 +166,7 @@
 .emptyState {
   text-align: center;
   padding: 48px 24px;
-  color: var(--color-text-muted, #718096);
+  color: var(--color-ink-soft);
 }
 
 .emptyIcon {
