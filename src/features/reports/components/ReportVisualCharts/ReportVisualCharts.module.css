@@ -1,0 +1,348 @@
+.container {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface-2);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.titleArea {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.title {
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-ink);
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.countTag {
+  font-size: var(--text-xs);
+  color: var(--color-primary);
+  background: var(--color-primary-weak);
+  padding: 2px 8px;
+  border-radius: var(--radius-full);
+  font-weight: 600;
+}
+
+.toggleBtn {
+  background: transparent;
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xs);
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-ink-soft);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  transition: all 0.15s ease;
+}
+
+.toggleBtn:hover {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-primary);
+}
+
+.content {
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* Metric summary strip */
+.metricStrip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-3);
+}
+
+.metricCard {
+  background: var(--color-surface-2);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-3);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.metricLabel {
+  font-size: var(--text-xs);
+  color: var(--color-ink-soft);
+  font-weight: 500;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.metricValue {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--color-ink);
+  font-family: var(--font-mono);
+}
+
+.metricDiff {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.metricDiffGreen {
+  color: var(--color-success);
+}
+
+.metricDiffBlue {
+  color: var(--color-primary);
+}
+
+.metricDiffPurple {
+  color: #7c3aed;
+}
+
+/* Charts grid */
+.chartsGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: var(--space-4);
+}
+
+.chartCard {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chartHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1px dashed var(--color-line);
+  padding-bottom: var(--space-2);
+}
+
+.chartTitle {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.chartSub {
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+
+/* Vertical Bar Comparison */
+.barComparisonWrap {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: var(--space-3);
+  min-height: 180px;
+  padding-top: var(--space-4);
+  border-bottom: 2px solid var(--color-line);
+}
+
+.barCol {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  height: 100%;
+  justify-content: flex-end;
+}
+
+.barValueTop {
+  font-size: 11px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: var(--color-ink);
+  text-align: center;
+  white-space: nowrap;
+}
+
+.barTrack {
+  width: 100%;
+  max-width: 48px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  border: 1px solid var(--color-line);
+  border-bottom: none;
+}
+
+.barFill {
+  width: 100%;
+  transition: height 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: var(--radius-xs) var(--radius-xs) 0 0;
+}
+
+.barFillBase {
+  background: #64748b;
+}
+
+.barFillWestern {
+  background: #2563eb;
+}
+
+.barFillEastAsia {
+  background: #8b5cf6;
+}
+
+.barFillDomestic {
+  background: #10b981;
+}
+
+.barLabelBottom {
+  font-size: var(--text-xs);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-align: center;
+  margin-top: 4px;
+}
+
+.barSubDiff {
+  font-size: 10px;
+  color: var(--color-muted);
+  text-align: center;
+}
+
+/* Horizontal area bars */
+.areaList {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.areaRow {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.areaMeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: var(--text-xs);
+}
+
+.areaName {
+  font-weight: 600;
+  color: var(--color-ink);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.areaDiscountTag {
+  font-weight: 700;
+  color: var(--color-accent);
+  background: var(--color-warning-weak);
+  padding: 1px 6px;
+  border-radius: var(--radius-xs);
+  font-family: var(--font-mono);
+}
+
+.areaBarTrack {
+  height: 8px;
+  background: var(--color-surface-2);
+  border-radius: var(--radius-full);
+  overflow: hidden;
+  position: relative;
+}
+
+.areaBarFill {
+  height: 100%;
+  background: linear-gradient(90deg, #f59e0b, #ef4444);
+  border-radius: var(--radius-full);
+  transition: width 0.3s ease;
+}
+
+.areaSubDetails {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--color-muted);
+}
+
+/* Exceptions visualization */
+.riskGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  text-align: center;
+}
+
+.riskBox {
+  padding: var(--space-3);
+  border-radius: var(--radius-xs);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.riskHigh {
+  background: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #991b1b;
+}
+
+.riskMed {
+  background: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.riskLow {
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  color: #166534;
+}
+
+.riskCount {
+  font-size: var(--text-xl);
+  font-weight: 800;
+  font-family: var(--font-mono);
+}
+
+.riskLabel {
+  font-size: var(--text-xs);
+  font-weight: 600;
+}

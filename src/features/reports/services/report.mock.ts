@@ -74,6 +74,14 @@ export const reportMockService: DeptReportService = {
       filtered = filtered.filter((item) => item.star === query.star);
     }
 
+    if (query.startDate) {
+      filtered = filtered.filter((item) => item.validTo >= query.startDate!);
+    }
+
+    if (query.endDate) {
+      filtered = filtered.filter((item) => item.validFrom <= query.endDate!);
+    }
+
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 10;
     const start = (page - 1) * pageSize;
@@ -101,6 +109,14 @@ export const reportMockService: DeptReportService = {
       );
     }
 
+    if (query.startDate) {
+      filtered = filtered.filter((item) => item.effectiveTo >= query.startDate!);
+    }
+
+    if (query.endDate) {
+      filtered = filtered.filter((item) => item.effectiveFrom <= query.endDate!);
+    }
+
     const page = query.page ?? 1;
     const pageSize = query.pageSize ?? 10;
     const start = (page - 1) * pageSize;
@@ -118,7 +134,11 @@ export const reportMockService: DeptReportService = {
     await delay(700);
     const timeStr = new Date().toISOString().slice(0, 10);
     const ext = options.format;
-    const fileName = `Bao_Cao_${options.reportType}_${options.timeRange}_${timeStr}.${ext}`;
+    const dateRangeSuffix =
+      options.startDate && options.endDate
+        ? `${options.startDate}_den_${options.endDate}`
+        : options.timeRange;
+    const fileName = `Bao_Cao_${options.reportType}_${dateRangeSuffix}_${timeStr}.${ext}`;
     return {
       downloadUrl: `#download-mock-${fileName}`,
       fileName,

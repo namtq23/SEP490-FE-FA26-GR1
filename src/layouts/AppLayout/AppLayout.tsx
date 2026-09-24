@@ -1,7 +1,8 @@
 import { useState, type ChangeEvent } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { Badge } from '@/components';
-import { useAuth, MOCK_USERS } from '@/app/authContext';
+import { useAuth } from '@/app/authContext';
+import { UserMenu } from '@/features/auth';
 import { USE_MOCK } from '@/services/config';
 import type { Role } from '@/types/common';
 import styles from './AppLayout.module.css';
@@ -28,7 +29,7 @@ const NAV_SECTIONS: NavSectionDef[] = [
         to: '/',
         icon: '📊',
         label: 'Bảng điều khiển Staff',
-        roles: ['staff', 'manager', 'admin'],
+        roles: ['staff', 'manager'],
         roleTag: 'STAFF',
         end: true,
       },
@@ -36,7 +37,73 @@ const NAV_SECTIONS: NavSectionDef[] = [
         to: '/overview',
         icon: '📈',
         label: 'Báo cáo Tổng thể Bộ phận',
-        roles: ['department_head', 'manager', 'admin'],
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+    ],
+  },
+  {
+    title: 'TRƯỞNG BỘ PHẬN (TỔNG QUẢN)',
+    items: [
+      {
+        to: '/department/dashboard',
+        icon: '📈',
+        label: 'Dashboard Quản lý',
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/reports',
+        icon: '📑',
+        label: 'Báo cáo & Phân tích',
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/price-repository',
+        icon: '📚',
+        label: 'Kho dữ liệu giá (Read-only)',
+        roles: ['department_head', 'manager'],
+        roleTag: 'HEAD',
+      },
+    ],
+  },
+  {
+    title: 'TRƯỞNG BỘ PHẬN (DEPARTMENT HEAD)',
+    items: [
+      {
+        to: '/department/dashboard',
+        icon: '📈',
+        label: 'Dashboard Quản lý',
+        roles: ['department_head'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/reports',
+        icon: '📑',
+        label: 'Báo cáo & Phân tích',
+        roles: ['department_head'],
+        roleTag: 'HEAD',
+      },
+      {
+        to: '/department/shared-rules',
+        icon: '⚖️',
+        label: 'Duyệt quy tắc dùng chung',
+        roles: ['department_head'],
         roleTag: 'HEAD',
       },
       {
@@ -55,7 +122,7 @@ const NAV_SECTIONS: NavSectionDef[] = [
         to: '/price-sheets',
         icon: '📝',
         label: 'Nhập Bảng giá Đa chiều',
-        roles: ['staff', 'manager', 'admin'],
+        roles: ['staff', 'manager'],
         roleTag: 'STAFF',
       },
       {
@@ -69,7 +136,7 @@ const NAV_SECTIONS: NavSectionDef[] = [
         to: '/hotels',
         icon: '🏨',
         label: 'Danh sách Khách sạn',
-        roles: ['staff', 'manager', 'department_head', 'seller', 'admin'],
+        roles: ['staff', 'manager', 'department_head', 'seller'],
         roleTag: 'CHUNG',
       },
     ],
@@ -78,17 +145,31 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'QUẢN LÝ & KIỂM DUYỆT (MANAGER)',
     items: [
       {
+        to: '/manager/dashboard',
+        icon: '📊',
+        label: 'Bảng điều khiển Manager',
+        roles: ['manager', 'department_head'],
+        roleTag: 'MANAGER',
+      },
+      {
+        to: '/partners',
+        icon: '🤝',
+        label: 'Quản lý Đối tác Dịch vụ',
+        roles: ['manager', 'department_head', 'staff'],
+        roleTag: 'MANAGER',
+      },
+      {
         to: '/approval',
         icon: '✅',
         label: 'Duyệt bảng giá phòng',
-        roles: ['manager', 'department_head', 'admin'],
+        roles: ['manager', 'department_head'],
         roleTag: 'MANAGER',
       },
       {
         to: '/rules',
         icon: '⚖️',
         label: 'Quy tắc & Ngoại lệ giá',
-        roles: ['manager', 'department_head', 'admin'],
+        roles: ['manager', 'department_head'],
         roleTag: 'MANAGER',
       },
     ],
@@ -97,10 +178,24 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'BÁO GIÁ & KINH DOANH (SELLER)',
     items: [
       {
+        to: '/seller/dashboard',
+        icon: '📊',
+        label: 'Bảng điều khiển Seller',
+        roles: ['seller', 'manager'],
+        roleTag: 'SELLER',
+      },
+      {
+        to: '/seller/price-lookup',
+        icon: '🔎',
+        label: 'Tra cứu giá phòng',
+        roles: ['seller', 'manager'],
+        roleTag: 'SELLER',
+      },
+      {
         to: '/quotes',
         icon: '💼',
         label: 'Tạo báo giá Tour',
-        roles: ['seller', 'manager', 'admin'],
+        roles: ['seller', 'manager'],
         roleTag: 'SELLER',
       },
     ],
@@ -109,16 +204,44 @@ const NAV_SECTIONS: NavSectionDef[] = [
     title: 'DANH MỤC NỀN & QUẢN TRỊ',
     items: [
       {
+        to: '/admin/segments',
+        icon: '🌍',
+        label: 'Phân khúc Quốc tịch',
+        roles: ['admin', 'manager', 'department_head'],
+        roleTag: 'ADMIN',
+      },
+      {
+        to: '/admin/audit-logs',
+        icon: '📜',
+        label: 'Nhật ký kiểm toán',
+        roles: ['admin', 'department_head', 'manager'],
+        roleTag: 'ADMIN',
+      },
+      {
         to: '/catalog/seasons',
         icon: '🗓',
-        label: 'Mùa / Phân khúc / Sao',
-        roles: ['admin', 'manager', 'staff', 'department_head'],
-        roleTag: 'CHUNG',
+        label: 'Quản lý Mùa du lịch',
+        roles: ['admin', 'manager', 'department_head', 'staff'],
+        roleTag: 'ADMIN',
+      },
+      {
+        to: '/admin/star-ratings',
+        icon: '⭐',
+        label: 'Quản lý Hạng sao',
+        roles: ['admin'],
+        roleTag: 'ADMIN',
+      },
+      {
+        to: '/admin/roles',
+        icon: '🔐',
+        label: 'Vai trò & Phân quyền',
+        roles: ['admin'],
+        roleTag: 'ADMIN',
       },
       {
         to: '/admin/users',
         icon: '👥',
-        label: 'Người dùng & Phân quyền',
+        label: 'Người dùng',
         roles: ['admin'],
         roleTag: 'ADMIN',
       },
@@ -135,14 +258,12 @@ const AVATAR_MAP: Record<Role, { text: string; cssClass: string; badgeVariant: '
 };
 
 export function AppLayout() {
-  const { user, setUser } = useAuth();
+  const { user, switchRole } = useAuth();
   const [showAllMenus, setShowAllMenus] = useState(false);
 
   const handleRoleChange = (e: ChangeEvent<HTMLSelectElement>) => {
     const selectedRole = e.target.value as Role;
-    if (MOCK_USERS[selectedRole]) {
-      setUser(MOCK_USERS[selectedRole]);
-    }
+    void switchRole(selectedRole);
   };
 
   const avatarInfo = AVATAR_MAP[user.role] ?? AVATAR_MAP.staff;
@@ -154,7 +275,7 @@ export function AppLayout() {
         <div className={styles.brand}>
           <div className={styles.logoIcon}>✈</div>
           <div>
-            <h1 className={styles.brandName}>ERP Travel</h1>
+            <h1 className={styles.brandName}>BBK Travel</h1>
             <span className={styles.brandSubtitle}>Hệ thống Báo giá Tour</span>
           </div>
         </div>
@@ -264,13 +385,14 @@ export function AppLayout() {
       <div className={styles.mainWrapper}>
         <header className={styles.header}>
           <div className={styles.headerLeft}>
-            <span className={styles.breadcrumb}>ERP Travel / Hệ thống định giá tour</span>
+            <span className={styles.breadcrumb}>BBK Travel / Hệ thống định giá tour</span>
             <span className={styles.activeRoleNotice}>
               Đang thao tác với quyền: <strong>{avatarInfo.title}</strong> ({user.name})
             </span>
           </div>
           <div className={styles.headerRight}>
             <span className={styles.tag}>Đồ án SEP490 — FA26</span>
+            <UserMenu />
           </div>
         </header>
 

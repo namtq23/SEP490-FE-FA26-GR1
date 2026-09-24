@@ -1,9 +1,15 @@
 import { createContext, useContext } from 'react';
 import type { UserSession, Role } from '@/types/common';
+import type { LoginCredentials } from '@/features/auth/services/auth.types';
 
 export interface AuthContextValue {
   user: UserSession;
+  isAuthenticated: boolean;
+  token: string | null;
   setUser: (user: UserSession) => void;
+  login: (credentials: LoginCredentials) => Promise<UserSession>;
+  logout: () => Promise<void>;
+  switchRole: (role: Role) => Promise<void>;
 }
 
 export const MOCK_USERS: Record<Role, UserSession> = {
@@ -48,7 +54,12 @@ export const defaultUser: UserSession = MOCK_USERS.staff;
 
 export const AuthContext = createContext<AuthContextValue>({
   user: defaultUser,
+  isAuthenticated: false,
+  token: null,
   setUser: () => {},
+  login: async () => defaultUser,
+  logout: async () => {},
+  switchRole: async () => {},
 });
 
 export function useAuth() {

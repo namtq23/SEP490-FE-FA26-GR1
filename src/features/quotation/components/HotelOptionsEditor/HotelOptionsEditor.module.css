@@ -1,0 +1,18 @@
+.section { display: grid; gap: var(--space-4); }
+.heading, .optionHead, .foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.heading h2 { margin: 0 0 var(--space-1); font-size: var(--text-xl); color: var(--color-ink); }
+.heading p { margin: 0; font-size: var(--text-sm); color: var(--color-ink-soft); }
+.options { display: grid; gap: var(--space-3); }
+.option { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-4); display: grid; gap: var(--space-4); box-shadow: var(--shadow-sm); }
+.selected { border-color: var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary-weak); }
+.radio { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; color: var(--color-ink); }
+.optionActions { display: flex; align-items: center; gap: var(--space-2); }
+.remove { background: none; border: none; color: var(--color-danger); cursor: pointer; font: inherit; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-3); }
+.grid label, .foot label { display: grid; gap: var(--space-1); font-size: var(--text-sm); color: var(--color-ink-soft); }
+.grid input, .grid select, .foot input { width: 100%; min-width: 0; padding: var(--space-2) var(--space-3); border: 1px solid var(--color-line-strong); border-radius: var(--radius-sm); background: var(--color-surface); color: var(--color-ink); font: inherit; }
+.foot label { flex: 1; min-width: 240px; }
+.foot strong { color: var(--color-primary); }
+.warning { margin: 0; color: var(--color-danger); font-size: var(--text-sm); }
+@media (max-width: 900px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .grid { grid-template-columns: 1fr; } }

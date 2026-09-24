@@ -6,6 +6,7 @@ import {
   ExceptionSummaryTable,
   SeasonProgressBoard,
   ExportReportModal,
+  ReportVisualCharts,
 } from '../../components';
 import styles from './DeptReportPage.module.css';
 
@@ -19,6 +20,13 @@ export function DeptReportPage() {
     setSelectedArea,
     selectedStar,
     setSelectedStar,
+    startDate,
+    setStartDate,
+    endDate,
+    setEndDate,
+    datePreset,
+    handlePresetChange,
+    clearDateFilter,
     page,
     setPage,
     pageSize,
@@ -151,7 +159,84 @@ export function DeptReportPage() {
               </select>
             </>
           )}
+
+          {/* Bộ lọc khoảng thời gian theo ngày */}
+          <div className={styles.dateFilterGroup}>
+            <select
+              className={styles.selectBox}
+              value={datePreset}
+              onChange={(e) => handlePresetChange(e.target.value)}
+              title="Chọn mốc thời gian nhanh"
+            >
+              <option value="all">Tất cả thời gian</option>
+              <option value="summer_2026">Mùa Hè 2026 (01/05 - 31/08)</option>
+              <option value="autumn_2026">Mùa Thu 2026 (01/09 - 30/11)</option>
+              <option value="winter_2026">Mùa Đông 2026 (01/12 - 31/12)</option>
+              <option value="spring_2026">Mùa Xuân 2026 (15/01 - 30/04)</option>
+              <option value="q2_2026">Quý 2/2026 (01/04 - 30/06)</option>
+              <option value="q3_2026">Quý 3/2026 (01/07 - 30/09)</option>
+              {datePreset === 'custom' && <option value="custom">Tuỳ chỉnh ngày...</option>}
+            </select>
+
+            <div className={styles.dateFieldWrap}>
+              <span className={styles.dateLabel}>Từ:</span>
+              <input
+                type="date"
+                className={styles.dateInput}
+                value={startDate}
+                onChange={(e) => setStartDate(e.target.value)}
+                title="Chọn ngày bắt đầu"
+              />
+            </div>
+
+            <div className={styles.dateFieldWrap}>
+              <span className={styles.dateLabel}>Đến:</span>
+              <input
+                type="date"
+                className={styles.dateInput}
+                value={endDate}
+                onChange={(e) => setEndDate(e.target.value)}
+                title="Chọn ngày kết thúc"
+              />
+            </div>
+
+            {(startDate || endDate) && (
+              <button
+                type="button"
+                className={styles.clearDateBtn}
+                onClick={clearDateFilter}
+                title="Xoá điều kiện lọc theo ngày"
+              >
+                ✕ Xoá lọc
+              </button>
+            )}
+          </div>
         </div>
+      )}
+
+      {/* Thông báo phạm vi ngày đang lọc */}
+      {(startDate || endDate) && activeTab !== 'coverage' && (
+        <div className={styles.dateNoticeBar}>
+          <div className={styles.dateNoticeLeft}>
+            <span>📅</span>
+            <span>
+              Đang lọc theo thời gian: từ <strong>{startDate || '...'}</strong> đến{' '}
+              <strong>{endDate || '...'}</strong>
+            </span>
+          </div>
+          <button type="button" className={styles.resetNoticeBtn} onClick={clearDateFilter}>
+            Hiển thị tất cả thời điểm
+          </button>
+        </div>
+      )}
+
+      {/* Visual Analytics Charts Block */}
+      {activeTab !== 'coverage' && (
+        <ReportVisualCharts
+          rows={priceVariances}
+          tab={activeTab}
+          exceptions={exceptions}
+        />
       )}
 
       {/* Content */}
@@ -206,6 +291,8 @@ export function DeptReportPage() {
         onClose={() => setIsExportOpen(false)}
         onExport={exportReportFile}
         defaultType={getActiveExportType()}
+        startDate={startDate}
+        endDate={endDate}
       />
     </div>
   );

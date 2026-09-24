@@ -313,6 +313,12 @@
   gap: var(--space-3);
 }
 
+.headerRight {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
 .breadcrumb {
   font-size: var(--text-sm);
   color: var(--color-ink-soft);
