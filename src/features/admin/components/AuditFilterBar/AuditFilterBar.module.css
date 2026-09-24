@@ -2,23 +2,32 @@
   background: var(--color-surface);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-sm);
-  padding: var(--space-4);
+  padding: var(--space-3) var(--space-4);
   margin-bottom: var(--space-4);
   box-shadow: var(--shadow-sm);
 }
 
-.topRow {
+.row {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: var(--space-3);
-  margin-bottom: var(--space-3);
+}
+
+.filtersGroup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  flex: 1;
 }
 
 .searchWrapper {
   position: relative;
   flex: 1;
-  max-width: 480px;
+  min-width: 240px;
+  max-width: 420px;
 }
 
 .searchIcon {
@@ -33,7 +42,7 @@
 
 .searchInput {
   width: 100%;
-  padding: 8px 36px 8px 34px;
+  padding: 7px 12px 7px 34px;
   border: 1px solid var(--color-line-strong);
   border-radius: var(--radius-xs);
   font-size: var(--text-sm);
@@ -46,46 +55,6 @@
 .searchInput:focus {
   border-color: var(--color-primary);
   box-shadow: 0 0 0 2px var(--color-primary-weak);
-}
-
-.clearSearchBtn {
-  position: absolute;
-  right: 10px;
-  top: 50%;
-  transform: translateY(-50%);
-  background: none;
-  border: none;
-  color: var(--color-muted);
-  cursor: pointer;
-  font-size: 12px;
-  padding: 4px;
-}
-
-.clearSearchBtn:hover {
-  color: var(--color-ink);
-}
-
-.actionsGroup {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
-.bottomRow {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  padding-top: var(--space-3);
-  border-top: 1px dashed var(--color-line);
-}
-
-.filtersGroup {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-3);
 }
 
 .filterItem {
@@ -133,18 +102,7 @@
 }
 
 @media (max-width: 768px) {
-  .topRow {
-    flex-direction: column;
-    align-items: stretch;
-  }
   .searchWrapper {
     max-width: 100%;
-  }
-  .actionsGroup {
-    justify-content: flex-end;
-  }
-  .bottomRow {
-    flex-direction: column;
-    align-items: flex-start;
   }
 }

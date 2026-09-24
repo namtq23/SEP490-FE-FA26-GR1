@@ -5,17 +5,7 @@
 }
 
 .header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-4);
   margin-bottom: var(--space-5);
-  flex-wrap: wrap;
-}
-
-.headerLeft {
-  flex: 1;
-  min-width: 320px;
 }
 
 .title {
@@ -23,9 +13,6 @@
   font-weight: 700;
   color: var(--color-ink);
   margin: 0 0 var(--space-1);
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
 }
 
 .subtitle {
@@ -33,47 +20,6 @@
   color: var(--color-ink-soft);
   margin: 0;
   line-height: 1.5;
-}
-
-.headerRight {
-  display: flex;
-  align-items: center;
-}
-
-.roleBadge {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  background: var(--color-surface);
-  border: 1px solid var(--color-line-strong);
-  padding: 6px 12px;
-  border-radius: var(--radius-full);
-  font-size: var(--text-xs);
-  color: var(--color-ink-soft);
-}
-
-.roleBadge strong {
-  color: var(--color-primary);
-}
-
-/* Export Alert Banner */
-.exportAlert {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  background: var(--color-success-weak);
-  border: 1px solid var(--color-success);
-  color: var(--color-success);
-  padding: 10px 16px;
-  border-radius: var(--radius-xs);
-  font-size: var(--text-sm);
-  font-weight: 500;
-  margin-bottom: var(--space-4);
-  animation: fadeIn 0.2s ease;
-}
-
-.exportAlertIcon {
-  font-size: 16px;
 }
 
 /* Error Alert */
@@ -138,8 +84,7 @@
     padding: var(--space-3);
   }
   .header {
-    flex-direction: column;
-    align-items: stretch;
+    margin-bottom: var(--space-5);
   }
   .paginationRow {
     flex-direction: column;

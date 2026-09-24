@@ -1,4 +1,4 @@
-import type { AuditLogEntry, AuditStats } from '../services/audit.types';
+import type { AuditLogEntry } from '../services/audit.types';
 
 export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
   {
@@ -7,22 +7,13 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-admin-01',
       name: 'Quản trị viên Hệ thống',
-      email: 'admin@travelerp.vn',
       role: 'admin',
-      avatarText: 'AD',
-      department: 'Ban Giám đốc & CNTT',
     },
     module: 'SEGMENTS',
     moduleLabel: 'Phân khúc Quốc tịch',
     action: 'UPDATE',
     actionLabel: 'Cập nhật phân khúc',
     target: 'Phân khúc Âu — Mỹ (EU_US)',
-    targetId: 'SEG-EU-US',
-    targetType: 'segment',
-    ipAddress: '14.241.12.88',
-    device: 'Chrome 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'medium',
     summary: 'Bổ sung danh sách quốc gia trực thuộc (Vương quốc Anh, Đức)',
     details: {
       reason: 'Điều chỉnh quy hoạch thị trường trọng điểm quý 4/2026 theo chỉ đạo của Ban Giám đốc',
@@ -40,10 +31,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           newValue: 'admin@travelerp.vn',
         },
       ],
-      metadata: {
-        executionTimeMs: 42,
-        requestId: 'REQ-SEG-99120',
-      },
     },
   },
   {
@@ -52,25 +39,18 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-mgr-01',
       name: 'Trần Thị Bích',
-      email: 'manager.luutru@travelerp.vn',
       role: 'manager',
-      avatarText: 'TB',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'APPROVAL',
     moduleLabel: 'Phê duyệt Bảng giá',
     action: 'APPROVE',
     actionLabel: 'Duyệt bảng giá',
     target: 'Bảng giá Hè 2026 — Vinpearl Resort Nha Trang',
-    targetId: 'PS-2026-004',
-    targetType: 'price_sheet',
-    ipAddress: '192.168.1.45',
-    device: 'Chrome 128 / macOS Sequoia',
-    status: 'SUCCESS',
-    severity: 'high',
-    summary: 'Phê duyệt ma trận 5 chiều bảng giá phòng sau khi đối soát khớp 100% bản scan PDF hợp đồng nhà cung cấp',
+    summary:
+      'Phê duyệt ma trận 5 chiều bảng giá phòng sau khi đối soát khớp 100% bản scan PDF hợp đồng nhà cung cấp',
     details: {
-      reason: 'Hợp đồng số VP-2026-HT-09 hợp lệ, giá phòng Deluxe và Villa đã bao gồm ăn sáng buffet và VAT',
+      reason:
+        'Hợp đồng số VP-2026-HT-09 hợp lệ, giá phòng Deluxe và Villa đã bao gồm ăn sáng buffet và VAT',
       changes: [
         {
           field: 'status',
@@ -91,11 +71,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           newValue: 'Trần Thị Bích (Manager)',
         },
       ],
-      metadata: {
-        contractPdfMatched: true,
-        variancePercentage: 0,
-        matrixCellsCount: 32,
-      },
     },
   },
   {
@@ -104,25 +79,18 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-mgr-01',
       name: 'Trần Thị Bích',
-      email: 'manager.luutru@travelerp.vn',
       role: 'manager',
-      avatarText: 'TB',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'APPROVAL',
     moduleLabel: 'Phê duyệt Bảng giá',
     action: 'REJECT',
     actionLabel: 'Từ chối / Trả về',
     target: 'Bảng giá Furama Resort Đà Nẵng — Mùa Thu 2026',
-    targetId: 'PS-2026-002',
-    targetType: 'price_sheet',
-    ipAddress: '192.168.1.45',
-    device: 'Chrome 128 / macOS Sequoia',
-    status: 'WARNING',
-    severity: 'high',
-    summary: 'Trả về yêu cầu nhân viên nhập lại: Giá phòng Suite Ocean chênh lệch +15% so với phụ lục hợp đồng đính kèm',
+    summary:
+      'Trả về yêu cầu nhân viên nhập lại: Giá phòng Suite Ocean chênh lệch +15% so với phụ lục hợp đồng đính kèm',
     details: {
-      reason: 'Phát hiện sai số tại ô Hạng phòng Suite x Thị trường Đông Bắc Á (Nhập 4.200.000đ nhưng hợp đồng ghi 3.650.000đ)',
+      reason:
+        'Phát hiện sai số tại ô Hạng phòng Suite x Thị trường Đông Bắc Á (Nhập 4.200.000đ nhưng hợp đồng ghi 3.650.000đ)',
       changes: [
         {
           field: 'status',
@@ -137,10 +105,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           newValue: 'Sai lệch giá phòng Suite Ocean so với PDF hợp đồng đính kèm',
         },
       ],
-      metadata: {
-        errorCell: 'Suite_Ocean x East_Asia',
-        variance: '+550,000 VND (+15.07%)',
-      },
     },
   },
   {
@@ -149,22 +113,13 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-staff-01',
       name: 'Nguyễn Văn A',
-      email: 'staff.luutru@travelerp.vn',
       role: 'staff',
-      avatarText: 'NA',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'PRICE_SHEET',
     moduleLabel: 'Bảng giá Lưu trú',
     action: 'SUBMIT_APPROVAL',
     actionLabel: 'Gửi duyệt bảng giá',
     target: 'Bảng giá Hè 2026 — Vinpearl Resort Nha Trang',
-    targetId: 'PS-2026-004',
-    targetType: 'price_sheet',
-    ipAddress: '192.168.1.112',
-    device: 'Edge 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'medium',
     summary: 'Hoàn tất nhập liệu ma trận giá 5 chiều (32 ô giá) và gửi lên Quản lý phê duyệt',
     details: {
       reason: 'Đã hoàn tất nhập liệu theo hợp đồng nguyên tắc số 89/2026/VPNT-ERP',
@@ -182,10 +137,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           newValue: '2026-09-22 13:40:22',
         },
       ],
-      metadata: {
-        totalCells: 32,
-        hotelStar: '5-star International',
-      },
     },
   },
   {
@@ -194,23 +145,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-staff-01',
       name: 'Nguyễn Văn A',
-      email: 'staff.luutru@travelerp.vn',
       role: 'staff',
-      avatarText: 'NA',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'PRICE_SHEET',
     moduleLabel: 'Bảng giá Lưu trú',
     action: 'UPDATE',
     actionLabel: 'Chỉnh sửa ma trận giá',
     target: 'Bảng giá Hè 2026 — Vinpearl Resort Nha Trang',
-    targetId: 'PS-2026-004',
-    targetType: 'price_sheet',
-    ipAddress: '192.168.1.112',
-    device: 'Edge 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'medium',
-    summary: 'Cập nhật giá offer riêng cho hạng phòng Deluxe Garden View theo thỏa thuận kích cầu thị trường Đông Bắc Á',
+    summary:
+      'Cập nhật giá offer riêng cho hạng phòng Deluxe Garden View theo thỏa thuận kích cầu thị trường Đông Bắc Á',
     details: {
       reason: 'Áp dụng chính sách khuyến mại sớm cho đối tác lữ hành Hàn Quốc & Nhật Bản',
       changes: [
@@ -235,23 +178,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-seller-01',
       name: 'Phạm Minh Tuấn',
-      email: 'sales.tour@travelerp.vn',
       role: 'seller',
-      avatarText: 'MT',
-      department: 'Khối Kinh doanh & Thị trường',
     },
     module: 'QUOTATION',
     moduleLabel: 'Báo giá Tour',
     action: 'CREATE',
     actionLabel: 'Tạo báo giá mới',
     target: 'Báo giá Tour Nha Trang — Đà Lạt 5N4Đ (Đoàn Pháp 25 pax)',
-    targetId: 'Q-2026-089',
-    targetType: 'quotation',
-    ipAddress: '14.161.45.102',
-    device: 'Chrome 128 / macOS Sonoma',
-    status: 'SUCCESS',
-    severity: 'medium',
-    summary: 'Tạo hồ sơ báo giá mới, liên kết 3 khách sạn tiêu chuẩn 4-5 sao và áp dụng tỷ lệ chiết khấu đoàn Inbound 5%',
+    summary:
+      'Tạo hồ sơ báo giá mới, liên kết 3 khách sạn tiêu chuẩn 4-5 sao và áp dụng tỷ lệ chiết khấu đoàn Inbound 5%',
     details: {
       reason: 'Khách hàng Voyageurs Du Monde yêu cầu báo giá gấp đoàn khởi hành tháng 11/2026',
       changes: [
@@ -282,25 +217,18 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-head-01',
       name: 'Lê Hoàng Long',
-      email: 'head.luutru@travelerp.vn',
       role: 'department_head',
-      avatarText: 'HL',
-      department: 'Ban Điều hành Khối Nghiệp vụ',
     },
     module: 'RULES',
     moduleLabel: 'Quy tắc & Ngoại lệ giá',
     action: 'APPROVE',
     actionLabel: 'Duyệt quy tắc dùng chung',
     target: 'Quy tắc biên độ lợi nhuận tối thiểu dịch vụ lưu trú Mùa Cao Điểm 2026',
-    targetId: 'RULE-SHARED-03',
-    targetType: 'shared_rule',
-    ipAddress: '192.168.1.15',
-    device: 'Firefox 130 / Ubuntu Linux',
-    status: 'SUCCESS',
-    severity: 'high',
-    summary: 'Duyệt ban hành quy tắc biên độ lợi nhuận tối thiểu 12% áp dụng thống nhất giữa bộ phận Lưu trú và bộ phận Bán hàng',
+    summary:
+      'Duyệt ban hành quy tắc biên độ lợi nhuận tối thiểu 12% áp dụng thống nhất giữa bộ phận Lưu trú và bộ phận Bán hàng',
     details: {
-      reason: 'Đảm bảo biên lợi nhuận ròng toàn công ty trong bối cảnh giá vé máy bay và phòng khách sạn biến động mạnh',
+      reason:
+        'Đảm bảo biên lợi nhuận ròng toàn công ty trong bối cảnh giá vé máy bay và phòng khách sạn biến động mạnh',
       changes: [
         {
           field: 'minProfitMargin',
@@ -323,25 +251,18 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-unknown',
       name: 'Tài khoản không xác định',
-      email: 'unknown-intruder@mail-temp.org',
       role: 'staff',
-      avatarText: '??',
-      department: 'Ngoại vi',
     },
     module: 'AUTH',
     moduleLabel: 'Xác thực & Phiên',
     action: 'LOGIN',
     actionLabel: 'Đăng nhập thất bại',
     target: 'Cổng xác thực hệ thống ERP Travel',
-    targetId: 'AUTH-GATEWAY',
-    targetType: 'session',
-    ipAddress: '103.149.28.11',
-    device: 'Python-Requests / Unknown OS',
-    status: 'FAILED',
-    severity: 'critical',
-    summary: 'Cảnh báo bảo mật: Phát hiện 5 lần nhập sai mật khẩu liên tiếp từ địa chỉ IP quốc tế lạ. Hệ thống đã tạm khóa IP trong 30 phút',
+    summary:
+      'Cảnh báo bảo mật: Phát hiện 5 lần nhập sai mật khẩu liên tiếp từ địa chỉ IP quốc tế lạ. Hệ thống đã tạm khóa IP trong 30 phút',
     details: {
-      reason: 'Sai thông tin chứng thực (Invalid credentials). Đã kích hoạt cơ chế phòng thủ Brute Force',
+      reason:
+        'Sai thông tin chứng thực (Invalid credentials). Đã kích hoạt cơ chế phòng thủ Brute Force',
       changes: [
         {
           field: 'loginAttempts',
@@ -356,10 +277,6 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
           newValue: 'BLOCKED_30_MINS',
         },
       ],
-      metadata: {
-        ipLocation: 'Khu vực Đông Âu',
-        riskScore: '92/100 (High Threat)',
-      },
     },
   },
   {
@@ -368,23 +285,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-admin-01',
       name: 'Quản trị viên Hệ thống',
-      email: 'admin@travelerp.vn',
       role: 'admin',
-      avatarText: 'AD',
-      department: 'Ban Giám đốc & CNTT',
     },
     module: 'SYSTEM',
     moduleLabel: 'Quản trị Hệ thống',
     action: 'CONFIG_CHANGE',
     actionLabel: 'Cấu hình hệ thống',
     target: 'Chính sách bảo mật phiên làm việc (Session Timeout)',
-    targetId: 'SYS-CFG-SESSION',
-    targetType: 'system_config',
-    ipAddress: '14.241.12.88',
-    device: 'Chrome 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'high',
-    summary: 'Rút ngắn thời gian hết hạn phiên làm việc không hoạt động từ 8 giờ xuống 4 giờ nhằm nâng cao tiêu chuẩn an toàn bảo mật',
+    summary:
+      'Rút ngắn thời gian hết hạn phiên làm việc không hoạt động từ 8 giờ xuống 4 giờ nhằm nâng cao tiêu chuẩn an toàn bảo mật',
     details: {
       reason: 'Tuân thủ khuyến nghị kiểm toán bảo mật thường niên chuẩn ISO 27001',
       changes: [
@@ -409,22 +318,13 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-staff-01',
       name: 'Nguyễn Văn A',
-      email: 'staff.luutru@travelerp.vn',
       role: 'staff',
-      avatarText: 'NA',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'AUTH',
     moduleLabel: 'Xác thực & Phiên',
     action: 'LOGIN',
     actionLabel: 'Đăng nhập thành công',
     target: 'Phiên làm việc người dùng',
-    targetId: 'SES-STAFF-908',
-    targetType: 'session',
-    ipAddress: '192.168.1.112',
-    device: 'Edge 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'low',
     summary: 'Đăng nhập phiên làm việc buổi sáng thành công với vai trò Staff Lưu trú',
     details: {
       reason: 'Đăng nhập thông thường qua xác thực mật khẩu nội bộ',
@@ -436,23 +336,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-head-01',
       name: 'Lê Hoàng Long',
-      email: 'head.luutru@travelerp.vn',
       role: 'department_head',
-      avatarText: 'HL',
-      department: 'Ban Điều hành Khối Nghiệp vụ',
     },
     module: 'PRICE_SHEET',
     moduleLabel: 'Kho Dữ liệu Giá',
     action: 'EXPORT',
     actionLabel: 'Xuất báo cáo dữ liệu',
     target: 'Kho dữ liệu giá lưu trú toàn quốc Q3/2026',
-    targetId: 'REP-PRICE-Q3',
-    targetType: 'report',
-    ipAddress: '192.168.1.15',
-    device: 'Firefox 130 / Ubuntu Linux',
-    status: 'SUCCESS',
-    severity: 'medium',
-    summary: 'Trích xuất file Excel tổng hợp 128 bảng giá lưu trú đã phê duyệt phục vụ họp giao ban liên phòng ban',
+    summary:
+      'Trích xuất file Excel tổng hợp 128 bảng giá lưu trú đã phê duyệt phục vụ họp giao ban liên phòng ban',
     details: {
       reason: 'Chuẩn bị dữ liệu tài chính cho kỳ họp chiến lược mở bán tour Tết 2027',
       changes: [
@@ -471,23 +363,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-admin-01',
       name: 'Quản trị viên Hệ thống',
-      email: 'admin@travelerp.vn',
       role: 'admin',
-      avatarText: 'AD',
-      department: 'Ban Giám đốc & CNTT',
     },
     module: 'SYSTEM',
     moduleLabel: 'Quản trị Người dùng',
     action: 'UPDATE',
     actionLabel: 'Phân quyền người dùng',
     target: 'Tài khoản nhân viên: Trần Thị Bích',
-    targetId: 'USR-MGR-01',
-    targetType: 'user',
-    ipAddress: '14.241.12.88',
-    device: 'Chrome 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'critical',
-    summary: 'Nâng quyền phê duyệt hạn mức ngân sách hợp đồng từ 500 triệu lên 1.2 tỷ VNĐ cho Quản lý Lưu trú Trần Thị Bích',
+    summary:
+      'Nâng quyền phê duyệt hạn mức ngân sách hợp đồng từ 500 triệu lên 1.2 tỷ VNĐ cho Quản lý Lưu trú Trần Thị Bích',
     details: {
       reason: 'Bổ nhiệm phụ trách mở rộng thị trường khách sạn miền Trung & Tây Nguyên',
       changes: [
@@ -512,23 +396,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-mgr-01',
       name: 'Trần Thị Bích',
-      email: 'manager.luutru@travelerp.vn',
       role: 'manager',
-      avatarText: 'TB',
-      department: 'Phòng Lưu trú & Khách sạn',
     },
     module: 'PARTNERS',
     moduleLabel: 'Đối tác & Khách sạn',
     action: 'CREATE',
     actionLabel: 'Thêm đối tác mới',
     target: 'Khách sạn Silk Sense Hoi An River Resort (5 sao)',
-    targetId: 'HTL-HOIAN-08',
-    targetType: 'partner',
-    ipAddress: '192.168.1.45',
-    device: 'Chrome 128 / macOS Sequoia',
-    status: 'SUCCESS',
-    severity: 'medium',
-    summary: 'Khai báo hồ sơ đối tác lưu trú mới tại Hội An kèm thông tin liên hệ phòng kinh doanh và điều khoản thanh toán 30 ngày',
+    summary:
+      'Khai báo hồ sơ đối tác lưu trú mới tại Hội An kèm thông tin liên hệ phòng kinh doanh và điều khoản thanh toán 30 ngày',
     details: {
       reason: 'Ký kết hợp đồng hợp tác chiến lược giai đoạn 2026 - 2028',
       changes: [
@@ -559,23 +435,15 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-seller-01',
       name: 'Phạm Minh Tuấn',
-      email: 'sales.tour@travelerp.vn',
       role: 'seller',
-      avatarText: 'MT',
-      department: 'Khối Kinh doanh & Thị trường',
     },
     module: 'QUOTATION',
     moduleLabel: 'Báo giá Tour',
     action: 'EXPORT',
     actionLabel: 'Xuất file PDF báo giá',
     target: 'Báo giá Tour Hội An — Mỹ Sơn 4N3Đ (Đoàn Đức 18 pax)',
-    targetId: 'Q-2026-081',
-    targetType: 'quotation',
-    ipAddress: '14.161.45.102',
-    device: 'Chrome 128 / macOS Sonoma',
-    status: 'SUCCESS',
-    severity: 'low',
-    summary: 'Xuất file PDF chào giá chính thức gửi đối tác lữ hành TUI Germany với giá trị hợp đồng 320,000,000 VNĐ',
+    summary:
+      'Xuất file PDF chào giá chính thức gửi đối tác lữ hành TUI Germany với giá trị hợp đồng 320,000,000 VNĐ',
     details: {
       reason: 'Gửi báo giá bản mềm qua email cho đối tác nước ngoài',
     },
@@ -586,32 +454,17 @@ export const MOCK_AUDIT_LOGS: AuditLogEntry[] = [
     actor: {
       id: 'usr-admin-01',
       name: 'Quản trị viên Hệ thống',
-      email: 'admin@travelerp.vn',
       role: 'admin',
-      avatarText: 'AD',
-      department: 'Ban Giám đốc & CNTT',
     },
     module: 'SYSTEM',
     moduleLabel: 'Quản trị Hệ thống',
     action: 'DELETE',
     actionLabel: 'Xóa dữ liệu nháp cũ',
     target: 'Bản ghi nháp bảng giá mồ côi năm 2025',
-    targetId: 'BATCH-CLEANUP-2025',
-    targetType: 'system_cleanup',
-    ipAddress: '14.241.12.88',
-    device: 'Chrome 128 / Windows 11',
-    status: 'SUCCESS',
-    severity: 'medium',
-    summary: 'Dọn dẹp định kỳ 42 bản ghi nháp bảng giá phòng không sử dụng nhằm tối ưu hóa hiệu năng lưu trữ cơ sở dữ liệu',
+    summary:
+      'Dọn dẹp định kỳ 42 bản ghi nháp bảng giá phòng không sử dụng nhằm tối ưu hóa hiệu năng lưu trữ cơ sở dữ liệu',
     details: {
       reason: 'Bảo trì hệ thống định kỳ cuối quý',
     },
   },
 ];
-
-export const MOCK_AUDIT_STATS: AuditStats = {
-  totalLogs: 1482,
-  todayLogs: 94,
-  highOrCriticalLogs: 18,
-  failedLogs: 6,
-};
