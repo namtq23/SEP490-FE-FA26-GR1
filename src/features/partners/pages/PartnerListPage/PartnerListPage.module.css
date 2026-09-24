@@ -221,9 +221,14 @@
   font-family: monospace;
 }
 
-.paymentTermsTag {
+.paymentTermsTag,
+.commissionTag {
   font-size: 11px;
   color: var(--color-ink-soft);
+}
+
+.commissionTag strong {
+  color: var(--color-primary);
 }
 
 .statusToggleBtn {

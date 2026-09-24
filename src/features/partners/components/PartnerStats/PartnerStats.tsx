@@ -51,7 +51,7 @@ export function PartnerStats({ stats }: PartnerStatsProps) {
         <div className={styles.info}>
           <span className={styles.label}>Đối Tác Chiến Lược</span>
           <span className={styles.value}>{stats.strategicCount}</span>
-          <span className={styles.note}>Chiết khấu & hạn mức cao nhất</span>
+          <span className={styles.note}>Chiết khấu & ưu đãi dịch vụ tốt nhất</span>
         </div>
       </div>
 

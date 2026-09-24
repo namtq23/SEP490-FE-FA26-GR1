@@ -123,6 +123,7 @@ export interface CreatePartnerInput {
   website?: string;
   description?: string;
   cancellationPolicy?: string;
+  depositRequirement?: string;
 }
 
 export interface UpdatePartnerInput extends Partial<CreatePartnerInput> {

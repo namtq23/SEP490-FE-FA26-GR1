@@ -7,7 +7,6 @@ import type {
   UpdatePartnerInput,
   PartnerType,
   PartnerTier,
-  PaymentTerms,
 } from '../../services/partner.types';
 import styles from './PartnerFormModal.module.css';
 
@@ -55,9 +54,10 @@ export function PartnerFormModal({ initialData, onClose, onSubmit }: PartnerForm
   const [contractCode, setContractCode] = useState(initialData?.contractCode ?? '');
   const [contractValidFrom, setContractValidFrom] = useState(initialData?.contractValidFrom ?? '2026-01-01');
   const [contractValidTo, setContractValidTo] = useState(initialData?.contractValidTo ?? '2026-12-31');
-  const [paymentTerms, setPaymentTerms] = useState<PaymentTerms>(initialData?.paymentTerms ?? 'credit_30d');
   const [commissionPercent, setCommissionPercent] = useState<number>(initialData?.commissionPercent ?? 10);
-  const [creditLimit, setCreditLimit] = useState<number>(initialData?.creditLimit ?? 50000000);
+  const [depositRequirement, setDepositRequirement] = useState(
+    'contract' in (initialData || {}) ? ((initialData as PartnerDetail).contract?.depositRequirement ?? '') : ''
+  );
   const [website, setWebsite] = useState(
     'website' in (initialData || {}) ? ((initialData as PartnerDetail).website ?? '') : ''
   );
@@ -114,9 +114,10 @@ export function PartnerFormModal({ initialData, onClose, onSubmit }: PartnerForm
           contractCode: generatedContractCode,
           contractValidFrom,
           contractValidTo,
-          paymentTerms,
           commissionPercent: Number(commissionPercent) || 0,
-          creditLimit: Number(creditLimit) || 0,
+          depositRequirement: depositRequirement.trim(),
+          paymentTerms: initialData.paymentTerms ?? 'prepaid',
+          creditLimit: 0,
           website: website.trim(),
           description: description.trim(),
           cancellationPolicy: cancellationPolicy.trim(),
@@ -136,9 +137,10 @@ export function PartnerFormModal({ initialData, onClose, onSubmit }: PartnerForm
           contractCode: generatedContractCode,
           contractValidFrom,
           contractValidTo,
-          paymentTerms,
           commissionPercent: Number(commissionPercent) || 0,
-          creditLimit: Number(creditLimit) || 0,
+          depositRequirement: depositRequirement.trim(),
+          paymentTerms: 'prepaid',
+          creditLimit: 0,
           website: website.trim(),
           description: description.trim(),
           cancellationPolicy: cancellationPolicy.trim(),
@@ -313,24 +315,9 @@ export function PartnerFormModal({ initialData, onClose, onSubmit }: PartnerForm
           />
         </div>
 
-        <div className={styles.rowThree}>
-          <div>
-            <label className={styles.inputLabel}>Điều khoản công nợ</label>
-            <select
-              className={styles.selectInput}
-              value={paymentTerms}
-              onChange={(e) => setPaymentTerms(e.target.value as PaymentTerms)}
-            >
-              <option value="credit_30d">Công nợ 30 ngày (Định kỳ tháng)</option>
-              <option value="credit_15d">Công nợ 15 ngày (2 đợt/tháng)</option>
-              <option value="credit_7d">Công nợ 7 ngày sau tour</option>
-              <option value="prepaid">Thanh toán trước / Ký quỹ</option>
-              <option value="monthly">Gối đầu cuối tháng</option>
-            </select>
-          </div>
-
+        <div className={styles.row}>
           <Field
-            label="Chiết khấu đại lý (%)"
+            label="Chiết khấu thương mại đại lý (%)"
             type="number"
             min={0}
             max={100}
@@ -339,12 +326,10 @@ export function PartnerFormModal({ initialData, onClose, onSubmit }: PartnerForm
           />
 
           <Field
-            label="Hạn mức tín dụng (VND)"
-            type="number"
-            min={0}
-            step={5000000}
-            value={String(creditLimit)}
-            onChange={(val) => setCreditLimit(Number(val) || 0)}
+            label="Chính sách đặt cọc / Giữ chỗ"
+            placeholder="Ví dụ: Cọc 30% khi xác nhận booking, không tính cọc trong mùa thấp điểm..."
+            value={depositRequirement}
+            onChange={setDepositRequirement}
           />
         </div>
 

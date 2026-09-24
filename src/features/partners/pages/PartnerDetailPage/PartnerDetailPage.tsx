@@ -30,14 +30,6 @@ const TIER_MAP: Record<PartnerTier, { label: string; badgeVariant: 'warning' | '
   potential: { label: '🌱 Tiềm năng', badgeVariant: 'info' },
 };
 
-const PAYMENT_TERMS_MAP: Record<string, string> = {
-  credit_30d: 'Công nợ 30 ngày (Định kỳ tháng)',
-  credit_15d: 'Công nợ 15 ngày (2 đợt/tháng)',
-  credit_7d: 'Công nợ 7 ngày sau tour',
-  prepaid: 'Thanh toán trước / Ký quỹ',
-  monthly: 'Gối đầu cuối tháng',
-};
-
 export function PartnerDetailPage() {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
@@ -219,27 +211,29 @@ export function PartnerDetailPage() {
           </div>
 
           <div className={styles.quickStatItem}>
-            <span className={styles.quickStatLabel}>Điều khoản công nợ</span>
-            <span className={styles.quickStatVal}>
-              {PAYMENT_TERMS_MAP[partner.paymentTerms] || partner.paymentTerms}
+            <span className={styles.quickStatLabel}>Cấp độ đối tác</span>
+            <span className={styles.quickStatVal} style={{ color: 'var(--color-primary)' }}>
+              {TIER_MAP[partner.tier]?.label || partner.tier}
             </span>
-            <span className={styles.quickStatSub}>Định kỳ thanh toán đối soát</span>
+            <span className={styles.quickStatSub}>
+              {partner.rating > 0 ? `⭐ Đánh giá: ${partner.rating}/5.0` : 'Đối tác liên kết'}
+            </span>
           </div>
 
           <div className={styles.quickStatItem}>
-            <span className={styles.quickStatLabel}>Chiết khấu đại lý</span>
+            <span className={styles.quickStatLabel}>Chiết khấu thương mại</span>
             <span className={styles.quickStatVal} style={{ color: 'var(--color-primary)' }}>
               {partner.commissionPercent}% Net
             </span>
-            <span className={styles.quickStatSub}>Áp dụng trên giá công bố</span>
+            <span className={styles.quickStatSub}>Áp dụng trên giá công bố niêm yết</span>
           </div>
 
           <div className={styles.quickStatItem}>
-            <span className={styles.quickStatLabel}>Hạn mức tín dụng</span>
-            <span className={styles.quickStatVal}>
-              {partner.creditLimit.toLocaleString('vi-VN')} VND
+            <span className={styles.quickStatLabel}>Chính sách giữ chỗ / cọc</span>
+            <span className={styles.quickStatVal} style={{ fontSize: 'var(--text-sm)' }}>
+              {partner.contract?.depositRequirement ? 'Thỏa thuận theo đoàn' : 'Không bắt buộc cọc'}
             </span>
-            <span className={styles.quickStatSub}>Công nợ gối đầu tối đa</span>
+            <span className={styles.quickStatSub}>Quy định đặt dịch vụ tour</span>
           </div>
 
           <div className={styles.quickStatItem}>
@@ -439,28 +433,24 @@ export function PartnerDetailPage() {
             </div>
 
             <div className={styles.policyCard}>
-              <h3 className={styles.policyCardTitle}>💳 Điều khoản công nợ & Quyết toán</h3>
-              <div className={styles.policyRow}>
-                <span className={styles.policyKey}>Hình thức thanh toán</span>
-                <span className={styles.policyVal}>
-                  {PAYMENT_TERMS_MAP[partner.paymentTerms] || partner.paymentTerms}
-                </span>
-              </div>
-              <div className={styles.policyRow}>
-                <span className={styles.policyKey}>Hạn mức công nợ tối đa</span>
-                <span className={styles.policyVal}>
-                  {partner.creditLimit.toLocaleString('vi-VN')} VND
-                </span>
-              </div>
+              <h3 className={styles.policyCardTitle}>💼 Điều khoản thương mại & Đặt dịch vụ</h3>
               <div className={styles.policyRow}>
                 <span className={styles.policyKey}>Tỷ lệ chiết khấu đại lý</span>
                 <span className={styles.policyVal}>{partner.commissionPercent}% trên giá niêm yết</span>
               </div>
               <div className={styles.policyRow}>
-                <span className={styles.policyKey}>Yêu cầu đặt cọc</span>
+                <span className={styles.policyKey}>Yêu cầu đặt cọc & giữ chỗ</span>
                 <span className={styles.policyVal}>
-                  {partner.contract?.depositRequirement || 'Theo hợp đồng thỏa thuận'}
+                  {partner.contract?.depositRequirement || 'Theo hợp đồng thỏa thuận từng booking'}
                 </span>
+              </div>
+              <div className={styles.policyRow}>
+                <span className={styles.policyKey}>Quy trình xác nhận booking</span>
+                <span className={styles.policyVal}>Xác nhận qua Booking Voucher & Email chính thức</span>
+              </div>
+              <div className={styles.policyRow}>
+                <span className={styles.policyKey}>Đơn vị quản lý hợp đồng</span>
+                <span className={styles.policyVal}>Phòng Sản phẩm & Mua bán Dịch vụ</span>
               </div>
             </div>
 

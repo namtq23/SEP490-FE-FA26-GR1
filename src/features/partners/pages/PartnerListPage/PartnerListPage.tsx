@@ -37,14 +37,6 @@ const TIER_MAP: Record<PartnerTier, { label: string; badgeVariant: 'warning' | '
   potential: { label: '🌱 Tiềm năng', badgeVariant: 'info' },
 };
 
-const PAYMENT_TERMS_MAP: Record<string, string> = {
-  credit_30d: 'Công nợ 30 ngày',
-  credit_15d: 'Công nợ 15 ngày',
-  credit_7d: 'Công nợ 7 ngày',
-  prepaid: 'Thanh toán trước',
-  monthly: 'Gối đầu cuối tháng',
-};
-
 const DESTINATION_OPTIONS = [
   { value: 'all', label: 'Tất cả khu vực' },
   { value: 'Đà Nẵng', label: 'Đà Nẵng' },
@@ -193,17 +185,21 @@ export function PartnerListPage() {
     },
     {
       key: 'contractCode',
-      header: 'Hợp đồng & Công nợ',
+      header: 'Hợp đồng & Chiết khấu',
       width: '16%',
       render: (row) => (
         <div className={styles.contractCell}>
           <span className={styles.contractCodeText}>{row.contractCode}</span>
-          <span className={styles.paymentTermsTag}>
-            {PAYMENT_TERMS_MAP[row.paymentTerms] || row.paymentTerms}
+          <span className={styles.commissionTag}>
+            🏷️ Chiết khấu: <strong>{row.commissionPercent}%</strong> Net
           </span>
-          {row.contractStatus === 'expiring_soon' && (
+          {row.contractStatus === 'expiring_soon' ? (
             <span style={{ alignSelf: 'flex-start' }}>
               <Badge variant="danger">⚠️ Sắp hết hạn</Badge>
+            </span>
+          ) : (
+            <span style={{ fontSize: '11px', color: 'var(--color-muted)' }}>
+              Hiệu lực: {row.contractValidTo}
             </span>
           )}
         </div>
