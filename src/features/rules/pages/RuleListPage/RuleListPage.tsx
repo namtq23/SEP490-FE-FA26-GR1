@@ -7,6 +7,8 @@ import { RuleStats } from '../../components/RuleStats';
 import { RuleFormModal } from '../../components/RuleFormModal';
 import { ExceptionFormModal } from '../../components/ExceptionFormModal';
 import { RuleDetailModal } from '../../components/RuleDetailModal';
+import { MarkupAnalysisDashboard } from '../../components/MarkupAnalysisDashboard';
+import { RuleDefinitionGuide } from '../../components/RuleDefinitionGuide';
 import type {
   PriceRule,
   PriceException,
@@ -133,16 +135,51 @@ export function RuleListPage() {
     {
       key: 'scopeDescription',
       header: 'Phạm vi áp dụng',
-      render: (row) => <span style={{ fontSize: 'var(--text-xs)' }}>{row.scopeDescription}</span>,
+      width: '260px',
+      render: (row) => (
+        <div className={styles.scopeContainer}>
+          <div className={styles.scopeBadges}>
+            {row.applicableStarRatings?.map((s) => (
+              <span key={s} className={styles.tagStar}>
+                {s}★
+              </span>
+            ))}
+            {row.applicableMarketSegments?.slice(0, 2).map((seg) => (
+              <span key={seg} className={styles.tagSegment}>
+                {seg.split(' ')[0]}
+              </span>
+            ))}
+            {row.applicableSeasons?.slice(0, 1).map((sn) => (
+              <span key={sn} className={styles.tagSeason}>
+                {sn.replace('Mùa ', '')}
+              </span>
+            ))}
+          </div>
+          <span style={{ fontSize: '11px', color: 'var(--color-ink-soft)', lineHeight: 1.3 }}>
+            {row.scopeDescription}
+          </span>
+        </div>
+      ),
     },
     {
       key: 'value',
-      header: 'Công thức định mức',
-      width: '160px',
+      header: 'Mức điều chỉnh & Điều kiện',
+      width: '240px',
       render: (row) => (
-        <strong style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-mono)' }}>
-          {row.value} {row.unit}
-        </strong>
+        <div className={styles.formulaBox}>
+          <strong style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-mono)' }}>
+            {row.adjustment ? row.adjustment.description : `${row.value} ${row.unit}`}
+          </strong>
+          {row.condition ? (
+            <span className={styles.condBadge}>
+              ⚙️ {row.condition.description}
+            </span>
+          ) : (
+            <span style={{ fontSize: '11px', color: 'var(--color-muted)' }}>
+              Áp dụng: {row.formulaType}
+            </span>
+          )}
+        </div>
       ),
     },
     {
@@ -204,7 +241,7 @@ export function RuleListPage() {
     {
       key: 'partnerName',
       header: 'Khách sạn / Đối tác',
-      width: '200px',
+      width: '180px',
       render: (row) => (
         <div>
           <strong style={{ color: 'var(--color-ink)' }}>{row.partnerName}</strong>
@@ -215,20 +252,58 @@ export function RuleListPage() {
       ),
     },
     {
+      key: 'scope',
+      header: 'Phạm vi áp dụng',
+      width: '200px',
+      render: (row) => (
+        <div className={styles.scopeContainer}>
+          <div className={styles.scopeBadges}>
+            {row.applicableStarRatings?.map((s) => (
+              <span key={s} className={styles.tagStar}>
+                {s}★
+              </span>
+            ))}
+            {row.applicableMarketSegments?.slice(0, 2).map((seg) => (
+              <span key={seg} className={styles.tagSegment}>
+                {seg.split(' ')[0]}
+              </span>
+            ))}
+            {row.applicableSeasons?.slice(0, 1).map((sn) => (
+              <span key={sn} className={styles.tagSeason}>
+                {sn.replace('Mùa ', '')}
+              </span>
+            ))}
+          </div>
+          <span style={{ fontSize: '11px', color: 'var(--color-ink-soft)', lineHeight: 1.3 }}>
+            {row.applicableMarketSegments?.join(', ') || 'Tất cả phân khúc'}
+          </span>
+        </div>
+      ),
+    },
+    {
       key: 'type',
       header: 'Loại biệt lệ',
-      width: '160px',
+      width: '150px',
       render: (row) => getExceptionTypeBadge(row.type),
     },
     {
       key: 'adjustment',
       header: 'Mức điều chỉnh & Điều kiện',
+      width: '260px',
       render: (row) => (
-        <div>
-          <div style={{ fontWeight: 600, color: 'var(--color-accent)' }}>{row.adjustment}</div>
-          <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-soft)', marginTop: 2 }}>
-            Điều kiện: {row.conditions}
-          </div>
+        <div className={styles.formulaBox}>
+          <strong style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)' }}>
+            {row.adjustmentDetail ? row.adjustmentDetail.description : row.adjustment}
+          </strong>
+          {row.condition ? (
+            <span className={styles.condBadge}>
+              ⚙️ {row.condition.description}
+            </span>
+          ) : (
+            <span style={{ fontSize: '11px', color: 'var(--color-ink-soft)' }}>
+              Điều kiện: {row.conditions}
+            </span>
+          )}
         </div>
       ),
     },
@@ -416,51 +491,12 @@ export function RuleListPage() {
         )}
 
         {activeTab === 'markup' && (
-          <div className={styles.markupGuide}>
-            <div className={styles.guidelineNote}>
-              <strong>📌 Hướng dẫn định mức Markup chuẩn cho phòng Lưu trú & Tour:</strong>
-              <div>
-                Tỷ lệ lợi nhuận định mức (Markup Margin) được thiết lập nhằm đảm bảo nhân viên kinh doanh (Seller) khi tính giá trọn gói đoàn luôn giữ được biên lợi nhuận tối thiểu cho doanh nghiệp. Khi nhân viên nhập giá bán thấp hơn mức tối thiểu, hệ thống sẽ yêu cầu Manager phê duyệt ngoại lệ.
-              </div>
-            </div>
-
-            <table className={styles.markupTable}>
-              <thead>
-                <tr>
-                  <th>Phân khúc thị trường</th>
-                  <th>Quốc gia trọng điểm</th>
-                  <th>Mùa Cao Điểm Hè (Markup tối thiểu)</th>
-                  <th>Mùa Thấp Điểm (Markup tối thiểu)</th>
-                  <th>Ghi chú điều kiện</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Âu - Mỹ (Inbound Long-haul)</strong></td>
-                  <td>Anh, Pháp, Đức, Mỹ, Úc</td>
-                  <td><Badge variant="primary">+18%</Badge></td>
-                  <td><Badge variant="success">+14%</Badge></td>
-                  <td>Đã bao gồm chi phí bảo hiểm du lịch quốc tế và dịch vụ chăm sóc 24/7</td>
-                </tr>
-                <tr>
-                  <td><strong>Đông Bắc Á (Inbound Short-haul)</strong></td>
-                  <td>Hàn Quốc, Nhật Bản, Đài Loan</td>
-                  <td><Badge variant="primary">+15%</Badge></td>
-                  <td><Badge variant="success">+12%</Badge></td>
-                  <td>Áp dụng cho đoàn tour ghép định kỳ và khách FIT cao cấp</td>
-                </tr>
-                <tr>
-                  <td><strong>Nội địa & Đông Nam Á</strong></td>
-                  <td>Việt Nam, Thái Lan, Singapore</td>
-                  <td><Badge variant="warning">+12%</Badge></td>
-                  <td><Badge variant="info">+10%</Badge></td>
-                  <td>Thị trường cạnh tranh cao, ưu tiên quy mô khách đoàn số lượng lớn (Volume)</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <MarkupAnalysisDashboard />
         )}
       </div>
+
+      {/* Bảng Quy Chuẩn Định Nghĩa Mức Điều Chỉnh & Điều Kiện Định Giá */}
+      {activeTab !== 'markup' && <RuleDefinitionGuide />}
 
       {openRuleModal && (
         <RuleFormModal

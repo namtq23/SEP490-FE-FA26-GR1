@@ -173,6 +173,61 @@
   background-color: var(--color-danger-weak);
 }
 
+/* Scope & Condition tags */
+.scopeContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.scopeBadges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+}
+
+.tagStar {
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-warning-weak);
+  color: var(--color-warning);
+}
+
+.tagSegment {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-primary-weak);
+  color: var(--color-primary);
+}
+
+.tagSeason {
+  font-size: 10px;
+  font-weight: 500;
+  padding: 1px 5px;
+  border-radius: var(--radius-xs);
+  background-color: var(--color-surface-2);
+  color: var(--color-ink-soft);
+  border: 1px solid var(--color-line);
+}
+
+.formulaBox {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.condBadge {
+  font-size: 11px;
+  color: var(--color-ink-soft);
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
 /* Markup guidelines tab */
 .markupGuide {
   padding: var(--space-4);
