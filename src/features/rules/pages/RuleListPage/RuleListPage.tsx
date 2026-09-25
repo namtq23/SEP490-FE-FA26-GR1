@@ -8,6 +8,7 @@ import { RuleFormModal } from '../../components/RuleFormModal';
 import { ExceptionFormModal } from '../../components/ExceptionFormModal';
 import { RuleDetailModal } from '../../components/RuleDetailModal';
 import { MarkupAnalysisDashboard } from '../../components/MarkupAnalysisDashboard';
+import { RuleDefinitionGuide } from '../../components/RuleDefinitionGuide';
 import type {
   PriceRule,
   PriceException,
@@ -493,6 +494,9 @@ export function RuleListPage() {
           <MarkupAnalysisDashboard />
         )}
       </div>
+
+      {/* Bảng Quy Chuẩn Định Nghĩa Mức Điều Chỉnh & Điều Kiện Định Giá */}
+      {activeTab !== 'markup' && <RuleDefinitionGuide />}
 
       {openRuleModal && (
         <RuleFormModal
