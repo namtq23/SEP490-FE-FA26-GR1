@@ -87,7 +87,7 @@ export function SeasonTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Mã &amp; Tên Mùa Du Lịch</th>
+            <th>Tên Mùa Du Lịch</th>
             <th>Loại &amp; Năm</th>
             <th>Thời Gian Hiệu Lực</th>
             <th>Ưu Tiên &amp; Phụ Thu</th>
@@ -108,13 +108,10 @@ export function SeasonTable({
 
             return (
               <tr key={season.id}>
-                {/* 1. Mã & Tên mùa */}
+                {/* 1. Tên mùa */}
                 <td>
                   <div className={styles.seasonNameCol}>
-                    <div className={styles.seasonHeaderRow}>
-                      <span className={styles.seasonCode}>{season.code}</span>
-                      <span className={styles.seasonName}>{season.name}</span>
-                    </div>
+                    <span className={styles.seasonName}>{season.name}</span>
                     {season.description && (
                       <span className={styles.seasonDesc} title={season.description}>
                         {season.description}

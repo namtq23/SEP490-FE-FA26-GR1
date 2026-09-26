@@ -2,7 +2,7 @@
   background: var(--color-surface, #ffffff);
   border: 1px solid var(--color-line);
   border-radius: var(--radius-md, 8px);
-  overflow: hidden;
+  overflow-x: auto;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
 }
 
@@ -23,7 +23,7 @@
 }
 
 .table td {
-  padding: 14px 16px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--color-line);
   vertical-align: middle;
 }
@@ -38,22 +38,6 @@
   gap: 4px;
 }
 
-.segmentTitleRow {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.codeBadge {
-  font-family: monospace;
-  font-size: 11.5px;
-  font-weight: 700;
-  padding: 2px 8px;
-  border-radius: 4px;
-  color: #ffffff;
-  letter-spacing: 0.5px;
-}
-
 .segmentName {
   font-weight: 600;
   color: var(--color-ink);
@@ -65,34 +49,41 @@
   color: var(--color-ink-soft);
 }
 
-.countriesList {
+.countriesSummary {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  max-width: 320px;
-}
-
-.countryTag {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  background: #f7fafc;
-  border: 1px solid var(--color-line);
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-size: 12px;
-  color: var(--color-ink);
-}
-
-.moreCount {
-  font-size: 11.5px;
-  color: #3182ce;
-  background: #ebf8ff;
-  border: 1px solid #bee3f8;
-  padding: 2px 6px;
-  border-radius: 4px;
-  font-weight: 600;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  max-width: 220px;
+  padding: 0;
+  background: none;
+  border: none;
+  text-align: left;
   cursor: pointer;
+}
+
+.countriesCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-primary, #3182ce);
+}
+
+.countriesSummary:hover .countriesCount {
+  text-decoration: underline;
+}
+
+.countriesPreview {
+  max-width: 100%;
+  font-size: 12px;
+  color: var(--color-ink-soft);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muted {
+  font-size: 12px;
+  color: var(--color-muted, #a0aec0);
 }
 
 .usageLink {
@@ -113,16 +104,18 @@
 .actionsCell {
   display: flex;
   gap: 6px;
-  justify-content: flex-end;
+  justify-content: center;
   white-space: nowrap;
 }
 
 .actionBtn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding: 6px 10px;
-  font-size: 12px;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: 13px;
   font-weight: 500;
   border: 1px solid var(--color-line-strong);
   border-radius: 4px;
@@ -158,4 +151,9 @@
 .emptyIcon {
   font-size: 36px;
   margin-bottom: 12px;
+}
+
+.table th.colCenter,
+.table td.colCenter {
+  text-align: center;
 }

@@ -57,12 +57,12 @@ export function SegmentTable({
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Phân khúc thị trường</th>
-            <th>Vùng thị trường</th>
-            <th>Quốc gia trực thuộc</th>
-            <th>Bảng giá liên kết</th>
-            <th>Trạng thái</th>
-            <th style={{ textAlign: 'right' }}>Thao tác</th>
+            <th>Phân khúc</th>
+            <th className={styles.colCenter}>Loại</th>
+            <th>Quốc gia</th>
+            <th className={styles.colCenter}>Bảng giá</th>
+            <th className={styles.colCenter}>Trạng thái</th>
+            <th className={styles.colCenter}>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -72,52 +72,47 @@ export function SegmentTable({
               variant: 'default',
             };
 
-            const displayCountries = seg.countries.slice(0, 4);
-            const remainingCount = seg.countries.length - 4;
+            const previewNames = seg.countries
+              .slice(0, 3)
+              .map((c) => c.name)
+              .join(', ');
+            const hasMore = seg.countries.length > 3;
 
             return (
               <tr key={seg.id}>
                 <td>
                   <div className={styles.segmentCell}>
-                    <div className={styles.segmentTitleRow}>
-                      <span
-                        className={styles.codeBadge}
-                        style={{ backgroundColor: seg.badgeColor || '#3182ce' }}
-                      >
-                        {seg.code}
-                      </span>
-                      <span className={styles.segmentName}>{seg.name}</span>
-                    </div>
+                    <span className={styles.segmentName}>{seg.name}</span>
                     <span className={styles.intlName}>{seg.internationalName}</span>
                   </div>
                 </td>
 
-                <td>
+                <td className={styles.colCenter}>
                   <Badge variant={regionInfo.variant}>{regionInfo.label}</Badge>
                 </td>
 
                 <td>
-                  <div className={styles.countriesList}>
-                    {displayCountries.map((c) => (
-                      <span key={c.code} className={styles.countryTag}>
-                        <span>{c.flagEmoji}</span>
-                        <span>{c.name}</span>
+                  {seg.countries.length > 0 ? (
+                    <button
+                      type="button"
+                      className={styles.countriesSummary}
+                      onClick={() => onManageCountries(seg)}
+                      title={seg.countries.map((c) => c.name).join(', ')}
+                    >
+                      <span className={styles.countriesCount}>
+                        {seg.countries.length} quốc gia
                       </span>
-                    ))}
-                    {remainingCount > 0 && (
-                      <button
-                        type="button"
-                        className={styles.moreCount}
-                        onClick={() => onManageCountries(seg)}
-                        title="Xem toàn bộ danh sách quốc gia"
-                      >
-                        +{remainingCount} quốc gia
-                      </button>
-                    )}
-                  </div>
+                      <span className={styles.countriesPreview}>
+                        {previewNames}
+                        {hasMore && '…'}
+                      </span>
+                    </button>
+                  ) : (
+                    <span className={styles.muted}>Chưa gán</span>
+                  )}
                 </td>
 
-                <td>
+                <td className={styles.colCenter}>
                   {seg.activePriceSheetsCount > 0 ? (
                     <button
                       type="button"
@@ -125,52 +120,56 @@ export function SegmentTable({
                       onClick={() => onViewUsage(seg)}
                       title="Xem danh sách bảng giá & dịch vụ đang liên kết"
                     >
-                      {seg.activePriceSheetsCount} bảng giá
+                      {seg.activePriceSheetsCount}
                     </button>
                   ) : (
-                    <span style={{ color: '#a0aec0', fontSize: '12px' }}>Chưa có</span>
+                    <span className={styles.muted}>—</span>
                   )}
                 </td>
 
-                <td>
+                <td className={styles.colCenter}>
                   <Badge variant={seg.isActive ? 'success' : 'default'}>
                     {seg.isActive ? 'Đang áp dụng' : 'Tạm dừng'}
                   </Badge>
                 </td>
 
-                <td>
+                <td className={styles.colCenter}>
                   <div className={styles.actionsCell}>
                     <button
                       type="button"
                       className={styles.actionBtn}
                       title="Chỉnh sửa thông tin phân khúc"
+                      aria-label="Sửa phân khúc"
                       onClick={() => onEdit(seg)}
                     >
-                      ✏️ Sửa
+                      ✏️
                     </button>
 
                     <button
                       type="button"
                       className={styles.actionBtn}
                       title="Quản lý và gán quốc gia"
+                      aria-label="Quản lý quốc gia"
                       onClick={() => onManageCountries(seg)}
                     >
-                      🌍 Quốc gia
+                      🌍
                     </button>
 
                     <button
                       type="button"
                       className={styles.actionBtn}
                       title={seg.isActive ? 'Tạm ngưng phân khúc' : 'Kích hoạt lại phân khúc'}
+                      aria-label={seg.isActive ? 'Tạm ngưng phân khúc' : 'Kích hoạt phân khúc'}
                       onClick={() => onToggleStatus(seg.id)}
                     >
-                      {seg.isActive ? '⏸ Tạm dừng' : '▶ Kích hoạt'}
+                      {seg.isActive ? '⏸' : '▶'}
                     </button>
 
                     <button
                       type="button"
                       className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                       title="Xóa phân khúc (chỉ khi không có bảng giá liên kết)"
+                      aria-label="Xóa phân khúc"
                       onClick={() => {
                         if (
                           window.confirm(
