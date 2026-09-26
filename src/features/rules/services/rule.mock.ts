@@ -187,6 +187,37 @@ export const ruleMockService: RuleService = {
     return JSON.parse(JSON.stringify(exceptionsDb[idx]));
   },
 
+  async approveException(id: Id, comment?: string): Promise<PriceException> {
+    await delay();
+    const idx = exceptionsDb.findIndex((e) => e.id === id);
+    if (idx === -1) throw new Error(`Không tìm thấy ngoại lệ "${id}"`);
+    exceptionsDb[idx] = {
+      ...exceptionsDb[idx],
+      status: 'active',
+      managerDecision: 'approved',
+      managerComment: comment || exceptionsDb[idx].managerComment || 'Đã duyệt yêu cầu biệt lệ',
+      approvedBy: {
+        name: 'Trần Thị Bích',
+        role: 'Manager Lưu trú & Định giá',
+      },
+      approvedAt: new Date().toISOString(),
+    };
+    return JSON.parse(JSON.stringify(exceptionsDb[idx]));
+  },
+
+  async rejectException(id: Id, comment?: string): Promise<PriceException> {
+    await delay();
+    const idx = exceptionsDb.findIndex((e) => e.id === id);
+    if (idx === -1) throw new Error(`Không tìm thấy ngoại lệ "${id}"`);
+    exceptionsDb[idx] = {
+      ...exceptionsDb[idx],
+      status: 'rejected',
+      managerDecision: 'rejected',
+      managerComment: comment || 'Từ chối cấp ngoại lệ - không đáp ứng ngưỡng bảo toàn tỷ suất lợi nhuận',
+    };
+    return JSON.parse(JSON.stringify(exceptionsDb[idx]));
+  },
+
   async removeException(id: Id): Promise<void> {
     await delay();
     const idx = exceptionsDb.findIndex((e) => e.id === id);

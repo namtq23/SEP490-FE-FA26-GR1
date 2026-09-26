@@ -5,9 +5,11 @@ import type {
   CreatePriceExceptionInput,
   ExceptionType,
   StarRating,
+  RoomCategory,
   RuleConditionType,
   RuleAdjustmentType,
 } from '../../services/rule.types';
+import { ROOM_CATEGORY_LABELS } from '../../services/rule.types';
 import styles from './ExceptionFormModal.module.css';
 
 interface Props {
@@ -18,6 +20,15 @@ interface Props {
 }
 
 const AVAILABLE_STARS: StarRating[] = [3, 4, 5];
+const AVAILABLE_ROOMS: RoomCategory[] = [
+  'all',
+  'standard',
+  'superior',
+  'deluxe',
+  'suite',
+  'villa',
+  'family',
+];
 const AVAILABLE_SEGMENTS = [
   'Âu - Mỹ (Inbound Long-haul)',
   'Đông Bắc Á (Hàn, Nhật, Đài)',
@@ -37,11 +48,18 @@ export function ExceptionFormModal({
   onSaved,
   loading = false,
 }: Props) {
-  // Thông tin chung
+  // Thông tin chung & Bối cảnh Báo giá
   const [name, setName] = useState(initialException?.name ?? '');
   const [partnerName, setPartnerName] = useState(initialException?.partnerName ?? '');
+  const [quoteCode, setQuoteCode] = useState(initialException?.quoteCode ?? '');
+  const [tourName, setTourName] = useState(initialException?.tourName ?? '');
+  const [sellerName, setSellerName] = useState(initialException?.sellerName ?? 'Nguyễn Văn Toàn');
+  const [violatedRuleName, setViolatedRuleName] = useState(initialException?.violatedRuleName ?? '');
+  const [requestedAdjustment, setRequestedAdjustment] = useState(initialException?.requestedAdjustment ?? '');
+  const [reason, setReason] = useState(initialException?.reason ?? '');
+
   const [type, setType] = useState<ExceptionType>(
-    initialException?.type ?? 'special_discount'
+    initialException?.type ?? 'markup_override'
   );
   const [seasonName, setSeasonName] = useState(
     initialException?.seasonName ?? 'Mùa Cao Điểm Hè 2026'
@@ -52,6 +70,9 @@ export function ExceptionFormModal({
   const [selectedStars, setSelectedStars] = useState<StarRating[]>(
     initialException?.applicableStarRatings ?? [5]
   );
+  const [selectedRooms, setSelectedRooms] = useState<RoomCategory[]>(
+    initialException?.applicableRoomCategories ?? ['deluxe', 'suite']
+  );
   const [selectedSegments, setSelectedSegments] = useState<string[]>(
     initialException?.applicableMarketSegments ?? ['Âu - Mỹ (Inbound Long-haul)']
   );
@@ -61,35 +82,35 @@ export function ExceptionFormModal({
 
   // Chuẩn hóa Điều kiện
   const [conditionType, setConditionType] = useState<RuleConditionType>(
-    initialException?.condition?.type ?? 'early_bird'
+    initialException?.condition?.type ?? 'group_size'
   );
   const [conditionOperator, setConditionOperator] = useState<'>=' | '<=' | '==' | 'in'>(
     initialException?.condition?.operator ?? '>='
   );
   const [conditionVal, setConditionVal] = useState<string>(
-    initialException?.condition?.value !== undefined ? String(initialException.condition.value) : '45'
+    initialException?.condition?.value !== undefined ? String(initialException.condition.value) : '40'
   );
   const [conditionUnit, setConditionUnit] = useState<string>(
-    initialException?.condition?.unit ?? 'ngày trước check-in'
+    initialException?.condition?.unit ?? 'khách người lớn'
   );
 
   // Chuẩn hóa Mức điều chỉnh
   const [adjType, setAdjType] = useState<RuleAdjustmentType>(
-    initialException?.adjustmentDetail?.type ?? 'percentage_discount'
+    initialException?.adjustmentDetail?.type ?? 'markup_margin'
   );
   const [adjValue, setAdjValue] = useState<string>(
-    initialException?.adjustmentDetail?.value !== undefined ? String(initialException.adjustmentDetail.value) : '8'
+    initialException?.adjustmentDetail?.value !== undefined ? String(initialException.adjustmentDetail.value) : '12.5'
   );
   const [adjUnit, setAdjUnit] = useState<string>(
-    initialException?.adjustmentDetail?.unit ?? '% trên đơn giá NET'
+    initialException?.adjustmentDetail?.unit ?? '% trên giá NET'
   );
   const [calculationBasis, setCalculationBasis] = useState<string>(
-    initialException?.adjustmentDetail?.calculationBasis ?? 'Giá hợp đồng NET mọi hạng phòng'
+    initialException?.adjustmentDetail?.calculationBasis ?? 'Tổng chi phí NET toàn tour'
   );
 
   // Hiệu lực & Ghi chú
-  const [validFrom, setValidFrom] = useState(initialException?.validFrom ?? '2026-06-01');
-  const [validTo, setValidTo] = useState(initialException?.validTo ?? '2026-08-31');
+  const [validFrom, setValidFrom] = useState(initialException?.validFrom ?? '2026-09-20');
+  const [validTo, setValidTo] = useState(initialException?.validTo ?? '2026-10-31');
   const [note, setNote] = useState(initialException?.note ?? '');
 
   // Toggle helpers
@@ -97,6 +118,21 @@ export function ExceptionFormModal({
     setSelectedStars((prev) =>
       prev.includes(star) ? (prev.length > 1 ? prev.filter((s) => s !== star) : prev) : [...prev, star]
     );
+  };
+
+  const toggleRoom = (rc: RoomCategory) => {
+    if (rc === 'all') {
+      setSelectedRooms(['all']);
+      return;
+    }
+    setSelectedRooms((prev) => {
+      const filtered = prev.filter((r) => r !== 'all');
+      return filtered.includes(rc)
+        ? filtered.length > 1
+          ? filtered.filter((r) => r !== rc)
+          : ['all']
+        : [...filtered, rc];
+    });
   };
 
   const toggleSegment = (seg: string) => {
@@ -161,14 +197,16 @@ export function ExceptionFormModal({
         return `Giảm trừ tiền mặt -${num.toLocaleString('vi-VN')} VNĐ trên ${calculationBasis}`;
       case 'free_upgrade':
         return `Miễn phí nâng hạng phòng cho ${num} phòng VIP của đoàn`;
+      case 'markup_margin':
+        return `Áp dụng biên độ Markup đặc cách ${num}% trên ${calculationBasis}`;
       default:
         return `${num} ${adjUnit} trên ${calculationBasis}`;
     }
   }, [adjType, adjValue, adjUnit, calculationBasis]);
 
   const handleSubmit = async () => {
-    if (!name.trim() || !partnerName.trim() || !documentRef.trim()) {
-      alert('Vui lòng điền đầy đủ tên ngoại lệ, tên đối tác và căn cứ văn bản');
+    if (!name.trim() || !partnerName.trim()) {
+      alert('Vui lòng điền đầy đủ tiêu đề ngoại lệ và tên đối tác');
       return;
     }
 
@@ -177,7 +215,15 @@ export function ExceptionFormModal({
     await onSaved({
       name: name.trim(),
       partnerName: partnerName.trim(),
+      quoteCode: quoteCode.trim() || undefined,
+      tourName: tourName.trim() || undefined,
+      sellerName: sellerName.trim() || undefined,
+      violatedRuleName: violatedRuleName.trim() || undefined,
+      requestedAdjustment: requestedAdjustment.trim() || computedAdjDesc,
+      reason: reason.trim() || undefined,
+      managerDecision: 'approved',
       applicableStarRatings: selectedStars,
+      applicableRoomCategories: selectedRooms,
       applicableMarketSegments: selectedSegments,
       applicableSeasons: selectedSeasons,
       seasonName,
@@ -200,93 +246,90 @@ export function ExceptionFormModal({
       adjustment: computedAdjDesc,
       validFrom,
       validTo,
-      documentRef: documentRef.trim(),
+      documentRef: documentRef.trim() || 'Tờ trình phê duyệt ngoại lệ Manager',
       note: note.trim(),
     });
   };
 
   return (
     <Modal
-      title={initialException ? 'Chỉnh sửa Ngoại lệ Đối tác' : 'Thêm mới Ngoại lệ / Biệt lệ Đối tác'}
+      title={initialException ? 'Chỉnh sửa Yêu cầu Ngoại lệ' : 'Tạo mới / Phê duyệt Ngoại lệ Báo giá (Quotation Override)'}
       onClose={onClose}
       size="lg"
     >
       <div className={styles.form}>
-        {/* Phần 1: Thông tin đối tác & Hợp đồng */}
+        {/* Phần 1: Thông tin báo giá & Bối cảnh Seller */}
         <div className={styles.section}>
           <div className={styles.sectionTitle}>
             <span>1️⃣</span>
-            <span>Đối tác &amp; Văn bản Căn cứ</span>
+            <span>Bối cảnh Báo giá &amp; Nhân viên Yêu cầu</span>
           </div>
 
           <Field
-            label="Tên chương trình / Biệt lệ thương mại"
+            label="Tiêu đề yêu cầu ngoại lệ"
             required
-            placeholder="Ví dụ: Chiết khấu Early-Bird Furama Resort Danang 2026..."
+            placeholder="Ví dụ: Yêu cầu biệt lệ hạ sàn Markup đoàn TUI Germany 45 pax..."
             value={name}
             onChange={setName}
           />
 
-          <div className={styles.row2}>
+          <div className={styles.row3}>
             <Field
-              label="Khách sạn / Đối tác dịch vụ"
+              label="Mã Báo giá Tour (Quote Code)"
+              placeholder="Ví dụ: QT-2026-EU-089"
+              value={quoteCode}
+              onChange={setQuoteCode}
+            />
+            <Field
+              label="Khách sạn / Đối tác"
               required
-              placeholder="Ví dụ: Furama Resort Danang, Novotel Premier..."
+              placeholder="Ví dụ: Furama Resort, Novotel..."
               value={partnerName}
               onChange={setPartnerName}
             />
-
-            <div className={styles.selectGroup}>
-              <label className={styles.selectLabel}>Phân loại biệt lệ</label>
-              <select
-                className={styles.select}
-                value={type}
-                onChange={(e) => {
-                  const t = e.target.value as ExceptionType;
-                  setType(t);
-                  if (t === 'special_discount') {
-                    setAdjType('percentage_discount');
-                    setAdjUnit('% trên đơn giá NET');
-                  } else if (t === 'special_surcharge') {
-                    setAdjType('fixed_surcharge');
-                    setAdjUnit('VNĐ/phòng/đêm');
-                  } else if (t === 'exclusive_offer') {
-                    setAdjType('free_upgrade');
-                    setAdjUnit('phòng nâng hạng');
-                  }
-                }}
-              >
-                <option value="special_discount">🏷️ Chiết khấu đặc biệt (Early Bird / Volume)</option>
-                <option value="special_surcharge">⚡ Phụ thu sự kiện đặc thù (Event Surcharge)</option>
-                <option value="exclusive_offer">⭐ Ưu đãi độc quyền / Allotment VIP</option>
-                <option value="mandatory_min_stay">📅 Bắt buộc số đêm lưu trú tối thiểu</option>
-              </select>
-            </div>
+            <Field
+              label="Nhân viên kinh doanh (Seller)"
+              placeholder="Ví dụ: Nguyễn Văn Toàn"
+              value={sellerName}
+              onChange={setSellerName}
+            />
           </div>
+
+          <Field
+            label="Tên hành trình tour"
+            placeholder="Ví dụ: Hành trình Di sản Miền Trung 7N6Đ (German Market)"
+            value={tourName}
+            onChange={setTourName}
+          />
 
           <div className={styles.row2}>
             <Field
-              label="Mùa du lịch trọng tâm"
-              placeholder="Ví dụ: Mùa Cao Điểm Hè 2026"
-              value={seasonName}
-              onChange={setSeasonName}
+              label="Quy tắc chuẩn bị vi phạm / Cần vượt rào"
+              placeholder="Ví dụ: RULE-MARKUP-INBOUND-EUUS (Sàn tối thiểu 16%)"
+              value={violatedRuleName}
+              onChange={setViolatedRuleName}
             />
-
             <Field
-              label="Số phụ lục HĐ / Công văn phê duyệt"
-              required
-              placeholder="Ví dụ: Phụ lục HĐ số 04/2026/PL-FURAMA..."
-              value={documentRef}
-              onChange={setDocumentRef}
+              label="Mức điều chỉnh đề xuất"
+              placeholder="Ví dụ: Hạ sàn Markup từ 16% xuống 12.5%"
+              value={requestedAdjustment}
+              onChange={setRequestedAdjustment}
             />
           </div>
+
+          <Field
+            label="Lý do giải trình thương mại của Seller"
+            placeholder="Nêu rõ quy mô đoàn, thời hạn chốt hợp đồng, lợi ích doanh thu..."
+            value={reason}
+            onChange={setReason}
+          />
         </div>
 
-        {/* Phần 2: Phạm vi áp dụng */}
+        {/* Phần 2: Phạm vi áp dụng & Hạng phòng */}
         <div className={`${styles.section} ${styles.sectionHighlight}`}>
           <div className={styles.sectionTitle}>
             <span>2️⃣</span>
-            <span>Phạm vi Áp dụng (Scope Criteria)</span>
+            <span>Phạm vi Áp dụng &amp; Hạng phòng Khách sạn (Scope Criteria)</span>
           </div>
 
           {/* Hạng sao */}
@@ -301,6 +344,23 @@ export function ExceptionFormModal({
                   onClick={() => toggleStar(star)}
                 >
                   {star}★ Khách sạn
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Hạng phòng cụ thể */}
+          <div className={styles.chipGroup}>
+            <label className={styles.selectLabel}>Hạng phòng được áp dụng ngoại lệ (Room Categories):</label>
+            <div className={styles.chipList}>
+              {AVAILABLE_ROOMS.map((rc) => (
+                <button
+                  type="button"
+                  key={rc}
+                  className={`${styles.chip} ${selectedRooms.includes(rc) ? styles.chipSelected : ''}`}
+                  onClick={() => toggleRoom(rc)}
+                >
+                  🛏️ {ROOM_CATEGORY_LABELS[rc]}
                 </button>
               ))}
             </div>
@@ -363,17 +423,17 @@ export function ExceptionFormModal({
                     setConditionUnit('ngày trước check-in');
                   } else if (ct === 'group_size') {
                     setConditionOperator('>=');
-                    setConditionVal('30');
+                    setConditionVal('40');
                     setConditionUnit('khách');
                   } else if (ct === 'special_event') {
                     setConditionOperator('in');
-                    setConditionVal('Đêm thi pháo hoa DIFF');
-                    setConditionUnit('lịch sự kiện');
+                    setConditionVal('Sự kiện Doanh nghiệp MICE');
+                    setConditionUnit('loại hợp đồng');
                   }
                 }}
               >
-                <option value="early_bird">Đặt sớm (Early-Bird)</option>
                 <option value="group_size">Quy mô đoàn khách (Pax)</option>
+                <option value="early_bird">Đặt sớm (Early-Bird)</option>
                 <option value="special_event">Sự kiện đặc biệt đối tác</option>
                 <option value="min_nights">Số đêm lưu trú tối thiểu</option>
                 <option value="booking_volume">Số lượng phòng đặt (Volume)</option>
@@ -431,8 +491,10 @@ export function ExceptionFormModal({
                   if (at === 'percentage_discount') setAdjUnit('% trên giá NET');
                   if (at === 'fixed_surcharge') setAdjUnit('VNĐ/phòng/đêm');
                   if (at === 'free_upgrade') setAdjUnit('phòng nâng hạng VIP');
+                  if (at === 'markup_margin') setAdjUnit('% trên giá NET');
                 }}
               >
+                <option value="markup_margin">Biên độ Markup đặc cách (%)</option>
                 <option value="percentage_discount">Chiết khấu theo % (Discount)</option>
                 <option value="fixed_surcharge">Phụ thu cố định VNĐ (Event Surcharge)</option>
                 <option value="free_upgrade">Miễn phí nâng hạng phòng (Upgrade)</option>
@@ -447,7 +509,7 @@ export function ExceptionFormModal({
                 type="number"
                 value={adjValue}
                 onChange={(e) => setAdjValue(e.target.value)}
-                placeholder="Ví dụ: 8, 800000, 2..."
+                placeholder="Ví dụ: 12.5, 8, 800000..."
               />
             </div>
 
@@ -458,6 +520,7 @@ export function ExceptionFormModal({
                 value={calculationBasis}
                 onChange={(e) => setCalculationBasis(e.target.value)}
               >
+                <option value="Tổng chi phí NET toàn tour">Tổng chi phí NET toàn tour</option>
                 <option value="Giá hợp đồng NET mọi hạng phòng">Giá hợp đồng NET mọi hạng phòng</option>
                 <option value="Đã bao gồm Gala Dinner Buffet">Đã bao gồm Gala Dinner Buffet</option>
                 <option value="Chính sách độc quyền đối tác">Chính sách độc quyền đối tác</option>
@@ -476,7 +539,7 @@ export function ExceptionFormModal({
         <div className={styles.section}>
           <div className={styles.sectionTitle}>
             <span>5️⃣</span>
-            <span>Thời hạn Hiệu lực &amp; Hướng dẫn</span>
+            <span>Thời hạn Hiệu lực &amp; Văn bản Căn cứ</span>
           </div>
 
           <div className={styles.row2}>
@@ -497,8 +560,15 @@ export function ExceptionFormModal({
           </div>
 
           <Field
+            label="Số phụ lục HĐ / Tờ trình phê duyệt"
+            placeholder="Ví dụ: Phiếu trình phê duyệt ngoại lệ số 18/2026/TTr-INBOUND"
+            value={documentRef}
+            onChange={setDocumentRef}
+          />
+
+          <Field
             label="Ghi chú nội bộ cho Seller khi xuất báo giá"
-            placeholder="Ví dụ: Không được hoàn hủy trong đêm bắn pháo hoa; gửi danh sách trước 7 ngày..."
+            placeholder="Ví dụ: Đã kiểm tra cọc 50%; yêu cầu thanh toán toàn bộ trước khởi hành..."
             value={note}
             onChange={setNote}
           />
@@ -510,7 +580,7 @@ export function ExceptionFormModal({
           Huỷ
         </Button>
         <Button variant="primary" onClick={handleSubmit} disabled={loading}>
-          {loading ? 'Đang lưu...' : 'Lưu ngoại lệ'}
+          {loading ? 'Đang lưu...' : 'Lưu & Phê duyệt Ngoại lệ'}
         </Button>
       </Modal.Footer>
     </Modal>

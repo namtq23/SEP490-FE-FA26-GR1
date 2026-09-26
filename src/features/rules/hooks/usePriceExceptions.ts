@@ -60,6 +60,28 @@ export function usePriceExceptions(initialQuery: PriceExceptionsQuery = {}) {
     }
   };
 
+  const approveException = async (id: Id, comment?: string) => {
+    try {
+      if (ruleService.approveException) {
+        await ruleService.approveException(id, comment);
+      }
+      reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Lỗi khi phê duyệt ngoại lệ');
+    }
+  };
+
+  const rejectException = async (id: Id, comment?: string) => {
+    try {
+      if (ruleService.rejectException) {
+        await ruleService.rejectException(id, comment);
+      }
+      reload();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Lỗi khi từ chối ngoại lệ');
+    }
+  };
+
   return {
     data,
     loading,
@@ -68,6 +90,8 @@ export function usePriceExceptions(initialQuery: PriceExceptionsQuery = {}) {
     setQuery,
     reload,
     toggleStatus,
+    approveException,
+    rejectException,
     removeException,
   };
 }

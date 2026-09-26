@@ -5,8 +5,27 @@ export type RuleTargetType = 'star_rating' | 'season' | 'market_segment' | 'pax_
 export type FormulaType = 'percentage' | 'fixed_amount' | 'custom';
 export type RuleStatus = 'active' | 'inactive';
 
-// Scope criteria: Hạng sao, Phân khúc quốc tịch, Mùa du lịch, Điểm đến
+// Scope criteria: Hạng sao, Phân khúc quốc tịch, Mùa du lịch, Điểm đến, Hạng phòng
 export type StarRating = 3 | 4 | 5;
+
+export type RoomCategory =
+  | 'all'
+  | 'standard'
+  | 'superior'
+  | 'deluxe'
+  | 'suite'
+  | 'villa'
+  | 'family';
+
+export const ROOM_CATEGORY_LABELS: Record<RoomCategory, string> = {
+  all: 'Tất cả hạng phòng',
+  standard: 'Standard',
+  superior: 'Superior',
+  deluxe: 'Deluxe',
+  suite: 'Suite / Executive',
+  villa: 'Villa / Bungalow',
+  family: 'Family / Connecting',
+};
 
 // Chuẩn hóa Điều kiện kích hoạt (Standardized Condition)
 export type RuleConditionType =
@@ -45,6 +64,10 @@ export interface StandardizedAdjustment {
   unit: string; // '%', 'VNĐ/phòng/đêm', 'VNĐ', 'phòng FOC'
   calculationBasis: string; // 'Giá hợp đồng NET', 'Tổng tiền phòng', 'Đơn giá / đêm', 'Chi phí NET tour'
   description: string;
+  // Toán học & Công thức thực thi
+  mathOperator?: '+%' | '-%' | '+amount' | '-amount' | 'foc_calc' | 'margin_calc';
+  mathEquation?: string; // Ví dụ: 'P_final = P_base * (1 + 0.15)' hoặc 'P_final = P_base - 0.10 * P_base'
+  targetField?: 'night_rate' | 'total_room' | 'foc_count' | 'tour_selling_price';
 }
 
 export interface PriceRule extends Record<string, unknown> {
@@ -55,6 +78,7 @@ export interface PriceRule extends Record<string, unknown> {
   targetType: RuleTargetType;
   // Phạm vi áp dụng đa chiều
   applicableStarRatings?: StarRating[];
+  applicableRoomCategories?: RoomCategory[];
   applicableMarketSegments?: string[];
   applicableSeasons?: string[];
   applicableDestinations?: string[];
@@ -76,9 +100,10 @@ export type ExceptionType =
   | 'special_discount'
   | 'mandatory_min_stay'
   | 'special_surcharge'
-  | 'exclusive_offer';
+  | 'exclusive_offer'
+  | 'markup_override';
 
-export type ExceptionStatus = 'active' | 'inactive' | 'expired';
+export type ExceptionStatus = 'active' | 'inactive' | 'expired' | 'pending_approval' | 'rejected';
 
 export interface PriceException extends Record<string, unknown> {
   id: Id;
@@ -88,10 +113,20 @@ export interface PriceException extends Record<string, unknown> {
   partnerName: string;
   // Phạm vi áp dụng đa chiều
   applicableStarRatings?: StarRating[];
+  applicableRoomCategories?: RoomCategory[];
   applicableMarketSegments?: string[];
   applicableSeasons?: string[];
   seasonName?: string;
   type: ExceptionType;
+  // Bối cảnh yêu cầu ngoại lệ báo giá (Quotation Exception context)
+  quoteCode?: string;
+  tourName?: string;
+  sellerName?: string;
+  violatedRuleName?: string;
+  requestedAdjustment?: string;
+  reason?: string;
+  managerDecision?: 'approved' | 'rejected' | 'pending';
+  managerComment?: string;
   // Chuẩn hóa điều kiện & mức điều chỉnh
   condition?: StandardizedCondition;
   adjustmentDetail?: StandardizedAdjustment;
@@ -114,6 +149,7 @@ export interface CreatePriceRuleInput {
   category: RuleCategory;
   targetType: RuleTargetType;
   applicableStarRatings?: StarRating[];
+  applicableRoomCategories?: RoomCategory[];
   applicableMarketSegments?: string[];
   applicableSeasons?: string[];
   applicableDestinations?: string[];
@@ -131,10 +167,19 @@ export interface CreatePriceExceptionInput {
   name: string;
   partnerName: string;
   applicableStarRatings?: StarRating[];
+  applicableRoomCategories?: RoomCategory[];
   applicableMarketSegments?: string[];
   applicableSeasons?: string[];
   seasonName?: string;
   type: ExceptionType;
+  quoteCode?: string;
+  tourName?: string;
+  sellerName?: string;
+  violatedRuleName?: string;
+  requestedAdjustment?: string;
+  reason?: string;
+  managerDecision?: 'approved' | 'rejected' | 'pending';
+  managerComment?: string;
   condition?: StandardizedCondition;
   adjustmentDetail?: StandardizedAdjustment;
   conditions: string;
@@ -189,4 +234,50 @@ export interface RuleService {
   removeException(id: Id): Promise<void>;
 
   getMarkupAnalysis(filters?: { season?: string; starRating?: string }): Promise<MarkupDashboardData>;
+
+  // Thao tác duyệt / từ chối ngoại lệ báo giá
+  approveException?(id: Id, comment?: string): Promise<PriceException>;
+  rejectException?(id: Id, comment?: string): Promise<PriceException>;
 }
+
+// === CƠ CHẾ GIẢ LẬP ĐỘNG CƠ ĐỊNH GIÁ (PRICING ENGINE SIMULATOR) ===
+export interface PricingSimulatorScenario {
+  hotelName: string;
+  starRating: StarRating;
+  roomCategory: RoomCategory;
+  roomTypeName: string;
+  baseNetRateVnd: number; // Giá hợp đồng NET gốc / đêm
+  checkInDate: string;
+  stayDays: ('T2' | 'T3' | 'T4' | 'T5' | 'T6' | 'T7' | 'CN')[];
+  nights: number;
+  rooms: number;
+  adultPax: number;
+  marketSegment: string;
+  seasonName: string;
+  seasonType: 'peak' | 'off-peak';
+}
+
+export interface MatchedRuleExecution {
+  ruleId: string;
+  ruleCode: string;
+  ruleName: string;
+  category: RuleCategory;
+  categoryLabel: string;
+  matchReason: string; // Lý do khớp (VD: KS 5★ + Đêm T6, T7 + Phòng Deluxe)
+  formulaDescription: string;
+  appliedFormula: string; // VD: "2.500.000 × (1 + 0.15) = 2.875.000 VND"
+  impactAmountVnd: number; // Giá trị tăng (+) hoặc giảm (-)
+  focRoomsGranted?: number; // Số phòng tặng kèm nếu có
+}
+
+export interface PricingSimulatorResult {
+  scenario: PricingSimulatorScenario;
+  originalRoomCostVnd: number; // baseNetRate * nights * rooms
+  matchedRules: MatchedRuleExecution[];
+  finalRoomNetVnd: number; // Tổng chi phí phòng sau phụ thu/chiết khấu
+  focRoomsGranted: number; // Số phòng FOC
+  suggestedMarkupPercent: number; // % Markup đề xuất
+  suggestedSellingPriceUsd: number; // Giá bán đề xuất USD/pax
+  breakdownSteps: string[];
+}
+

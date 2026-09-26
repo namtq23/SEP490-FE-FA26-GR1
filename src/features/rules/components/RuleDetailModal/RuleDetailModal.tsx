@@ -1,5 +1,6 @@
 import { Modal, Button, Badge } from '@/components';
 import type { PriceRule } from '../../services/rule.types';
+import { ROOM_CATEGORY_LABELS } from '../../services/rule.types';
 import styles from './RuleDetailModal.module.css';
 
 interface Props {
@@ -55,6 +56,22 @@ export function RuleDetailModal({ rule, onClose }: Props) {
           </div>
         </div>
 
+        {/* Hạng phòng cụ thể */}
+        <div className={styles.row}>
+          <span className={styles.label}>Hạng phòng áp dụng:</span>
+          <div className={styles.scopePillContainer}>
+            {rule.applicableRoomCategories && rule.applicableRoomCategories.length > 0 ? (
+              rule.applicableRoomCategories.map((rc) => (
+                <span key={rc} className={styles.scopePill} style={{ color: 'var(--color-primary)', fontWeight: 600 }}>
+                  🛏️ {ROOM_CATEGORY_LABELS[rc] || rc}
+                </span>
+              ))
+            ) : (
+              <span>Tất cả hạng phòng</span>
+            )}
+          </div>
+        </div>
+
         <div className={styles.row}>
           <span className={styles.label}>Phân khúc quốc tịch:</span>
           <div className={styles.scopePillContainer}>
@@ -106,15 +123,37 @@ export function RuleDetailModal({ rule, onClose }: Props) {
           )}
         </div>
 
-        {/* Khối Mức điều chỉnh chuẩn hóa */}
+        {/* Khối Mức điều chỉnh chuẩn hóa & Công thức toán học */}
         <div className={styles.cardBlock}>
           <div className={styles.cardTitle}>
-            <span>💰</span>
-            <span>Mức Điều chỉnh &amp; Cách tính (Adjustment Formula):</span>
+            <span>📐</span>
+            <span>Động cơ Toán học &amp; Công thức Thực thi (Executable Math Formula):</span>
           </div>
           <div className={styles.cardText}>
             {rule.adjustment ? rule.adjustment.description : `${rule.value} ${rule.unit}`}
           </div>
+          {rule.adjustment?.mathEquation && (
+            <div
+              style={{
+                fontFamily: 'var(--font-mono)',
+                fontSize: '13px',
+                fontWeight: 700,
+                color: '#1d4ed8',
+                backgroundColor: '#eff6ff',
+                padding: '8px 12px',
+                borderRadius: 'var(--radius-sm)',
+                border: '1px solid #bfdbfe',
+                marginTop: '6px',
+              }}
+            >
+              Phương trình: {rule.adjustment.mathEquation}
+              {rule.adjustment.targetField && (
+                <div style={{ fontSize: '11px', fontWeight: 500, color: '#3b82f6', marginTop: 4 }}>
+                  Tác động vào trường dữ liệu: <code>{rule.adjustment.targetField}</code>
+                </div>
+              )}
+            </div>
+          )}
           {rule.adjustment && (
             <div className={styles.logicFormula}>
               Căn cứ tính giá: {rule.adjustment.calculationBasis} • Mức: {rule.adjustment.value} {rule.adjustment.unit}
