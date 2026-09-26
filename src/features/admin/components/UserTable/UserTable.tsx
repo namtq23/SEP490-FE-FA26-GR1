@@ -79,7 +79,6 @@ export const UserTable: React.FC<UserTableProps> = ({
               <th>Phòng ban & Chức danh</th>
               <th>Vai trò hệ thống</th>
               <th>Trạng thái</th>
-              <th>Đăng nhập gần nhất</th>
               <th style={{ textAlign: 'right' }}>Thao tác</th>
             </tr>
           </thead>
@@ -136,13 +135,6 @@ export const UserTable: React.FC<UserTableProps> = ({
                     ) : (
                       <Badge variant="danger">Đã khóa</Badge>
                     )}
-                  </td>
-
-                  {/* Cột Đăng nhập */}
-                  <td>
-                    <span style={{ fontSize: 'var(--text-xs)', color: 'var(--color-ink-soft)' }}>
-                      {u.lastLoginAt || 'Chưa đăng nhập'}
-                    </span>
                   </td>
 
                   {/* Thao tác */}
