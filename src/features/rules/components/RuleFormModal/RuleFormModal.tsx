@@ -7,11 +7,9 @@ import type {
   RuleTargetType,
   FormulaType,
   StarRating,
-  RoomCategory,
   RuleConditionType,
   RuleAdjustmentType,
 } from '../../services/rule.types';
-import { ROOM_CATEGORY_LABELS } from '../../services/rule.types';
 import styles from './RuleFormModal.module.css';
 
 interface Props {
@@ -22,15 +20,6 @@ interface Props {
 }
 
 const AVAILABLE_STARS: StarRating[] = [3, 4, 5];
-const AVAILABLE_ROOMS: RoomCategory[] = [
-  'all',
-  'standard',
-  'superior',
-  'deluxe',
-  'suite',
-  'villa',
-  'family',
-];
 const AVAILABLE_SEGMENTS = [
   'Âu - Mỹ (Inbound Long-haul)',
   'Đông Bắc Á (Hàn, Nhật, Đài)',
@@ -66,9 +55,6 @@ export function RuleFormModal({
   // Phạm vi áp dụng đa chiều (Scope)
   const [selectedStars, setSelectedStars] = useState<StarRating[]>(
     initialRule?.applicableStarRatings ?? [4, 5]
-  );
-  const [selectedRooms, setSelectedRooms] = useState<RoomCategory[]>(
-    initialRule?.applicableRoomCategories ?? ['deluxe', 'suite', 'villa']
   );
   const [selectedSegments, setSelectedSegments] = useState<string[]>(
     initialRule?.applicableMarketSegments ?? ['Tất cả phân khúc']
@@ -108,20 +94,6 @@ export function RuleFormModal({
     initialRule?.adjustment?.calculationBasis ?? 'Giá hợp đồng NET'
   );
 
-  // Toán học & Động cơ công thức (Mathematical Formula Engine)
-  const [mathOperator, setMathOperator] = useState<'+%' | '-%' | '+amount' | '-amount' | 'foc_calc' | 'margin_calc'>(
-    initialRule?.adjustment?.mathOperator ?? '+%'
-  );
-  const [targetField, setTargetField] = useState<'night_rate' | 'total_room' | 'foc_count' | 'tour_selling_price'>(
-    initialRule?.adjustment?.targetField ?? 'night_rate'
-  );
-
-  // Sandbox Giả lập công thức (Interactive Simulator Sandbox)
-  const [sampleBaseRate, setSampleBaseRate] = useState<number>(2000000);
-  const [sampleNights, setSampleNights] = useState<number>(2);
-  const [sampleRooms, setSampleRooms] = useState<number>(3);
-  const [samplePax, setSamplePax] = useState<number>(16);
-
   // Diễn giải & Ví dụ
   const [description, setDescription] = useState(initialRule?.description ?? '');
   const [exampleCalculation, setExampleCalculation] = useState(initialRule?.exampleCalculation ?? '');
@@ -131,21 +103,6 @@ export function RuleFormModal({
     setSelectedStars((prev) =>
       prev.includes(star) ? (prev.length > 1 ? prev.filter((s) => s !== star) : prev) : [...prev, star]
     );
-  };
-
-  const toggleRoom = (rc: RoomCategory) => {
-    if (rc === 'all') {
-      setSelectedRooms(['all']);
-      return;
-    }
-    setSelectedRooms((prev) => {
-      const filtered = prev.filter((r) => r !== 'all');
-      return filtered.includes(rc)
-        ? filtered.length > 1
-          ? filtered.filter((r) => r !== rc)
-          : ['all']
-        : [...filtered, rc];
-    });
   };
 
   const toggleSegment = (seg: string) => {
@@ -196,70 +153,10 @@ export function RuleFormModal({
   // Tự động sinh chuỗi tóm tắt Scope
   const computedScopeSummary = useMemo(() => {
     const starStr = `Khách sạn ${selectedStars.sort().join('★, ')}★`;
-    const roomStr = selectedRooms.map((r) => ROOM_CATEGORY_LABELS[r] || r).join(', ');
     const segStr = selectedSegments.join(', ');
     const seasonStr = selectedSeasons.join(', ');
-    return `${starStr} • ${roomStr} • ${segStr} • ${seasonStr}`;
-  }, [selectedStars, selectedRooms, selectedSegments, selectedSeasons]);
-
-  // Tự động sinh phương trình toán học (Math Equation)
-  const computedMathEquation = useMemo(() => {
-    const val = parseFloat(adjValue) || 0;
-    switch (mathOperator) {
-      case '+%':
-        return `P_final = P_base * (1 + ${(val / 100).toFixed(2)})`;
-      case '-%':
-        return `P_final = P_base * (1 - ${(val / 100).toFixed(2)})`;
-      case '+amount':
-        return `P_final = P_base + ${val.toLocaleString('vi-VN')} VND`;
-      case '-amount':
-        return `P_final = Math.max(0, P_base - ${val.toLocaleString('vi-VN')} VND)`;
-      case 'foc_calc':
-        return `FOC_rooms = Math.min(2, Math.floor(Pax / ${val || 15}))`;
-      case 'margin_calc':
-        return `Selling_Price = Total_NET / (1 - ${(val / 100).toFixed(2)})`;
-      default:
-        return `P_final = Formula(P_base, ${val})`;
-    }
-  }, [mathOperator, adjValue]);
-
-  // Kết quả sandbox tính thử thời gian thực
-  const sandboxCalculation = useMemo(() => {
-    const val = parseFloat(adjValue) || 0;
-    const originalRoomTotal = sampleBaseRate * sampleNights * sampleRooms;
-    let finalNightRate = sampleBaseRate;
-    let finalRoomTotal = originalRoomTotal;
-    let focCount = 0;
-    let sellingPrice = originalRoomTotal;
-
-    if (mathOperator === '+%') {
-      finalNightRate = sampleBaseRate * (1 + val / 100);
-      finalRoomTotal = finalNightRate * sampleNights * sampleRooms;
-    } else if (mathOperator === '-%') {
-      finalNightRate = sampleBaseRate * (1 - val / 100);
-      finalRoomTotal = finalNightRate * sampleNights * sampleRooms;
-    } else if (mathOperator === '+amount') {
-      finalNightRate = sampleBaseRate + val;
-      finalRoomTotal = finalNightRate * sampleNights * sampleRooms;
-    } else if (mathOperator === '-amount') {
-      finalRoomTotal = Math.max(0, originalRoomTotal - val);
-    } else if (mathOperator === 'foc_calc') {
-      const step = val > 0 ? val : 15;
-      focCount = Math.min(2, Math.floor(samplePax / step));
-    } else if (mathOperator === 'margin_calc') {
-      const margin = val / 100;
-      sellingPrice = margin < 1 ? originalRoomTotal / (1 - margin) : originalRoomTotal;
-    }
-
-    return {
-      originalRoomTotal,
-      finalNightRate,
-      finalRoomTotal,
-      diffAmount: finalRoomTotal - originalRoomTotal,
-      focCount,
-      sellingPrice,
-    };
-  }, [sampleBaseRate, sampleNights, sampleRooms, samplePax, mathOperator, adjValue]);
+    return `${starStr} • ${segStr} • ${seasonStr}`;
+  }, [selectedStars, selectedSegments, selectedSeasons]);
 
   // Tự động sinh diễn giải điều kiện
   const computedConditionDesc = useMemo(() => {
@@ -327,7 +224,6 @@ export function RuleFormModal({
       category,
       targetType,
       applicableStarRatings: selectedStars,
-      applicableRoomCategories: selectedRooms,
       applicableMarketSegments: selectedSegments,
       applicableSeasons: selectedSeasons,
       applicableDestinations: selectedDestinations,
@@ -345,17 +241,12 @@ export function RuleFormModal({
         unit: adjUnit,
         calculationBasis,
         description: computedAdjDesc,
-        mathOperator,
-        mathEquation: computedMathEquation,
-        targetField,
       },
       formulaType,
       value: numVal,
       unit: adjUnit,
       description: description.trim() || computedConditionDesc,
-      exampleCalculation:
-        exampleCalculation.trim() ||
-        `Công thức: ${computedMathEquation} (Căn cứ ${computedAdjDesc})`,
+      exampleCalculation: exampleCalculation.trim() || `Căn cứ theo ${computedAdjDesc}`,
     });
   };
 
@@ -393,23 +284,15 @@ export function RuleFormModal({
                   if (cat === 'surcharge') {
                     setAdjType('percentage_surcharge');
                     setAdjUnit('% / đêm');
-                    setMathOperator('+%');
-                    setTargetField('night_rate');
                   } else if (cat === 'discount') {
                     setAdjType('percentage_discount');
                     setAdjUnit('%');
-                    setMathOperator('-%');
-                    setTargetField('total_room');
                   } else if (cat === 'foc') {
                     setAdjType('foc_room');
                     setAdjUnit('phòng FOC');
-                    setMathOperator('foc_calc');
-                    setTargetField('foc_count');
                   } else if (cat === 'markup') {
                     setAdjType('markup_margin');
                     setAdjUnit('% trên giá NET');
-                    setMathOperator('margin_calc');
-                    setTargetField('tour_selling_price');
                   }
                 }}
               >
@@ -428,7 +311,7 @@ export function RuleFormModal({
                 value={targetType}
                 onChange={(e) => setTargetType(e.target.value as RuleTargetType)}
               >
-                <option value="star_rating">Hạng sao &amp; Hạng phòng</option>
+                <option value="star_rating">Hạng sao khách sạn</option>
                 <option value="season">Mùa du lịch</option>
                 <option value="market_segment">Phân khúc thị trường khách</option>
                 <option value="pax_scale">Quy mô đoàn khách (Pax)</option>
@@ -438,11 +321,11 @@ export function RuleFormModal({
           </div>
         </div>
 
-        {/* Phần 2: Phạm vi áp dụng Đa chiều & Hạng phòng */}
+        {/* Phần 2: Phạm vi áp dụng Đa chiều */}
         <div className={`${styles.section} ${styles.sectionHighlight}`}>
           <div className={styles.sectionTitle}>
             <span>2️⃣</span>
-            <span>Phạm vi Áp dụng Đa chiều &amp; Hạng phòng (Multi-dimensional Scope)</span>
+            <span>Phạm vi Áp dụng Đa chiều (Multi-dimensional Scope)</span>
           </div>
 
           {/* Hạng sao */}
@@ -457,23 +340,6 @@ export function RuleFormModal({
                   onClick={() => toggleStar(star)}
                 >
                   {star}★ Khách sạn
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Hạng phòng cụ thể */}
-          <div className={styles.chipGroup}>
-            <label className={styles.selectLabel}>Hạng phòng khách sạn áp dụng (Room Categories):</label>
-            <div className={styles.chipList}>
-              {AVAILABLE_ROOMS.map((rc) => (
-                <button
-                  type="button"
-                  key={rc}
-                  className={`${styles.chip} ${selectedRooms.includes(rc) ? styles.chipSelected : ''}`}
-                  onClick={() => toggleRoom(rc)}
-                >
-                  🛏️ {ROOM_CATEGORY_LABELS[rc]}
                 </button>
               ))}
             </div>
@@ -617,53 +483,43 @@ export function RuleFormModal({
           </div>
         </div>
 
-        {/* Phần 4: Động cơ Công thức Toán học & Giả lập Sandbox */}
-        <div className={`${styles.section} ${styles.mathEngineBox}`}>
+        {/* Phần 4: Chuẩn hóa Mức điều chỉnh & Cách tính */}
+        <div className={styles.section}>
           <div className={styles.sectionTitle}>
             <span>4️⃣</span>
-            <span>Động cơ Công thức Toán học &amp; Giả lập Thực thi (Mathematical Formula Engine)</span>
+            <span>Chuẩn hóa Mức Điều chỉnh &amp; Cách Tính (Adjustment Definition)</span>
           </div>
 
           <div className={styles.row3}>
             <div className={styles.selectGroup}>
-              <label className={styles.selectLabel}>Toán tử công thức</label>
+              <label className={styles.selectLabel}>Kiểu điều chỉnh</label>
               <select
                 className={styles.select}
-                value={mathOperator}
+                value={adjType}
                 onChange={(e) => {
-                  const mo = e.target.value as typeof mathOperator;
-                  setMathOperator(mo);
-                  if (mo === '+%') setTargetField('night_rate');
-                  else if (mo === '-%') setTargetField('total_room');
-                  else if (mo === 'foc_calc') setTargetField('foc_count');
-                  else if (mo === 'margin_calc') setTargetField('tour_selling_price');
+                  const at = e.target.value as RuleAdjustmentType;
+                  setAdjType(at);
+                  if (at === 'percentage_surcharge' || at === 'percentage_discount' || at === 'markup_margin') {
+                    setAdjUnit('%');
+                  } else if (at === 'fixed_surcharge' || at === 'fixed_discount') {
+                    setAdjUnit('VNĐ/phòng/đêm');
+                  } else if (at === 'foc_room') {
+                    setAdjUnit('phòng FOC / 15 pax');
+                  }
                 }}
               >
-                <option value="+%">+% (Cộng tỷ lệ phần trăm)</option>
-                <option value="-%">-% (Trừ chiết khấu phần trăm)</option>
-                <option value="+amount">+amount (Cộng tiền mặt cố định)</option>
-                <option value="-amount">-amount (Trừ tiền mặt cố định)</option>
-                <option value="foc_calc">foc_calc (Công thức tính phòng FOC: 15+1)</option>
-                <option value="margin_calc">margin_calc (Định giá Markup: NET/(1-M%))</option>
+                <option value="percentage_surcharge">Phụ thu theo % (Surcharge)</option>
+                <option value="percentage_discount">Chiết khấu theo % (Discount)</option>
+                <option value="fixed_surcharge">Phụ thu tiền cố định (VNĐ/phòng)</option>
+                <option value="fixed_discount">Giảm trừ tiền mặt (VNĐ)</option>
+                <option value="foc_room">Tặng phòng FOC (Miễn phí)</option>
+                <option value="markup_margin">Định mức Markup lợi nhuận (%)</option>
+                <option value="custom">Tùy biến khác</option>
               </select>
             </div>
 
             <div className={styles.selectGroup}>
-              <label className={styles.selectLabel}>Trường giá trị tác động</label>
-              <select
-                className={styles.select}
-                value={targetField}
-                onChange={(e) => setTargetField(e.target.value as typeof targetField)}
-              >
-                <option value="night_rate">Đơn giá / Đêm phòng (night_rate)</option>
-                <option value="total_room">Tổng chi phí phòng (total_room)</option>
-                <option value="foc_count">Số phòng miễn phí FOC (foc_count)</option>
-                <option value="tour_selling_price">Giá bán tour trọn gói (tour_selling_price)</option>
-              </select>
-            </div>
-
-            <div className={styles.selectGroup}>
-              <label className={styles.selectLabel}>Giá trị định mức (X)</label>
+              <label className={styles.selectLabel}>Giá trị định mức</label>
               <input
                 className={styles.select}
                 type="number"
@@ -672,88 +528,25 @@ export function RuleFormModal({
                 placeholder="Ví dụ: 15, 800000, 1..."
               />
             </div>
+
+            <div className={styles.selectGroup}>
+              <label className={styles.selectLabel}>Căn cứ tính giá</label>
+              <select
+                className={styles.select}
+                value={calculationBasis}
+                onChange={(e) => setCalculationBasis(e.target.value)}
+              >
+                <option value="Giá hợp đồng NET">Giá hợp đồng NET</option>
+                <option value="Tổng hóa đơn phòng">Tổng hóa đơn phòng</option>
+                <option value="Chi phí NET tour">Chi phí NET tour</option>
+                <option value="Đơn giá phòng / đêm">Đơn giá phòng / đêm</option>
+              </select>
+            </div>
           </div>
 
-          <div className={styles.equationDisplay}>
-            <span>📐 Công thức thực thi:</span>
-            <code>{computedMathEquation}</code>
-          </div>
-
-          {/* Sandbox Giả lập Trực tiếp */}
-          <div className={styles.sandboxContainer}>
-            <div className={styles.sandboxHeader}>
-              <span>🧪 Sandbox Giả lập Tính toán Trực tiếp (Pricing Sandbox Test)</span>
-              <span style={{ fontSize: '10px', color: 'var(--color-ink-soft)' }}>
-                Manager có thể thay đổi số mẫu để kiểm tra công thức trước khi lưu
-              </span>
-            </div>
-
-            <div className={styles.sandboxInputs}>
-              <div className={styles.sandboxField}>
-                <label>Giá NET gốc mẫu (VND/đêm):</label>
-                <input
-                  type="number"
-                  step="100000"
-                  value={sampleBaseRate}
-                  onChange={(e) => setSampleBaseRate(Number(e.target.value) || 0)}
-                />
-              </div>
-              <div className={styles.sandboxField}>
-                <label>Số đêm (Nights):</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={sampleNights}
-                  onChange={(e) => setSampleNights(Number(e.target.value) || 1)}
-                />
-              </div>
-              <div className={styles.sandboxField}>
-                <label>Số phòng (Rooms):</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={sampleRooms}
-                  onChange={(e) => setSampleRooms(Number(e.target.value) || 1)}
-                />
-              </div>
-              <div className={styles.sandboxField}>
-                <label>Khách (Pax):</label>
-                <input
-                  type="number"
-                  min="1"
-                  value={samplePax}
-                  onChange={(e) => setSamplePax(Number(e.target.value) || 1)}
-                />
-              </div>
-            </div>
-
-            <div className={styles.sandboxResult}>
-              <div>
-                <strong>Chi phí gốc:</strong>{' '}
-                {sandboxCalculation.originalRoomTotal.toLocaleString('vi-VN')} VND
-                {mathOperator === 'foc_calc' && (
-                  <span style={{ marginLeft: 12, fontWeight: 700, color: '#047857' }}>
-                    🎁 Tặng {sandboxCalculation.focCount} phòng FOC cho HDV
-                  </span>
-                )}
-                {mathOperator === 'margin_calc' && (
-                  <span style={{ marginLeft: 12, fontWeight: 700, color: '#1d4ed8' }}>
-                    📈 Giá bán tour: {Math.round(sandboxCalculation.sellingPrice).toLocaleString('vi-VN')} VND
-                  </span>
-                )}
-                {mathOperator !== 'foc_calc' && mathOperator !== 'margin_calc' && (
-                  <span style={{ marginLeft: 12 }}>
-                    → <strong>Sau điều chỉnh:</strong>{' '}
-                    {Math.round(sandboxCalculation.finalRoomTotal).toLocaleString('vi-VN')} VND (
-                    {sandboxCalculation.diffAmount >= 0 ? '+' : ''}
-                    {Math.round(sandboxCalculation.diffAmount).toLocaleString('vi-VN')} VND)
-                  </span>
-                )}
-              </div>
-              <span style={{ fontSize: '10px', color: '#047857', fontWeight: 600 }}>
-                ✓ Động cơ tự động hóa
-              </span>
-            </div>
+          <div className={styles.calcPreview}>
+            <span style={{ color: 'var(--color-ink-soft)', fontSize: '11px' }}>Công thức tính toán:</span>
+            <strong className={styles.calcFormula}>{computedAdjDesc}</strong>
           </div>
         </div>
 

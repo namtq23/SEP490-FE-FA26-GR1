@@ -214,62 +214,6 @@
   border: 1px solid var(--color-line);
 }
 
-.tagRoom {
-  font-size: 10px;
-  font-weight: 600;
-  padding: 1px 5px;
-  border-radius: var(--radius-xs);
-  background-color: #f3e8ff;
-  color: #7e22ce;
-  border: 1px solid #e9d5ff;
-}
-
-.tagMath {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  color: #1e40af;
-  background-color: #eff6ff;
-  border: 1px solid #bfdbfe;
-  padding: 2px 6px;
-  border-radius: var(--radius-xs);
-  display: inline-block;
-  margin-top: 2px;
-}
-
-.btnApprove {
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid #10b981;
-  background-color: #ecfdf5;
-  color: #065f46;
-  transition: all 0.15s ease;
-}
-
-.btnApprove:hover {
-  background-color: #10b981;
-  color: #ffffff;
-}
-
-.btnReject {
-  padding: 3px 8px;
-  border-radius: var(--radius-xs);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  cursor: pointer;
-  border: 1px solid #ef4444;
-  background-color: #fef2f2;
-  color: #991b1b;
-  transition: all 0.15s ease;
-}
-
-.btnReject:hover {
-  background-color: #ef4444;
-  color: #ffffff;
-}
-
 .formulaBox {
   display: flex;
   flex-direction: column;

@@ -9,19 +9,17 @@ import { ExceptionFormModal } from '../../components/ExceptionFormModal';
 import { RuleDetailModal } from '../../components/RuleDetailModal';
 import { MarkupAnalysisDashboard } from '../../components/MarkupAnalysisDashboard';
 import { RuleDefinitionGuide } from '../../components/RuleDefinitionGuide';
-import { PricingSimulator } from '../../components/PricingSimulator';
 import type {
   PriceRule,
   PriceException,
   CreatePriceRuleInput,
   CreatePriceExceptionInput,
 } from '../../services/rule.types';
-import { ROOM_CATEGORY_LABELS } from '../../services/rule.types';
 import { ruleService } from '../../services/rule.service';
 import styles from './RuleListPage.module.css';
 
 export function RuleListPage() {
-  const [activeTab, setActiveTab] = useState<'rules' | 'exceptions' | 'markup' | 'simulator'>('rules');
+  const [activeTab, setActiveTab] = useState<'rules' | 'exceptions' | 'markup'>('rules');
 
   const {
     data: rulesData,
@@ -40,8 +38,6 @@ export function RuleListPage() {
     setQuery: setExceptionsQuery,
     reload: reloadExceptions,
     toggleStatus: toggleExceptionStatus,
-    approveException,
-    rejectException,
     removeException,
   } = usePriceExceptions();
 
@@ -94,16 +90,14 @@ export function RuleListPage() {
 
   const getExceptionTypeBadge = (type: PriceException['type']) => {
     switch (type) {
-      case 'markup_override':
-        return <Badge variant="primary">Biệt lệ Markup</Badge>;
       case 'special_discount':
         return <Badge variant="success">Chiết khấu Early-Bird</Badge>;
       case 'special_surcharge':
-        return <Badge variant="danger">Phụ thu sự kiện</Badge>;
+        return <Badge variant="danger">Phụ thu sự kiện DIFF</Badge>;
       case 'exclusive_offer':
         return <Badge variant="primary">Allotment VIP</Badge>;
       case 'mandatory_min_stay':
-        return <Badge variant="warning">Bypass Min Stay</Badge>;
+        return <Badge variant="warning">Min Stay</Badge>;
       default:
         return <Badge>{type}</Badge>;
     }
@@ -140,8 +134,8 @@ export function RuleListPage() {
     },
     {
       key: 'scopeDescription',
-      header: 'Phạm vi áp dụng (Scope)',
-      width: '270px',
+      header: 'Phạm vi áp dụng',
+      width: '260px',
       render: (row) => (
         <div className={styles.scopeContainer}>
           <div className={styles.scopeBadges}>
@@ -150,13 +144,6 @@ export function RuleListPage() {
                 {s}★
               </span>
             ))}
-            {row.applicableRoomCategories && row.applicableRoomCategories.length > 0 && (
-              row.applicableRoomCategories.map((rc) => (
-                <span key={rc} className={styles.tagRoom}>
-                  🛏️ {ROOM_CATEGORY_LABELS[rc] || rc}
-                </span>
-              ))
-            )}
             {row.applicableMarketSegments?.slice(0, 2).map((seg) => (
               <span key={seg} className={styles.tagSegment}>
                 {seg.split(' ')[0]}
@@ -176,18 +163,13 @@ export function RuleListPage() {
     },
     {
       key: 'value',
-      header: 'Mức điều chỉnh & Công thức',
-      width: '260px',
+      header: 'Mức điều chỉnh & Điều kiện',
+      width: '240px',
       render: (row) => (
         <div className={styles.formulaBox}>
           <strong style={{ color: 'var(--color-ink)', fontFamily: 'var(--font-mono)' }}>
             {row.adjustment ? row.adjustment.description : `${row.value} ${row.unit}`}
           </strong>
-          {row.adjustment?.mathEquation && (
-            <span className={styles.tagMath}>
-              📐 {row.adjustment.mathEquation}
-            </span>
-          )}
           {row.condition ? (
             <span className={styles.condBadge}>
               ⚙️ {row.condition.description}
@@ -248,38 +230,21 @@ export function RuleListPage() {
   const exceptionColumns: Column<PriceException>[] = [
     {
       key: 'code',
-      header: 'Mã & Báo giá Tour',
-      width: '200px',
+      header: 'Mã biệt lệ',
+      width: '150px',
       render: (row) => (
-        <div>
-          <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--color-primary)' }}>
-            {row.code}
-          </span>
-          {row.quoteCode && (
-            <div style={{ fontSize: '11px', fontWeight: 600, color: '#1d4ed8', marginTop: 2 }}>
-              📄 {row.quoteCode}
-            </div>
-          )}
-          {row.tourName && (
-            <div style={{ fontSize: '11px', color: 'var(--color-ink-soft)', marginTop: 2 }}>
-              {row.tourName}
-            </div>
-          )}
-        </div>
+        <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 600, color: 'var(--color-primary)' }}>
+          {row.code}
+        </span>
       ),
     },
     {
       key: 'partnerName',
-      header: 'Khách sạn & Seller đề xuất',
-      width: '190px',
+      header: 'Khách sạn / Đối tác',
+      width: '180px',
       render: (row) => (
         <div>
           <strong style={{ color: 'var(--color-ink)' }}>{row.partnerName}</strong>
-          {row.sellerName && (
-            <div style={{ fontSize: '11px', color: '#047857', fontWeight: 600, marginTop: 2 }}>
-              👤 {row.sellerName}
-            </div>
-          )}
           {row.seasonName && (
             <div style={{ fontSize: 'var(--text-xs)', color: 'var(--color-muted)' }}>{row.seasonName}</div>
           )}
@@ -288,7 +253,7 @@ export function RuleListPage() {
     },
     {
       key: 'scope',
-      header: 'Phạm vi & Hạng phòng',
+      header: 'Phạm vi áp dụng',
       width: '200px',
       render: (row) => (
         <div className={styles.scopeContainer}>
@@ -298,16 +263,14 @@ export function RuleListPage() {
                 {s}★
               </span>
             ))}
-            {row.applicableRoomCategories && row.applicableRoomCategories.length > 0 && (
-              row.applicableRoomCategories.map((rc) => (
-                <span key={rc} className={styles.tagRoom}>
-                  🛏️ {ROOM_CATEGORY_LABELS[rc] || rc}
-                </span>
-              ))
-            )}
-            {row.applicableMarketSegments?.slice(0, 1).map((seg) => (
+            {row.applicableMarketSegments?.slice(0, 2).map((seg) => (
               <span key={seg} className={styles.tagSegment}>
                 {seg.split(' ')[0]}
+              </span>
+            ))}
+            {row.applicableSeasons?.slice(0, 1).map((sn) => (
+              <span key={sn} className={styles.tagSeason}>
+                {sn.replace('Mùa ', '')}
               </span>
             ))}
           </div>
@@ -320,75 +283,62 @@ export function RuleListPage() {
     {
       key: 'type',
       header: 'Loại biệt lệ',
-      width: '140px',
+      width: '150px',
       render: (row) => getExceptionTypeBadge(row.type),
     },
     {
       key: 'adjustment',
-      header: 'Quy tắc vi phạm & Đề xuất điều chỉnh',
-      width: '280px',
+      header: 'Mức điều chỉnh & Điều kiện',
+      width: '260px',
       render: (row) => (
         <div className={styles.formulaBox}>
-          {row.violatedRuleName && (
-            <div style={{ fontSize: '11px', color: '#dc2626', fontWeight: 600 }}>
-              ⚠️ {row.violatedRuleName}
-            </div>
-          )}
           <strong style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)' }}>
-            {row.requestedAdjustment || (row.adjustmentDetail ? row.adjustmentDetail.description : row.adjustment)}
+            {row.adjustmentDetail ? row.adjustmentDetail.description : row.adjustment}
           </strong>
-          {row.reason && (
-            <span style={{ fontSize: '11px', color: 'var(--color-ink-soft)', fontStyle: 'italic', marginTop: 2 }}>
-              Lý do: {row.reason}
+          {row.condition ? (
+            <span className={styles.condBadge}>
+              ⚙️ {row.condition.description}
+            </span>
+          ) : (
+            <span style={{ fontSize: '11px', color: 'var(--color-ink-soft)' }}>
+              Điều kiện: {row.conditions}
             </span>
           )}
         </div>
       ),
     },
     {
-      key: 'status',
-      header: 'Phê duyệt & Quyết định',
-      width: '160px',
+      key: 'validTo',
+      header: 'Thời hạn & Căn cứ',
+      width: '180px',
       render: (row) => (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-          {row.status === 'pending_approval' ? (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-              <Badge variant="warning">⏳ Chờ duyệt</Badge>
-              <div style={{ display: 'flex', gap: 4 }}>
-                <button
-                  type="button"
-                  className={styles.btnApprove}
-                  onClick={() => approveException(row.id)}
-                  title="Duyệt yêu cầu ngoại lệ này"
-                >
-                  ✓ Duyệt
-                </button>
-                <button
-                  type="button"
-                  className={styles.btnReject}
-                  onClick={() => rejectException(row.id)}
-                  title="Từ chối yêu cầu này"
-                >
-                  ✕ Từ chối
-                </button>
-              </div>
-            </div>
-          ) : row.status === 'rejected' ? (
-            <div>
-              <Badge variant="danger">✕ Bị từ chối</Badge>
-              <div style={{ fontSize: '10px', color: 'var(--color-muted)', marginTop: 2 }}>
-                Không áp dụng
-              </div>
-            </div>
-          ) : (
-            <div>
-              <Badge variant="success">✓ Đã phê duyệt</Badge>
-              <div style={{ fontSize: '10px', color: 'var(--color-ink-soft)', marginTop: 2 }}>
-                Bởi: {row.approvedBy?.name}
-              </div>
-            </div>
-          )}
+        <div style={{ fontSize: 'var(--text-xs)' }}>
+          <div>
+            📅 {row.validFrom} → {row.validTo}
+          </div>
+          <div style={{ color: 'var(--color-muted)', marginTop: 2 }}>📄 {row.documentRef}</div>
         </div>
+      ),
+    },
+    {
+      key: 'status',
+      header: 'Trạng thái',
+      width: '110px',
+      render: (row) => (
+        <button
+          type="button"
+          className={`${styles.toggleBtn} ${
+            row.status === 'active'
+              ? styles.toggleActive
+              : row.status === 'expired'
+              ? styles.toggleInactive
+              : styles.toggleInactive
+          }`}
+          onClick={() => toggleExceptionStatus(row.id)}
+          title="Bấm để bật/tắt kích hoạt"
+        >
+          {row.status === 'active' ? '● Hiệu lực' : row.status === 'expired' ? '✕ Hết hạn' : '○ Tạm dừng'}
+        </button>
       ),
     },
     {
@@ -418,7 +368,7 @@ export function RuleListPage() {
             <span>Quy tắc Định giá & Ngoại lệ (Price Rules & Exceptions)</span>
           </h1>
           <p className={styles.subtitle}>
-            Dành cho <strong>Manager Lưu trú</strong> thiết lập các công thức chuẩn tự động hóa tính giá tour (Phụ thu, FOC HDV, Markup) và phê duyệt các yêu cầu biệt lệ báo giá (Quotation Overrides) từ nhân viên kinh doanh.
+            Dành cho <strong>Manager Lưu trú</strong> thiết lập các công thức chuẩn tự động hóa tính giá tour (Phụ thu, FOC HDV, Markup) và phê duyệt các biệt lệ thương mại của đối tác chiến lược.
           </p>
         </div>
 
@@ -460,7 +410,7 @@ export function RuleListPage() {
               className={`${styles.tab} ${activeTab === 'exceptions' ? styles.tabActive : ''}`}
               onClick={() => setActiveTab('exceptions')}
             >
-              <span>⭐ Ngoại lệ &amp; Phê duyệt Báo giá (Overrides)</span>
+              <span>⭐ Ngoại lệ đối tác (Price Exceptions)</span>
               <span className={styles.tabCount}>{exceptionsData?.total ?? 0}</span>
             </button>
 
@@ -470,14 +420,6 @@ export function RuleListPage() {
               onClick={() => setActiveTab('markup')}
             >
               <span>📊 Chính sách Markup lợi nhuận</span>
-            </button>
-
-            <button
-              type="button"
-              className={`${styles.tab} ${activeTab === 'simulator' ? styles.tabActive : ''}`}
-              onClick={() => setActiveTab('simulator')}
-            >
-              <span>🧪 Giả lập Động cơ Định giá (Simulator)</span>
             </button>
           </div>
 
@@ -509,7 +451,7 @@ export function RuleListPage() {
               <>
                 <input
                   className={styles.searchInput}
-                  placeholder="Tìm theo báo giá, khách sạn, mã biệt lệ..."
+                  placeholder="Tìm theo khách sạn, mã biệt lệ..."
                   value={exceptionsQuery.search ?? ''}
                   onChange={(e) => setExceptionsQuery((prev) => ({ ...prev, search: e.target.value, page: 1 }))}
                 />
@@ -519,9 +461,8 @@ export function RuleListPage() {
                   onChange={(e) => setExceptionsQuery((prev) => ({ ...prev, status: e.target.value, page: 1 }))}
                 >
                   <option value="all">Tất cả trạng thái</option>
-                  <option value="active">Đã phê duyệt (Hiệu lực)</option>
-                  <option value="pending_approval">Chờ phê duyệt</option>
-                  <option value="rejected">Bị từ chối</option>
+                  <option value="active">Đang hiệu lực</option>
+                  <option value="inactive">Tạm dừng</option>
                   <option value="expired">Đã hết hạn</option>
                 </select>
               </>
@@ -552,14 +493,10 @@ export function RuleListPage() {
         {activeTab === 'markup' && (
           <MarkupAnalysisDashboard />
         )}
-
-        {activeTab === 'simulator' && (
-          <PricingSimulator />
-        )}
       </div>
 
       {/* Bảng Quy Chuẩn Định Nghĩa Mức Điều Chỉnh & Điều Kiện Định Giá */}
-      {activeTab !== 'markup' && activeTab !== 'simulator' && <RuleDefinitionGuide />}
+      {activeTab !== 'markup' && <RuleDefinitionGuide />}
 
       {openRuleModal && (
         <RuleFormModal

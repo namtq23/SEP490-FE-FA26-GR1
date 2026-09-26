@@ -100,18 +100,4 @@ export const ruleApiService: RuleService = {
     if (filters.starRating && filters.starRating !== 'all') params.append('starRating', filters.starRating);
     return httpClient<MarkupDashboardData>(`/rules/markup-analysis?${params.toString()}`);
   },
-
-  approveException(id: Id, comment?: string): Promise<PriceException> {
-    return httpClient<PriceException>(`/exceptions/${id}/approve`, {
-      method: 'POST',
-      body: JSON.stringify({ comment }),
-    });
-  },
-
-  rejectException(id: Id, comment?: string): Promise<PriceException> {
-    return httpClient<PriceException>(`/exceptions/${id}/reject`, {
-      method: 'POST',
-      body: JSON.stringify({ comment }),
-    });
-  },
 };

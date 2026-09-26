@@ -4,6 +4,4 @@ export * from './ExceptionFormModal';
 export * from './RuleDetailModal';
 export * from './MarkupAnalysisDashboard';
 export * from './RuleDefinitionGuide';
-export * from './PricingSimulator';
-
 
