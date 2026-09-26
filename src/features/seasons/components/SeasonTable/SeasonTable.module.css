@@ -33,6 +33,11 @@
   vertical-align: middle;
 }
 
+.table th.colCenter,
+.table td.colCenter {
+  text-align: center;
+}
+
 .table tr:last-child td {
   border-bottom: none;
 }
@@ -44,8 +49,8 @@
 .seasonNameCol {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
-  min-width: 220px;
+  gap: 2px;
+  max-width: 240px;
 }
 
 .seasonName {
@@ -56,25 +61,9 @@
 .seasonDesc {
   font-size: var(--text-xs);
   color: var(--color-muted);
-  max-width: 280px;
-  line-height: 1.3;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.typeYearCol {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
   white-space: nowrap;
-}
-
-.yearText {
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-  color: var(--color-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .dateCol {
@@ -88,9 +77,6 @@
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--color-ink);
-  display: flex;
-  align-items: center;
-  gap: var(--space-1);
 }
 
 .dateDuration {
@@ -98,22 +84,10 @@
   color: var(--color-muted);
 }
 
-.priorityCol {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  white-space: nowrap;
-}
-
-.priorityBadge {
-  font-size: var(--text-xs);
-  font-weight: 700;
-  color: var(--color-ink);
-}
-
 .surchargeBadge {
   font-size: var(--text-xs);
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .surchargePositive {
@@ -129,33 +103,22 @@
 }
 
 .coverageCol {
-  min-width: 140px;
-  display: flex;
+  display: inline-flex;
   flex-direction: column;
   gap: 4px;
+  width: 110px;
 }
 
 .coverageMeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
   font-size: var(--text-xs);
-}
-
-.coverageNumber {
   font-weight: 600;
   color: var(--color-ink);
-}
-
-.coveragePercent {
-  font-family: var(--font-mono);
-  font-weight: 700;
-  color: var(--color-primary);
+  white-space: nowrap;
 }
 
 .progressBar {
   width: 100%;
-  height: 6px;
+  height: 4px;
   background: var(--color-line);
   border-radius: var(--radius-full);
   overflow: hidden;
@@ -180,36 +143,41 @@
   background: var(--color-info);
 }
 
-.statusCol {
-  white-space: nowrap;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-}
-
-.toggleBtn {
-  background: transparent;
-  border: 1px solid var(--color-line);
-  border-radius: var(--radius-sm);
-  padding: 2px var(--space-2);
-  font-size: var(--text-xs);
-  cursor: pointer;
-  color: var(--color-ink-soft);
-  transition: all 0.15s ease;
-  width: fit-content;
-}
-
-.toggleBtn:hover {
-  border-color: var(--color-primary);
-  color: var(--color-primary);
-}
-
 .actionsCell {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
+  justify-content: center;
   gap: var(--space-1);
   white-space: nowrap;
+}
+
+.actionBtn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  font-size: var(--text-sm);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.actionBtn:hover {
+  background: var(--color-surface-2);
+  border-color: var(--color-primary);
+}
+
+.actionBtnDanger {
+  border-color: var(--color-danger-weak, var(--color-line));
+}
+
+.actionBtnDanger:hover {
+  border-color: var(--color-danger);
 }
 
 .emptyState {

@@ -1,6 +1,6 @@
 import type { Season, SeasonType, SeasonStatus } from '../../services/season.types';
 import type { Id } from '@/types/common';
-import { Badge, Button } from '@/components';
+import { Badge } from '@/components';
 import type { BadgeVariant } from '@/components';
 import styles from './SeasonTable.module.css';
 
@@ -28,13 +28,19 @@ const STATUS_CONFIG: Record<SeasonStatus, { label: string; variant: BadgeVariant
   inactive: { label: 'Tạm ngưng', variant: 'danger' },
 };
 
-function formatDate(dStr: string): string {
-  if (!dStr) return '';
-  const parts = dStr.split('-');
-  if (parts.length === 3) {
-    return `${parts[2]}/${parts[1]}/${parts[0]}`;
-  }
-  return dStr;
+/** "2026-06-01" → { d: "01", m: "06", y: "2026" } */
+function splitDate(dStr: string) {
+  const [y = '', m = '', d = ''] = dStr.split('-');
+  return { d, m, y };
+}
+
+/** Gộp năm khi hai ngày cùng năm: "01/06 – 31/08/2026" */
+function formatDateRange(from: string, to: string): string {
+  if (!from || !to) return '';
+  const a = splitDate(from);
+  const b = splitDate(to);
+  if (a.y === b.y) return `${a.d}/${a.m} – ${b.d}/${b.m}/${b.y}`;
+  return `${a.d}/${a.m}/${a.y} – ${b.d}/${b.m}/${b.y}`;
 }
 
 function calculateDays(from: string, to: string): number {
@@ -43,6 +49,10 @@ function calculateDays(from: string, to: string): number {
   const t2 = new Date(to).getTime();
   const diff = Math.round((t2 - t1) / (1000 * 60 * 60 * 24)) + 1;
   return Math.max(0, diff);
+}
+
+function formatSurcharge(pct: number): string {
+  return pct > 0 ? `+${pct}%` : `${pct}%`;
 }
 
 export function SeasonTable({
@@ -82,18 +92,24 @@ export function SeasonTable({
     return styles.progressFillLow;
   };
 
+  const getSurchargeClass = (pct: number) => {
+    if (pct > 0) return styles.surchargePositive;
+    if (pct < 0) return styles.surchargeNegative;
+    return styles.surchargeZero;
+  };
+
   return (
     <div className={styles.tableWrapper}>
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Tên Mùa Du Lịch</th>
-            <th>Loại &amp; Năm</th>
-            <th>Thời Gian Hiệu Lực</th>
-            <th>Ưu Tiên &amp; Phụ Thu</th>
-            <th>Độ Phủ Giá Khách Sạn</th>
-            <th>Trạng Thái</th>
-            <th style={{ textAlign: 'right' }}>Thao Tác Quản Trị</th>
+            <th>Tên mùa</th>
+            <th className={styles.colCenter}>Loại</th>
+            <th>Thời gian</th>
+            <th className={styles.colCenter}>Phụ thu</th>
+            <th className={styles.colCenter}>Độ phủ</th>
+            <th className={styles.colCenter}>Trạng thái</th>
+            <th className={styles.colCenter}>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -105,6 +121,7 @@ export function SeasonTable({
               season.totalHotelsCount > 0
                 ? Math.round((season.hotelCoverageCount / season.totalHotelsCount) * 100)
                 : 0;
+            const isActive = season.status === 'active';
 
             return (
               <tr key={season.id}>
@@ -120,55 +137,39 @@ export function SeasonTable({
                   </div>
                 </td>
 
-                {/* 2. Loại & Năm */}
-                <td>
-                  <div className={styles.typeYearCol}>
-                    <Badge variant={typeInfo.variant}>{typeInfo.label}</Badge>
-                    <span className={styles.yearText}>Năm: <strong>{season.year}</strong></span>
-                  </div>
+                {/* 2. Loại */}
+                <td className={styles.colCenter}>
+                  <Badge variant={typeInfo.variant}>{typeInfo.label}</Badge>
                 </td>
 
-                {/* 3. Thời gian hiệu lực */}
+                {/* 3. Thời gian */}
                 <td>
                   <div className={styles.dateCol}>
-                    <div className={styles.dateRange}>
-                      <span>📅 {formatDate(season.fromDate)}</span>
-                      <span>➔</span>
-                      <span>{formatDate(season.toDate)}</span>
-                    </div>
-                    <span className={styles.dateDuration}>Thời lượng: {days} ngày</span>
+                    <span className={styles.dateRange}>
+                      {formatDateRange(season.fromDate, season.toDate)}
+                    </span>
+                    <span className={styles.dateDuration}>{days} ngày</span>
                   </div>
                 </td>
 
-                {/* 4. Ưu tiên & Phụ thu */}
-                <td>
-                  <div className={styles.priorityCol}>
-                    <span className={styles.priorityBadge}>
-                      Độ ưu tiên: {season.priority}/10
-                    </span>
-                    <span
-                      className={`${styles.surchargeBadge} ${
-                        season.defaultSurchargePercent > 0
-                          ? styles.surchargePositive
-                          : season.defaultSurchargePercent < 0
-                          ? styles.surchargeNegative
-                          : styles.surchargeZero
-                      }`}
-                    >
-                      {season.defaultSurchargePercent > 0 ? `+${season.defaultSurchargePercent}%` : `${season.defaultSurchargePercent}%`} phụ thu
-                    </span>
-                  </div>
+                {/* 4. Phụ thu */}
+                <td className={styles.colCenter}>
+                  <span
+                    className={`${styles.surchargeBadge} ${getSurchargeClass(season.defaultSurchargePercent)}`}
+                  >
+                    {formatSurcharge(season.defaultSurchargePercent)}
+                  </span>
                 </td>
 
                 {/* 5. Độ phủ giá khách sạn */}
-                <td>
-                  <div className={styles.coverageCol}>
-                    <div className={styles.coverageMeta}>
-                      <span className={styles.coverageNumber}>
-                        {season.hotelCoverageCount}/{season.totalHotelsCount} KS
-                      </span>
-                      <span className={styles.coveragePercent}>{coveragePercent}%</span>
-                    </div>
+                <td className={styles.colCenter}>
+                  <div
+                    className={styles.coverageCol}
+                    title={`${season.hotelCoverageCount}/${season.totalHotelsCount} khách sạn đã có giá`}
+                  >
+                    <span className={styles.coverageMeta}>
+                      {season.hotelCoverageCount}/{season.totalHotelsCount} · {coveragePercent}%
+                    </span>
                     <div className={styles.progressBar}>
                       <div
                         className={`${styles.progressFill} ${getProgressColorClass(coveragePercent)}`}
@@ -179,55 +180,58 @@ export function SeasonTable({
                 </td>
 
                 {/* 6. Trạng thái */}
-                <td>
-                  <div className={styles.statusCol}>
-                    <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
-                    <button
-                      type="button"
-                      className={styles.toggleBtn}
-                      onClick={() => onToggleStatus(season.id)}
-                      title={season.status === 'active' ? 'Tạm ngưng mùa' : 'Kích hoạt mùa'}
-                    >
-                      {season.status === 'active' ? '⏸ Khóa' : '▶ Bật'}
-                    </button>
-                  </div>
+                <td className={styles.colCenter}>
+                  <Badge variant={statusInfo.variant}>{statusInfo.label}</Badge>
                 </td>
 
                 {/* 7. Thao tác */}
-                <td>
+                <td className={styles.colCenter}>
                   <div className={styles.actionsCell}>
-                    <Button
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => onViewDetail(season)}
+                    <button
+                      type="button"
+                      className={styles.actionBtn}
                       title="Xem chi tiết độ phủ theo địa bàn & danh sách khách sạn"
+                      aria-label="Xem chi tiết mùa"
+                      onClick={() => onViewDetail(season)}
                     >
-                      Chi tiết
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onEdit(season)}
+                      👁
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.actionBtn}
                       title="Chỉnh sửa thông tin mùa"
+                      aria-label="Sửa mùa"
+                      onClick={() => onEdit(season)}
                     >
-                      Sửa
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      onClick={() => onDuplicate(season)}
+                      ✏️
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.actionBtn}
                       title="Nhân bản mùa sang năm tiếp theo"
+                      aria-label="Nhân bản mùa"
+                      onClick={() => onDuplicate(season)}
                     >
-                      Nhân bản
-                    </Button>
-                    <Button
-                      variant="danger"
-                      size="sm"
-                      onClick={() => onDelete(season)}
+                      📑
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.actionBtn}
+                      title={isActive ? 'Tạm ngưng mùa' : 'Kích hoạt mùa'}
+                      aria-label={isActive ? 'Tạm ngưng mùa' : 'Kích hoạt mùa'}
+                      onClick={() => onToggleStatus(season.id)}
+                    >
+                      {isActive ? '⏸' : '▶'}
+                    </button>
+                    <button
+                      type="button"
+                      className={`${styles.actionBtn} ${styles.actionBtnDanger}`}
                       title="Xóa mùa du lịch"
+                      aria-label="Xóa mùa"
+                      onClick={() => onDelete(season)}
                     >
-                      Xóa
-                    </Button>
+                      🗑️
+                    </button>
                   </div>
                 </td>
               </tr>
