@@ -7,7 +7,7 @@ export interface HotelOption {
   id: Id;
   hotelName: string;
   area: string;
-  star: 4 | 5;
+  star: 3 | 4 | 5;
   roomType: string;
   rooms: number;
   nights: number;

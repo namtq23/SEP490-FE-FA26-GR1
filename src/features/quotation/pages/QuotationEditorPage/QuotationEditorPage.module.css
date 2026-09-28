@@ -4,6 +4,17 @@
 .header p { margin: 0; color: var(--color-ink-soft); font-size: var(--text-sm); }
 .back { border: 0; background: none; padding: 0; color: var(--color-primary); cursor: pointer; font: inherit; font-size: var(--text-sm); }
 .headerActions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); }
+.workspaceTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius-lg); background: var(--color-surface-2); }
+.workspaceTab { min-height: 74px; display: flex; align-items: center; gap: var(--space-3); padding: var(--space-3) var(--space-4); border: 1px solid transparent; border-radius: var(--radius-md); background: transparent; color: var(--color-ink-soft); cursor: pointer; text-align: left; font: inherit; transition: .15s ease; }
+.workspaceTab > span:last-child { display: grid; gap: var(--space-1); }
+.workspaceTab strong { color: inherit; font-size: var(--text-lg); }
+.workspaceTab small { color: var(--color-ink-soft); }
+.tabIcon { width: 40px; height: 40px; display: grid; place-items: center; flex: 0 0 auto; border-radius: var(--radius-md); font-size: var(--text-xl); }
+.quoteTab .tabIcon { color: var(--color-primary); background: var(--color-primary-weak); }
+.compareTab .tabIcon { color: var(--color-info); background: var(--color-info-weak); }
+.quoteTabActive { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-surface); box-shadow: 0 3px 12px rgba(15, 110, 107, .14); }
+.compareTabActive { border-color: var(--color-info); color: var(--color-info); background: var(--color-surface); box-shadow: 0 3px 12px rgba(29, 114, 184, .14); }
+.tabPanel[hidden] { display: none; }
 .columns { display: grid; grid-template-columns: minmax(0, 2fr) minmax(300px, 1fr); gap: var(--space-4); align-items: start; }
 .main, .side { display: grid; gap: var(--space-4); }
 .card { background: var(--color-surface); border: 1px solid var(--color-line); border-radius: var(--radius-md); padding: var(--space-4); box-shadow: var(--shadow-sm); display: grid; gap: var(--space-4); }
@@ -18,5 +29,13 @@
 .error, .success { padding: var(--space-3); border-radius: var(--radius-sm); font-size: var(--text-sm); }
 .error { background: var(--color-danger-weak); color: var(--color-danger); }
 .success { background: var(--color-success-weak); color: var(--color-success); }
+.quickBar { position: fixed; right: var(--space-5); bottom: var(--space-5); z-index: var(--z-sticky); display: flex; align-items: center; gap: var(--space-1); padding: var(--space-2); border: 1px solid var(--color-line); border-radius: var(--radius-full); background: color-mix(in srgb, var(--color-surface) 94%, transparent); box-shadow: var(--shadow-lg); backdrop-filter: blur(10px); }
+.quickBar > span { padding: 0 var(--space-2); color: var(--color-ink-soft); font-size: var(--text-xs); font-weight: 700; text-transform: uppercase; }
+.quickBar button { min-height: 38px; padding: var(--space-2) var(--space-3); border: 0; border-radius: var(--radius-full); background: transparent; color: var(--color-ink-soft); cursor: pointer; font: inherit; font-size: var(--text-sm); }
+.quickBar button:hover { background: var(--color-surface-2); color: var(--color-ink); }
+.quickBar .quickActive { background: var(--color-primary); color: #fff; }
+.quickBar .quickCompareActive { background: var(--color-info); color: #fff; }
+.quickBar button:disabled { cursor: not-allowed; opacity: .5; }
 @media (max-width: 1050px) { .columns { grid-template-columns: 1fr; } }
-@media (max-width: 650px) { .formGrid { grid-template-columns: 1fr; } .wide { grid-column: auto; } }
+@media (max-width: 750px) { .workspaceTabs { grid-template-columns: 1fr; } .quickBar { left: var(--space-3); right: var(--space-3); bottom: var(--space-3); justify-content: center; border-radius: var(--radius-lg); } .quickBar > span, .quickBar button b { display: none; } .quickBar button { flex: 1; font-size: var(--text-lg); } }
+@media (max-width: 650px) { .page { padding: var(--space-3); padding-bottom: 82px; } .formGrid { grid-template-columns: 1fr; } .wide { grid-column: auto; } }

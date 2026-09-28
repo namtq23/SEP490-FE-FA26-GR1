@@ -52,7 +52,7 @@ export function HotelOptionsEditor({ options, selectedId, departureDate, disable
               <div className={styles.grid}>
                 <label>Tên khách sạn<input value={option.hotelName} onChange={(e) => update(option.id, { hotelName: e.target.value })} disabled={disabled} placeholder="Ví dụ: Hạ Long Bay View" /></label>
                 <label>Khu vực<input value={option.area} onChange={(e) => update(option.id, { area: e.target.value })} disabled={disabled} placeholder="Hạ Long" /></label>
-                <label>Hạng sao<select value={option.star} onChange={(e) => update(option.id, { star: Number(e.target.value) as 4 | 5 })} disabled={disabled}><option value={4}>4 sao</option><option value={5}>5 sao</option></select></label>
+                <label>Hạng sao<select value={option.star} onChange={(e) => update(option.id, { star: Number(e.target.value) as 3 | 4 | 5 })} disabled={disabled}><option value={3}>3 sao</option><option value={4}>4 sao</option><option value={5}>5 sao</option></select></label>
                 <label>Hạng phòng<input value={option.roomType} onChange={(e) => update(option.id, { roomType: e.target.value })} disabled={disabled} placeholder="ROH / Deluxe" /></label>
                 <label>Số phòng<input type="number" min="1" value={option.rooms} onChange={(e) => update(option.id, { rooms: Number(e.target.value) })} disabled={disabled} /></label>
                 <label>Số đêm<input type="number" min="1" value={option.nights} onChange={(e) => update(option.id, { nights: Number(e.target.value) })} disabled={disabled} /></label>
