@@ -1,0 +1,64 @@
+/* Báo giá theo hành trình: dải điểm đến, dòng điều chỉnh, phương án KS — chỉ dùng biến từ tokens.css. */
+@layer components {
+  /* ---------- Dải điểm đến (destination-band) ---------- */
+  .destination-band {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 56px;
+    padding: 0 16px;
+    background: var(--sheet-2);
+    border-bottom: 1px solid var(--rule);
+    overflow: hidden;
+    container-type: inline-size;
+  }
+  /* Dải hẹp (lịch trình báo giá cạnh panel tổng ở 1280px): nhường chỗ minh hoạ cho tên ngày + tổng ngày. */
+  @container (max-width: 680px) {
+    .destination-band__art {
+      display: none;
+    }
+  }
+  .destination-band[data-selected] {
+    box-shadow: inset 2px 0 0 var(--primary);
+  }
+  .destination-band__art {
+    margin-left: auto;
+    height: 100%;
+    color: var(--gold-line);
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1;
+  }
+
+  /* ---------- Dòng điều chỉnh quy tắc (adjustment-row) ---------- */
+  .adjustment-row {
+    height: var(--size-row-dense);
+    padding-left: 24px;
+    background: var(--sheet-2);
+    color: var(--ink-2);
+    font-size: 12px;
+  }
+  .adjustment-row[data-off] {
+    color: var(--ink-3);
+    text-decoration: line-through;
+  }
+
+  /* ---------- Chữ cái phương án khách sạn (hotel-option) ---------- */
+  .hotel-option-letter {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm-token);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .hotel-option-letter[data-selected] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--on-primary);
+  }
+}
