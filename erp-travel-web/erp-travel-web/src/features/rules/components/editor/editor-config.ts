@@ -1,0 +1,42 @@
+import { addDays } from '@/lib/dates';
+import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
+import { RULE_KINDS } from '../../services/rule.types';
+import { formValues, type RuleFormValues } from './rule-form';
+
+export type EditorMode = 'rule' | 'exception' | 'shared';
+export type EditableRule = PriceRule | PriceException | SharedRule;
+
+export const MODE_KINDS: Record<EditorMode, SharedRuleKind[]> = {
+  rule: RULE_KINDS,
+  exception: RULE_KINDS,
+  shared: [...RULE_KINDS, 'margin_floor'],
+};
+
+export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; view: string }> = {
+  rule: { create: 'Tạo quy tắc', edit: 'Sửa quy tắc', view: 'Quy tắc' },
+  exception: { create: 'Tạo ngoại lệ NCC', edit: 'Sửa ngoại lệ NCC', view: 'Ngoại lệ NCC' },
+  shared: {
+    create: 'Đề xuất quy tắc dùng chung',
+    edit: 'Sửa nháp quy tắc dùng chung',
+    view: 'Quy tắc dùng chung',
+  },
+};
+
+export const MODE_DESCRIPTIONS: Record<EditorMode, string> = {
+  rule: 'Lưu → Đang áp dụng; báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh.',
+  exception: 'Ngoại lệ của một NCC thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
+  shared: 'Lưu nháp rồi gửi Tổng quản duyệt; đã duyệt mới áp cho mọi báo giá.',
+};
+
+/** Giá trị form ban đầu: bản ghi đang sửa, bản sao từ mẫu, hoặc mặc định (từ hôm nay, 1 năm). */
+export function initialValues(
+  _mode: EditorMode,
+  today: string,
+  rule?: EditableRule,
+  template?: EditableRule,
+): RuleFormValues {
+  const defaults = { from: today, to: addDays(today, 364) };
+  if (rule) return formValues(rule, defaults);
+  if (template) return { ...formValues(template, defaults), name: `${template.name} (bản sao)` };
+  return formValues({ kind: 'surcharge', serviceTypes: ['hotel'] }, defaults);
+}
