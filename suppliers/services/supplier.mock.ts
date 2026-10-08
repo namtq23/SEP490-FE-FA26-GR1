@@ -1,0 +1,141 @@
+import { now } from '@/lib/clock';
+import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import { logAudit } from '@/mocks/effects';
+import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
+import { mockStore } from '@/mocks/store';
+import type { ServiceItem } from './service-item.types';
+import type { SupplierService } from './supplier.service';
+import { summarize, toContractView, toProfile } from './supplier-views.mock';
+
+export const supplierMock: SupplierService = {
+  list: (filter = {}) =>
+    respond(() =>
+      mockStore.read((db) => {
+        const q = filter.search?.trim().toLowerCase();
+        return db.suppliers
+          .filter((s) => !filter.type || s.type === filter.type)
+          .filter((s) => !filter.regionId || s.regionId === filter.regionId)
+          .filter((s) => !q || `${s.name} ${s.code} ${s.nameEn ?? ''}`.toLowerCase().includes(q))
+          .map((s) => summarize(db, s.id))
+          .filter((row) => !filter.contractStatus || row.currentContract?.status === filter.contractStatus)
+          .sort((a, b) => a.supplier.name.localeCompare(b.supplier.name, 'vi'));
+      }),
+    ),
+  get: (id) =>
+    respond(() =>
+      mockStore.read((db) => {
+        byId(db.suppliers, id, 'nhà cung cấp');
+        return toProfile(db, id);
+      }),
+    ),
+  create: (input) =>
+    respond(() =>
+      mockStore.write(['suppliers', 'auditLogs'], (db) => {
+        const actor = requireActor(db);
+        if (db.suppliers.some((s) => s.code === input.code))
+          throw new MockError(`Mã NCC ${input.code} đã tồn tại`);
+        const stamp = now();
+        const supplier = {
+          ...input,
+          id: newId('sup'),
+          contacts: input.contacts.map((c) => ({ ...c, id: newId('ct') })),
+          createdBy: actor.id,
+          createdAt: stamp,
+          updatedAt: stamp,
+        };
+        db.suppliers.push(supplier);
+        logAudit(db, {
+          actorId: actor.id,
+          area: 'suppliers',
+          action: 'thêm NCC',
+          target: supplier.name,
+          after: SERVICE_TYPE_LABELS[supplier.type],
+        });
+        return supplier;
+      }),
+    ),
+  update: (id, input) =>
+    respond(() =>
+      mockStore.write(['suppliers'], (db) => {
+        const supplier = byId(db.suppliers, id, 'nhà cung cấp');
+        Object.assign(supplier, {
+          ...input,
+          contacts: input.contacts.map((c, i) => ({ ...c, id: supplier.contacts[i]?.id ?? newId('ct') })),
+          updatedAt: now(),
+        });
+        return supplier;
+      }),
+    ),
+  saveContacts: (supplierId, contacts) =>
+    respond(() =>
+      mockStore.write(['suppliers'], (db) => {
+        const supplier = byId(db.suppliers, supplierId, 'nhà cung cấp');
+        if (contacts.some((c) => !c.phone && !c.email && !c.zalo && !c.wechat)) {
+          throw new MockError('Mỗi liên hệ cần ít nhất 1 kênh (điện thoại, email, Zalo hoặc WeChat)');
+        }
+        supplier.contacts = contacts.map((c) => ({ ...c, id: newId('ct') }));
+        supplier.updatedAt = now();
+        return supplier;
+      }),
+    ),
+  saveServiceItem: (input, id) =>
+    respond(() =>
+      mockStore.write(['serviceItems'], (db) => {
+        const supplier = byId(db.suppliers, input.supplierId, 'nhà cung cấp');
+        if (supplier.type !== input.type) throw new MockError('Loại dịch vụ không khớp loại NCC');
+        if (
+          db.serviceItems.some(
+            (i) => i.supplierId === input.supplierId && i.code === input.code && i.id !== id,
+          )
+        ) {
+          throw new MockError(`Mã dịch vụ ${input.code} đã có ở NCC này`);
+        }
+        if (id) {
+          const item = byId(db.serviceItems, id, 'dịch vụ');
+          Object.assign(item, input);
+          return item;
+        }
+        const item = { ...input, id: newId('svc') } as ServiceItem;
+        db.serviceItems.push(item);
+        return item;
+      }),
+    ),
+  deactivateServiceItem: (id) =>
+    respond(() =>
+      mockStore.write(['serviceItems'], (db) => {
+        const item = byId(db.serviceItems, id, 'dịch vụ');
+        item.active = false;
+        return item;
+      }),
+    ),
+  listContracts: (supplierId) =>
+    respond(() =>
+      mockStore.read((db) =>
+        db.contracts.filter((c) => !supplierId || c.supplierId === supplierId).map(toContractView),
+      ),
+    ),
+  saveContract: (input, id) =>
+    respond(() =>
+      mockStore.write(['contracts', 'auditLogs'], (db) => {
+        const actor = requireActor(db);
+        if (input.validTo < input.validFrom) throw new MockError('Ngày hết hiệu lực phải sau ngày bắt đầu');
+        if (db.contracts.some((c) => c.code === input.code && c.id !== id))
+          throw new MockError(`Số HĐ ${input.code} đã tồn tại`);
+        if (id) {
+          const contract = byId(db.contracts, id, 'hợp đồng');
+          Object.assign(contract, input);
+          return toContractView(contract);
+        }
+        const contract = { ...input, id: newId('ct'), createdBy: actor.id, createdAt: now() };
+        db.contracts.push(contract);
+        const supplier = db.suppliers.find((s) => s.id === input.supplierId);
+        logAudit(db, {
+          actorId: actor.id,
+          area: 'suppliers',
+          action: 'thêm HĐ giá',
+          target: `${contract.code} — ${supplier?.name ?? ''}`,
+        });
+        return toContractView(contract);
+      }),
+    ),
+};
