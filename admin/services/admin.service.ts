@@ -1,0 +1,37 @@
+import { USE_MOCK } from '@/lib/config';
+import type { PermissionArea, PermissionLevel, PermissionMatrix } from '@/lib/permission-matrix';
+import type { Id, Role } from '@/types/common';
+import type { AuditArea, AuditLog, AuditResult } from './audit.types';
+import type { User, UserInput, UserStatus } from './user.types';
+import { adminApi } from './admin.api';
+import { adminMock } from './admin.mock';
+
+export interface PermissionChange {
+  role: Role;
+  area: PermissionArea;
+  level: PermissionLevel;
+}
+
+export interface AuditFilter {
+  actorId?: Id;
+  area?: AuditArea;
+  from?: string;
+  to?: string;
+  result?: AuditResult;
+}
+
+/** Quản trị (CAP-18): người dùng, ma trận phân quyền, nhật ký. */
+export interface AdminService {
+  listUsers(): Promise<User[]>;
+  createUser(input: UserInput): Promise<User>;
+  /** Không đổi vai trò / khoá / ngưng được quản trị viên cuối cùng (ghi Nhật ký "Bị chặn"). */
+  updateUser(id: Id, input: Partial<UserInput>): Promise<User>;
+  /** Hoạt động ⇄ Bị khoá; Ngưng hoạt động. Không khoá/ngưng được quản trị viên cuối cùng. */
+  setUserStatus(id: Id, status: UserStatus): Promise<User>;
+  getPermissionMatrix(): Promise<PermissionMatrix>;
+  /** Lưu các ô đã đổi; ghi Nhật ký "Quân · đổi quyền Quản lý · Danh mục nền: E → R". */
+  savePermissionChanges(changes: PermissionChange[]): Promise<PermissionMatrix>;
+  listAuditLogs(filter?: AuditFilter): Promise<AuditLog[]>;
+}
+
+export const adminService: AdminService = USE_MOCK ? adminMock : adminApi;

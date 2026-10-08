@@ -1,0 +1,79 @@
+import { FilterBar } from '@/components/common/FilterBar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DEPARTMENT_LABELS, ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
+import type { Department } from '@/types/common';
+import { USER_STATUS_LABELS, type UserStatus } from '../../services/user.types';
+import type { UserFilterValues } from './user-filter-defaults';
+
+interface UserFiltersProps {
+  values: UserFilterValues;
+  onChange: (key: keyof UserFilterValues, value: string) => void;
+  isFiltered: boolean;
+  onClear: () => void;
+}
+
+function FilterSelect({
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  options: [string, string][];
+}) {
+  return (
+    <Select value={value} onValueChange={onChange}>
+      <SelectTrigger className="w-48" aria-label={label}>
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value="all">{label}: Tất cả</SelectItem>
+        {options.map(([v, l]) => (
+          <SelectItem key={v} value={v}>
+            {l}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+/** Lọc người dùng: tên/mã NV/email · bộ phận · vai trò · trạng thái (ghi lên URL). */
+export function UserFilters({ values, onChange, isFiltered, onClear }: UserFiltersProps) {
+  return (
+    <FilterBar
+      search={values.q}
+      onSearchChange={(v) => onChange('q', v)}
+      searchPlaceholder="Tìm theo tên, mã NV, email…"
+      isFiltered={isFiltered}
+      onClear={onClear}
+    >
+      <FilterSelect
+        label="Bộ phận"
+        value={values.dept}
+        onChange={(v) => onChange('dept', v)}
+        options={[
+          ...(Object.keys(DEPARTMENT_LABELS) as Department[]).map((d): [string, string] => [
+            d,
+            DEPARTMENT_LABELS[d],
+          ]),
+          ['company', 'Toàn công ty'],
+        ]}
+      />
+      <FilterSelect
+        label="Vai trò"
+        value={values.role}
+        onChange={(v) => onChange('role', v)}
+        options={ROLE_ORDER.map((r) => [r, ROLE_LABELS[r]])}
+      />
+      <FilterSelect
+        label="Trạng thái"
+        value={values.status}
+        onChange={(v) => onChange('status', v)}
+        options={(Object.keys(USER_STATUS_LABELS) as UserStatus[]).map((s) => [s, USER_STATUS_LABELS[s]])}
+      />
+    </FilterBar>
+  );
+}
