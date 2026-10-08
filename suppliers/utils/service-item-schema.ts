@@ -1,0 +1,113 @@
+import { z } from 'zod';
+import type { MealType, VehicleSeats, VisaKind } from '../services/service-item.types';
+import { SERVICE_TYPES } from './supplier-schemas';
+import { hasMaxDecimals, parseViNumber, toViInput } from './vi-number';
+
+/**
+ * Form dịch vụ theo loại (EXPERIENCE › ServiceForm, service-pricing.md). Một hình dạng giá trị chung
+ * (chuỗi người dùng gõ) — `superRefine` chỉ kiểm các trường của loại đang sửa.
+ */
+
+export const VEHICLE_SEATS = [4, 7, 16, 29, 45] as const satisfies readonly VehicleSeats[];
+export const MEAL_TYPES = ['breakfast', 'lunch', 'dinner', 'set'] as const satisfies readonly MealType[];
+export const VISA_KINDS = ['group', 'evisa', 'approval_letter'] as const satisfies readonly VisaKind[];
+export const DIETARY_OPTIONS = ['Chay', 'Halal', 'Không gluten', 'Không hải sản'] as const;
+
+export const serviceItemSchema = z
+  .object({
+    type: z.enum(SERVICE_TYPES),
+    code: z
+      .string()
+      .trim()
+      .regex(/^[A-Z0-9][A-Z0-9-]{0,15}$/, 'Mã gồm chữ in hoa, số, gạch ngang (vd DLX, DN-HA-29)'),
+    name: z.string().trim().min(1, 'Nhập tên').max(120, 'Tên tối đa 120 ký tự'),
+    nameEn: z.string().trim().max(120, 'Tối đa 120 ký tự'),
+    nameZh: z.string().trim().max(120, 'Tối đa 120 ký tự'),
+    isRoh: z.boolean(),
+    capacity: z.string(),
+    areaM2: z.string(),
+    description: z.string().trim().max(200, 'Mô tả tối đa 200 ký tự'),
+    standardKm: z.string(),
+    standardHours: z.string(),
+    seats: z.string(),
+    mealType: z.string(),
+    standardUsd: z.string(),
+    cuisine: z.string().trim(),
+    dietary: z.array(z.string()),
+    venue: z.string().trim(),
+    ticketType: z.string().trim(),
+    publishedPrice: z.string(),
+    visaKind: z.string(),
+    countries: z.string(),
+    processingDays: z.string(),
+  })
+  .superRefine((v, ctx) => {
+    const fail = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
+    const num = (
+      path: keyof typeof v,
+      label: string,
+      min: number,
+      max: number,
+      decimals: number,
+      required = true,
+    ) => {
+      const raw = String(v[path]).trim();
+      if (!raw) return required ? fail(path, `Nhập ${label}`) : undefined;
+      const n = parseViNumber(raw);
+      if (n === null || n < min || n > max)
+        return fail(
+          path,
+          `${label[0].toUpperCase()}${label.slice(1)} từ ${toViInput(min)} đến ${toViInput(max)}`,
+        );
+      if (!hasMaxDecimals(n, decimals))
+        fail(
+          path,
+          decimals === 0
+            ? `${label[0].toUpperCase()}${label.slice(1)} là số nguyên`
+            : `Tối đa ${decimals} số lẻ`,
+        );
+    };
+    switch (v.type) {
+      case 'hotel':
+        num('capacity', 'sức chứa', 1, 12, 0);
+        num('areaM2', 'diện tích', 5, 2000, 1, false);
+        break;
+      case 'vehicle':
+        num('standardKm', 'km chuẩn', 1, 2000, 0);
+        num('standardHours', 'giờ chuẩn', 0.5, 48, 1);
+        if (!VEHICLE_SEATS.map(String).includes(v.seats)) fail('seats', 'Chọn loại ghế');
+        break;
+      case 'restaurant':
+        if (!(MEAL_TYPES as readonly string[]).includes(v.mealType)) fail('mealType', 'Chọn bữa');
+        num('standardUsd', 'tiêu chuẩn suất (US$)', 1, 500, 2);
+        if (!v.cuisine) fail('cuisine', 'Nhập ẩm thực, vd "Việt", "Hoa"');
+        break;
+      case 'attraction':
+        if (!v.venue) fail('venue', 'Nhập điểm tham quan');
+        if (!v.ticketType) fail('ticketType', 'Nhập loại vé');
+        num('publishedPrice', 'giá công bố', 1_000, 50_000_000, 0);
+        break;
+      case 'visa': {
+        if (!(VISA_KINDS as readonly string[]).includes(v.visaKind)) fail('visaKind', 'Chọn loại visa');
+        const codes = parseCountries(v.countries);
+        if (!codes.length) fail('countries', 'Nhập ít nhất một mã quốc gia, vd TW, CN');
+        else if (codes.some((c) => !/^[A-Z]{2}$/.test(c)))
+          fail('countries', 'Mã quốc gia gồm 2 chữ cái (ISO), cách nhau bằng dấu phẩy');
+        num('processingDays', 'số ngày xử lý', 1, 60, 0);
+        break;
+      }
+    }
+  });
+
+export type ServiceItemFormValues = z.infer<typeof serviceItemSchema>;
+
+export function parseCountries(text: string): string[] {
+  return [
+    ...new Set(
+      text
+        .split(/[,\s;]+/)
+        .map((c) => c.trim().toUpperCase())
+        .filter(Boolean),
+    ),
+  ];
+}

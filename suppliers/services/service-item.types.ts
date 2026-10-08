@@ -1,0 +1,88 @@
+import type { DistributiveOmit, Id } from '@/types/common';
+
+/**
+ * Mục dịch vụ — HÀNG của ma trận giá (service-pricing.md). Union theo 5 loại.
+ * Tên EN/中文 tuỳ chọn, dùng cho bản in.
+ */
+interface ServiceItemBase {
+  id: Id;
+  supplierId: Id;
+  /** Mã dùng trong Excel (cột "Mã dịch vụ"). */
+  code: string;
+  name: string;
+  nameEn?: string;
+  nameZh?: string;
+  active: boolean;
+  sortOrder: number;
+}
+
+/** Hạng phòng thuộc Hotel. */
+export interface HotelRoomType extends ServiceItemBase {
+  type: 'hotel';
+  /** Run of House — hạng không chỉ định. */
+  isRoh: boolean;
+  capacity: number;
+  areaM2?: number;
+  description?: string;
+}
+
+export type VehicleSeats = 4 | 7 | 16 | 29 | 45;
+
+/** Tuyến xe. */
+export interface VehicleRoute extends ServiceItemBase {
+  type: 'vehicle';
+  standardKm: number;
+  standardHours: number;
+  seats: VehicleSeats;
+}
+
+export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'set';
+
+/** Suất ăn. */
+export interface RestaurantMeal extends ServiceItemBase {
+  type: 'restaurant';
+  mealType: MealType;
+  /** Tiêu chuẩn suất (USD). */
+  standardUsd: number;
+  cuisine: string;
+  /** Hỗ trợ ăn kiêng, vd "Chay", "Halal". */
+  dietarySupport: string[];
+}
+
+/** Vé tham quan. */
+export interface AttractionTicket extends ServiceItemBase {
+  type: 'attraction';
+  /** Điểm tham quan, vd "Bà Nà Hills". */
+  venue: string;
+  ticketType: string;
+  /** Giá công bố (VND). */
+  publishedPriceVnd: number;
+}
+
+export type VisaKind = 'group' | 'evisa' | 'approval_letter';
+
+/** Dịch vụ visa. */
+export interface VisaService extends ServiceItemBase {
+  type: 'visa';
+  visaKind: VisaKind;
+  /** Quốc gia áp dụng (ISO alpha-2). */
+  countries: string[];
+  processingDays: number;
+}
+
+export type ServiceItem = HotelRoomType | VehicleRoute | RestaurantMeal | AttractionTicket | VisaService;
+
+export type ServiceItemInput = DistributiveOmit<ServiceItem, 'id'>;
+
+export const MEAL_TYPE_LABELS: Record<MealType, string> = {
+  breakfast: 'Ăn sáng',
+  lunch: 'Ăn trưa',
+  dinner: 'Ăn tối',
+  set: 'Set menu',
+};
+
+export const VISA_KIND_LABELS: Record<VisaKind, string> = {
+  group: 'Visa đoàn',
+  evisa: 'E-visa',
+  approval_letter: 'Công văn nhập cảnh',
+};
