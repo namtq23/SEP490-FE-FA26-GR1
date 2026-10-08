@@ -1,0 +1,50 @@
+import { USE_MOCK } from '@/lib/config';
+import type { Id, ISODate } from '@/types/common';
+import type { PricingContext } from '@/features/quotes/utils/pricing.types';
+import type { MarkupAnalysis, MarkupSource } from '../utils/markup-analysis';
+import type { RuleSample } from './rule-sample.types';
+import type {
+  PriceException,
+  PriceExceptionInput,
+  PriceRule,
+  PriceRuleInput,
+  RejectSharedInput,
+  RuleStatus,
+  SharedRule,
+  SharedRuleInput,
+} from './rule.types';
+import { ruleApi } from './rule.api';
+import { ruleMock } from './rule.mock';
+
+export interface ApproveSharedInput {
+  validFrom: ISODate;
+  validTo: ISODate;
+  note?: string;
+}
+
+/** Quy tắc giá & ngoại lệ (CAP-14), quy tắc dùng chung (CAP-15). */
+export interface RuleService {
+  listRules(): Promise<PriceRule[]>;
+  saveRule(input: PriceRuleInput, id?: Id): Promise<PriceRule>;
+  setRuleStatus(id: Id, status: RuleStatus): Promise<PriceRule>;
+  listExceptions(): Promise<PriceException[]>;
+  saveException(input: PriceExceptionInput, id?: Id): Promise<PriceException>;
+  setExceptionStatus(id: Id, status: RuleStatus): Promise<PriceException>;
+  listSharedRules(): Promise<SharedRule[]>;
+  saveSharedDraft(input: SharedRuleInput, id?: Id): Promise<SharedRule>;
+  /** Nháp → Chờ Tổng quản duyệt. */
+  proposeShared(id: Id): Promise<SharedRule>;
+  approveShared(id: Id, input: ApproveSharedInput): Promise<SharedRule>;
+  /** Từ chối: nhóm lý do + ghi chú bắt buộc. */
+  rejectShared(id: Id, input: RejectSharedInput): Promise<SharedRule>;
+  /** "Nhân bản thành nháp mới" (sau khi bị từ chối). */
+  duplicateShared(id: Id): Promise<SharedRule>;
+  /** Ngữ cảnh cho bộ tính báo giá (quy tắc đang hiệu lực + sàn lãi gộp). */
+  getPricingContext(onDate: ISODate): Promise<PricingContext>;
+  /** Dòng mẫu để tính "Ví dụ" trước/sau. */
+  listSamples(): Promise<RuleSample[]>;
+  /** Markup mục tiêu vs thực tế theo phân khúc × hạng sao × mùa. */
+  markupAnalysis(source: MarkupSource): Promise<MarkupAnalysis>;
+}
+
+export const ruleService: RuleService = USE_MOCK ? ruleMock : ruleApi;

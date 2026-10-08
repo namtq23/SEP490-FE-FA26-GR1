@@ -1,0 +1,91 @@
+import { useCallback, useMemo } from 'react';
+import { useSearchParams } from 'react-router';
+import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
+import { today } from '@/lib/clock';
+import type { ServiceType } from '@/types/common';
+import { pickable } from '@/features/settings/utils/pickable';
+import { useSuppliers } from '@/features/suppliers/hooks/use-suppliers';
+import { ALL } from '../components/RateFilters';
+import { DEFAULT_EXCHANGE_RATE } from '../utils/rate-compare';
+import { defaultRateView, groupRatesBySupplier, type RateView } from '../utils/rate-grouping';
+import { useRateCatalog } from './use-rate-catalog';
+import { useRateSearch } from './use-rates';
+
+/** Bộ lọc (URL), chế độ xem và dữ liệu hai chế độ của trang Kho giá. */
+export function useRatePage(firstPickedSegment?: string) {
+  const defaults = useMemo(
+    () => ({ q: '', type: ALL, region: ALL, date: today(), segment: ALL, valid: '1' }),
+    [],
+  );
+  const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
+  const [params, setParams] = useSearchParams();
+  const catalog = useRateCatalog();
+  const type = values.type === ALL ? undefined : (values.type as ServiceType);
+  const view: RateView = !type
+    ? 'cell'
+    : ((params.get('view') as RateView | null) ?? defaultRateView(type, ALL));
+  const setView = useCallback(
+    (v: RateView) =>
+      setParams(
+        (prev) => {
+          const next = new URLSearchParams(prev);
+          if (v === defaultRateView(type, ALL)) next.delete('view');
+          else next.set('view', v);
+          return next;
+        },
+        { replace: true },
+      ),
+    [setParams, type],
+  );
+
+  const base = {
+    serviceType: type,
+    regionId: values.region === ALL ? undefined : values.region,
+    segmentId: values.segment === ALL ? undefined : values.segment,
+    useDate: values.date,
+    search: values.q.trim() || undefined,
+  };
+  const onlyValid = values.valid === '1';
+  const flat = useRateSearch({ ...base, onlyValid }, view === 'cell');
+  // Theo NCC: lấy cả mùa khác để NCC chưa có giá ngày dùng vẫn hiện (gắn cờ, giá gần nhất).
+  const grouped = useRateSearch({ ...base, onlyValid: false }, view === 'supplier');
+  const summaries = useSuppliers({ type, regionId: base.regionId });
+
+  const segments = useMemo(
+    () =>
+      base.segmentId ? catalog.segments.filter((s) => s.id === base.segmentId) : pickable(catalog.segments),
+    [catalog.segments, base.segmentId],
+  );
+  const referenceSegment = base.segmentId ?? firstPickedSegment ?? segments[0]?.id;
+  const groups = useMemo(
+    () =>
+      grouped.data
+        ? groupRatesBySupplier(grouped.data, {
+            segmentIds: segments.map((s) => s.id),
+            onlyValid,
+            referenceSegmentId: referenceSegment,
+            exchangeRate: DEFAULT_EXCHANGE_RATE,
+          })
+        : undefined,
+    [grouped.data, segments, onlyValid, referenceSegment],
+  );
+  const summaryMap = useMemo(() => new Map(summaries.data?.map((s) => [s.supplier.id, s])), [summaries.data]);
+
+  return {
+    values,
+    setFilter,
+    clear,
+    isFiltered,
+    catalog,
+    type,
+    view,
+    setView,
+    onlyValid,
+    flat,
+    grouped,
+    groups,
+    segments,
+    referenceSegment,
+    summaryMap,
+  };
+}
