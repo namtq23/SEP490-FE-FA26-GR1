@@ -1,0 +1,143 @@
+/* Ma trận giá, thanh Σ, phím tắt — chỉ dùng biến từ tokens.css. */
+@layer components {
+  /* ---------- Ô ma trận giá (matrix-cell) ---------- */
+  .matrix-cell {
+    position: relative;
+    /* Dòng phụ không xuống hàng: container bỏ bề rộng nội tại của chữ để cột co theo lưới (tối thiểu min-w-32)
+       thay vì tràn; đồng thời cho phép @container ẩn bớt chi tiết khi ô hẹp. */
+    container-type: inline-size;
+    min-height: var(--size-matrix-cell);
+    padding: 6px;
+    background: var(--sheet);
+    border: 1px solid var(--rule);
+    border-radius: 0;
+    font-size: 12.5px;
+    line-height: 1.3;
+    font-variant-numeric: tabular-nums lining-nums;
+    text-align: right;
+    cursor: cell;
+    outline: none;
+  }
+  .matrix-cell[data-in-range] {
+    background: var(--primary-wash);
+    border-color: var(--primary);
+  }
+  .matrix-cell[data-state='selected'],
+  .matrix-cell:focus-visible {
+    background: var(--primary-wash);
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  .matrix-cell[data-state='editing'] {
+    padding: 0;
+    box-shadow: inset 0 0 0 2px var(--primary);
+  }
+  .matrix-cell[data-empty] {
+    background-color: var(--hatch);
+    background-image: repeating-linear-gradient(
+      45deg,
+      var(--hatch-stripe) 0,
+      var(--hatch-stripe) 1px,
+      transparent 1px,
+      transparent 6px
+    );
+    color: var(--ink-2);
+    text-align: center;
+  }
+  .matrix-cell[data-conflict] {
+    background: var(--gold-wash);
+    border-color: var(--gold);
+  }
+  .matrix-cell[data-invalid] {
+    border-color: var(--danger);
+    box-shadow: inset 0 0 0 1px var(--danger);
+  }
+  .matrix-cell[data-flagged] {
+    box-shadow: inset 0 0 0 2px var(--danger);
+  }
+  .matrix-cell[data-locked] {
+    color: var(--ink-2);
+    cursor: default;
+  }
+  /* Hàng NET: cờ lệch "▲ +37%" bên trái (co lại trước), NET đậm bên phải (không bao giờ cắt). */
+  .matrix-cell .matrix-cell__head {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px;
+  }
+  .matrix-cell .matrix-cell__flag {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    min-width: 0;
+    margin-right: auto;
+    overflow: hidden;
+    white-space: nowrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold-ink);
+  }
+  .matrix-cell .matrix-cell__flag svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+    color: var(--gold);
+  }
+  /* Ô hẹp (lưới cuộn ngang, cột ở mức tối thiểu): chỉ giữ icon lệch, % xem ở tooltip/ARIA. */
+  @container (max-width: 124px) {
+    .matrix-cell .matrix-cell__flag-pct {
+      display: none;
+    }
+  }
+  /* Panel trả về: ô vuông chọn ở góc trên phải — chỉ hàng NET chừa chỗ, dòng phụ dùng đủ bề rộng. */
+  .matrix-cell[data-return] .matrix-cell__head {
+    padding-right: 16px;
+  }
+  .matrix-cell .matrix-cell__net {
+    flex-shrink: 0;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .matrix-cell[data-locked] .matrix-cell__net {
+    color: var(--ink-2);
+  }
+  /* Dòng phụ: một hàng, cắt "…" (đầy đủ ở tooltip/nhãn ARIA của ô). */
+  .matrix-cell .matrix-cell__sub {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 12px;
+    color: var(--ink-3);
+  }
+  .matrix-cell .matrix-cell__sub[data-tone='warning'] {
+    color: var(--gold-ink);
+  }
+
+  /* ---------- Thanh Σ (sigma-bar) + phím tắt ---------- */
+  .sigma-bar {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: var(--size-row-dense);
+    padding: 0 12px;
+    background: var(--sheet-2);
+    border-top: 1px solid var(--rule-strong);
+    font-size: 12px;
+    line-height: 1.4;
+    color: var(--ink-2);
+    font-variant-numeric: tabular-nums lining-nums;
+  }
+  .kbd {
+    display: inline-flex;
+    align-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    border: 1px solid var(--rule-strong);
+    border-radius: var(--radius-sm-token);
+    background: var(--sheet);
+    color: var(--ink-2);
+    font: 500 11px/1 var(--font-family-mono);
+    justify-content: center;
+  }
+}

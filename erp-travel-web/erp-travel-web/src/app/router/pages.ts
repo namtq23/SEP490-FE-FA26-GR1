@@ -1,0 +1,43 @@
+import { lazyPage } from './lazy-page';
+
+/** Trang theo feature — tải lười. Agent sau chỉ thay thân trang trong thư mục feature. */
+export const P = {
+  SupplierList: lazyPage(() => import('@/features/suppliers/pages/SupplierListPage'), 'SupplierListPage'),
+  SupplierProfile: lazyPage(
+    () => import('@/features/suppliers/pages/SupplierProfilePage'),
+    'SupplierProfilePage',
+  ),
+  SurveyForm: lazyPage(() => import('@/features/surveys/pages/SurveyFormPage'), 'SurveyFormPage'),
+  SurveyDetail: lazyPage(() => import('@/features/surveys/pages/SurveyDetailPage'), 'SurveyDetailPage'),
+  PriceSheetList: lazyPage(
+    () => import('@/features/price-sheets/pages/PriceSheetListPage'),
+    'PriceSheetListPage',
+  ),
+  PriceSheetEditor: lazyPage(
+    () => import('@/features/price-sheets/pages/PriceSheetEditorPage'),
+    'PriceSheetEditorPage',
+  ),
+  ApprovalQueue: lazyPage(() => import('@/features/approvals/pages/ApprovalQueuePage'), 'ApprovalQueuePage'),
+  ApprovalReview: lazyPage(
+    () => import('@/features/approvals/pages/ApprovalReviewPage'),
+    'ApprovalReviewPage',
+  ),
+  RateSearch: lazyPage(() => import('@/features/rates/pages/RateSearchPage'), 'RateSearchPage'),
+  QuoteList: lazyPage(() => import('@/features/quotes/pages/QuoteListPage'), 'QuoteListPage'),
+  QuoteBuilder: lazyPage(() => import('@/features/quotes/pages/QuoteBuilderPage'), 'QuoteBuilderPage'),
+  QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
+  Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
+  RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
+  MarkupAnalysis: lazyPage(() => import('@/features/rules/pages/MarkupAnalysisPage'), 'MarkupAnalysisPage'),
+  SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),
+  Reports: lazyPage(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage'),
+  Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
+  Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),
+  StarTiers: lazyPage(() => import('@/features/settings/pages/StarTiersPage'), 'StarTiersPage'),
+  Users: lazyPage(() => import('@/features/admin/pages/UsersPage'), 'UsersPage'),
+  RolesPermissions: lazyPage(
+    () => import('@/features/admin/pages/RolesPermissionsPage'),
+    'RolesPermissionsPage',
+  ),
+  AuditLog: lazyPage(() => import('@/features/admin/pages/AuditLogPage'), 'AuditLogPage'),
+};
