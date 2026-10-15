@@ -1,0 +1,115 @@
+import { ChevronLeft, ChevronRight, FileText, Minimize2 } from 'lucide-react';
+import { useState, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import type { Id } from '@/types/common';
+import type { MarketSegment, Season } from '@/features/settings/services/catalog.types';
+import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
+import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
+import type { PdfPanelState } from '../../hooks/use-pdf-panel';
+import type { PriceCell } from '../../services/price-sheet.types';
+import { netPrice } from '../../utils/cell-price';
+import { ContractPageMock } from './ContractPageMock';
+import { PanelFrame } from './PanelFrame';
+
+interface ContractPdfPanelProps {
+  panel: PdfPanelState;
+  contract: ContractView;
+  supplierName: string;
+  season: Season;
+  items: ServiceItem[];
+  segments: MarketSegment[];
+  cellAt: (serviceItemId: Id, segmentId: Id) => PriceCell | undefined;
+  activeRow?: number;
+  /** Tab "Lịch sử" (ActivityLog). */
+  history: ReactNode;
+}
+
+/** Khung PDF hợp đồng (ContractPdfPanel): tên file · trang x/y, tab Hợp đồng / Lịch sử, thu gọn Alt+P. */
+export function ContractPdfPanel(p: ContractPdfPanelProps) {
+  const pages = p.contract.file?.pages ?? 1;
+  const pricePage = Math.min(3, pages);
+  const [page, setPage] = useState(pricePage);
+  const type = p.items[0]?.type ?? 'hotel';
+  const segs = p.segments.slice(0, 2);
+  const extra = type === 'hotel' ? 'PT đơn' : type === 'vehicle' ? 'Km phát sinh' : null;
+  const rows = p.items.map((item) => {
+    const values = segs.map((s) => netPrice(p.cellAt(item.id, s.id)));
+    const first = segs[0] ? p.cellAt(item.id, segs[0].id) : undefined;
+    if (extra) values.push((type === 'hotel' ? first?.singleSupplement : first?.extraKmPrice) ?? null);
+    return { id: item.id, label: item.name, values };
+  });
+
+  return (
+    <PanelFrame panel={p.panel} collapsedLabel="Hợp đồng PDF">
+      <Tabs defaultValue="contract" className="min-h-0 flex-1 gap-0">
+        <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3">
+          <FileText aria-hidden className="size-4 shrink-0 text-gold" />
+          <span className="min-w-0 truncate font-mono text-mono text-ink">
+            {p.contract.file?.name ?? `${p.contract.code}.pdf`}
+          </span>
+          <span className="shrink-0 text-caption text-ink-3">
+            · trang {page}/{pages}
+          </span>
+          <div className="ml-auto flex items-center">
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Trang trước"
+              disabled={page <= 1}
+              onClick={() => setPage(page - 1)}
+            >
+              <ChevronLeft />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Trang sau"
+              disabled={page >= pages}
+              onClick={() => setPage(page + 1)}
+            >
+              <ChevronRight />
+            </Button>
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              aria-label="Thu gọn khung PDF (Alt+P)"
+              onClick={p.panel.toggle}
+            >
+              <Minimize2 />
+            </Button>
+          </div>
+        </div>
+        <TabsList
+          variant="line"
+          className="h-9 w-full justify-start rounded-none border-b border-rule bg-sheet px-2"
+        >
+          <TabsTrigger value="contract" className="flex-none">
+            Hợp đồng
+          </TabsTrigger>
+          <TabsTrigger value="history" className="flex-none">
+            Lịch sử
+          </TabsTrigger>
+        </TabsList>
+        <TabsContent value="contract" className="min-h-0 overflow-y-auto p-4">
+          <ContractPageMock
+            code={p.contract.code}
+            supplierName={p.supplierName}
+            serviceType={type}
+            season={p.season}
+            page={page}
+            pages={pages}
+            pricePage={pricePage}
+            columns={[...segs.map((s) => s.name), ...(extra ? [extra] : [])]}
+            rows={rows}
+            currency={p.cellAt(p.items[0]?.id ?? '', segs[0]?.id ?? '')?.currency ?? 'VND'}
+            highlightRow={p.activeRow}
+          />
+        </TabsContent>
+        <TabsContent value="history" className="min-h-0 overflow-y-auto p-3">
+          {p.history}
+        </TabsContent>
+      </Tabs>
+    </PanelFrame>
+  );
+}

@@ -1,0 +1,48 @@
+import { httpClient } from '@/lib/http-client';
+import type { QuotationService } from './quotation.service';
+
+export const quotationApi: QuotationService = {
+  list: (f) =>
+    httpClient.get('/quotations', {
+      status: f?.status,
+      ownerId: f?.ownerId,
+      search: f?.search,
+      segmentId: f?.segmentId,
+    }),
+  get: (id) => httpClient.get(`/quotations/${id}`),
+  revisions: (id) => httpClient.get(`/quotations/${id}/revisions`),
+  create: (header) => httpClient.post('/quotations', header),
+  updateHeader: (id, header) => httpClient.patch(`/quotations/${id}`, header),
+  updateItinerary: (id, days) => httpClient.put(`/quotations/${id}/itinerary`, { days }),
+  addRateItems: (id, dayNo, cellIds) =>
+    httpClient.post(`/quotations/${id}/items/from-rates`, { dayNo, cellIds }),
+  addManualItem: (id, input) => httpClient.post(`/quotations/${id}/items/manual`, input),
+  updateItem: (id, itemId, patch) => httpClient.patch(`/quotations/${id}/items/${itemId}`, patch),
+  duplicateItem: (id, itemId) => httpClient.post(`/quotations/${id}/items/${itemId}/duplicate`),
+  removeItem: (id, itemId) => httpClient.delete(`/quotations/${id}/items/${itemId}`),
+  setSelectedOption: (id, code) => httpClient.patch(`/quotations/${id}/selected-option`, { code }),
+  rateChoices: (q) =>
+    httpClient.get('/rates/choices', {
+      serviceType: q.serviceType,
+      useDate: q.useDate,
+      segmentId: q.segmentId,
+      regionId: q.regionId,
+      supplierId: q.supplierId,
+    }),
+  vehicleChoices: (id) => httpClient.get(`/quotations/${id}/vehicle-choices`),
+  replaceItem: (id, itemId, cellId) => httpClient.put(`/quotations/${id}/items/${itemId}/rate`, { cellId }),
+  addOptionVariant: (id, itemId, cellId, target, name) =>
+    httpClient.post(`/quotations/${id}/options/variants`, { itemId, cellId, target, name }),
+  createOption: (id, name) => httpClient.post(`/quotations/${id}/options`, { name }),
+  renameOption: (id, code, name) => httpClient.patch(`/quotations/${id}/options/${code}`, { name }),
+  removeOption: (id, code) => httpClient.delete(`/quotations/${id}/options/${code}`),
+  setPaxTiers: (id, tiers, focPerPaying) =>
+    httpClient.put(`/quotations/${id}/pax-tiers`, { tiers, focPerPaying }),
+  setRuleDecision: (id, decision) => httpClient.put(`/quotations/${id}/rule-decisions`, decision),
+  markSent: (id) => httpClient.post(`/quotations/${id}/send`),
+  reopen: (id) => httpClient.post(`/quotations/${id}/reopen`),
+  confirm: (id) => httpClient.post(`/quotations/${id}/confirm`),
+  cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
+  duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
+  partnerSuggestions: () => httpClient.get('/quotations/partners'),
+};
