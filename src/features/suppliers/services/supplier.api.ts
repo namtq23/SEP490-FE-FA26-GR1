@@ -1,4 +1,5 @@
 import { HttpError, httpClient, type Paginated } from '@/lib/http-client';
+import { getContract, listContracts, saveContract, withContracts } from './contract.api';
 import { getRoomType, saveRoomType, saveSupplierHotel, withHotel } from './hotel.api';
 import type { HotelRoomType } from './service-item.types';
 import {
@@ -15,7 +16,7 @@ import {
 import type { SupplierService } from './supplier.service';
 import type { SupplierFilter } from './supplier.types';
 
-/** Bước sau mới nối (dịch vụ xe/nhà hàng/vé/visa; HĐ giá: BE-PRC). */
+/** Bước sau mới nối (dịch vụ xe/nhà hàng/vé/visa). */
 const notYet = (what: string) => () =>
   Promise.reject(new HttpError(501, `${what} chưa nối API thật — đang làm ở bước tiếp theo`));
 
@@ -46,7 +47,9 @@ export const supplierApi: SupplierService = {
     return { data: res.data.map(toSummary), meta: res.meta };
   },
   get: async (id) => {
-    const profile = toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`));
+    const profile = await withContracts(
+      toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),
+    );
     return profile.supplier.type === 'hotel' ? withHotel(profile) : profile;
   },
   create: async (input) => {
@@ -86,6 +89,7 @@ export const supplierApi: SupplierService = {
       : notYet('Dịch vụ của NCC')();
   },
   deactivateServiceItem: () => cannotDeactivate(),
-  listContracts: () => Promise.resolve([]),
-  saveContract: notYet('Hợp đồng giá'),
+  listContracts,
+  getContract,
+  saveContract: (input, id) => saveContract(input, id),
 };
