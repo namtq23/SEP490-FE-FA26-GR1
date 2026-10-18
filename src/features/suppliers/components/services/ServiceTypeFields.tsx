@@ -4,6 +4,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
 
@@ -49,6 +50,12 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
     case 'vehicle':
       return (
         <>
+          {SUPPLIERS_API && (
+            <>
+              <TextInput form={form} name="origin" label="Điểm đi" required hint="vd Đà Nẵng" />
+              <TextInput form={form} name="destination" label="Điểm đến" required hint="vd Hội An" />
+            </>
+          )}
           <TextInput form={form} name="standardKm" label="Km chuẩn" required unit="km" numeric />
           <TextInput
             form={form}
@@ -59,12 +66,15 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
             numeric
             hint="vd 1,5"
           />
-          <SelectField
-            form={form}
-            name="seats"
-            label="Loại ghế"
-            options={VEHICLE_SEATS.map((s) => ({ value: String(s), label: `${s} chỗ` }))}
-          />
+          {/* API thật: số chỗ thuộc loại xe của từng giá (nhập ở bảng giá), không lưu trên tuyến. */}
+          {!SUPPLIERS_API && (
+            <SelectField
+              form={form}
+              name="seats"
+              label="Loại ghế"
+              options={VEHICLE_SEATS.map((s) => ({ value: String(s), label: `${s} chỗ` }))}
+            />
+          )}
         </>
       );
     case 'restaurant':

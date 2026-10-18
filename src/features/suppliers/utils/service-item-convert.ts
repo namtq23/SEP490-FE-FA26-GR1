@@ -28,6 +28,8 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     standardKm: '',
     standardHours: '',
     seats: '29',
+    origin: '',
+    destination: '',
     mealType: 'lunch',
     standardUsd: '',
     cuisine: '',
@@ -64,6 +66,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         standardKm: toViInput(item.standardKm),
         standardHours: toViInput(item.standardHours),
         seats: String(item.seats),
+        origin: item.origin ?? '',
+        destination: item.destination ?? '',
       };
     case 'restaurant':
       return {
@@ -119,6 +123,8 @@ export function toServiceItemInput(
         standardKm: n(v.standardKm),
         standardHours: n(v.standardHours),
         seats: Number(v.seats) as VehicleSeats,
+        origin: opt(v.origin),
+        destination: opt(v.destination),
       };
     case 'restaurant':
       return {
