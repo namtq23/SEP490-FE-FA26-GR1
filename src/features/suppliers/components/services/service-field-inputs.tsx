@@ -12,6 +12,7 @@ type TextKey =
   | 'standardHours'
   | 'origin'
   | 'destination'
+  | 'minimumGuests'
   | 'standardUsd'
   | 'cuisine'
   | 'venue'

@@ -51,6 +51,9 @@ export interface RestaurantMeal extends ServiceItemBase {
   cuisine: string;
   /** Hỗ trợ ăn kiêng, vd "Chay", "Halal". */
   dietarySupport: string[];
+  /** API thật (menu_package): số khách tối thiểu, nội dung menu. */
+  minimumGuests?: number;
+  menuContent?: string;
 }
 
 /** Vé tham quan. */

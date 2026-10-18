@@ -1,8 +1,7 @@
 import { HttpError, httpClient, type Paginated } from '@/lib/http-client';
 import { getContract, listContracts, saveContract, withContracts } from './contract.api';
-import { getRoomType, saveRoomType, saveSupplierHotel, withHotel } from './hotel.api';
-import type { HotelRoomType, VehicleRoute } from './service-item.types';
-import { getRoute, saveRoute, withRoutes } from './transport.api';
+import { saveSupplierHotel } from './hotel.api';
+import { getServiceItem, saveServiceItem, withServiceItems } from './service-items.api';
 import {
   toApiStatus,
   toContactBody,
@@ -16,10 +15,6 @@ import {
 } from './supplier.mapper';
 import type { SupplierService } from './supplier.service';
 import type { SupplierFilter } from './supplier.types';
-
-/** Bước sau mới nối (dịch vụ xe/nhà hàng/vé/visa). */
-const notYet = (what: string) => () =>
-  Promise.reject(new HttpError(501, `${what} chưa nối API thật — đang làm ở bước tiếp theo`));
 
 /** BE/DB chưa có cột ngưng dùng cho dịch vụ (BE-ACC-13 / gói schema đợt 2): báo rõ, không âm thầm bỏ qua. */
 const cannotDeactivate = () =>
@@ -51,9 +46,7 @@ export const supplierApi: SupplierService = {
     const profile = await withContracts(
       toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),
     );
-    if (profile.supplier.type === 'hotel') return withHotel(profile);
-    if (profile.supplier.type === 'vehicle') return withRoutes(profile);
-    return profile;
+    return withServiceItems(profile);
   },
   create: async (input) => {
     const created = await httpClient.post<ApiSupplierDetail>('/suppliers', {
@@ -84,17 +77,8 @@ export const supplierApi: SupplierService = {
     });
     return toSupplier(detail, detail.contacts);
   },
-  getServiceItem: (id, type) => {
-    if (type === 'hotel') return getRoomType(id);
-    if (type === 'vehicle') return getRoute(id);
-    return notYet('Dịch vụ của NCC')();
-  },
-  saveServiceItem: (input, id) => {
-    if (!input.active) return cannotDeactivate();
-    if (input.type === 'hotel') return saveRoomType(input as Omit<HotelRoomType, 'id'>, id);
-    if (input.type === 'vehicle') return saveRoute(input as Omit<VehicleRoute, 'id'>, id);
-    return notYet('Dịch vụ của NCC')();
-  },
+  getServiceItem,
+  saveServiceItem: (input, id) => (input.active ? saveServiceItem(input, id) : cannotDeactivate()),
   deactivateServiceItem: () => cannotDeactivate(),
   listContracts,
   getContract,

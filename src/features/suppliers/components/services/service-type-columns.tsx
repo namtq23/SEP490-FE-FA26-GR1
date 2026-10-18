@@ -78,6 +78,37 @@ export function typeColumns(type: ServiceType): Col[] {
             },
       ];
     case 'restaurant':
+      if (SUPPLIERS_API)
+        // API thật: gói menu (menu_package) — giá suất ở bảng giá, ẩm thực thuộc nhà hàng.
+        return [
+          {
+            id: 'meal',
+            header: 'Bữa',
+            accessorFn: (i) => (i.type === 'restaurant' ? MEAL_TYPE_LABELS[i.mealType] : ''),
+          },
+          {
+            id: 'minGuests',
+            header: 'Khách tối thiểu',
+            meta: right,
+            accessorFn: (i) => (i.type === 'restaurant' ? (i.minimumGuests ?? 0) : 0),
+            cell: ({ getValue }) =>
+              getValue<number>() ? (
+                <span className="tabular-nums">{getValue<number>()} khách</span>
+              ) : (
+                <span className="text-ink-3">—</span>
+              ),
+          },
+          {
+            id: 'menu',
+            header: 'Nội dung menu',
+            enableSorting: false,
+            cell: ({ row }) => (
+              <span className="line-clamp-2 text-ink-2">
+                {row.original.type === 'restaurant' ? (row.original.menuContent ?? '—') : ''}
+              </span>
+            ),
+          },
+        ];
       return [
         {
           id: 'meal',
