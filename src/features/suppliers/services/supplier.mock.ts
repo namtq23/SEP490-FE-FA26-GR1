@@ -143,6 +143,8 @@ export const supplierMock: SupplierService = {
         db.contracts.filter((c) => !supplierId || c.supplierId === supplierId).map(toContractView),
       ),
     ),
+  getContract: (id) =>
+    respond(() => mockStore.read((db) => toContractView(byId(db.contracts, id, 'hợp đồng')))),
   saveContract: (input, id) =>
     respond(() =>
       mockStore.write(['contracts', 'auditLogs'], (db) => {

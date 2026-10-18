@@ -31,6 +31,8 @@ export interface SupplierService {
   /** Ngưng mục dịch vụ (giữ lịch sử giá). */
   deactivateServiceItem(id: Id): Promise<ServiceItem>;
   listContracts(supplierId?: Id): Promise<ContractView[]>;
+  /** Chi tiết HĐ (sheet sửa luôn gọi theo id). */
+  getContract(id: Id): Promise<ContractView>;
   saveContract(input: PriceContractInput, id?: Id): Promise<ContractView>;
 }
 

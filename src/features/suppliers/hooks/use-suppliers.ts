@@ -17,6 +17,7 @@ export const supplierKeys = {
   page: (query: SupplierPageQuery) => [...supplierKeys.all, 'page', query] as const,
   detail: (id: Id) => [...supplierKeys.all, 'detail', id] as const,
   serviceItem: (id: Id) => [...supplierKeys.all, 'service-item', id] as const,
+  contract: (id: Id) => [...supplierKeys.all, 'contract', id] as const,
   contracts: (supplierId?: Id) => [...supplierKeys.all, 'contracts', supplierId ?? 'all'] as const,
 };
 
@@ -43,6 +44,14 @@ export const useServiceItem = (id: Id | undefined, type: ServiceType) =>
   useQuery({
     queryKey: supplierKeys.serviceItem(id ?? ''),
     queryFn: () => supplierService.getServiceItem(id ?? '', type),
+    enabled: !!id,
+  });
+
+/** Chi tiết HĐ cho sheet sửa (gọi API theo id). */
+export const useContract = (id: Id | undefined) =>
+  useQuery({
+    queryKey: supplierKeys.contract(id ?? ''),
+    queryFn: () => supplierService.getContract(id ?? ''),
     enabled: !!id,
   });
 
