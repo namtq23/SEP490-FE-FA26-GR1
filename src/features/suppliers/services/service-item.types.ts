@@ -33,7 +33,11 @@ export interface VehicleRoute extends ServiceItemBase {
   type: 'vehicle';
   standardKm: number;
   standardHours: number;
+  /** Số chỗ của tuyến (mock). API thật: số chỗ thuộc loại xe gắn trên từng giá, không thuộc tuyến. */
   seats: VehicleSeats;
+  /** Điểm đi / điểm đến — bắt buộc ở API thật (vehicle_route.origin/destination). */
+  origin?: string;
+  destination?: string;
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'set';

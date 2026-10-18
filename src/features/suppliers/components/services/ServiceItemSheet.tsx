@@ -11,6 +11,7 @@ import {
   toServiceItemInput,
   toServiceItemValues,
 } from '../../utils/service-item-convert';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import { serviceItemSchema, type ServiceItemFormValues } from '../../utils/service-item-schema';
 import { SERVICE_SECTION } from './service-labels';
 import { ServiceTypeFields } from './ServiceTypeFields';
@@ -88,28 +89,49 @@ export function ServiceItemSheet({
         <FormField
           id="svc-code"
           label="Mã dịch vụ"
-          required
+          required={!SUPPLIERS_API}
           error={err('code')}
-          hint="Dùng trong file Excel bảng giá"
+          hint={
+            SUPPLIERS_API
+              ? 'Hệ thống tự tạo — cơ sở dữ liệu chưa lưu mã riêng'
+              : 'Dùng trong file Excel bảng giá'
+          }
         >
           <Input
             {...fieldA11y('svc-code', err('code'), true)}
             {...register('code', { setValueAs: (v: string) => v.toUpperCase() })}
             className="font-mono uppercase"
+            disabled={SUPPLIERS_API}
           />
         </FormField>
         <div className="hidden sm:block" />
         <ServiceTypeFields form={form} />
+        {/* API thật: BE/DB chưa có cột tên EN/中文 cho dịch vụ (gói schema đợt 2) → khoá, không nhận rồi bỏ mất. */}
         <FormField
           id="svc-name-en"
           label="Tên tiếng Anh"
           error={err('nameEn')}
-          hint="Cho bản in EN; thiếu thì in tiếng Việt"
+          hint={SUPPLIERS_API ? 'Chưa lưu được — chờ cột tên EN' : 'Cho bản in EN; thiếu thì in tiếng Việt'}
         >
-          <Input {...fieldA11y('svc-name-en', err('nameEn'), true)} {...register('nameEn')} lang="en" />
+          <Input
+            {...fieldA11y('svc-name-en', err('nameEn'), true)}
+            {...register('nameEn')}
+            lang="en"
+            disabled={SUPPLIERS_API}
+          />
         </FormField>
-        <FormField id="svc-name-zh" label="Tên tiếng Trung" error={err('nameZh')} hint="Cho bản in 中文">
-          <Input {...fieldA11y('svc-name-zh', err('nameZh'), true)} {...register('nameZh')} lang="zh" />
+        <FormField
+          id="svc-name-zh"
+          label="Tên tiếng Trung"
+          error={err('nameZh')}
+          hint={SUPPLIERS_API ? 'Chưa lưu được — chờ cột tên 中文' : 'Cho bản in 中文'}
+        >
+          <Input
+            {...fieldA11y('svc-name-zh', err('nameZh'), true)}
+            {...register('nameZh')}
+            lang="zh"
+            disabled={SUPPLIERS_API}
+          />
         </FormField>
       </div>
     </EditSheet>

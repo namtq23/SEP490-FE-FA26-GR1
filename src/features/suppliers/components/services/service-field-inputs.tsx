@@ -10,6 +10,8 @@ type TextKey =
   | 'areaM2'
   | 'standardKm'
   | 'standardHours'
+  | 'origin'
+  | 'destination'
   | 'standardUsd'
   | 'cuisine'
   | 'venue'

@@ -3,6 +3,7 @@ import { MoneyText } from '@/components/common/MoneyText';
 import { formatNumber } from '@/lib/format';
 import type { ServiceType } from '@/types/common';
 import { MEAL_TYPE_LABELS, VISA_KIND_LABELS, type ServiceItem } from '../../services/service-item.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 
 type Col = ColumnDef<ServiceItem, unknown>;
 const n = (v: number, d = 1) => formatNumber(v, Number.isInteger(v) ? 0 : d);
@@ -54,14 +55,27 @@ export function typeColumns(type: ServiceType): Col[] {
           header: 'Giờ chuẩn',
           meta: right,
           accessorFn: (i) => (i.type === 'vehicle' ? i.standardHours : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{n(getValue<number>())} giờ</span>,
+          // Giờ chuẩn luôn > 0; 0 = tuyến cũ chưa ghi giờ.
+          cell: ({ getValue }) =>
+            getValue<number>() > 0 ? (
+              <span className="tabular-nums">{n(getValue<number>())} giờ</span>
+            ) : (
+              <span className="text-ink-3">—</span>
+            ),
         },
-        {
-          id: 'seats',
-          header: 'Loại ghế',
-          accessorFn: (i) => (i.type === 'vehicle' ? i.seats : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} chỗ</span>,
-        },
+        // API thật: tuyến không có số chỗ (thuộc loại xe của từng giá) → hiện điểm đi – điểm đến.
+        SUPPLIERS_API
+          ? {
+              id: 'route',
+              header: 'Điểm đi – điểm đến',
+              accessorFn: (i) => (i.type === 'vehicle' ? `${i.origin ?? ''} – ${i.destination ?? ''}` : ''),
+            }
+          : {
+              id: 'seats',
+              header: 'Loại ghế',
+              accessorFn: (i) => (i.type === 'vehicle' ? i.seats : 0),
+              cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} chỗ</span>,
+            },
       ];
     case 'restaurant':
       return [
