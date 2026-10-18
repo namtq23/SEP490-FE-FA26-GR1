@@ -188,7 +188,9 @@ export function typeColumns(type: ServiceType): Col[] {
         {
           id: 'kind',
           header: 'Loại visa',
-          accessorFn: (i) => (i.type === 'visa' ? VISA_KIND_LABELS[i.visaKind] : ''),
+          // API thật: loại visa theo danh mục visa_type; mock: 3 loại cố định.
+          accessorFn: (i) =>
+            i.type === 'visa' ? (SUPPLIERS_API ? (i.visaTypeName ?? '—') : VISA_KIND_LABELS[i.visaKind]) : '',
         },
         {
           id: 'countries',
@@ -205,7 +207,12 @@ export function typeColumns(type: ServiceType): Col[] {
           header: 'Ngày xử lý',
           meta: right,
           accessorFn: (i) => (i.type === 'visa' ? i.processingDays : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} ngày</span>,
+          cell: ({ getValue }) =>
+            getValue<number>() > 0 ? (
+              <span className="tabular-nums">{getValue<number>()} ngày</span>
+            ) : (
+              <span className="text-ink-3">—</span>
+            ),
         },
       ];
   }

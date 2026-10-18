@@ -6,6 +6,7 @@ import type {
   VehicleSeats,
   VisaKind,
 } from '../services/service-item.types';
+import { SUPPLIERS_API } from './api-mode';
 import { parseCountries, type ServiceItemFormValues } from './service-item-schema';
 import { parseViNumber, toViInput } from './vi-number';
 
@@ -44,6 +45,9 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     visaKind: 'group',
     countries: '',
     processingDays: '',
+    visaTypeId: '',
+    visaTypeName: '',
+    serviceLocation: '',
   };
 }
 
@@ -98,6 +102,9 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         visaKind: item.visaKind,
         countries: item.countries.join(', '),
         processingDays: String(item.processingDays),
+        visaTypeId: item.visaTypeId ?? '',
+        visaTypeName: item.visaTypeName ?? '',
+        serviceLocation: item.serviceLocation ?? '',
       };
   }
 }
@@ -160,8 +167,12 @@ export function toServiceItemInput(
         ...base,
         type: 'visa',
         visaKind: v.visaKind as VisaKind,
-        countries: parseCountries(v.countries),
+        // API thật: quốc gia là chữ tự do (1 giá trị); mock: danh sách mã ISO.
+        countries: SUPPLIERS_API ? [v.countries.trim()].filter(Boolean) : parseCountries(v.countries),
         processingDays: n(v.processingDays),
+        visaTypeId: opt(v.visaTypeId),
+        visaTypeName: opt(v.visaTypeName),
+        serviceLocation: opt(v.serviceLocation),
       };
   }
 }

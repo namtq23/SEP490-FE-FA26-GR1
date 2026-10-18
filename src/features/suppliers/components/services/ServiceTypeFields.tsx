@@ -1,9 +1,11 @@
 import { Controller } from 'react-hook-form';
 import { errorAt, fieldA11y, FormField } from '@/components/common/Form';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
+import { fetchVisaTypeOptions } from '../../services/visa.api';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
@@ -157,6 +159,7 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
         </>
       );
     case 'visa':
+      if (SUPPLIERS_API) return <VisaApiFields form={form} />;
       return (
         <>
           <SelectField
@@ -206,6 +209,39 @@ function RestaurantMockFields({ form }: { form: ServiceForm }) {
           )}
         />
       </fieldset>
+    </>
+  );
+}
+
+/** Visa ở API thật: loại visa chọn từ danh mục (dropdown gõ để tìm), quốc gia chữ tự do, nơi làm. */
+function VisaApiFields({ form }: { form: ServiceForm }) {
+  const error = errorAt(form.formState.errors, 'visaTypeId');
+  return (
+    <>
+      <FormField id="svc-visaTypeId" label="Loại visa" required error={error}>
+        <Controller
+          control={form.control}
+          name="visaTypeId"
+          render={({ field }) => (
+            <SearchableSelect
+              {...fieldA11y('svc-visaTypeId', error)}
+              value={field.value || null}
+              selectedLabel={form.watch('visaTypeName') || undefined}
+              queryKey={['visa-types']}
+              fetchOptions={fetchVisaTypeOptions}
+              placeholder="Chọn loại visa"
+              searchPlaceholder="Gõ mã hoặc tên loại visa…"
+              onChange={(value, option) => {
+                field.onChange(value ?? '');
+                form.setValue('visaTypeName', option?.label ?? '', { shouldDirty: true });
+              }}
+            />
+          )}
+        />
+      </FormField>
+      <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
+      <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
+      <TextInput form={form} name="serviceLocation" label="Nơi làm dịch vụ" hint="vd Sân bay Nội Bài" />
     </>
   );
 }
