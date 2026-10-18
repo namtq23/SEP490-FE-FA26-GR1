@@ -137,6 +137,37 @@ export function typeColumns(type: ServiceType): Col[] {
         },
       ];
     case 'attraction':
+      if (SUPPLIERS_API)
+        // API thật: loại vé — giá công bố lấy từ bảng giá (giá không HĐ đang hiệu lực), chỉ đọc.
+        return [
+          {
+            id: 'venue',
+            header: 'Điểm tham quan',
+            accessorFn: (i) => (i.type === 'attraction' ? i.venue : ''),
+          },
+          {
+            id: 'visitor',
+            header: 'Đối tượng',
+            accessorFn: (i) => (i.type === 'attraction' ? (i.visitorCategory ?? '—') : ''),
+          },
+          {
+            id: 'published',
+            header: 'Giá công bố hiện hành',
+            meta: right,
+            enableSorting: false,
+            cell: ({ row }) => {
+              const p = row.original.type === 'attraction' ? row.original.publishedPrice : undefined;
+              if (!p) return <span className="text-ink-3">—</span>;
+              return p.currencyCode === 'VND' || p.currencyCode === 'USD' ? (
+                <MoneyText value={p.netPrice} currency={p.currencyCode} unit="/vé" />
+              ) : (
+                <span className="tabular-nums">
+                  {n(p.netPrice)} {p.currencyCode}
+                </span>
+              );
+            },
+          },
+        ];
       return [
         {
           id: 'venue',

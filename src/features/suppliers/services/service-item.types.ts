@@ -64,6 +64,11 @@ export interface AttractionTicket extends ServiceItemBase {
   ticketType: string;
   /** Giá công bố (VND). */
   publishedPriceVnd: number;
+  /** API thật (ticket_type): đối tượng khách (ADULT, CHILD…), điều kiện áp dụng. */
+  visitorCategory?: string;
+  eligibilityConditions?: string;
+  /** API thật: giá công bố đang hiệu lực từ bảng giá (chỉ đọc). */
+  publishedPrice?: { netPrice: number; currencyCode: string };
 }
 
 export type VisaKind = 'group' | 'evisa' | 'approval_letter';

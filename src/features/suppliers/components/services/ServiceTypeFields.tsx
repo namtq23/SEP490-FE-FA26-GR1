@@ -111,17 +111,49 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
     case 'attraction':
       return (
         <>
-          <TextInput form={form} name="venue" label="Điểm tham quan" required />
-          <TextInput form={form} name="ticketType" label="Loại vé" required hint="vd Cáp treo + buffet" />
           <TextInput
             form={form}
-            name="publishedPrice"
-            label="Giá công bố"
+            name="venue"
+            label="Điểm tham quan"
             required
-            unit="₫"
-            numeric
-            hint="Giá niêm yết, vd 950.000"
+            hint={SUPPLIERS_API ? 'Vé gắn vào điểm cùng tên của NCC (chưa có thì tạo mới)' : undefined}
           />
+          {SUPPLIERS_API ? (
+            <>
+              {/* API thật: loại vé (ticket_type). Giá công bố nhập ở bảng giá (giá không HĐ). */}
+              <TextInput
+                form={form}
+                name="visitorCategory"
+                label="Đối tượng khách"
+                hint="vd ADULT, CHILD, SENIOR, STUDENT, INFANT"
+              />
+              <FormField
+                id="svc-eligibility"
+                label="Điều kiện áp dụng"
+                error={errorAt(form.formState.errors, 'eligibilityConditions')}
+                className="sm:col-span-2"
+              >
+                <Textarea
+                  {...fieldA11y('svc-eligibility', errorAt(form.formState.errors, 'eligibilityConditions'))}
+                  {...form.register('eligibilityConditions')}
+                  rows={2}
+                />
+              </FormField>
+            </>
+          ) : (
+            <>
+              <TextInput form={form} name="ticketType" label="Loại vé" required hint="vd Cáp treo + buffet" />
+              <TextInput
+                form={form}
+                name="publishedPrice"
+                label="Giá công bố"
+                required
+                unit="₫"
+                numeric
+                hint="Giá niêm yết, vd 950.000"
+              />
+            </>
+          )}
         </>
       );
     case 'visa':

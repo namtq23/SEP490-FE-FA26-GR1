@@ -39,6 +39,8 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     venue: '',
     ticketType: '',
     publishedPrice: '',
+    visitorCategory: '',
+    eligibilityConditions: '',
     visaKind: 'group',
     countries: '',
     processingDays: '',
@@ -87,6 +89,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         venue: item.venue,
         ticketType: item.ticketType,
         publishedPrice: String(item.publishedPriceVnd),
+        visitorCategory: item.visitorCategory ?? '',
+        eligibilityConditions: item.eligibilityConditions ?? '',
       };
     case 'visa':
       return {
@@ -148,6 +152,8 @@ export function toServiceItemInput(
         venue: v.venue.trim(),
         ticketType: v.ticketType.trim(),
         publishedPriceVnd: n(v.publishedPrice),
+        visitorCategory: opt(v.visitorCategory),
+        eligibilityConditions: opt(v.eligibilityConditions),
       };
     case 'visa':
       return {

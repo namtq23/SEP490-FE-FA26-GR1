@@ -1,5 +1,6 @@
 import { HttpError } from '@/lib/http-client';
 import type { Id, ServiceType } from '@/types/common';
+import { getTicket, saveTicket, withTickets } from './attractions.api';
 import { getMenu, saveMenu, withMenus } from './dining.api';
 import { getRoomType, saveRoomType, withHotel } from './hotel.api';
 import type { ServiceItem, ServiceItemInput } from './service-item.types';
@@ -19,6 +20,7 @@ const BY_TYPE: Partial<Record<ServiceType, ServiceItemsApi>> = {
   hotel: { withItems: withHotel, get: getRoomType, save: saveRoomType as any },
   vehicle: { withItems: withRoutes, get: getRoute, save: saveRoute as any },
   restaurant: { withItems: withMenus, get: getMenu, save: saveMenu as any },
+  attraction: { withItems: withTickets, get: getTicket, save: saveTicket as any },
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
