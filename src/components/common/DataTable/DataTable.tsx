@@ -43,6 +43,19 @@ interface DataTableProps<T> {
   /** Mô tả bảng cho trình đọc màn hình. */
   caption?: string;
   className?: string;
+  /**
+   * Phân trang phía server: `data` chỉ là trang hiện tại, `total` là tổng số dòng của API.
+   * Bỏ trống = bảng tự cắt trang trên toàn bộ `data`.
+   */
+  serverPagination?: ServerPagination;
+}
+
+export interface ServerPagination {
+  /** Trang hiện tại, bắt đầu từ 1 (giống `page` của API). */
+  page: number;
+  pageSize: number;
+  total: number;
+  onChange: (page: number, pageSize: number) => void;
 }
 
 const INTERACTIVE =
@@ -66,6 +79,7 @@ export function DataTable<T>({
   empty,
   caption,
   className,
+  serverPagination: server,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [innerSelection, setInnerSelection] = useState<RowSelectionState>({});
@@ -91,6 +105,22 @@ export function DataTable<T>({
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
     initialState: { pagination: { pageIndex: 0, pageSize } },
+    ...(server && {
+      manualPagination: true,
+      rowCount: server.total,
+      state: {
+        sorting,
+        rowSelection,
+        pagination: { pageIndex: server.page - 1, pageSize: server.pageSize },
+      },
+      onPaginationChange: (updater) => {
+        const current = { pageIndex: server.page - 1, pageSize: server.pageSize };
+        const next = typeof updater === 'function' ? updater(current) : updater;
+        // Đổi số dòng/trang → về trang 1.
+        const page = next.pageSize !== current.pageSize ? 1 : next.pageIndex + 1;
+        server.onChange(page, next.pageSize);
+      },
+    }),
   });
 
   useEffect(() => {
