@@ -13,6 +13,7 @@ type TextKey =
   | 'origin'
   | 'destination'
   | 'minimumGuests'
+  | 'visitorCategory'
   | 'standardUsd'
   | 'cuisine'
   | 'venue'

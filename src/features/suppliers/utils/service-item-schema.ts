@@ -42,9 +42,11 @@ export const serviceItemSchema = z
     dietary: z.array(z.string()),
     minimumGuests: z.string(),
     menuContent: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
-    venue: z.string().trim(),
+    venue: z.string().trim().max(255, 'Tối đa 255 ký tự'),
     ticketType: z.string().trim(),
     publishedPrice: z.string(),
+    visitorCategory: z.string().trim().max(50, 'Tối đa 50 ký tự'),
+    eligibilityConditions: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
     visaKind: z.string(),
     countries: z.string(),
     processingDays: z.string(),
@@ -101,8 +103,11 @@ export const serviceItemSchema = z
         break;
       case 'attraction':
         if (!v.venue) fail('venue', 'Nhập điểm tham quan');
-        if (!v.ticketType) fail('ticketType', 'Nhập loại vé');
-        num('publishedPrice', 'giá công bố', 1_000, 50_000_000, 0);
+        // API thật: giá công bố nhập ở bảng giá (giá không HĐ); loại vé = tên mục.
+        if (!SUPPLIERS_API) {
+          if (!v.ticketType) fail('ticketType', 'Nhập loại vé');
+          num('publishedPrice', 'giá công bố', 1_000, 50_000_000, 0);
+        }
         break;
       case 'visa': {
         if (!(VISA_KINDS as readonly string[]).includes(v.visaKind)) fail('visaKind', 'Chọn loại visa');
