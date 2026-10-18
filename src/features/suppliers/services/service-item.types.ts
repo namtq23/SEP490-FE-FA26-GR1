@@ -80,6 +80,10 @@ export interface VisaService extends ServiceItemBase {
   /** Quốc gia áp dụng (ISO alpha-2). */
   countries: string[];
   processingDays: number;
+  /** API thật (visa_service): loại visa theo danh mục visa_type, nơi làm dịch vụ. */
+  visaTypeId?: string;
+  visaTypeName?: string;
+  serviceLocation?: string;
 }
 
 export type ServiceItem = HotelRoomType | VehicleRoute | RestaurantMeal | AttractionTicket | VisaService;

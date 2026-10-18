@@ -50,6 +50,9 @@ export const serviceItemSchema = z
     visaKind: z.string(),
     countries: z.string(),
     processingDays: z.string(),
+    visaTypeId: z.string(),
+    visaTypeName: z.string(),
+    serviceLocation: z.string().trim().max(200, 'Tối đa 200 ký tự'),
   })
   .superRefine((v, ctx) => {
     const fail = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
@@ -110,6 +113,13 @@ export const serviceItemSchema = z
         }
         break;
       case 'visa': {
+        if (SUPPLIERS_API) {
+          // API thật: loại visa theo danh mục visa_type; quốc gia là chữ tự do (visa_service.country ≤100).
+          if (!v.visaTypeId) fail('visaTypeId', 'Chọn loại visa');
+          if (v.countries.trim().length > 100) fail('countries', 'Tối đa 100 ký tự');
+          num('processingDays', 'số ngày xử lý', 0, 365, 0, false);
+          break;
+        }
         if (!(VISA_KINDS as readonly string[]).includes(v.visaKind)) fail('visaKind', 'Chọn loại visa');
         const codes = parseCountries(v.countries);
         if (!codes.length) fail('countries', 'Nhập ít nhất một mã quốc gia, vd TW, CN');
