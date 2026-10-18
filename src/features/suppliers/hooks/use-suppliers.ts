@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
-import type { Id } from '@/types/common';
+import type { Id, ServiceType } from '@/types/common';
 import type { PriceContractInput } from '../services/contract.types';
 import type { ServiceItemInput } from '../services/service-item.types';
 import { supplierService } from '../services/supplier.service';
@@ -16,6 +16,7 @@ export const supplierKeys = {
   list: (filter: SupplierFilter) => [...supplierKeys.all, 'list', filter] as const,
   page: (query: SupplierPageQuery) => [...supplierKeys.all, 'page', query] as const,
   detail: (id: Id) => [...supplierKeys.all, 'detail', id] as const,
+  serviceItem: (id: Id) => [...supplierKeys.all, 'service-item', id] as const,
   contracts: (supplierId?: Id) => [...supplierKeys.all, 'contracts', supplierId ?? 'all'] as const,
 };
 
@@ -34,6 +35,14 @@ export const useSupplier = (id: Id | undefined) =>
   useQuery({
     queryKey: supplierKeys.detail(id ?? ''),
     queryFn: () => supplierService.get(id ?? ''),
+    enabled: !!id,
+  });
+
+/** Chi tiết mục dịch vụ cho sheet sửa (gọi API theo id, không lấy lại dòng của danh sách). */
+export const useServiceItem = (id: Id | undefined, type: ServiceType) =>
+  useQuery({
+    queryKey: supplierKeys.serviceItem(id ?? ''),
+    queryFn: () => supplierService.getServiceItem(id ?? '', type),
     enabled: !!id,
   });
 

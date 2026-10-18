@@ -1,6 +1,6 @@
 import { isMock } from '@/lib/config';
 import type { Paginated } from '@/lib/http-client';
-import type { Id } from '@/types/common';
+import type { Id, ServiceType } from '@/types/common';
 import type { PriceContractInput } from './contract.types';
 import type { ServiceItem, ServiceItemInput } from './service-item.types';
 import type { ContractView, SupplierProfile, SupplierSummary } from './supplier-view.types';
@@ -24,6 +24,8 @@ export interface SupplierService {
   create(input: SupplierInput): Promise<Supplier>;
   update(id: Id, input: SupplierInput): Promise<Supplier>;
   saveContacts(supplierId: Id, contacts: Omit<SupplierContact, 'id'>[]): Promise<Supplier>;
+  /** Chi tiết một mục dịch vụ (sheet sửa luôn gọi theo id). */
+  getServiceItem(id: Id, type: ServiceType): Promise<ServiceItem>;
   /** Thêm/sửa mục dịch vụ — mục mới thành hàng mới trong ma trận giá của NCC. */
   saveServiceItem(input: ServiceItemInput, id?: Id): Promise<ServiceItem>;
   /** Ngưng mục dịch vụ (giữ lịch sử giá). */
