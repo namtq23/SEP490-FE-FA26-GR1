@@ -1,4 +1,6 @@
 import { HttpError, httpClient, type Paginated } from '@/lib/http-client';
+import { getRoomType, saveRoomType, saveSupplierHotel, withHotel } from './hotel.api';
+import type { HotelRoomType } from './service-item.types';
 import {
   toApiStatus,
   toContactBody,
@@ -13,9 +15,13 @@ import {
 import type { SupplierService } from './supplier.service';
 import type { SupplierFilter } from './supplier.types';
 
-/** Bước sau mới nối (dịch vụ: khách sạn/xe/…; HĐ giá: BE-PRC). */
+/** Bước sau mới nối (dịch vụ xe/nhà hàng/vé/visa; HĐ giá: BE-PRC). */
 const notYet = (what: string) => () =>
   Promise.reject(new HttpError(501, `${what} chưa nối API thật — đang làm ở bước tiếp theo`));
+
+/** BE/DB chưa có cột ngưng dùng cho dịch vụ (BE-ACC-13 / gói schema đợt 2): báo rõ, không âm thầm bỏ qua. */
+const cannotDeactivate = () =>
+  Promise.reject<never>(new HttpError(501, 'Chưa ngưng được dịch vụ: BE/DB chưa có trạng thái ngưng dùng'));
 
 const listQuery = (filter: SupplierFilter = {}) => ({
   search: filter.search?.trim() || undefined,
@@ -39,13 +45,17 @@ export const supplierApi: SupplierService = {
     });
     return { data: res.data.map(toSummary), meta: res.meta };
   },
-  get: async (id) => toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),
+  get: async (id) => {
+    const profile = toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`));
+    return profile.supplier.type === 'hotel' ? withHotel(profile) : profile;
+  },
   create: async (input) => {
     const created = await httpClient.post<ApiSupplierDetail>('/suppliers', {
       ...toSupplierBody(input),
       serviceCategory: toServiceCategory(input.type),
       contacts: input.contacts.map(toContactBody),
     });
+    if (input.type === 'hotel') await saveSupplierHotel(String(created.id), input);
     return toSupplier(created, created.contacts);
   },
   update: async (id, input) => {
@@ -56,6 +66,7 @@ export const supplierApi: SupplierService = {
         `/suppliers/${id}/${status === 'ACTIVE' ? 'activate' : 'deactivate'}`,
       );
     }
+    if (input.type === 'hotel') await saveSupplierHotel(id, input);
     const detail = await httpClient.put<ApiSupplierDetail>(`/suppliers/${id}/contacts`, {
       contacts: input.contacts.map(toContactBody),
     });
@@ -67,8 +78,14 @@ export const supplierApi: SupplierService = {
     });
     return toSupplier(detail, detail.contacts);
   },
-  saveServiceItem: notYet('Dịch vụ của NCC'),
-  deactivateServiceItem: notYet('Dịch vụ của NCC'),
+  getServiceItem: (id, type) => (type === 'hotel' ? getRoomType(id) : notYet('Dịch vụ của NCC')()),
+  saveServiceItem: (input, id) => {
+    if (!input.active) return cannotDeactivate();
+    return input.type === 'hotel'
+      ? saveRoomType(input as Omit<HotelRoomType, 'id'>, id)
+      : notYet('Dịch vụ của NCC')();
+  },
+  deactivateServiceItem: () => cannotDeactivate(),
   listContracts: () => Promise.resolve([]),
   saveContract: notYet('Hợp đồng giá'),
 };

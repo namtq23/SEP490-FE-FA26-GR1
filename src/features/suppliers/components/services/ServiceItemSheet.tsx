@@ -4,7 +4,7 @@ import { EditSheet } from '@/components/common/EditSheet';
 import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import type { ServiceType } from '@/types/common';
-import { useSaveServiceItem } from '../../hooks/use-suppliers';
+import { useSaveServiceItem, useServiceItem } from '../../hooks/use-suppliers';
 import type { ServiceItem } from '../../services/service-item.types';
 import {
   emptyServiceItemValues,
@@ -37,13 +37,16 @@ export function ServiceItemSheet({
   nextSortOrder,
 }: ServiceItemSheetProps) {
   const save = useSaveServiceItem();
-  const initial = item ? toServiceItemValues(item) : emptyServiceItemValues(type);
+  // Sửa: luôn lấy bản ghi mới nhất theo id (GET chi tiết), dòng danh sách chỉ dùng tạm khi đang tải.
+  const detail = useServiceItem(open ? item?.id : undefined, type);
+  const current = detail.data ?? item;
+  const initial = current ? toServiceItemValues(current) : emptyServiceItemValues(type);
   const form = useForm<ServiceItemFormValues>({
     resolver: zodResolver(serviceItemSchema),
     mode: 'onTouched',
     defaultValues: initial,
   });
-  useResetOnOpen(form, open, initial, item?.id);
+  useResetOnOpen(form, open, initial, `${item?.id ?? 'new'}:${detail.data ? 'detail' : 'row'}`);
   const { register, formState } = form;
   const err = (p: string) => errorAt(formState.errors, p);
   const labels = SERVICE_SECTION[type];
@@ -54,8 +57,8 @@ export function ServiceItemSheet({
         id: item?.id,
         input: toServiceItemInput(values, {
           supplierId,
-          sortOrder: item?.sortOrder ?? nextSortOrder,
-          active: item?.active ?? true,
+          sortOrder: current?.sortOrder ?? nextSortOrder,
+          active: current?.active ?? true,
         }),
       },
       { onSuccess: () => onOpenChange(false) },

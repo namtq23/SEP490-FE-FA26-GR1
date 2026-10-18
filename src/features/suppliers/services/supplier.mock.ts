@@ -106,6 +106,7 @@ export const supplierMock: SupplierService = {
         return supplier;
       }),
     ),
+  getServiceItem: (id) => respond(() => mockStore.read((db) => byId(db.serviceItems, id, 'dịch vụ'))),
   saveServiceItem: (input, id) =>
     respond(() =>
       mockStore.write(['serviceItems'], (db) => {

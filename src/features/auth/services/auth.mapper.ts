@@ -7,9 +7,10 @@ import type { AuthSession } from './auth.service';
 export interface MeResponse {
   id: number;
   employeeCode: string;
-  firstName: string;
+  /** DB 57 bảng: user cũ chỉ có full_name → first/last có thể null. */
+  firstName: string | null;
   middleName: string | null;
-  lastName: string;
+  lastName: string | null;
   email: string;
   status: string;
   lastLoginAt: string | null;
@@ -49,11 +50,11 @@ export function toUser(me: MeResponse): User {
   const roles = me.roles.map((r) => ROLE_BY_CODE[r.code]).filter(Boolean);
   const role = ROLE_PRIORITY.find((r) => roles.includes(r)) ?? 'seller';
   const department = me.departments.map((d) => DEPARTMENT_BY_CODE[d.code]).find(Boolean) ?? null;
-  const name = [me.lastName, me.middleName, me.firstName].filter(Boolean).join(' ');
+  const name = [me.lastName, me.middleName, me.firstName].filter(Boolean).join(' ') || me.employeeCode;
   return {
     id: String(me.id),
     name,
-    shortName: me.firstName,
+    shortName: me.firstName ?? name,
     email: me.email,
     role,
     department,
