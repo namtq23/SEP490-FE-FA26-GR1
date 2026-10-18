@@ -6,6 +6,7 @@ import { formatDate } from '@/lib/format';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
 import type { SupplierProfile } from '../../services/supplier-view.types';
 import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import { formatFileSize } from '../../utils/contract-schema';
 import { contractBadgeSuffix } from '../../utils/contract-status';
 import { serviceSummary } from '../../utils/profile-views';
@@ -84,7 +85,9 @@ export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
       id="ov-services"
       title={hotel ? 'Hạng phòng' : 'Dịch vụ'}
       aside={
-        items.length > 0 && (
+        // API thật: chưa có bảng giá đã duyệt (phần giá, BE-PRC) → không nhắc tới.
+        items.length > 0 &&
+        (prices || !SUPPLIERS_API) && (
           <span className="text-caption text-ink-3">
             {prices
               ? `Giá NET ${prices.segmentName} · ${prices.seasonName}`
