@@ -1,15 +1,25 @@
-import { USE_MOCK } from '@/lib/config';
+import { isMock } from '@/lib/config';
+import type { Paginated } from '@/lib/http-client';
 import type { Id } from '@/types/common';
 import type { PriceContractInput } from './contract.types';
 import type { ServiceItem, ServiceItemInput } from './service-item.types';
 import type { ContractView, SupplierProfile, SupplierSummary } from './supplier-view.types';
-import type { Supplier, SupplierContact, SupplierFilter, SupplierInput } from './supplier.types';
+import type {
+  Supplier,
+  SupplierContact,
+  SupplierFilter,
+  SupplierInput,
+  SupplierPageQuery,
+} from './supplier.types';
 import { supplierApi } from './supplier.api';
 import { supplierMock } from './supplier.mock';
 
 /** NCC, liên hệ, danh mục dịch vụ, HĐ giá (CAP-3, 4, 5). */
 export interface SupplierService {
+  /** Danh sách gọn cho màn khác (tìm nhanh, bảng giá, kho giá). */
   list(filter?: SupplierFilter): Promise<SupplierSummary[]>;
+  /** Trang danh sách NCC: phân trang + tìm + lọc phía server. */
+  page(query: SupplierPageQuery): Promise<Paginated<SupplierSummary>>;
   get(id: Id): Promise<SupplierProfile>;
   create(input: SupplierInput): Promise<Supplier>;
   update(id: Id, input: SupplierInput): Promise<Supplier>;
@@ -22,4 +32,4 @@ export interface SupplierService {
   saveContract(input: PriceContractInput, id?: Id): Promise<ContractView>;
 }
 
-export const supplierService: SupplierService = USE_MOCK ? supplierMock : supplierApi;
+export const supplierService: SupplierService = isMock('suppliers') ? supplierMock : supplierApi;

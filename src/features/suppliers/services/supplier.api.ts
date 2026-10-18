@@ -1,22 +1,74 @@
-import { httpClient } from '@/lib/http-client';
+import { HttpError, httpClient, type Paginated } from '@/lib/http-client';
+import {
+  toApiStatus,
+  toContactBody,
+  toProfile,
+  toServiceCategory,
+  toSupplier,
+  toSupplierBody,
+  toSummary,
+  type ApiSupplier,
+  type ApiSupplierDetail,
+} from './supplier.mapper';
 import type { SupplierService } from './supplier.service';
+import type { SupplierFilter } from './supplier.types';
+
+/** Bước sau mới nối (dịch vụ: khách sạn/xe/…; HĐ giá: BE-PRC). */
+const notYet = (what: string) => () =>
+  Promise.reject(new HttpError(501, `${what} chưa nối API thật — đang làm ở bước tiếp theo`));
+
+const listQuery = (filter: SupplierFilter = {}) => ({
+  search: filter.search?.trim() || undefined,
+  serviceCategory: filter.type ? toServiceCategory(filter.type) : undefined,
+});
 
 export const supplierApi: SupplierService = {
-  list: (filter) =>
-    httpClient.get('/suppliers', {
-      search: filter?.search,
-      type: filter?.type,
-      regionId: filter?.regionId,
-      contractStatus: filter?.contractStatus,
-    }),
-  get: (id) => httpClient.get(`/suppliers/${id}`),
-  create: (input) => httpClient.post('/suppliers', input),
-  update: (id, input) => httpClient.put(`/suppliers/${id}`, input),
-  saveContacts: (supplierId, contacts) => httpClient.put(`/suppliers/${supplierId}/contacts`, { contacts }),
-  saveServiceItem: (input, id) =>
-    id ? httpClient.put(`/service-items/${id}`, input) : httpClient.post('/service-items', input),
-  deactivateServiceItem: (id) => httpClient.post(`/service-items/${id}/deactivate`),
-  listContracts: (supplierId) => httpClient.get('/contracts', { supplierId }),
-  saveContract: (input, id) =>
-    id ? httpClient.put(`/contracts/${id}`, input) : httpClient.post('/contracts', input),
+  // Màn khác (tìm nhanh, bảng giá, kho giá) cần danh sách gọn: lấy 1 trang tối đa 100.
+  list: async (filter) => {
+    const res = await httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
+      ...listQuery(filter),
+      pageSize: 100,
+    });
+    return res.data.map(toSummary);
+  },
+  page: async ({ page, pageSize, ...filter }) => {
+    const res = await httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
+      ...listQuery(filter),
+      page,
+      pageSize,
+    });
+    return { data: res.data.map(toSummary), meta: res.meta };
+  },
+  get: async (id) => toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),
+  create: async (input) => {
+    const created = await httpClient.post<ApiSupplierDetail>('/suppliers', {
+      ...toSupplierBody(input),
+      serviceCategory: toServiceCategory(input.type),
+      contacts: input.contacts.map(toContactBody),
+    });
+    return toSupplier(created, created.contacts);
+  },
+  update: async (id, input) => {
+    let row = await httpClient.patch<ApiSupplier>(`/suppliers/${id}`, toSupplierBody(input));
+    const status = toApiStatus(input.status);
+    if (row.status !== status) {
+      row = await httpClient.post<ApiSupplier>(
+        `/suppliers/${id}/${status === 'ACTIVE' ? 'activate' : 'deactivate'}`,
+      );
+    }
+    const detail = await httpClient.put<ApiSupplierDetail>(`/suppliers/${id}/contacts`, {
+      contacts: input.contacts.map(toContactBody),
+    });
+    return toSupplier(row, detail.contacts);
+  },
+  saveContacts: async (supplierId, contacts) => {
+    const detail = await httpClient.put<ApiSupplierDetail>(`/suppliers/${supplierId}/contacts`, {
+      contacts: contacts.map(toContactBody),
+    });
+    return toSupplier(detail, detail.contacts);
+  },
+  saveServiceItem: notYet('Dịch vụ của NCC'),
+  deactivateServiceItem: notYet('Dịch vụ của NCC'),
+  listContracts: () => Promise.resolve([]),
+  saveContract: notYet('Hợp đồng giá'),
 };

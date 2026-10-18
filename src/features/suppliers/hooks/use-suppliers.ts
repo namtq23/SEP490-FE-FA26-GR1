@@ -1,20 +1,34 @@
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id } from '@/types/common';
 import type { PriceContractInput } from '../services/contract.types';
 import type { ServiceItemInput } from '../services/service-item.types';
 import { supplierService } from '../services/supplier.service';
-import type { SupplierContact, SupplierFilter, SupplierInput } from '../services/supplier.types';
+import type {
+  SupplierContact,
+  SupplierFilter,
+  SupplierInput,
+  SupplierPageQuery,
+} from '../services/supplier.types';
 
 export const supplierKeys = {
   all: ['suppliers'] as const,
   list: (filter: SupplierFilter) => [...supplierKeys.all, 'list', filter] as const,
+  page: (query: SupplierPageQuery) => [...supplierKeys.all, 'page', query] as const,
   detail: (id: Id) => [...supplierKeys.all, 'detail', id] as const,
   contracts: (supplierId?: Id) => [...supplierKeys.all, 'contracts', supplierId ?? 'all'] as const,
 };
 
 export const useSuppliers = (filter: SupplierFilter = {}) =>
   useQuery({ queryKey: supplierKeys.list(filter), queryFn: () => supplierService.list(filter) });
+
+/** Trang danh sách NCC — giữ trang cũ trên màn trong lúc tải trang mới (không nháy skeleton). */
+export const useSupplierPage = (query: SupplierPageQuery) =>
+  useQuery({
+    queryKey: supplierKeys.page(query),
+    queryFn: () => supplierService.page(query),
+    placeholderData: keepPreviousData,
+  });
 
 export const useSupplier = (id: Id | undefined) =>
   useQuery({
