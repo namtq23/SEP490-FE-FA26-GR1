@@ -44,7 +44,7 @@ export function ReportsPage() {
   const users = useUsers();
   const segmentName = (id: string) => segments.data?.find((s) => s.id === id)?.name ?? id;
   const regionName = (id: string) => regions.data?.find((r) => r.id === id)?.name ?? id;
-  const userName = (id: string) => users.data?.find((u) => u.id === id)?.name ?? '';
+  const userName = (id: string) => users.data?.data?.find((u) => u.id === id)?.name ?? '';
   const deptLabel = dept ? DEPARTMENT_LABELS[dept] : 'chưa gắn bộ phận';
   const scopeLabel = scoped ? `Bộ phận ${deptLabel}` : 'Toàn công ty';
   const data = report.data;

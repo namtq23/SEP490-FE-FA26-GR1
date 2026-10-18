@@ -23,7 +23,7 @@ export function usePrintLookups(quote: Quotation | undefined): PrintLookups | un
   const users = useUsers().data;
   return useMemo(() => {
     if (!quote) return undefined;
-    const owner = quote.ownerId === user?.id ? user?.name : users?.find((u) => u.id === quote.ownerId)?.name;
+    const owner = quote.ownerId === user?.id ? user?.name : users?.data?.find((u) => u.id === quote.ownerId)?.name;
     return {
       suppliers: new Map((suppliers ?? []).map((s) => [s.supplier.id, s.supplier])),
       stars: new Map((tiers ?? []).map((t) => [t.id, t.stars])),

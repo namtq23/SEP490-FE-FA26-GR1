@@ -1,9 +1,11 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useMemo, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { toast } from 'sonner';
+import { onSessionExpired } from '@/lib/session';
 import type { Id } from '@/types/common';
 import { AuthContext, type AuthContextValue } from '../../hooks/auth-context';
 import { authKeys } from '../../hooks/auth-keys';
-import { authService } from '../../services/auth.service';
+import { authService, type LoginCredentials } from '../../services/auth.service';
 
 /** Phiên demo + ma trận quyền; đổi quyền/khoá tài khoản trong kho → phiên nạp lại. */
 export function AuthProvider({ children }: { children: ReactNode }) {
@@ -15,6 +17,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   });
 
   const [signedOut, setSignedOut] = useState(false);
+
+  useEffect(() => {
+    return onSessionExpired(() => {
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== authKeys.all[0] });
+      queryClient.setQueryData(authKeys.session, null);
+      setSignedOut(false);
+      toast.error('Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại');
+    });
+  }, [queryClient]);
+
+  const login = useCallback(
+    async (credentials: LoginCredentials) => {
+      const next = await authService.login(credentials);
+      queryClient.removeQueries({ predicate: (q) => q.queryKey[0] !== authKeys.all[0] });
+      queryClient.setQueryData(authKeys.session, next);
+      setSignedOut(false);
+      return next.user;
+    },
+    [queryClient],
+  );
 
   const loginAs = useCallback(
     async (userId: Id) => {
@@ -42,10 +64,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       permissionMatrix: session.data?.permissionMatrix ?? null,
       isLoading: session.isLoading,
       signedOut,
+      login,
       loginAs,
       logout,
     }),
-    [session.data, session.isLoading, signedOut, loginAs, logout],
+    [session.data, session.isLoading, signedOut, login, loginAs, logout],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

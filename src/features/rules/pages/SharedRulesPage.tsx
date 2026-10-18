@@ -64,9 +64,9 @@ export function SharedRulesPage() {
       },
       { replace: true },
     );
-  const userName = (id: string) => users.data?.find((u) => u.id === id)?.name ?? '';
+  const userName = (id: string) => users.data?.data?.find((u) => u.id === id)?.name ?? '';
   const proposerTitle = (id: string) => {
-    const u = users.data?.find((x) => x.id === id);
+    const u = users.data?.data?.find((x) => x.id === id);
     return u
       ? [ROLE_LABELS[u.role], u.department ? DEPARTMENT_LABELS[u.department] : null].filter(Boolean).join(' ')
       : '';

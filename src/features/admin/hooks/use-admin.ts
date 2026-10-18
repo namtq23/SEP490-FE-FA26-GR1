@@ -2,16 +2,26 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id } from '@/types/common';
 import { adminService, type AuditFilter, type PermissionChange } from '../services/admin.service';
-import { USER_STATUS_LABELS, type UserInput, type UserStatus } from '../services/user.types';
+import {
+  USER_STATUS_LABELS,
+  type UserInput,
+  type UserListFilter,
+  type UserStatus,
+} from '../services/user.types';
 
 export const adminKeys = {
   all: ['admin'] as const,
-  users: () => [...adminKeys.all, 'users'] as const,
+  users: (filter?: UserListFilter) => [...adminKeys.all, 'users', filter] as const,
   matrix: () => [...adminKeys.all, 'permission-matrix'] as const,
   audit: (filter: AuditFilter) => [...adminKeys.all, 'audit', filter] as const,
 };
 
-export const useUsers = () => useQuery({ queryKey: adminKeys.users(), queryFn: adminService.listUsers });
+export const useUsers = (filter?: UserListFilter) =>
+  useQuery({
+    queryKey: adminKeys.users(filter),
+    queryFn: () => adminService.listUsers(filter),
+    placeholderData: keepPreviousData,
+  });
 export const usePermissionMatrix = () =>
   useQuery({ queryKey: adminKeys.matrix(), queryFn: adminService.getPermissionMatrix });
 export const useAuditLogs = (filter: AuditFilter = {}) =>
@@ -26,8 +36,8 @@ const invalidate = [adminKeys.all, ['auth']];
 
 export const useSaveUser = () =>
   useServiceMutation(
-    ({ id, input }: { id?: Id; input: UserInput }) =>
-      id ? adminService.updateUser(id, input) : adminService.createUser(input),
+    ({ id, input }: { id?: Id; input: UserInput | Partial<UserInput> }) =>
+      id ? adminService.updateUser(id, input) : adminService.createUser(input as UserInput),
     {
       invalidate,
       // Lỗi "quản trị viên cuối cùng" hiện dưới trường trong Sheet → không toast trùng.

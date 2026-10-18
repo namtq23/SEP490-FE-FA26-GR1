@@ -5,13 +5,33 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { formatNumber } from '@/lib/format';
 import { PAGE_SIZE_OPTIONS } from './page-size';
 
-/** Phân trang 25/50/100 — không cuộn vô hạn. */
-export function DataTablePagination<T>({ table }: { table: Table<T> }) {
-  const { pageIndex, pageSize } = table.getState().pagination;
-  const total = table.getFilteredRowModel().rows.length;
+/** Phân trang 25/50/100 — không cuộn vô hạn. Hỗ trợ phân trang phía server qua totalCount/pageIndex/onPageChange. */
+export function DataTablePagination<T>({
+  table,
+  totalCount,
+  pageIndex: controlledPageIndex,
+  onPageChange,
+}: {
+  table: Table<T>;
+  totalCount?: number;
+  pageIndex?: number;
+  onPageChange?: (pageIndex: number) => void;
+}) {
+  const { pageSize } = table.getState().pagination;
+  const pageIndex = controlledPageIndex ?? table.getState().pagination.pageIndex;
+  const total = totalCount ?? table.getFilteredRowModel().rows.length;
   const from = total === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(total, (pageIndex + 1) * pageSize);
   const selected = table.getFilteredSelectedRowModel().rows.length;
+  const pageCount = totalCount ? Math.ceil(total / pageSize) : table.getPageCount();
+
+  const goToPage = (next: number) => {
+    if (onPageChange) {
+      onPageChange(next);
+    } else {
+      table.setPageIndex(next);
+    }
+  };
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-3 py-2 text-caption text-ink-3">
@@ -35,15 +55,13 @@ export function DataTablePagination<T>({ table }: { table: Table<T> }) {
             ))}
           </SelectContent>
         </Select>
-        <span className="tabular-nums">
-          Trang {pageIndex + 1}/{Math.max(1, table.getPageCount())}
-        </span>
+        <span className="tabular-nums">Trang {pageIndex + 1}/{Math.max(1, pageCount)}</span>
         <Button
           variant="outline"
           size="icon-sm"
           aria-label="Trang trước"
-          onClick={() => table.previousPage()}
-          disabled={!table.getCanPreviousPage()}
+          onClick={() => goToPage(pageIndex - 1)}
+          disabled={pageIndex <= 0}
         >
           <ChevronLeft />
         </Button>
@@ -51,8 +69,8 @@ export function DataTablePagination<T>({ table }: { table: Table<T> }) {
           variant="outline"
           size="icon-sm"
           aria-label="Trang sau"
-          onClick={() => table.nextPage()}
-          disabled={!table.getCanNextPage()}
+          onClick={() => goToPage(pageIndex + 1)}
+          disabled={pageIndex >= pageCount - 1}
         >
           <ChevronRight />
         </Button>

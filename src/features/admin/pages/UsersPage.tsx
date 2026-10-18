@@ -1,5 +1,5 @@
 import { Plus } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Banner } from '@/components/common/Banner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { DataTable } from '@/components/common/DataTable';
@@ -15,6 +15,9 @@ import { UserFilters } from '../components/users/UserFilters';
 import { UserSheet } from '../components/users/UserSheet';
 import { useSetUserStatus, useUsers } from '../hooks/use-admin';
 import type { User, UserStatus } from '../services/user.types';
+
+const PAGE_SIZE = 25;
+const DEBOUNCE_MS = 300;
 
 const CONSEQUENCE: Record<Exclude<UserStatus, 'active'>, { title: string; detail: (u: User) => string }> = {
   locked: {
@@ -32,28 +35,32 @@ const CONSEQUENCE: Record<Exclude<UserStatus, 'active'>, { title: string; detail
 /** S26 — Quản trị › Người dùng: bảng + Sheet tạo/sửa + khoá/mở khoá (không khoá được quản trị viên cuối). */
 export function UsersPage() {
   const { user: me } = usePermissions();
-  const users = useUsers();
   const setStatus = useSetUserStatus();
   const { values, setFilter, clear, isFiltered } = useUrlFilters(USER_FILTER_DEFAULTS);
   const [sheet, setSheet] = useState<{ open: boolean; user?: User }>({ open: false });
   const [confirm, setConfirm] = useState<{ user: User; status: Exclude<UserStatus, 'active'> } | null>(null);
+  const [pageIndex, setPageIndex] = useState(0);
+  /** Debounce giá trị tìm kiếm trước khi gọi API (tránh gọi quá nhiều lần khi người dùng đang gõ). */
+  const [debouncedQ, setDebouncedQ] = useState(values.q);
 
-  const rows = useMemo(() => {
-    const q = values.q.trim().toLowerCase();
-    return users.data?.filter(
-      (u) =>
-        (!q || [u.name, u.email, u.employeeCode ?? ''].some((t) => t.toLowerCase().includes(q))) &&
-        (values.dept === 'all' ||
-          (values.dept === 'company' ? !u.department : u.department === values.dept)) &&
-        (values.role === 'all' || u.role === values.role) &&
-        (values.status === 'all' || u.status === values.status),
-    );
-  }, [users.data, values]);
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedQ(values.q), DEBOUNCE_MS);
+    return () => clearTimeout(timer);
+  }, [values.q]);
+
+  const users = useUsers({
+    q: debouncedQ,
+    dept: values.dept,
+    role: values.role,
+    status: values.status,
+    page: pageIndex + 1,
+    pageSize: PAGE_SIZE,
+  });
 
   const columns = useMemo(
     () =>
       userColumns({
-        users: users.data ?? [],
+        users: users.data?.data ?? [],
         currentUserId: me?.id,
         onEdit: (user) => setSheet({ open: true, user }),
         onStatus: (user, status) =>
@@ -62,13 +69,15 @@ export function UsersPage() {
     [users.data, me?.id, setStatus],
   );
 
-  const total = users.data?.length ?? 0;
-  const departments = new Set(users.data?.map((u) => u.department).filter(Boolean)).size;
+  const total = users.data?.meta?.total ?? 0;
+  const departments = new Set(users.data?.data?.map((u) => u.department).filter(Boolean)).size;
   const addButton = (
     <Button onClick={() => setSheet({ open: true })}>
       <Plus aria-hidden /> Thêm người dùng
     </Button>
   );
+
+  const onPageChange = useCallback((next: number) => setPageIndex(next), []);
 
   return (
     <div className="flex flex-col gap-section-gap">
@@ -95,7 +104,11 @@ export function UsersPage() {
       ) : (
         <DataTable
           columns={columns}
-          data={rows}
+          data={users.data?.data ?? []}
+          totalCount={users.data?.meta?.total}
+          pageIndex={pageIndex}
+          onPageChange={onPageChange}
+          pageSize={PAGE_SIZE}
           isLoading={users.isLoading}
           getRowId={(u) => u.id}
           onRowClick={(user) => setSheet({ open: true, user })}
@@ -119,7 +132,7 @@ export function UsersPage() {
       <UserSheet
         open={sheet.open}
         user={sheet.user}
-        users={users.data ?? []}
+        users={users.data?.data ?? []}
         onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
       />
       <ConfirmDialog

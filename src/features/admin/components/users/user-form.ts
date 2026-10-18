@@ -22,7 +22,14 @@ export function userSchema(users: User[], editing?: User) {
       shortName: z.string().trim().min(1, 'Nhập tên gọi').max(30, 'Tên gọi tối đa 30 ký tự'),
       email: z.string().trim().toLowerCase().pipe(z.email('Email chưa đúng định dạng')),
       role: z.enum(['department_head', 'manager', 'staff', 'seller', 'admin']),
-      department: z.enum(['accommodation', 'restaurant_attraction', 'vehicle_visa', '']),
+      department: z.enum([
+        'accommodation',
+        'restaurant_attraction',
+        'vehicle_visa',
+        'sales',
+        'executive',
+        '',
+      ]),
       title: z.string().trim().max(80, 'Tối đa 80 ký tự'),
       status: z.enum(['active', 'locked', 'inactive']),
     })
@@ -72,4 +79,22 @@ export function toUserInput(v: UserFormOutput, u?: User): UserInput {
     status: v.status,
     isDemoPrimary: u?.isDemoPrimary ?? false,
   };
+}
+
+/**
+ * Khi sửa: chỉ gửi các trường thực sự đổi. Tránh ghi đè vai trò/bộ phận phụ của tài khoản
+ * đa vai trò (vd QT-ADMIN có cả QUAN_TRI lẫn SALE) khi chỉ đổi tên/trạng thái.
+ * Bộ phận chỉ do FE quản lý cho Nhân viên giá/Quản lý; vai trò khác giữ nguyên ở BE.
+ */
+export function toUserPatch(v: UserFormOutput, u: User): Partial<UserInput> {
+  const patch: Partial<UserInput> = {};
+  if (v.name !== u.name) patch.name = v.name;
+  if (v.email !== u.email) patch.email = v.email;
+  if (v.role !== u.role) patch.role = v.role;
+  if (SCOPED.includes(v.role)) {
+    const department = v.department || null;
+    if (department !== u.department) patch.department = department;
+  }
+  if (v.status !== u.status) patch.status = v.status;
+  return patch;
 }

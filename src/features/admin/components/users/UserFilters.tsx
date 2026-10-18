@@ -1,5 +1,7 @@
 import { FilterBar } from '@/components/common/FilterBar';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useMemo, useState } from 'react';
 import { DEPARTMENT_LABELS, ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
 import type { Department } from '@/types/common';
 import { USER_STATUS_LABELS, type UserStatus } from '../../services/user.types';
@@ -12,7 +14,8 @@ interface UserFiltersProps {
   onClear: () => void;
 }
 
-function FilterSelect({
+/** Dropdown có ô tìm kiếm bên trong (textfield in dropdown) — tuân thủ quy ước UI #2. */
+function SearchableFilterSelect({
   label,
   value,
   onChange,
@@ -23,14 +26,28 @@ function FilterSelect({
   onChange: (v: string) => void;
   options: [string, string][];
 }) {
+  const [search, setSearch] = useState('');
+  const filteredOptions = useMemo(
+    () => options.filter(([, l]) => l.toLowerCase().includes(search.toLowerCase())),
+    [options, search],
+  );
+
   return (
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger className="w-48" aria-label={label}>
         <SelectValue />
       </SelectTrigger>
-      <SelectContent>
+      <SelectContent className="p-0">
+        <Input
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder={`Tìm ${label.toLowerCase()}…`}
+          className="px-2 py-1.5 text-sm w-full border-b"
+          aria-label={`Tìm ${label}`}
+          onMouseDown={(e) => e.stopPropagation()}
+        />
         <SelectItem value="all">{label}: Tất cả</SelectItem>
-        {options.map(([v, l]) => (
+        {filteredOptions.map(([v, l]) => (
           <SelectItem key={v} value={v}>
             {l}
           </SelectItem>
@@ -50,25 +67,22 @@ export function UserFilters({ values, onChange, isFiltered, onClear }: UserFilte
       isFiltered={isFiltered}
       onClear={onClear}
     >
-      <FilterSelect
+      <SearchableFilterSelect
         label="Bộ phận"
         value={values.dept}
         onChange={(v) => onChange('dept', v)}
-        options={[
-          ...(Object.keys(DEPARTMENT_LABELS) as Department[]).map((d): [string, string] => [
-            d,
-            DEPARTMENT_LABELS[d],
-          ]),
-          ['company', 'Toàn công ty'],
-        ]}
+        options={(Object.keys(DEPARTMENT_LABELS) as Department[]).map((d): [string, string] => [
+          d,
+          DEPARTMENT_LABELS[d],
+        ])}
       />
-      <FilterSelect
+      <SearchableFilterSelect
         label="Vai trò"
         value={values.role}
         onChange={(v) => onChange('role', v)}
         options={ROLE_ORDER.map((r) => [r, ROLE_LABELS[r]])}
       />
-      <FilterSelect
+      <SearchableFilterSelect
         label="Trạng thái"
         value={values.status}
         onChange={(v) => onChange('status', v)}

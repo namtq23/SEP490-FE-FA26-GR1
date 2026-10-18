@@ -36,7 +36,43 @@ function blocked(entry: Omit<AuditLog, 'id' | 'at' | 'actorId' | 'result'>, mess
 }
 
 export const adminMock: AdminService = {
-  listUsers: () => respond(() => mockStore.read((db) => withAdminFields(db.users))),
+  listUsers: (filter) =>
+    respond(() => {
+      let users = mockStore.read((db) => withAdminFields(db.users));
+
+      // Áp bộ lọc (server-side)
+      if (filter?.q) {
+        const q = filter.q.trim().toLowerCase();
+        users = users.filter(
+          (u) =>
+            u.name.toLowerCase().includes(q) ||
+            u.email.toLowerCase().includes(q) ||
+            (u.employeeCode ?? '').toLowerCase().includes(q),
+        );
+      }
+      if (filter?.dept && filter.dept !== 'all') {
+        users = users.filter((u) => u.department === filter.dept);
+      }
+      if (filter?.role && filter.role !== 'all') {
+        users = users.filter((u) => u.role === filter.role);
+      }
+      if (filter?.status && filter.status !== 'all') {
+        users = users.filter((u) => u.status === filter.status);
+      }
+
+      // Phân trang
+      const page = filter?.page ?? 1;
+      const pageSize = filter?.pageSize ?? 25;
+      const total = users.length;
+      const totalPages = Math.ceil(total / pageSize);
+      const start = (page - 1) * pageSize;
+      const pageData = users.slice(start, start + pageSize);
+
+      return {
+        data: pageData,
+        meta: { page, pageSize, total, totalPages },
+      };
+    }, 0),
   createUser: (input) =>
     respond(() =>
       mockStore.write(['users', 'auditLogs'], (db) => {
