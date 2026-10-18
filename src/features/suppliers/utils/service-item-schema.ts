@@ -40,6 +40,8 @@ export const serviceItemSchema = z
     standardUsd: z.string(),
     cuisine: z.string().trim(),
     dietary: z.array(z.string()),
+    minimumGuests: z.string(),
+    menuContent: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
     venue: z.string().trim(),
     ticketType: z.string().trim(),
     publishedPrice: z.string(),
@@ -89,8 +91,13 @@ export const serviceItemSchema = z
         break;
       case 'restaurant':
         if (!(MEAL_TYPES as readonly string[]).includes(v.mealType)) fail('mealType', 'Chọn bữa');
-        num('standardUsd', 'tiêu chuẩn suất (US$)', 1, 500, 2);
-        if (!v.cuisine) fail('cuisine', 'Nhập ẩm thực, vd "Việt", "Hoa"');
+        if (SUPPLIERS_API) {
+          // API thật: giá suất nhập ở bảng giá; ẩm thực thuộc nhà hàng; gói menu có số khách tối thiểu.
+          num('minimumGuests', 'số khách tối thiểu', 1, 1000, 0, false);
+        } else {
+          num('standardUsd', 'tiêu chuẩn suất (US$)', 1, 500, 2);
+          if (!v.cuisine) fail('cuisine', 'Nhập ẩm thực, vd "Việt", "Hoa"');
+        }
         break;
       case 'attraction':
         if (!v.venue) fail('venue', 'Nhập điểm tham quan');

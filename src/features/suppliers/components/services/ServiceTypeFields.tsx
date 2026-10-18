@@ -86,32 +86,26 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
             label="Bữa"
             options={MEAL_TYPES.map((m) => ({ value: m, label: MEAL_TYPE_LABELS[m] }))}
           />
-          <TextInput form={form} name="standardUsd" label="Tiêu chuẩn suất" required unit="US$" numeric />
-          <TextInput form={form} name="cuisine" label="Ẩm thực" required hint="vd Việt, Hoa, Âu" />
-          <fieldset className="grid gap-1.5">
-            <legend className="mb-1.5 text-caption font-semibold text-ink-2">Hỗ trợ ăn kiêng</legend>
-            <Controller
-              control={form.control}
-              name="dietary"
-              render={({ field }) => (
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {DIETARY_OPTIONS.map((d) => (
-                    <label key={d} className="inline-flex items-center gap-2 text-table text-ink">
-                      <Checkbox
-                        checked={field.value.includes(d)}
-                        onCheckedChange={(v) =>
-                          field.onChange(
-                            v === true ? [...field.value, d] : field.value.filter((x) => x !== d),
-                          )
-                        }
-                      />
-                      {d}
-                    </label>
-                  ))}
-                </div>
-              )}
-            />
-          </fieldset>
+          {SUPPLIERS_API ? (
+            <>
+              {/* API thật: gói menu (menu_package). Giá suất nhập ở bảng giá, ẩm thực thuộc nhà hàng. */}
+              <TextInput form={form} name="minimumGuests" label="Khách tối thiểu" unit="khách" numeric />
+              <FormField
+                id="svc-menu"
+                label="Nội dung menu"
+                error={errorAt(form.formState.errors, 'menuContent')}
+                className="sm:col-span-2"
+              >
+                <Textarea
+                  {...fieldA11y('svc-menu', errorAt(form.formState.errors, 'menuContent'))}
+                  {...form.register('menuContent')}
+                  rows={3}
+                />
+              </FormField>
+            </>
+          ) : (
+            <RestaurantMockFields form={form} />
+          )}
         </>
       );
     case 'attraction':
@@ -150,4 +144,36 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
         </>
       );
   }
+}
+
+/** Nhà hàng ở chế độ mock: tiêu chuẩn suất, ẩm thực, ăn kiêng (chưa có cột ở BE/DB). */
+function RestaurantMockFields({ form }: { form: ServiceForm }) {
+  return (
+    <>
+      <TextInput form={form} name="standardUsd" label="Tiêu chuẩn suất" required unit="US$" numeric />
+      <TextInput form={form} name="cuisine" label="Ẩm thực" required hint="vd Việt, Hoa, Âu" />
+      <fieldset className="grid gap-1.5">
+        <legend className="mb-1.5 text-caption font-semibold text-ink-2">Hỗ trợ ăn kiêng</legend>
+        <Controller
+          control={form.control}
+          name="dietary"
+          render={({ field }) => (
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {DIETARY_OPTIONS.map((d) => (
+                <label key={d} className="inline-flex items-center gap-2 text-table text-ink">
+                  <Checkbox
+                    checked={field.value.includes(d)}
+                    onCheckedChange={(v) =>
+                      field.onChange(v === true ? [...field.value, d] : field.value.filter((x) => x !== d))
+                    }
+                  />
+                  {d}
+                </label>
+              ))}
+            </div>
+          )}
+        />
+      </fieldset>
+    </>
+  );
 }
