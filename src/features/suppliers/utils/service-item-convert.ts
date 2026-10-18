@@ -34,6 +34,8 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     standardUsd: '',
     cuisine: '',
     dietary: [],
+    minimumGuests: '',
+    menuContent: '',
     venue: '',
     ticketType: '',
     publishedPrice: '',
@@ -76,6 +78,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         standardUsd: toViInput(item.standardUsd),
         cuisine: item.cuisine,
         dietary: item.dietarySupport,
+        minimumGuests: item.minimumGuests ? String(item.minimumGuests) : '',
+        menuContent: item.menuContent ?? '',
       };
     case 'attraction':
       return {
@@ -134,6 +138,8 @@ export function toServiceItemInput(
         standardUsd: n(v.standardUsd),
         cuisine: v.cuisine.trim(),
         dietarySupport: v.dietary,
+        minimumGuests: v.minimumGuests.trim() ? n(v.minimumGuests) : undefined,
+        menuContent: opt(v.menuContent),
       };
     case 'attraction':
       return {
