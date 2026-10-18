@@ -1,4 +1,4 @@
-import { USE_MOCK } from '@/lib/config';
+import { isMock } from '@/lib/config';
 import type { PermissionMatrix } from '@/lib/permission-matrix';
 import type { Id } from '@/types/common';
 import type { User } from '@/features/admin/services/user.types';
@@ -9,11 +9,21 @@ import { authMock } from './auth.mock';
 export interface AuthSession {
   user: User;
   permissionMatrix: PermissionMatrix;
+  /** Mã quyền BE (vd `supplier.manage`); chỉ có khi đăng nhập API thật. */
+  permissions?: string[];
+}
+
+export interface LoginCredentials {
+  /** Mã nhân viên hoặc email. */
+  login: string;
+  password: string;
 }
 
 export interface AuthService {
   /** null khi chưa đăng nhập. */
   getSession(): Promise<AuthSession | null>;
+  /** Đăng nhập bằng mã nhân viên/email + mật khẩu (API thật). */
+  login(credentials: LoginCredentials): Promise<AuthSession>;
   /** Đăng nhập demo bằng thẻ tài khoản (không mật khẩu). Từ chối nếu bị khoá/ngưng. */
   loginAs(userId: Id): Promise<AuthSession>;
   logout(): Promise<void>;
@@ -23,4 +33,7 @@ export interface AuthService {
   resetDemoData(): Promise<void>;
 }
 
-export const authService: AuthService = USE_MOCK ? authMock : authApi;
+/** Trang đăng nhập: thẻ demo (mock) hay ô mật khẩu (API thật). */
+export const AUTH_MODE: 'demo' | 'password' = isMock('auth') ? 'demo' : 'password';
+
+export const authService: AuthService = isMock('auth') ? authMock : authApi;
