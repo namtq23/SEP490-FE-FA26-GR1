@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import type { MealType, VehicleSeats, VisaKind } from '../services/service-item.types';
+import { SUPPLIERS_API } from './api-mode';
 import { SERVICE_TYPES } from './supplier-schemas';
 import { hasMaxDecimals, parseViNumber, toViInput } from './vi-number';
 
@@ -16,10 +17,13 @@ export const DIETARY_OPTIONS = ['Chay', 'Halal', 'Không gluten', 'Không hải 
 export const serviceItemSchema = z
   .object({
     type: z.enum(SERVICE_TYPES),
-    code: z
-      .string()
-      .trim()
-      .regex(/^[A-Z0-9][A-Z0-9-]{0,15}$/, 'Mã gồm chữ in hoa, số, gạch ngang (vd DLX, DN-HA-29)'),
+    // API thật: BE/DB chưa có cột mã dịch vụ (gói schema đợt 2) → mã hiển thị do hệ thống tạo, không nhập.
+    code: SUPPLIERS_API
+      ? z.string().trim()
+      : z
+          .string()
+          .trim()
+          .regex(/^[A-Z0-9][A-Z0-9-]{0,15}$/, 'Mã gồm chữ in hoa, số, gạch ngang (vd DLX, DN-HA-29)'),
     name: z.string().trim().min(1, 'Nhập tên').max(120, 'Tên tối đa 120 ký tự'),
     nameEn: z.string().trim().max(120, 'Tối đa 120 ký tự'),
     nameZh: z.string().trim().max(120, 'Tối đa 120 ký tự'),
@@ -30,6 +34,8 @@ export const serviceItemSchema = z
     standardKm: z.string(),
     standardHours: z.string(),
     seats: z.string(),
+    origin: z.string().trim().max(255, 'Tối đa 255 ký tự'),
+    destination: z.string().trim().max(255, 'Tối đa 255 ký tự'),
     mealType: z.string(),
     standardUsd: z.string(),
     cuisine: z.string().trim(),
@@ -75,7 +81,11 @@ export const serviceItemSchema = z
       case 'vehicle':
         num('standardKm', 'km chuẩn', 1, 2000, 0);
         num('standardHours', 'giờ chuẩn', 0.5, 48, 1);
-        if (!VEHICLE_SEATS.map(String).includes(v.seats)) fail('seats', 'Chọn loại ghế');
+        if (SUPPLIERS_API) {
+          // API thật: tuyến cần điểm đi/đến; số chỗ nằm ở loại xe của từng giá.
+          if (!v.origin) fail('origin', 'Nhập điểm đi');
+          if (!v.destination) fail('destination', 'Nhập điểm đến');
+        } else if (!VEHICLE_SEATS.map(String).includes(v.seats)) fail('seats', 'Chọn loại ghế');
         break;
       case 'restaurant':
         if (!(MEAL_TYPES as readonly string[]).includes(v.mealType)) fail('mealType', 'Chọn bữa');

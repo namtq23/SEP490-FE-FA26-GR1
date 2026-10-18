@@ -1,7 +1,8 @@
 import { HttpError, httpClient, type Paginated } from '@/lib/http-client';
 import { getContract, listContracts, saveContract, withContracts } from './contract.api';
 import { getRoomType, saveRoomType, saveSupplierHotel, withHotel } from './hotel.api';
-import type { HotelRoomType } from './service-item.types';
+import type { HotelRoomType, VehicleRoute } from './service-item.types';
+import { getRoute, saveRoute, withRoutes } from './transport.api';
 import {
   toApiStatus,
   toContactBody,
@@ -50,7 +51,9 @@ export const supplierApi: SupplierService = {
     const profile = await withContracts(
       toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),
     );
-    return profile.supplier.type === 'hotel' ? withHotel(profile) : profile;
+    if (profile.supplier.type === 'hotel') return withHotel(profile);
+    if (profile.supplier.type === 'vehicle') return withRoutes(profile);
+    return profile;
   },
   create: async (input) => {
     const created = await httpClient.post<ApiSupplierDetail>('/suppliers', {
@@ -81,12 +84,16 @@ export const supplierApi: SupplierService = {
     });
     return toSupplier(detail, detail.contacts);
   },
-  getServiceItem: (id, type) => (type === 'hotel' ? getRoomType(id) : notYet('Dịch vụ của NCC')()),
+  getServiceItem: (id, type) => {
+    if (type === 'hotel') return getRoomType(id);
+    if (type === 'vehicle') return getRoute(id);
+    return notYet('Dịch vụ của NCC')();
+  },
   saveServiceItem: (input, id) => {
     if (!input.active) return cannotDeactivate();
-    return input.type === 'hotel'
-      ? saveRoomType(input as Omit<HotelRoomType, 'id'>, id)
-      : notYet('Dịch vụ của NCC')();
+    if (input.type === 'hotel') return saveRoomType(input as Omit<HotelRoomType, 'id'>, id);
+    if (input.type === 'vehicle') return saveRoute(input as Omit<VehicleRoute, 'id'>, id);
+    return notYet('Dịch vụ của NCC')();
   },
   deactivateServiceItem: () => cannotDeactivate(),
   listContracts,
