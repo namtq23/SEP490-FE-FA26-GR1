@@ -38,6 +38,12 @@ interface DataTableProps<T> {
   pageSize?: 25 | 50 | 100;
   /** dense = 28px (lưới số liệu) · default = 32px (danh sách). */
   density?: 'default' | 'dense';
+  /** Trang hiện tại (dùng khi phân trang phía server). Khi không truyền → trang tự quản lý nội bộ. */
+  pageIndex?: number;
+  /** Tổng số dòng (dùng khi phân trang phía server). Khi không truyền → đếm từ data truyền vào. */
+  totalCount?: number;
+  /** Callback khi đổi trang (bắt buộc nếu truyền pageIndex). */
+  onPageChange?: (pageIndex: number) => void;
   /** Hiện khi không có dòng nào (EmptyState). */
   empty?: ReactNode;
   /** Mô tả bảng cho trình đọc màn hình. */
@@ -63,22 +69,28 @@ export function DataTable<T>({
   initialSorting = [],
   pageSize = 25,
   density = 'default',
+  pageIndex: controlledPageIndex,
+  totalCount,
+  onPageChange,
   empty,
   caption,
   className,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [innerSelection, setInnerSelection] = useState<RowSelectionState>({});
+  const [innerPageIndex] = useState(0);
   const rowSelection = controlledSelection ?? innerSelection;
   const allColumns = useMemo(
     () => (enableSelection ? [selectionColumn<T>(), ...columns] : columns),
     [columns, enableSelection],
   );
 
+  const pageIndex = controlledPageIndex ?? innerPageIndex;
+
   const table = useReactTable({
     data: data ?? [],
     columns: allColumns,
-    state: { sorting, rowSelection },
+    state: { sorting, rowSelection, pagination: { pageIndex, pageSize } },
     onSortingChange: setSorting,
     onRowSelectionChange: (updater) => {
       const next = typeof updater === 'function' ? updater(rowSelection) : updater;
@@ -90,8 +102,14 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageIndex: 0, pageSize } },
   });
+
+  // Đồng bộ trang từ bên ngoài khi controlledPageIndex thay đổi
+  useEffect(() => {
+    if (controlledPageIndex !== undefined) {
+      table.setPageIndex(controlledPageIndex);
+    }
+  }, [controlledPageIndex, table]);
 
   useEffect(() => {
     onSelectionChange?.(table.getSelectedRowModel().rows.map((r) => r.original));
@@ -176,7 +194,14 @@ export function DataTable<T>({
           {empty ?? <p className="py-8 text-center text-caption text-ink-3">Không có dữ liệu</p>}
         </div>
       ) : (
-        !isLoading && <DataTablePagination table={table} />
+        !isLoading && (
+          <DataTablePagination
+            table={table}
+            totalCount={totalCount}
+            pageIndex={pageIndex}
+            onPageChange={onPageChange}
+          />
+        )
       )}
     </div>
   );

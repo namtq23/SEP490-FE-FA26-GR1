@@ -11,8 +11,13 @@ export type Currency = 'VND' | 'USD';
 /** 5 loại dịch vụ (service-pricing.md). */
 export type ServiceType = 'hotel' | 'vehicle' | 'restaurant' | 'attraction' | 'visa';
 
-/** Bộ phận: Lưu trú · Nhà hàng–Cảnh điểm · Xe–Visa. */
-export type Department = 'accommodation' | 'restaurant_attraction' | 'vehicle_visa';
+/** Bộ phận: Lưu trú · Nhà hàng–Cảnh điểm · Xe–Visa · Thị trường (Sale) · Ban giám đốc. */
+export type Department =
+  | 'accommodation'
+  | 'restaurant_attraction'
+  | 'vehicle_visa'
+  | 'sales'
+  | 'executive';
 
 /** 5 vai trò (roles-permissions.md). Mã chỉ dùng trong code. */
 export type Role = 'department_head' | 'manager' | 'staff' | 'seller' | 'admin';

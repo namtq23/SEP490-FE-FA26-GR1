@@ -1,12 +1,15 @@
 import { API_BASE_URL } from './config';
+import { getAuthToken, notifySessionExpired } from './session';
 
 /** Lỗi HTTP có mã trạng thái, câu chữ tiếng Việt cho người dùng. */
 export class HttpError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  readonly code?: string;
+  constructor(status: number, message: string, code?: string) {
     super(message);
     this.name = 'HttpError';
     this.status = status;
+    this.code = code;
   }
 }
 
@@ -26,15 +29,35 @@ function buildUrl(path: string, query?: Query): string {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+  const token = getAuthToken();
+  const headers: Record<string, string> = {
+    ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
+
   const res = await fetch(buildUrl(path, query), {
     method,
     credentials: 'include',
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
   if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new HttpError(res.status, text || 'Chưa lưu được — Thử lại');
+    let message = 'Chưa lưu được — Thử lại';
+    let code: string | undefined;
+    try {
+      const data = await res.json();
+      if (data && typeof data === 'object') {
+        if ('message' in data && typeof data.message === 'string') message = data.message;
+        if ('code' in data && typeof data.code === 'string') code = data.code;
+      }
+    } catch {
+      const text = await res.text().catch(() => '');
+      if (text) message = text;
+    }
+    if (res.status === 401 && !path.includes('/auth/login')) {
+      notifySessionExpired();
+    }
+    throw new HttpError(res.status, message, code);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;

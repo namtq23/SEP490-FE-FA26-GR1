@@ -52,7 +52,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
   const peek = usePricePeek();
 
   const ownerName =
-    (quote.ownerId === user?.id ? user?.name : users?.find((u) => u.id === quote.ownerId)?.name) ?? 'Sale';
+    (quote.ownerId === user?.id ? user?.name : users?.data?.find((u) => u.id === quote.ownerId)?.name) ?? 'Sale';
   const regionNames = useMemo(() => new Map(regions.map((r) => [r.id, r.name])), [regions]);
   const segmentName = segments.find((s) => s.id === draft.segmentId)?.name;
   const swap = useSwapController({

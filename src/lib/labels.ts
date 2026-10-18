@@ -15,6 +15,8 @@ export const DEPARTMENT_LABELS: Record<Department, string> = {
   accommodation: 'Lưu trú',
   restaurant_attraction: 'Nhà hàng–Cảnh điểm',
   vehicle_visa: 'Xe–Visa',
+  sales: 'Thị trường (Sale)',
+  executive: 'Ban giám đốc',
 };
 
 /** Loại dịch vụ thuộc từng bộ phận (phạm vi sửa/duyệt của Nhân viên giá và Quản lý). */
@@ -22,6 +24,8 @@ export const DEPARTMENT_SERVICE_TYPES: Record<Department, ServiceType[]> = {
   accommodation: ['hotel'],
   restaurant_attraction: ['restaurant', 'attraction'],
   vehicle_visa: ['vehicle', 'visa'],
+  sales: [],
+  executive: [],
 };
 
 export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {

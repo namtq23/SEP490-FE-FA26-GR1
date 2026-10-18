@@ -31,7 +31,10 @@ export function AuditLogPage() {
   );
   const logs = useAuditLogs(filter);
   const users = useUsers();
-  const userMap = useMemo(() => new Map((users.data ?? []).map((u) => [u.id, u])), [users.data]);
+  const userMap = useMemo(
+    () => new Map((users.data?.data ?? []).map((u) => [u.id, u])),
+    [users.data?.data],
+  );
   const [page, setPage] = useState(0);
   const [lastFilter, setLastFilter] = useState(filter);
   if (lastFilter !== filter) {
@@ -51,7 +54,7 @@ export function AuditLogPage() {
       <div className="rounded-md border border-rule bg-sheet p-3">
         <AuditFilters
           values={values}
-          users={users.data ?? []}
+          users={users.data?.data ?? []}
           onChange={setFilter}
           isFiltered={isFiltered}
           onClear={clear}

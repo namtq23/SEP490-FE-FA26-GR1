@@ -11,9 +11,16 @@ export interface AuthSession {
   permissionMatrix: PermissionMatrix;
 }
 
+export interface LoginCredentials {
+  login: string;
+  password: string;
+}
+
 export interface AuthService {
   /** null khi chưa đăng nhập. */
   getSession(): Promise<AuthSession | null>;
+  /** Đăng nhập bằng mã nhân viên/email và mật khẩu qua API backend */
+  login(credentials: LoginCredentials): Promise<AuthSession>;
   /** Đăng nhập demo bằng thẻ tài khoản (không mật khẩu). Từ chối nếu bị khoá/ngưng. */
   loginAs(userId: Id): Promise<AuthSession>;
   logout(): Promise<void>;

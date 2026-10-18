@@ -13,6 +13,7 @@ import { USER_STATUS_LABELS, type User, type UserStatus } from '../../services/u
 import { UserDepartmentField } from './UserDepartmentField';
 import {
   toUserInput,
+  toUserPatch,
   userFormValues,
   userSchema,
   type UserFormOutput,
@@ -47,7 +48,7 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
 
   const submit = form.handleSubmit((values) =>
     save.mutate(
-      { id: user?.id, input: toUserInput(values, user) },
+      user ? { id: user.id, input: toUserPatch(values, user) } : { input: toUserInput(values) },
       {
         onSuccess: () => onOpenChange(false),
         onError: (error) => form.setError('status', { message: error.message }),

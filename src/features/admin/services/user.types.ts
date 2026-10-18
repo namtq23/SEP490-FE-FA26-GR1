@@ -24,7 +24,8 @@ export interface User {
   lastLoginAt?: ISODateTime;
 }
 
-export type UserInput = Omit<User, 'id' | 'createdAt' | 'employeeCode' | 'lastLoginAt'>;
+// Giữ lại employeeCode trong UserInput (cho phép truyền khi tạo mới)
+export type UserInput = Omit<User, 'id' | 'createdAt' | 'lastLoginAt'>;
 
 export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   active: 'Hoạt động',
@@ -34,3 +35,19 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
 
 export const LAST_ADMIN_MESSAGE = 'Không khoá được quản trị viên cuối cùng';
 export const LAST_ADMIN_ROLE_MESSAGE = 'Không đổi vai trò được: đây là quản trị viên cuối cùng';
+
+/** Phản hồi phân trang từ API danh sách người dùng. */
+export interface Paginated<T> {
+  data: T[];
+  meta: { page: number; pageSize: number; total: number; totalPages: number };
+}
+
+/** Bộ lọc gọi API danh sách người dùng. Giá trị 'all' = không lọc theo trường đó. */
+export interface UserListFilter {
+  q?: string;
+  dept?: string;
+  role?: string;
+  status?: string;
+  page?: number;
+  pageSize?: number;
+}

@@ -27,13 +27,13 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
   it('đăng nhập demo ghi lần đăng nhập gần nhất', async () => {
     const before = Date.now();
     await authService.loginAs('u-minh');
-    const minh = (await adminService.listUsers()).find((u) => u.id === 'u-minh');
+    const minh = (await adminService.listUsers()).data?.find((u) => u.id === 'u-minh');
     expect(new Date(minh?.lastLoginAt ?? 0).getTime()).toBeGreaterThanOrEqual(before - 1000);
   });
 
   it('danh sách có mã NV mono và lần đăng nhập gần nhất; người mới được cấp mã tiếp theo', async () => {
     const users = await adminService.listUsers();
-    expect(users.find((u) => u.id === 'u-minh')).toMatchObject({
+    expect(users.data?.find((u) => u.id === 'u-minh')).toMatchObject({
       employeeCode: 'NV014',
       lastLoginAt: expect.any(String),
     });
@@ -55,10 +55,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
   it('không khoá / ngưng / đổi vai trò được quản trị viên cuối cùng — Nhật ký ghi "Bị chặn"', async () => {
     const users = await adminService.listUsers();
     expect(
-      isLastActiveAdmin(
-        users.find((u) => u.id === 'u-quan')!,
-        users,
-      ),
+      isLastActiveAdmin(users.data?.find((u) => u.id === 'u-quan')!, users.data),
     ).toBe(true);
     await expect(adminService.setUserStatus('u-quan', 'locked')).rejects.toThrow(
       'Không khoá được quản trị viên cuối cùng',
@@ -69,7 +66,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
     const blocked = await adminService.listAuditLogs({ result: 'blocked' });
     expect(blocked.map((l) => l.action)).toEqual(['đổi vai trò', 'khoá tài khoản']);
     expect(blocked[0]).toMatchObject({ reason: 'quản trị viên cuối cùng', target: 'Đỗ Minh Quân' });
-    expect((await adminService.listUsers()).find((u) => u.id === 'u-quan')?.role).toBe('admin');
+    expect((await adminService.listUsers()).data?.find((u) => u.id === 'u-quan')?.role).toBe('admin');
   });
 
   it('khoá → không đăng nhập được; mở khoá → Hoạt động; nhật ký có cũ → mới', async () => {
@@ -118,9 +115,9 @@ describe('Tiện ích Quản trị', () => {
     mockStore.reset();
     setSessionUserId('u-quan');
     const users = await adminService.listUsers();
-    const quan = users.find((u) => u.id === 'u-quan')!;
+    const quan = users.data?.find((u) => u.id === 'u-quan')!;
     const errs = (v: unknown, editing = quan) => {
-      const r = userSchema(users, editing).safeParse(v);
+      const r = userSchema(users.data, editing).safeParse(v);
       return r.success ? [] : r.error.issues.map((i) => i.message);
     };
     expect(errs({ ...userFormValues(quan), role: 'manager', department: 'accommodation' })).toContain(
@@ -129,7 +126,7 @@ describe('Tiện ích Quản trị', () => {
     expect(errs({ ...userFormValues(quan), status: 'locked' })).toContain(
       'Không khoá được quản trị viên cuối cùng',
     );
-    const lan = users.find((u) => u.id === 'u-lan')!;
+    const lan = users.data?.find((u) => u.id === 'u-lan')!;
     expect(errs({ ...userFormValues(lan), department: '' }, lan)).toContain(
       'Chọn bộ phận cho Nhân viên giá/Quản lý',
     );

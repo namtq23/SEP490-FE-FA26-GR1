@@ -2,7 +2,7 @@ import { USE_MOCK } from '@/lib/config';
 import type { PermissionArea, PermissionLevel, PermissionMatrix } from '@/lib/permission-matrix';
 import type { Id, Role } from '@/types/common';
 import type { AuditArea, AuditLog, AuditResult } from './audit.types';
-import type { User, UserInput, UserStatus } from './user.types';
+import type { Paginated, User, UserInput, UserListFilter, UserStatus } from './user.types';
 import { adminApi } from './admin.api';
 import { adminMock } from './admin.mock';
 
@@ -22,7 +22,7 @@ export interface AuditFilter {
 
 /** Quản trị (CAP-18): người dùng, ma trận phân quyền, nhật ký. */
 export interface AdminService {
-  listUsers(): Promise<User[]>;
+  listUsers(filter?: UserListFilter): Promise<Paginated<User>>;
   createUser(input: UserInput): Promise<User>;
   /** Không đổi vai trò / khoá / ngưng được quản trị viên cuối cùng (ghi Nhật ký "Bị chặn"). */
   updateUser(id: Id, input: Partial<UserInput>): Promise<User>;
