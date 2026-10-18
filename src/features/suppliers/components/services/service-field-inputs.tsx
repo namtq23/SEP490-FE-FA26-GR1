@@ -14,6 +14,7 @@ type TextKey =
   | 'destination'
   | 'minimumGuests'
   | 'visitorCategory'
+  | 'serviceLocation'
   | 'standardUsd'
   | 'cuisine'
   | 'venue'

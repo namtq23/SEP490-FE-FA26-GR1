@@ -6,6 +6,7 @@ import { getRoomType, saveRoomType, withHotel } from './hotel.api';
 import type { ServiceItem, ServiceItemInput } from './service-item.types';
 import type { SupplierProfile } from './supplier-view.types';
 import { getRoute, saveRoute, withRoutes } from './transport.api';
+import { getVisaService, saveVisaService, withVisaServices } from './visa.api';
 
 /** Mục dịch vụ theo loại NCC ↔ API của từng module BE (lưu trú, vận chuyển, ăn uống, …). */
 interface ServiceItemsApi {
@@ -21,6 +22,7 @@ const BY_TYPE: Partial<Record<ServiceType, ServiceItemsApi>> = {
   vehicle: { withItems: withRoutes, get: getRoute, save: saveRoute as any },
   restaurant: { withItems: withMenus, get: getMenu, save: saveMenu as any },
   attraction: { withItems: withTickets, get: getTicket, save: saveTicket as any },
+  visa: { withItems: withVisaServices, get: getVisaService, save: saveVisaService as any },
 };
 /* eslint-enable @typescript-eslint/no-explicit-any */
 
