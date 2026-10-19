@@ -11,7 +11,13 @@ export default defineConfig({
   // Nhiều dev server chạy song song phải dùng cacheDir riêng (dùng chung làm hỏng bundle → "Invalid hook call").
   cacheDir: process.env.VITE_CACHE_DIR || 'node_modules/.vite',
   // Mặc định 5174; công cụ preview có thể cấp cổng khác qua biến PORT khi 5174 đang bận.
-  server: { port: Number(process.env.PORT) || 5174 },
+  // `/api` → BE (docker compose ở :3000) để gọi API thật không vướng CORS. Đổi đích bằng VITE_API_PROXY_TARGET.
+  server: {
+    port: Number(process.env.PORT) || 5174,
+    proxy: {
+      '/api': { target: process.env.VITE_API_PROXY_TARGET || 'http://localhost:3000', changeOrigin: true },
+    },
+  },
   preview: { port: Number(process.env.PORT) || 5174 },
   build: {
     // Không tách vendor thủ công: chia react/vendor/radix thành nhiều chunk tạo import vòng giữa các chunk

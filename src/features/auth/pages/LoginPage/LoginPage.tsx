@@ -10,11 +10,30 @@ import { SinglePageLayout } from '@/app/layout/SinglePageLayout';
 import type { User } from '@/features/admin/services/user.types';
 import { DemoAccountCard } from '../../components/DemoAccountCard';
 import { OtherAccountsList } from '../../components/OtherAccountsList';
+import { PasswordLoginForm } from '../../components/PasswordLoginForm';
 import { useAuth } from '../../hooks/use-auth';
 import { useDemoAccounts } from '../../hooks/use-demo-accounts';
+import { AUTH_MODE } from '../../services/auth.service';
+
+/** Đăng nhập: API thật → mã nhân viên/email + mật khẩu; mock → thẻ demo theo vai trò. */
+export function LoginPage() {
+  return AUTH_MODE === 'password' ? <PasswordLoginPage /> : <DemoLoginPage />;
+}
+
+function PasswordLoginPage() {
+  const { login } = useAuth();
+  return (
+    <SinglePageLayout>
+      <h1 className="font-serif text-display">Đăng nhập</h1>
+      <p className="mt-1 mb-6 text-body text-ink-2">Dùng mã nhân viên hoặc email công ty.</p>
+      {/* PublicOnly chuyển về trang đang mở dở hoặc trang đích của vai trò. */}
+      <PasswordLoginForm onSubmit={login} />
+    </SinglePageLayout>
+  );
+}
 
 /** Đăng nhập demo: 5 thẻ theo vai trò + "Tài khoản khác". Không có ô mật khẩu. */
-export function LoginPage() {
+function DemoLoginPage() {
   const { loginAs } = useAuth();
   const accounts = useDemoAccounts();
   const [showOthers, setShowOthers] = useState(false);

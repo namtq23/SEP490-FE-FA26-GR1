@@ -25,6 +25,7 @@ import { SupplierFormSheet } from '../components/SupplierForm/SupplierFormSheet'
 import { useProfileSheet } from '../hooks/use-profile-sheet';
 import { useSupplierAccess } from '../hooks/use-supplier-access';
 import { useSupplier } from '../hooks/use-suppliers';
+import { SUPPLIERS_API } from '../utils/api-mode';
 import { contractSelectable } from '../utils/contract-status';
 import { seasonSheetRows } from '../utils/profile-views';
 
@@ -57,7 +58,10 @@ export function SupplierProfilePage() {
   useBreadcrumbLabel(data?.supplier.name);
 
   const raw = params.get('tab');
-  const tab: ProfileTab = isProfileTab(raw) && (raw !== 'surveys' || isHotel) ? raw : 'overview';
+  const tab: ProfileTab =
+    isProfileTab(raw) && (raw !== 'surveys' || isHotel) && (raw !== 'sheets' || !SUPPLIERS_API)
+      ? raw
+      : 'overview';
   const setTab = (next: ProfileTab) =>
     setParams(
       (prev) => {
@@ -96,15 +100,16 @@ export function SupplierProfilePage() {
   if (!data) return <ProfileSkeleton />;
 
   const usable = data.contracts.filter((c) => contractSelectable(c.status));
+  // API thật: bảng giá/duyệt giá thuộc phần giá (BE-PRC), chưa có ở BE → ẩn tab và nút tạo bảng giá.
   const newSheetLink =
-    access.canSheets && usable.length
+    !SUPPLIERS_API && access.canSheets && usable.length
       ? `/price-sheets/new?supplierId=${data.supplier.id}${usable.length === 1 ? `&contractId=${usable[0].id}` : ''}`
       : null;
   const tabs: { tab: ProfileTab; count?: number }[] = [
     { tab: 'overview' },
     { tab: 'services', count: data.items.filter((i) => i.active).length },
     { tab: 'contracts', count: data.contracts.length },
-    { tab: 'sheets', count: sheets.data?.length },
+    ...(SUPPLIERS_API ? [] : [{ tab: 'sheets' as const, count: sheets.data?.length }]),
     ...(isHotel ? [{ tab: 'surveys' as const, count: surveys.data?.length }] : []),
     { tab: 'contacts', count: data.supplier.contacts.length },
   ];

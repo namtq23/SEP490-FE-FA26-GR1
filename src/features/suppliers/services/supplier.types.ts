@@ -52,5 +52,12 @@ export interface SupplierFilter {
   search?: string;
   type?: ServiceType;
   regionId?: Id;
-  contractStatus?: ContractStatus;
+  /** "none" = chưa có HĐ hiện hành. */
+  contractStatus?: ContractStatus | 'none';
+}
+
+/** Trang danh sách NCC (paging phía server). */
+export interface SupplierPageQuery extends SupplierFilter {
+  page: number;
+  pageSize: number;
 }

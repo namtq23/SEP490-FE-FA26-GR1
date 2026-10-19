@@ -34,6 +34,18 @@ export const authMock: AuthService = {
       setSessionUserId(userId);
       return sessionFor(userId) as AuthSession;
     }),
+  // Demo không kiểm mật khẩu: tìm theo email hoặc mã nhân viên rồi đăng nhập như thẻ demo.
+  login: ({ login }) => {
+    const key = login.trim().toLowerCase();
+    const user = mockStore.read((db) =>
+      db.users.find((u) => u.email.toLowerCase() === key || u.employeeCode?.toLowerCase() === key),
+    );
+    if (!user)
+      return respond(() => {
+        throw new MockError('Sai mã nhân viên/email hoặc mật khẩu', 'invalid_credentials');
+      });
+    return authMock.loginAs(user.id);
+  },
   logout: () => respond(() => clearSession(), 0),
   listDemoAccounts: () => respond(() => mockStore.read((db) => db.users), 0),
   resetDemoData: () => respond(() => mockStore.reset(), 0),
