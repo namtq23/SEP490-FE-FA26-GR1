@@ -1,0 +1,91 @@
+import { DatePicker } from '@/components/common/DatePicker';
+import { FilterBar } from '@/components/common/FilterBar';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import type { MarketSegment, Region } from '@/features/settings/services/catalog.types';
+import { pickable } from '@/features/settings/utils/pickable';
+
+export const ALL = 'all';
+
+export interface RateFilterValues {
+  q: string;
+  type: string;
+  region: string;
+  date: string;
+  segment: string;
+  valid: string;
+}
+
+interface RateFiltersProps {
+  values: RateFilterValues;
+  onChange: (key: keyof RateFilterValues, value: string) => void;
+  regions: Region[];
+  segments: MarketSegment[];
+  isFiltered: boolean;
+  onClear: () => void;
+}
+
+/** Thanh lọc Kho giá: loại · khu vực · ngày sử dụng · phân khúc · "Chỉ còn hiệu lực" (mặc định bật). */
+export function RateFilters({ values, onChange, regions, segments, isFiltered, onClear }: RateFiltersProps) {
+  return (
+    <FilterBar
+      search={values.q}
+      onSearchChange={(v) => onChange('q', v)}
+      searchPlaceholder="Tìm NCC hoặc dịch vụ"
+      isFiltered={isFiltered}
+      onClear={onClear}
+      className="flex-1"
+    >
+      <Select value={values.type} onValueChange={(v) => onChange('type', v)}>
+        <SelectTrigger aria-label="Loại dịch vụ" className="min-w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
+          {SERVICE_TYPE_ORDER.map((t) => (
+            <SelectItem key={t} value={t}>
+              Loại: {SERVICE_TYPE_LABELS[t]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <Select value={values.region} onValueChange={(v) => onChange('region', v)}>
+        <SelectTrigger aria-label="Khu vực" className="min-w-36">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>Khu vực: Tất cả</SelectItem>
+          {regions.map((r) => (
+            <SelectItem key={r.id} value={r.id}>
+              Khu vực: {r.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <DatePicker
+        value={values.date}
+        onChange={(v) => onChange('date', v)}
+        prefix="Ngày dùng"
+        ariaLabel="Ngày sử dụng"
+      />
+      <Select value={values.segment} onValueChange={(v) => onChange('segment', v)}>
+        <SelectTrigger aria-label="Phân khúc" className="min-w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={ALL}>Phân khúc: Tất cả</SelectItem>
+          {pickable(segments, values.segment).map((s) => (
+            <SelectItem key={s.id} value={s.id}>
+              Phân khúc: {s.name}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      <label className="inline-flex items-center gap-2 text-table text-ink-2">
+        <Switch checked={values.valid === '1'} onCheckedChange={(on) => onChange('valid', on ? '1' : '0')} />
+        Chỉ còn hiệu lực
+      </label>
+    </FilterBar>
+  );
+}

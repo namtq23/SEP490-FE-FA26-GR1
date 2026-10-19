@@ -1,0 +1,180 @@
+import type { Currency, FocPolicy, Id, ISODate, ISODateTime, ServiceType } from '@/types/common';
+
+/**
+ * Quy tắc giá (CAP-14), ngoại lệ NCC và quy tắc dùng chung (CAP-15).
+ * Điều kiện chuẩn hoá: "[thuộc tính] [toán tử] [giá trị]" nối bằng VÀ.
+ * Phạm vi (hạng sao, phân khúc, mùa, khu vực) cũng là điều kiện `in`; bỏ trống = "Tất cả".
+ */
+export type RuleKind = 'surcharge' | 'discount' | 'foc' | 'markup' | 'min_stay';
+
+/** Quy tắc dùng chung có thêm "sàn lãi gộp" (lãi gộp / doanh thu tối thiểu). */
+export type SharedRuleKind = RuleKind | 'margin_floor';
+
+/** Đang áp dụng ⇄ Tạm tắt. Ngoại lệ quá ngày hiệu lực hiển thị "Hết hạn" (tính từ ngày). */
+export type RuleStatus = 'active' | 'paused';
+
+export type SharedRuleStatus = 'draft' | 'pending' | 'approved' | 'rejected';
+
+export type ConditionAttribute =
+  | 'star_tier'
+  | 'segment'
+  | 'season'
+  | 'region'
+  | 'weekday'
+  | 'group_size'
+  | 'nights'
+  | 'days_before'
+  | 'event';
+
+export type ConditionOperator = 'in' | 'gte' | 'lte' | 'between';
+
+export interface RuleCondition {
+  attribute: ConditionAttribute;
+  operator: ConditionOperator;
+  /**
+   * Với `in`: id hạng sao / phân khúc / mùa / khu vực / sự kiện,
+   * hoặc thứ trong tuần "0".."6" (đêm của ngày đó).
+   */
+  values?: string[];
+  /** Với `gte`/`lte`, hoặc cận dưới của `between`. */
+  value?: number;
+  /** Cận trên của `between`. */
+  max?: number;
+}
+
+/** Giá trị có dấu: +15 (%), −8 (%), hoặc số tiền theo `currency` trên mỗi đơn vị. */
+export interface RuleValue {
+  mode: 'percent' | 'amount';
+  amount: number;
+  currency?: Currency;
+}
+
+interface RuleCore {
+  id: Id;
+  code: string;
+  name: string;
+  value: RuleValue;
+  /** Áp lên loại dịch vụ. */
+  serviceTypes: ServiceType[];
+  conditions: RuleCondition[];
+  validFrom: ISODate;
+  validTo: ISODate;
+  /** kind = 'foc': chính sách FOC mặc định khi ô giá không ghi. */
+  focPolicy?: FocPolicy;
+  /** kind = 'min_stay': số đêm tối thiểu. */
+  minNights?: number;
+  note?: string;
+  createdBy: Id;
+  createdAt: ISODateTime;
+  updatedAt: ISODateTime;
+}
+
+export interface PriceRule extends RuleCore {
+  kind: RuleKind;
+  status: RuleStatus;
+}
+
+/** Ngoại lệ NCC: ưu tiên hơn quy tắc chung cùng loại. */
+export interface PriceException extends RuleCore {
+  kind: RuleKind;
+  status: RuleStatus;
+  supplierId: Id;
+  /** Căn cứ, vd "Phụ lục FUR-2026-07/PL02". */
+  documentRef?: string;
+}
+
+/** Nhóm lý do từ chối quy tắc dùng chung. */
+export type SharedRejectCategory = 'overlap' | 'margin_risk' | 'scope' | 'other';
+
+export interface SharedRule extends RuleCore {
+  kind: SharedRuleKind;
+  status: SharedRuleStatus;
+  proposedBy: Id;
+  proposedAt?: ISODateTime;
+  decidedBy?: Id;
+  decidedAt?: ISODateTime;
+  rejectCategory?: SharedRejectCategory;
+  rejectReason?: string;
+  approvalNote?: string;
+  clonedFromId?: Id;
+}
+
+export type PriceRuleInput = Omit<PriceRule, 'id' | 'code' | 'createdBy' | 'createdAt' | 'updatedAt'>;
+export type PriceExceptionInput = Omit<
+  PriceException,
+  'id' | 'code' | 'createdBy' | 'createdAt' | 'updatedAt'
+>;
+export type SharedRuleInput = Omit<
+  SharedRule,
+  'id' | 'code' | 'createdBy' | 'createdAt' | 'updatedAt' | 'status' | 'proposedBy'
+>;
+
+export interface RejectSharedInput {
+  category: SharedRejectCategory;
+  note: string;
+}
+
+export const RULE_KIND_LABELS: Record<SharedRuleKind, string> = {
+  surcharge: 'Phụ thu',
+  discount: 'Giảm giá',
+  foc: 'FOC',
+  markup: 'Markup',
+  min_stay: 'Min-stay',
+  margin_floor: 'Sàn lãi gộp',
+};
+
+export const RULE_KINDS: RuleKind[] = ['surcharge', 'discount', 'foc', 'markup', 'min_stay'];
+
+export const CONDITION_ATTRIBUTE_LABELS: Record<ConditionAttribute, string> = {
+  star_tier: 'Hạng sao',
+  segment: 'Phân khúc',
+  season: 'Mùa',
+  region: 'Khu vực',
+  weekday: 'Ngày trong tuần',
+  group_size: 'Cỡ đoàn',
+  nights: 'Số đêm',
+  days_before: 'Số ngày đặt trước',
+  event: 'Sự kiện',
+};
+
+export const CONDITION_OPERATOR_LABELS: Record<ConditionOperator, string> = {
+  in: 'thuộc',
+  gte: '≥',
+  lte: '≤',
+  between: 'trong khoảng',
+};
+
+/** Toán tử hợp lệ theo kiểu thuộc tính. */
+export const CONDITION_OPERATORS: Record<ConditionAttribute, ConditionOperator[]> = {
+  star_tier: ['in'],
+  segment: ['in'],
+  season: ['in'],
+  region: ['in'],
+  weekday: ['in'],
+  group_size: ['gte', 'lte', 'between'],
+  nights: ['gte', 'lte', 'between'],
+  days_before: ['gte', 'lte', 'between'],
+  event: ['in'],
+};
+
+/** Thuộc tính phạm vi (chip trong trình sửa): bỏ trống = Tất cả. */
+export const SCOPE_ATTRIBUTES = ['star_tier', 'segment', 'season', 'region'] as const;
+export type ScopeAttribute = (typeof SCOPE_ATTRIBUTES)[number];
+
+/** Thuộc tính của dòng điều kiện (ConditionBuilder). */
+export const BUILDER_ATTRIBUTES = ['weekday', 'group_size', 'nights', 'days_before', 'event'] as const;
+export type BuilderAttribute = (typeof BUILDER_ATTRIBUTES)[number];
+
+/** Đơn vị hiển thị sau số của điều kiện số. */
+export const CONDITION_UNITS: Partial<Record<ConditionAttribute, string>> = {
+  group_size: 'khách',
+  nights: 'đêm',
+  days_before: 'ngày',
+};
+
+export const SHARED_REJECT_LABELS: Record<SharedRejectCategory, string> = {
+  overlap: 'Trùng quy tắc hoặc phụ thu mặc định của mùa',
+  margin_risk: 'Ảnh hưởng sàn lãi gộp',
+  scope: 'Phạm vi áp dụng chưa đúng',
+  other: 'Khác',
+};

@@ -1,0 +1,68 @@
+import { useQuery } from '@tanstack/react-query';
+import { useServiceMutation } from '@/lib/query';
+import type { Id } from '@/types/common';
+import type { PriceContractInput } from '../services/contract.types';
+import type { ServiceItemInput } from '../services/service-item.types';
+import { supplierService } from '../services/supplier.service';
+import type { SupplierContact, SupplierFilter, SupplierInput } from '../services/supplier.types';
+
+export const supplierKeys = {
+  all: ['suppliers'] as const,
+  list: (filter: SupplierFilter) => [...supplierKeys.all, 'list', filter] as const,
+  detail: (id: Id) => [...supplierKeys.all, 'detail', id] as const,
+  contracts: (supplierId?: Id) => [...supplierKeys.all, 'contracts', supplierId ?? 'all'] as const,
+};
+
+export const useSuppliers = (filter: SupplierFilter = {}) =>
+  useQuery({ queryKey: supplierKeys.list(filter), queryFn: () => supplierService.list(filter) });
+
+export const useSupplier = (id: Id | undefined) =>
+  useQuery({
+    queryKey: supplierKeys.detail(id ?? ''),
+    queryFn: () => supplierService.get(id ?? ''),
+    enabled: !!id,
+  });
+
+export const useContracts = (supplierId?: Id) =>
+  useQuery({
+    queryKey: supplierKeys.contracts(supplierId),
+    queryFn: () => supplierService.listContracts(supplierId),
+  });
+
+const invalidate = [supplierKeys.all, ['price-sheets'], ['rates']];
+
+export const useSaveSupplier = () =>
+  useServiceMutation(
+    ({ id, input }: { id?: Id; input: SupplierInput }) =>
+      id ? supplierService.update(id, input) : supplierService.create(input),
+    { invalidate },
+  );
+
+export const useSaveContacts = () =>
+  useServiceMutation(
+    ({ supplierId, contacts }: { supplierId: Id; contacts: Omit<SupplierContact, 'id'>[] }) =>
+      supplierService.saveContacts(supplierId, contacts),
+    { invalidate },
+  );
+
+export const useSaveServiceItem = () =>
+  useServiceMutation(
+    ({ id, input }: { id?: Id; input: ServiceItemInput }) => supplierService.saveServiceItem(input, id),
+    {
+      invalidate,
+    },
+  );
+
+export const useDeactivateServiceItem = () =>
+  useServiceMutation(supplierService.deactivateServiceItem, {
+    invalidate,
+    successMessage: 'Đã ngưng dịch vụ',
+  });
+
+export const useSaveContract = () =>
+  useServiceMutation(
+    ({ id, input }: { id?: Id; input: PriceContractInput }) => supplierService.saveContract(input, id),
+    {
+      invalidate,
+    },
+  );

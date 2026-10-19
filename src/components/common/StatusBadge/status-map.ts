@@ -1,0 +1,110 @@
+import {
+  CalendarClock,
+  Check,
+  CircleDashed,
+  CircleSlash,
+  Clock,
+  Lock,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
+
+/**
+ * MỘT bảng ánh xạ trạng thái → biến thể (DESIGN.md › "Nhãn trạng thái → biến thể").
+ * Phủ mọi nhãn trong state-machines.md. Không truyền màu tay ở nơi dùng.
+ */
+export type StatusVariant = 'neutral' | 'gold' | 'success' | 'danger' | 'muted' | 'info';
+
+export interface StatusMeta {
+  label: string;
+  variant: StatusVariant;
+  /** Ghi đè icon mặc định của biến thể (vd Bị khoá dùng ổ khoá). */
+  icon?: LucideIcon;
+}
+
+export const VARIANT_ICONS: Record<StatusVariant, LucideIcon> = {
+  neutral: CircleDashed,
+  gold: Clock,
+  success: Check,
+  danger: X,
+  muted: CircleSlash,
+  info: CalendarClock,
+};
+
+export const STATUS_MAP = {
+  priceSheet: {
+    draft: { label: 'Nháp', variant: 'neutral' },
+    pending: { label: 'Chờ duyệt', variant: 'gold' },
+    approved: { label: 'Đã duyệt', variant: 'success' },
+    returned: { label: 'Bị trả về', variant: 'danger' },
+    expired: { label: 'Hết hiệu lực', variant: 'muted' },
+  },
+  rate: {
+    valid: { label: 'Còn hiệu lực', variant: 'success' },
+    upcoming: { label: 'Sắp áp dụng', variant: 'info' },
+    expired: { label: 'Hết hiệu lực', variant: 'muted' },
+  },
+  quotation: {
+    draft: { label: 'Nháp', variant: 'neutral' },
+    sent: { label: 'Đã gửi', variant: 'gold' },
+    confirmed: { label: 'Đã xác nhận', variant: 'success' },
+    cancelled: { label: 'Huỷ', variant: 'danger' },
+  },
+  contract: {
+    negotiating: { label: 'Đang đàm phán', variant: 'info' },
+    active: { label: 'Hiệu lực', variant: 'success' },
+    expiring: { label: 'Sắp hết hạn', variant: 'gold' },
+    expired: { label: 'Hết hạn', variant: 'muted' },
+  },
+  rule: {
+    active: { label: 'Đang áp dụng', variant: 'success' },
+    paused: { label: 'Tạm tắt', variant: 'muted' },
+    expired: { label: 'Hết hạn', variant: 'muted' },
+  },
+  sharedRule: {
+    draft: { label: 'Nháp', variant: 'neutral' },
+    pending: { label: 'Chờ duyệt', variant: 'gold' },
+    approved: { label: 'Đã duyệt', variant: 'success' },
+    rejected: { label: 'Từ chối', variant: 'danger' },
+  },
+  survey: {
+    draft: { label: 'Nháp', variant: 'neutral' },
+    submitted: { label: 'Đã nộp', variant: 'gold' },
+    reviewed: { label: 'Đã nhận xét', variant: 'success' },
+  },
+  surveyVerdict: {
+    recommended: { label: 'Khuyến nghị', variant: 'success' },
+    conditional: { label: 'Có điều kiện', variant: 'gold' },
+    not_recommended: { label: 'Không khuyến nghị', variant: 'danger' },
+  },
+  /** Mục dịch vụ của NCC (hạng phòng, món, tuyến…). */
+  serviceItem: {
+    active: { label: 'Đang dùng', variant: 'success' },
+    inactive: { label: 'Đã ngưng', variant: 'muted' },
+  },
+  /** Danh mục mùa / phân khúc: `disabled` → Đã tắt (ẩn khỏi mọi bộ chọn). */
+  season: {
+    active: { label: 'Đang dùng', variant: 'success' },
+    disabled: { label: 'Đã tắt', variant: 'muted' },
+  },
+  segment: {
+    active: { label: 'Đang dùng', variant: 'success' },
+    disabled: { label: 'Đã tắt', variant: 'muted' },
+  },
+  user: {
+    active: { label: 'Hoạt động', variant: 'success' },
+    locked: { label: 'Bị khoá', variant: 'danger', icon: Lock },
+    inactive: { label: 'Ngưng hoạt động', variant: 'muted' },
+  },
+} as const satisfies Record<string, Record<string, StatusMeta>>;
+
+export type StatusEntity = keyof typeof STATUS_MAP;
+export type StatusOf<E extends StatusEntity> = keyof (typeof STATUS_MAP)[E] & string;
+
+export function statusMeta<E extends StatusEntity>(entity: E, status: StatusOf<E>): StatusMeta {
+  return (STATUS_MAP[entity] as Record<string, StatusMeta>)[status];
+}
+
+export function statusIcon(meta: StatusMeta): LucideIcon {
+  return meta.icon ?? VARIANT_ICONS[meta.variant];
+}

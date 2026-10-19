@@ -1,0 +1,196 @@
+import { z } from 'zod';
+import { numberText } from '@/components/common/Form';
+import type { ServiceType } from '@/types/common';
+import {
+  BUILDER_ATTRIBUTES,
+  SCOPE_ATTRIBUTES,
+  type BuilderAttribute,
+  type RuleCondition,
+  type ScopeAttribute,
+  type SharedRuleKind,
+} from '../../services/rule.types';
+import { conditionError, PERCENT_RANGE_MESSAGE } from '../../utils/rule-validation';
+
+const decimal = (t: string) =>
+  Number(
+    t
+      .replace(/\s/g, '')
+      .replace(/[−–]/g, '-')
+      .replace(/\.(?=\d{3}(\D|$))/g, '')
+      .replace(',', '.'),
+  );
+const isNum = (t: string) => t.trim() !== '' && Number.isFinite(decimal(t));
+
+const conditionRow = z.object({
+  attribute: z.enum(BUILDER_ATTRIBUTES),
+  operator: z.enum(['in', 'gte', 'lte', 'between']),
+  values: z.array(z.string()),
+  value: z.string(),
+  max: z.string(),
+});
+
+/** Giá trị form trình sửa quy tắc (ô số là chuỗi người dùng gõ). Phạm vi null = Tất cả. */
+export const ruleFormSchema = z
+  .object({
+    name: z.string().trim().min(1, 'Nhập tên quy tắc').max(120, 'Tên tối đa 120 ký tự'),
+    kind: z.enum(['surcharge', 'discount', 'foc', 'markup', 'min_stay', 'margin_floor']),
+    serviceTypes: z.array(z.enum(['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'])),
+    scope: z.object({
+      star_tier: z.array(z.string()).nullable(),
+      segment: z.array(z.string()).nullable(),
+      season: z.array(z.string()).nullable(),
+      region: z.array(z.string()).nullable(),
+    }),
+    conditions: z.array(conditionRow),
+    valueMode: z.enum(['percent', 'amount']),
+    amount: z.string(),
+    currency: z.enum(['VND', 'USD']),
+    focPaid: z.string(),
+    focFree: z.string(),
+    minNights: z.string(),
+    validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày bắt đầu'),
+    validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày kết thúc'),
+    supplierId: z.string(),
+    documentRef: z.string().trim().max(120, 'Tối đa 120 ký tự'),
+    note: z.string().trim().max(200, 'Tối đa 200 ký tự'),
+  })
+  .superRefine((v, ctx) => {
+    const issue = (path: (string | number)[], message: string) =>
+      ctx.addIssue({ code: 'custom', path, message });
+    if (!v.serviceTypes.length) issue(['serviceTypes'], 'Chọn ít nhất một loại dịch vụ');
+    for (const attr of SCOPE_ATTRIBUTES) {
+      if (v.scope[attr] && !v.scope[attr]?.length) {
+        issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');
+      }
+    }
+    v.conditions.forEach((c, i) => {
+      const error = conditionError(toCondition(c));
+      if (error) issue(['conditions', i, c.operator === 'in' ? 'values' : 'value'], error);
+    });
+    if (v.validFrom && v.validTo && v.validTo < v.validFrom)
+      issue(['validTo'], 'Ngày kết thúc phải sau ngày bắt đầu');
+    if (v.kind === 'foc') {
+      if (!/^\d+$/.test(v.focPaid.trim()) || Number(v.focPaid) < 1)
+        issue(['focPaid'], 'Nhập số trả tiền, vd 15');
+      if (!/^\d+$/.test(v.focFree.trim()) || Number(v.focFree) < 1)
+        issue(['focFree'], 'Nhập số miễn phí, vd 1');
+    } else if (v.kind === 'min_stay') {
+      if (!/^\d+$/.test(v.minNights.trim()) || Number(v.minNights) < 1 || Number(v.minNights) > 30)
+        issue(['minNights'], 'Nhập số đêm từ 1 đến 30');
+    } else if (!isNum(v.amount)) {
+      issue(['amount'], 'Nhập giá trị điều chỉnh');
+    } else {
+      const n = Math.abs(decimal(v.amount));
+      const percent = v.valueMode === 'percent' || v.kind === 'markup' || v.kind === 'margin_floor';
+      const max = v.kind === 'discount' ? 99 : 100;
+      if (percent && (n > max || n === 0)) issue(['amount'], PERCENT_RANGE_MESSAGE);
+      if (!percent && n === 0) issue(['amount'], 'Số tiền phải lớn hơn 0');
+    }
+  });
+
+export type RuleFormValues = z.input<typeof ruleFormSchema>;
+export type ConditionRowValues = RuleFormValues['conditions'][number];
+
+export function toCondition(c: ConditionRowValues): RuleCondition {
+  if (c.operator === 'in') return { attribute: c.attribute, operator: 'in', values: c.values };
+  return {
+    attribute: c.attribute,
+    operator: c.operator,
+    value: isNum(c.value) ? decimal(c.value) : undefined,
+    max: c.operator === 'between' && isNum(c.max) ? decimal(c.max) : undefined,
+  };
+}
+
+export function newConditionRow(attribute: BuilderAttribute): ConditionRowValues {
+  const numeric = !['weekday', 'event'].includes(attribute);
+  return { attribute, operator: numeric ? 'gte' : 'in', values: [], value: '', max: '' };
+}
+
+/** Số có dấu theo loại: Giảm giá luôn âm, còn lại dương. */
+export function signedAmount(v: Pick<RuleFormValues, 'kind' | 'amount'>): number {
+  const n = Math.abs(decimal(v.amount));
+  return v.kind === 'discount' ? -n : n;
+}
+
+export interface RuleLike {
+  name: string;
+  kind: SharedRuleKind;
+  value: { mode: 'percent' | 'amount'; amount: number; currency?: 'VND' | 'USD' };
+  serviceTypes: ServiceType[];
+  conditions: RuleCondition[];
+  validFrom: string;
+  validTo: string;
+  focPolicy?: { paid: number; free: number };
+  minNights?: number;
+  supplierId?: string;
+  documentRef?: string;
+  note?: string;
+}
+
+export function formValues(
+  rule: Partial<RuleLike> & { kind: SharedRuleKind },
+  defaults: { from: string; to: string },
+): RuleFormValues {
+  const scope = { star_tier: null, segment: null, season: null, region: null } as RuleFormValues['scope'];
+  const conditions: ConditionRowValues[] = [];
+  for (const c of rule.conditions ?? []) {
+    if ((SCOPE_ATTRIBUTES as readonly string[]).includes(c.attribute))
+      scope[c.attribute as ScopeAttribute] = c.values ?? [];
+    else
+      conditions.push({
+        attribute: c.attribute as BuilderAttribute,
+        operator: c.operator,
+        values: c.values ?? [],
+        value: numberText(c.value),
+        max: numberText(c.max),
+      });
+  }
+  const mode = rule.value?.mode ?? 'percent';
+  return {
+    name: rule.name ?? '',
+    kind: rule.kind,
+    serviceTypes: rule.serviceTypes ?? ['hotel'],
+    scope,
+    conditions,
+    valueMode: mode,
+    amount: rule.value && rule.value.amount !== 0 ? numberText(Math.abs(rule.value.amount)) : '',
+    currency: rule.value?.currency ?? 'VND',
+    focPaid: numberText(rule.focPolicy?.paid ?? 15),
+    focFree: numberText(rule.focPolicy?.free ?? 1),
+    minNights: numberText(rule.minNights ?? 2),
+    validFrom: rule.validFrom ?? defaults.from,
+    validTo: rule.validTo ?? defaults.to,
+    supplierId: rule.supplierId ?? '',
+    documentRef: rule.documentRef ?? '',
+    note: rule.note ?? '',
+  };
+}
+
+/** Form → quy tắc (dùng cho lưu và cho ô Ví dụ). */
+export function toRuleLike(v: RuleFormValues): RuleLike {
+  const scopeConditions: RuleCondition[] = SCOPE_ATTRIBUTES.flatMap((attr) =>
+    v.scope[attr] ? [{ attribute: attr, operator: 'in' as const, values: v.scope[attr] ?? [] }] : [],
+  );
+  const percentOnly = v.kind === 'markup' || v.kind === 'margin_floor';
+  const usesAmount = ['surcharge', 'discount', 'markup', 'margin_floor'].includes(v.kind);
+  return {
+    name: v.name.trim(),
+    kind: v.kind,
+    value: usesAmount
+      ? {
+          mode: percentOnly ? 'percent' : v.valueMode,
+          amount: isNum(v.amount) ? signedAmount(v) : 0,
+          currency: !percentOnly && v.valueMode === 'amount' ? v.currency : undefined,
+        }
+      : { mode: 'percent', amount: 0 },
+    serviceTypes: v.serviceTypes,
+    conditions: [...scopeConditions, ...v.conditions.map(toCondition)],
+    validFrom: v.validFrom,
+    validTo: v.validTo,
+    focPolicy: v.kind === 'foc' ? { paid: Number(v.focPaid) || 0, free: Number(v.focFree) || 0 } : undefined,
+    minNights: v.kind === 'min_stay' ? Number(v.minNights) || 0 : undefined,
+    supplierId: v.supplierId || undefined,
+    documentRef: v.documentRef.trim() || undefined,
+    note: v.note.trim() || undefined,
+  };
+}

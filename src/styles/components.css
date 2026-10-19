@@ -1,0 +1,10 @@
+/*
+ * components.css — pattern lặp lại của BBK (DESIGN.md › Components).
+ * Chỉ dùng biến từ tokens.css. Trạng thái truyền bằng data-attribute
+ * (vd <div class="matrix-cell" data-state="selected" data-empty>).
+ */
+@import './components/base-patterns.css';
+@import './components/status.css';
+@import './components/table.css';
+@import './components/matrix.css';
+@import './components/journey.css';

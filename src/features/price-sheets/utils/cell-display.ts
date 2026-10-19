@@ -1,0 +1,178 @@
+import { CURRENCY_SYMBOL, formatAmount, formatNumber, formatSignedPercent } from '@/lib/format';
+import { SERVICE_UNIT_LABELS } from '@/lib/labels';
+import type { Currency, ServiceType } from '@/types/common';
+import { formatFocPolicy } from '@/features/quotes/utils/foc';
+import {
+  MEAL_TYPE_LABELS,
+  VISA_KIND_LABELS,
+  type ServiceItem,
+} from '@/features/suppliers/services/service-item.types';
+import type { PriceCell } from '../services/price-sheet.types';
+import { netPrice, offerVsCommonPct } from './cell-price';
+
+/**
+ * Biến thể ma trận theo loại dịch vụ (EXPERIENCE › bảng con "Biến thể ma trận"):
+ * dòng phụ trong ô, chi tiết nhãn hàng và nhãn ARIA "{hàng} × {phân khúc}: {NET} {đơn vị}[, trạng thái]".
+ */
+export interface SubLine {
+  text: string;
+  tone?: 'warning';
+}
+
+/** Ô gọn (DESIGN › matrix-cell: NET + dòng phụ caption): tối đa 2 dòng phụ, mỗi dòng một hàng (cắt "…"). */
+export interface CellSummary {
+  /** Dòng 1: giá chung + % offer · dòng 2: chi tiết theo loại (PT đơn · FOC, km phát sinh…). */
+  lines: SubLine[];
+  /** Bản đầy đủ của các dòng phụ cho tooltip và nhãn ARIA. */
+  details: string[];
+}
+
+const amount = (v: number, currency: Currency) => formatAmount(v, currency);
+
+function offerPart(cell: PriceCell, type: ServiceType): { line: SubLine; detail: string } | null {
+  const pct = offerVsCommonPct(cell);
+  if (pct === null || cell.commonPrice === null) return null;
+  const common = amount(cell.commonPrice, cell.currency);
+  const signed = formatSignedPercent(pct, 1);
+  if (pct > 0)
+    return {
+      line: { text: `GC ${common} · ${signed}`, tone: 'warning' },
+      detail: `Offer cao hơn giá chung ${formatNumber(pct, 0)}% (giá chung ${common})`,
+    };
+  if (type === 'visa')
+    return { line: { text: `Offer ${signed}` }, detail: `Offer ${signed} so với giá chung ${common}` };
+  return { line: { text: `GC ${common} · ${signed}` }, detail: `Giá chung ${common} · ${signed}` };
+}
+
+/** Dòng theo loại: [bản gọn, bản đầy đủ…]. */
+function typePart(
+  cell: PriceCell,
+  item: ServiceItem,
+  net: number,
+): { line: string; details: string[] } | null {
+  const foc = cell.focPolicy ? `FOC ${formatFocPolicy(cell.focPolicy, item.type)}` : null;
+  switch (item.type) {
+    case 'hotel': {
+      const single = cell.singleSupplement ? amount(cell.singleSupplement, cell.currency) : null;
+      const parts = [single && `PT đơn ${single}`, foc].filter((x): x is string => !!x);
+      if (!parts.length) return null;
+      return {
+        line: parts.join(' · '),
+        details: [single && `Phụ thu phòng đơn ${single}`, foc].filter((x): x is string => !!x),
+      };
+    }
+    case 'vehicle': {
+      if (!cell.extraKmPrice) return null;
+      const text = `Km phát sinh ${amount(cell.extraKmPrice, cell.currency)} ₫/km`;
+      return { line: text, details: [text] };
+    }
+    case 'attraction': {
+      const pct = item.publishedPriceVnd
+        ? ((net - item.publishedPriceVnd) / item.publishedPriceVnd) * 100
+        : 0;
+      const published = `${amount(item.publishedPriceVnd, 'VND')}${pct ? ` · ${formatSignedPercent(pct, 0)}` : ''}`;
+      return {
+        line: [`Công bố ${published}`, foc].filter(Boolean).join(' · '),
+        details: [`Giá công bố ${published}`, foc].filter((x): x is string => !!x),
+      };
+    }
+    case 'restaurant':
+      return foc ? { line: foc, details: [foc] } : null;
+    case 'visa':
+      return null;
+  }
+}
+
+export function cellSummary(cell: PriceCell | undefined, item: ServiceItem): CellSummary {
+  const net = netPrice(cell);
+  if (!cell || net === null) return { lines: [], details: [] };
+  const offer = offerPart(cell, item.type);
+  const typed = typePart(cell, item, net);
+  return {
+    lines: [offer?.line, typed && { text: typed.line }].filter((l): l is SubLine => !!l),
+    details: [offer?.detail, ...(typed?.details ?? [])].filter((d): d is string => !!d),
+  };
+}
+
+/** "lệch +37% so với mùa trước" · đầy đủ: "lệch +37% so với Thu–Đông 2025 (3.250.000)". */
+export function deviationText(
+  deviation: { pct: number; previousNet: number },
+  currency: Currency,
+  previousSeasonName?: string,
+  full = false,
+): string {
+  const head = `lệch ${formatSignedPercent(deviation.pct, 0)} so với`;
+  return full
+    ? `${head} ${previousSeasonName ?? 'mùa trước'} (${amount(deviation.previousNet, currency)})`
+    : `${head} ${previousSeasonName ?? 'mùa trước'}`;
+}
+
+/** Dòng chi tiết dưới tên hàng (cột cố định). */
+export function itemDetail(item: ServiceItem): string {
+  switch (item.type) {
+    case 'hotel':
+      return `${item.capacity} khách`;
+    case 'vehicle':
+      return `${formatNumber(item.standardKm)} km · ${formatNumber(item.standardHours, item.standardHours % 1 ? 1 : 0)} giờ · ${item.seats} chỗ`;
+    case 'restaurant':
+      return [
+        `${MEAL_TYPE_LABELS[item.mealType]} · chuẩn ${formatNumber(item.standardUsd)} US$`,
+        item.cuisine,
+        item.dietarySupport.filter((d) => d !== item.cuisine).join(', ') || null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
+    case 'attraction':
+      return `${item.venue} · công bố ${amount(item.publishedPriceVnd, 'VND')} ₫`;
+    case 'visa':
+      return `${VISA_KIND_LABELS[item.visaKind]} · ${item.countries.join(', ')} · ${item.processingDays} ngày xử lý`;
+  }
+}
+
+/** Tiêu đề cột hàng theo loại. */
+export const ROW_HEADER_LABELS: Record<ServiceType, string> = {
+  hotel: 'Hạng phòng',
+  vehicle: 'Tuyến',
+  restaurant: 'Suất ăn',
+  attraction: 'Vé tham quan',
+  visa: 'Dịch vụ visa',
+};
+
+/** Đơn vị ô, vd "VND/phòng/đêm", "USD/suất". */
+export function unitLabel(type: ServiceType, currency: Currency): string {
+  return `${currency}${SERVICE_UNIT_LABELS[type]}`;
+}
+
+const UNIT_WORDS: Record<ServiceType, string> = {
+  hotel: 'mỗi phòng mỗi đêm',
+  vehicle: 'mỗi chuyến',
+  restaurant: 'mỗi suất',
+  attraction: 'mỗi vé',
+  visa: 'mỗi khách',
+};
+
+export function itemAriaLabel(item: ServiceItem): string {
+  if (item.type === 'vehicle') return `${item.name} ${item.standardKm} km, ${item.seats} chỗ`;
+  if (item.type === 'attraction') return `${item.venue} ${item.name}`;
+  return item.name;
+}
+
+export function cellAriaLabel(
+  item: ServiceItem,
+  segmentName: string,
+  cell: PriceCell | undefined,
+  states: string[] = [],
+): string {
+  const net = netPrice(cell);
+  const currency = cell?.currency ?? 'VND';
+  const value =
+    net === null
+      ? 'chưa có giá'
+      : `${amount(net, currency)} ${currency === 'VND' ? 'đồng' : 'đô la'} ${UNIT_WORDS[item.type]}`;
+  return [`${itemAriaLabel(item)} × ${segmentName}: ${value}`, ...states].join(', ');
+}
+
+/** "3.640.000 ₫" — dùng trong câu chữ (Σ, chip, toast). */
+export function moneyLabel(value: number, currency: Currency): string {
+  return `${amount(value, currency)} ${CURRENCY_SYMBOL[currency]}`;
+}

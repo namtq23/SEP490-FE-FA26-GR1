@@ -1,0 +1,178 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { UserRound } from 'lucide-react';
+import { useEffect, useMemo } from 'react';
+import { Controller, useForm, useWatch } from 'react-hook-form';
+import { EditSheet } from '@/components/common/EditSheet';
+import { fieldA11y, FormField } from '@/components/common/Form';
+import { Input } from '@/components/ui/input';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
+import { useSaveUser } from '../../hooks/use-admin';
+import { USER_STATUS_LABELS, type User, type UserStatus } from '../../services/user.types';
+import { UserDepartmentField } from './UserDepartmentField';
+import {
+  toUserInput,
+  toUserPatch,
+  userFormValues,
+  userSchema,
+  type UserFormOutput,
+  type UserFormValues,
+} from './user-form';
+
+interface UserSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  user?: User;
+  users: User[];
+}
+
+const STATUSES = Object.keys(USER_STATUS_LABELS) as UserStatus[];
+
+/** Sheet tạo/sửa người dùng (Quản trị › Người dùng). */
+export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
+  const schema = useMemo(() => userSchema(users, user), [users, user]);
+  const form = useForm<UserFormValues, unknown, UserFormOutput>({
+    resolver: zodResolver(schema),
+    defaultValues: userFormValues(user),
+    mode: 'onChange',
+  });
+  const save = useSaveUser();
+  const { errors, isDirty } = form.formState;
+  const role = useWatch({ control: form.control, name: 'role' });
+  const scoped = role === 'staff' || role === 'manager';
+
+  useEffect(() => {
+    if (open) form.reset(userFormValues(user));
+  }, [open, user, form]);
+
+  const submit = form.handleSubmit((values) =>
+    save.mutate(
+      user ? { id: user.id, input: toUserPatch(values, user) } : { input: toUserInput(values) },
+      {
+        onSuccess: () => onOpenChange(false),
+        onError: (error) => form.setError('status', { message: error.message }),
+      },
+    ),
+  );
+
+  return (
+    <EditSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={user ? `Sửa ${user.name}` : 'Thêm người dùng'}
+      description={
+        user ? (
+          <>
+            Mã NV <span className="font-mono">{user.employeeCode}</span> · đổi vai trò có hiệu lực ngay ở
+            phiên của người đó
+          </>
+        ) : (
+          'Mã NV tự cấp khi lưu. Người dùng đăng nhập bằng thẻ tài khoản demo.'
+        )
+      }
+      icon={UserRound}
+      dirty={isDirty}
+      onSubmit={submit}
+      submitting={save.isPending}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField labelStyle="caps" id="user-name" label="Họ tên" required error={errors.name?.message}>
+          <Input {...fieldA11y('user-name', errors.name?.message)} {...form.register('name')} />
+        </FormField>
+        <FormField
+          labelStyle="caps"
+          id="user-short"
+          label="Tên gọi"
+          required
+          error={errors.shortName?.message}
+          hint="Dùng trong câu chữ, vd Lan"
+        >
+          <Input
+            {...fieldA11y('user-short', errors.shortName?.message, true)}
+            {...form.register('shortName')}
+          />
+        </FormField>
+        <FormField
+          labelStyle="caps"
+          id="user-email"
+          label="Email"
+          required
+          error={errors.email?.message}
+          className="sm:col-span-2"
+        >
+          <Input
+            type="email"
+            {...fieldA11y('user-email', errors.email?.message)}
+            {...form.register('email')}
+          />
+        </FormField>
+        <FormField labelStyle="caps" id="user-role" label="Vai trò" required error={errors.role?.message}>
+          <Controller
+            control={form.control}
+            name="role"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger className="w-full" {...fieldA11y('user-role', errors.role?.message)}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {ROLE_ORDER.map((r) => (
+                    <SelectItem key={r} value={r}>
+                      {ROLE_LABELS[r]}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </FormField>
+        <UserDepartmentField form={form} scoped={scoped} />
+        <FormField
+          labelStyle="caps"
+          id="user-title"
+          label="Phạm vi / chức danh"
+          error={errors.title?.message}
+          className="sm:col-span-2"
+        >
+          <Input
+            {...fieldA11y('user-title', errors.title?.message)}
+            {...form.register('title')}
+            placeholder="Sale thị trường Đông Á"
+          />
+        </FormField>
+        <FormField
+          labelStyle="caps"
+          id="user-status"
+          label="Trạng thái"
+          required
+          error={errors.status?.message}
+          className="sm:col-span-2"
+        >
+          <Controller
+            control={form.control}
+            name="status"
+            render={({ field }) => (
+              <RadioGroup
+                value={field.value}
+                onValueChange={field.onChange}
+                className="flex flex-wrap gap-4"
+                aria-label="Trạng thái"
+                {...fieldA11y('user-status', errors.status?.message)}
+              >
+                {STATUSES.map((s) => (
+                  <div key={s} className="flex items-center gap-2">
+                    <RadioGroupItem value={s} id={`user-status-${s}`} />
+                    <label htmlFor={`user-status-${s}`} className="text-table font-normal">
+                      {USER_STATUS_LABELS[s]}
+                    </label>
+                  </div>
+                ))}
+              </RadioGroup>
+            )}
+          />
+        </FormField>
+      </div>
+    </EditSheet>
+  );
+}

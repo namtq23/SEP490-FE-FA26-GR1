@@ -1,0 +1,50 @@
+import type { ReactNode } from 'react';
+import type { TaskItem } from '../../services/dashboard.types';
+import { TaskCard } from './TaskCard';
+
+interface TaskListProps {
+  id: string;
+  title: ReactNode;
+  /** Dòng phụ dưới tiêu đề, vd "sắp theo thời gian chờ". */
+  description?: string;
+  tasks: TaskItem[];
+  /** Tiêu đề nhóm phụ chữ hoa (label), vd "HĐ chưa có giá mùa mới". */
+  variant?: 'section' | 'label';
+  /** Câu khi nhóm rỗng; bỏ trống = ẩn cả nhóm. */
+  emptyText?: string;
+}
+
+/** Nhóm thẻ việc có tiêu đề serif + số mục. */
+export function TaskList({ id, title, description, tasks, variant = 'section', emptyText }: TaskListProps) {
+  if (!tasks.length && !emptyText) return null;
+  return (
+    <section aria-labelledby={id} className="flex flex-col gap-3">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          {variant === 'section' ? (
+            <h2 id={id} className="font-serif text-section text-ink">
+              {title}
+            </h2>
+          ) : (
+            <h3 id={id} className="font-sans text-label text-ink-3 uppercase">
+              {title}
+            </h3>
+          )}
+          {description && <p className="text-caption text-ink-3">{description}</p>}
+        </div>
+        {variant === 'section' && <span className="text-caption text-ink-3">{tasks.length} mục</span>}
+      </div>
+      {tasks.length ? (
+        <ul className="flex flex-col gap-2.5">
+          {tasks.map((task) => (
+            <li key={task.id}>
+              <TaskCard task={task} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-caption text-ink-3">{emptyText}</p>
+      )}
+    </section>
+  );
+}

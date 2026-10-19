@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { can } from '@/lib/permissions';
+import type { Role } from '@/types/common';
+import { visibleNav } from './nav-config';
+
+const labels = (role: Role) =>
+  visibleNav((p) =>
+    can({ id: 'x', role, department: role === 'staff' || role === 'manager' ? 'accommodation' : null }, p),
+  ).flatMap((g) => g.items.map((i) => i.label));
+
+describe('Sidebar theo vai trò (stitch-screens.md)', () => {
+  it('Sale', () => expect(labels('seller')).toEqual(['Việc của tôi', 'Nhà cung cấp', 'Kho giá', 'Báo giá']));
+  it('Nhân viên giá', () =>
+    expect(labels('staff')).toEqual([
+      'Việc của tôi',
+      'Nhà cung cấp',
+      'Bảng giá',
+      'Kho giá',
+      'Quy tắc giá',
+      'Cấu hình',
+    ]));
+  it('Quản lý', () =>
+    expect(labels('manager')).toEqual([
+      'Việc của tôi',
+      'Nhà cung cấp',
+      'Bảng giá',
+      'Duyệt giá',
+      'Kho giá',
+      'Báo giá',
+      'Quy tắc giá',
+      'Báo cáo',
+      'Cấu hình',
+    ]));
+  it('Tổng quản', () =>
+    expect(labels('department_head')).toEqual([
+      'Việc của tôi',
+      'Nhà cung cấp',
+      'Bảng giá',
+      'Duyệt giá',
+      'Kho giá',
+      'Báo giá',
+      'Quy tắc giá',
+      'Báo cáo',
+      'Cấu hình',
+      'Quản trị',
+    ]));
+  it('Quản trị', () => expect(labels('admin')).toEqual(['Cấu hình', 'Quản trị']));
+});

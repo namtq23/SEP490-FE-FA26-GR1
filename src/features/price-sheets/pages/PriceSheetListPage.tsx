@@ -1,0 +1,149 @@
+import { FileSpreadsheet, Plus } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useNavigate } from 'react-router';
+import { Banner } from '@/components/common/Banner';
+import { DataTable } from '@/components/common/DataTable';
+import { EmptyState } from '@/components/common/EmptyState';
+import { FilterBar } from '@/components/common/FilterBar';
+import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
+import { PageHeader } from '@/components/common/PageHeader';
+import { Button } from '@/components/ui/button';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { DEPARTMENT_LABELS, SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { editableServiceTypes } from '@/lib/permissions';
+import type { ServiceType } from '@/types/common';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useSeasons } from '@/features/settings/hooks/use-catalog';
+import { pickable } from '@/features/settings/utils/pickable';
+import { priceSheetColumns } from '../components/PriceSheetList/columns';
+import { StatusTabs } from '../components/PriceSheetList/StatusTabs';
+import { usePriceSheets } from '../hooks/use-price-sheets';
+import type { PriceSheetStatus } from '../services/price-sheet.types';
+import { countByStatus, filterSheetRows } from '../utils/sheet-list';
+
+const ALL = 'all';
+
+/** Bảng giá — danh sách (S10): tab trạng thái có đếm, lọc mùa/loại, tiến độ x/y, "Tạo bảng giá". */
+export function PriceSheetListPage() {
+  const navigate = useNavigate();
+  const { user, can } = usePermissions();
+  const scoped = user ? editableServiceTypes(user) : null;
+  // Mặc định lọc theo bộ phận của người dùng khi bộ phận chỉ có một loại (vd Lan → Khách sạn).
+  const scopedKey = scoped?.join(',') ?? '';
+  const defaults = useMemo(
+    () => ({ q: '', season: ALL, type: scopedKey && !scopedKey.includes(',') ? scopedKey : ALL, status: '' }),
+    [scopedKey],
+  );
+  const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
+  const sheets = usePriceSheets();
+  const seasons = useSeasons();
+  const base = useMemo(
+    () =>
+      filterSheetRows(sheets.data ?? [], {
+        q: values.q,
+        season: values.season === ALL ? '' : values.season,
+        type: values.type === ALL ? '' : (values.type as ServiceType),
+      }),
+    [sheets.data, values.q, values.season, values.type],
+  );
+  const rows = values.status ? base.filter((r) => r.sheet.status === values.status) : base;
+  const counts = countByStatus(base);
+  const canCreate = can('price_sheets.edit');
+  const dept = user?.department && scoped ? DEPARTMENT_LABELS[user.department] : null;
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader
+        title="Bảng giá"
+        description={`Bảng giá theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
+        actions={
+          canCreate && (
+            <Button asChild>
+              <Link to="/price-sheets/new">
+                <Plus aria-hidden />
+                Tạo bảng giá
+              </Link>
+            </Button>
+          )
+        }
+      />
+      <StatusTabs
+        value={values.status as PriceSheetStatus | ''}
+        counts={counts}
+        onChange={(s) => setFilter('status', s)}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <FilterBar
+          search={values.q}
+          onSearchChange={(v) => setFilter('q', v)}
+          searchPlaceholder="Tìm NCC hoặc mã HĐ"
+          isFiltered={isFiltered}
+          onClear={clear}
+          className="flex-1"
+        >
+          <Select value={values.season} onValueChange={(v) => setFilter('season', v)}>
+            <SelectTrigger aria-label="Mùa" className="min-w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Mùa: Tất cả</SelectItem>
+              {pickable(seasons.data, values.season).map((s) => (
+                <SelectItem key={s.id} value={s.id}>
+                  Mùa: {s.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={values.type} onValueChange={(v) => setFilter('type', v)}>
+            <SelectTrigger aria-label="Loại dịch vụ" className="min-w-40">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
+              {SERVICE_TYPE_ORDER.map((t) => (
+                <SelectItem key={t} value={t}>
+                  Loại: {SERVICE_TYPE_LABELS[t]}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </FilterBar>
+        <span className="text-caption text-ink-3">{rows.length} bảng giá</span>
+      </div>
+      {sheets.isError && <Banner variant="danger" title="Chưa tải được danh sách bảng giá — Thử lại" />}
+      <DataTable
+        caption="Danh sách bảng giá"
+        columns={priceSheetColumns}
+        data={rows}
+        isLoading={sheets.isLoading}
+        getRowId={(r) => r.sheet.id}
+        onRowClick={(r) => navigate(`/price-sheets/${r.sheet.id}`)}
+        empty={
+          sheets.data?.length === 0 ? (
+            <EmptyState
+              icon={FileSpreadsheet}
+              title="Chưa có bảng giá nào."
+              description="Tạo bảng giá đầu tiên từ một hợp đồng còn hiệu lực."
+              action={
+                canCreate && (
+                  <Button asChild>
+                    <Link to="/price-sheets/new">Tạo bảng giá</Link>
+                  </Button>
+                )
+              }
+            />
+          ) : (
+            <EmptyState
+              title="Không có kết quả với bộ lọc này"
+              action={
+                <Button variant="outline" onClick={clear}>
+                  Xoá lọc
+                </Button>
+              }
+            />
+          )
+        }
+      />
+    </div>
+  );
+}

@@ -1,0 +1,56 @@
+import type { Id, ServiceType, Timestamps } from '@/types/common';
+import type { ContractStatus } from './contract.types';
+
+export type SupplierStatus = 'active' | 'inactive';
+
+export interface SupplierContact {
+  id: Id;
+  name: string;
+  /** Chức vụ, vd "Điều hành", "Sales Manager". */
+  title?: string;
+  phone?: string;
+  email?: string;
+  zalo?: string;
+  wechat?: string;
+  isPrimary: boolean;
+}
+
+/** Thuộc tính khách sạn (ERD Hotel): hạng sao, hạng tương đương lấy qua StarTier. */
+export interface Hotel {
+  starTierId: Id;
+  /** Số phòng toàn khách sạn (tham khảo). */
+  totalRooms?: number;
+  checkInTime?: string;
+  checkOutTime?: string;
+}
+
+export interface Supplier extends Timestamps {
+  id: Id;
+  /** Mã ngắn, vd "FUR". */
+  code: string;
+  name: string;
+  nameEn?: string;
+  nameZh?: string;
+  type: ServiceType;
+  regionId: Id;
+  address: string;
+  /** Mã số thuế (10 số, hoặc 10 số-3 số với chi nhánh). */
+  taxCode?: string;
+  note?: string;
+  status: SupplierStatus;
+  contacts: SupplierContact[];
+  /** Chỉ có với type = 'hotel'. */
+  hotel?: Hotel;
+  createdBy: Id;
+}
+
+export type SupplierInput = Omit<Supplier, 'id' | 'createdAt' | 'updatedAt' | 'createdBy' | 'contacts'> & {
+  contacts: Omit<SupplierContact, 'id'>[];
+};
+
+export interface SupplierFilter {
+  search?: string;
+  type?: ServiceType;
+  regionId?: Id;
+  contractStatus?: ContractStatus;
+}
