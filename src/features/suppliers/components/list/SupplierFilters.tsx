@@ -12,17 +12,26 @@ interface SupplierFiltersProps {
   onChange: (key: keyof SupplierListFilter, value: string) => void;
   isFiltered: boolean;
   onClear: () => void;
+  /** Hiện lọc khu vực + trạng thái HĐ (API thật chưa hỗ trợ — chờ BE-SUP-01/BE-CORE-19). */
+  advanced?: boolean;
 }
 
 const CONTRACT_OPTIONS = ['active', 'expiring', 'negotiating', 'expired'] as const;
 
 /** FilterBar danh sách NCC (S06): tìm · 5 loại dịch vụ · khu vực · trạng thái HĐ · Xoá lọc. */
-export function SupplierFilters({ values, regions, onChange, isFiltered, onClear }: SupplierFiltersProps) {
+export function SupplierFilters({
+  values,
+  regions,
+  onChange,
+  isFiltered,
+  onClear,
+  advanced = true,
+}: SupplierFiltersProps) {
   return (
     <FilterBar
       search={values.q}
       onSearchChange={(v) => onChange('q', v)}
-      searchPlaceholder="Tìm theo tên NCC, mã, mã HĐ"
+      searchPlaceholder={advanced ? 'Tìm theo tên NCC, mã, mã HĐ' : 'Tìm theo tên NCC, mã, tên tiếng Trung'}
       isFiltered={isFiltered}
       onClear={onClear}
       className="rounded-md border border-rule bg-sheet p-3"
@@ -42,33 +51,37 @@ export function SupplierFilters({ values, regions, onChange, isFiltered, onClear
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <Select value={values.region} onValueChange={(v) => onChange('region', v)}>
-        <SelectTrigger aria-label="Khu vực" size="sm" className="min-w-36">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Khu vực: Tất cả</SelectItem>
-          {regions.map((r) => (
-            <SelectItem key={r.id} value={r.id}>
-              Khu vực: {r.name}
-            </SelectItem>
-          ))}
-        </SelectContent>
-      </Select>
-      <Select value={values.contract} onValueChange={(v) => onChange('contract', v)}>
-        <SelectTrigger aria-label="Trạng thái HĐ" size="sm" className="min-w-44">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Trạng thái HĐ: Tất cả</SelectItem>
-          {CONTRACT_OPTIONS.map((s) => (
-            <SelectItem key={s} value={s}>
-              Trạng thái HĐ: {CONTRACT_STATUS_LABELS[s]}
-            </SelectItem>
-          ))}
-          <SelectItem value="none">Trạng thái HĐ: Chưa có HĐ</SelectItem>
-        </SelectContent>
-      </Select>
+      {advanced && (
+        <>
+          <Select value={values.region} onValueChange={(v) => onChange('region', v)}>
+            <SelectTrigger aria-label="Khu vực" size="sm" className="min-w-36">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Khu vực: Tất cả</SelectItem>
+              {regions.map((r) => (
+                <SelectItem key={r.id} value={r.id}>
+                  Khu vực: {r.name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <Select value={values.contract} onValueChange={(v) => onChange('contract', v)}>
+            <SelectTrigger aria-label="Trạng thái HĐ" size="sm" className="min-w-44">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">Trạng thái HĐ: Tất cả</SelectItem>
+              {CONTRACT_OPTIONS.map((s) => (
+                <SelectItem key={s} value={s}>
+                  Trạng thái HĐ: {CONTRACT_STATUS_LABELS[s]}
+                </SelectItem>
+              ))}
+              <SelectItem value="none">Trạng thái HĐ: Chưa có HĐ</SelectItem>
+            </SelectContent>
+          </Select>
+        </>
+      )}
     </FilterBar>
   );
 }

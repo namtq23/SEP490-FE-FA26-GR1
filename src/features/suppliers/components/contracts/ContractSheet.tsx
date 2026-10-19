@@ -8,8 +8,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { Banner } from '@/components/common/Banner';
 import { today } from '@/lib/clock';
-import { useSaveContract } from '../../hooks/use-suppliers';
+import { isMock } from '@/lib/config';
+import { useContract, useSaveContract } from '../../hooks/use-suppliers';
 import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
 import type { ContractView } from '../../services/supplier-view.types';
 import {
@@ -21,6 +23,9 @@ import {
 } from '../../utils/contract-schema';
 import { contractDaysLeft, contractStatus } from '../../utils/contract-status';
 import { ContractFileField } from './ContractFileField';
+
+/** API thật chưa lưu loại HĐ / đàm phán / file / ghi chú (BE-PRC-27): khoá các ô này để không nhập rồi mất. */
+const API_LIMITED = !isMock('suppliers');
 
 interface ContractSheetProps {
   open: boolean;
@@ -39,13 +44,16 @@ export function ContractSheet({
   contract,
 }: ContractSheetProps) {
   const save = useSaveContract();
-  const initial = toContractValues(contract);
+  // Sửa: lấy bản ghi mới nhất theo id (GET chi tiết), dòng danh sách chỉ dùng tạm khi đang tải.
+  const detail = useContract(open ? contract?.id : undefined);
+  const current = detail.data ?? contract;
+  const initial = toContractValues(current);
   const form = useForm<ContractFormValues>({
     resolver: zodResolver(contractSchema),
     mode: 'onTouched',
     defaultValues: initial,
   });
-  useResetOnOpen(form, open, initial, contract?.id);
+  useResetOnOpen(form, open, initial, `${contract?.id ?? 'new'}:${detail.data ? 'detail' : 'row'}`);
   const { register, control, formState, watch } = form;
   const err = (p: string) => errorAt(formState.errors, p);
   const [validFrom, validTo, negotiating] = watch(['validFrom', 'validTo', 'negotiating']);
@@ -70,6 +78,14 @@ export function ContractSheet({
       onSubmit={submit}
     >
       <div className="grid gap-4 sm:grid-cols-2">
+        {API_LIMITED && (
+          <Banner
+            variant="info"
+            className="sm:col-span-2"
+            title="Chỉ lưu số HĐ và hiệu lực"
+            detail="Loại HĐ, đang đàm phán, file scan và ghi chú chưa có trong cơ sở dữ liệu (chờ BE-PRC-27)."
+          />
+        )}
         <FormField id="ct-code" label="Số HĐ" required error={err('code')} hint="vd STT-2026-01">
           <Input
             {...fieldA11y('ct-code', err('code'), true)}
@@ -82,7 +98,7 @@ export function ContractSheet({
             control={control}
             name="kind"
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select value={field.value} onValueChange={field.onChange} disabled={API_LIMITED}>
                 <SelectTrigger ref={field.ref} className="w-full" {...fieldA11y('ct-kind', err('kind'))}>
                   <SelectValue />
                 </SelectTrigger>
@@ -137,6 +153,7 @@ export function ContractSheet({
             render={({ field }) => (
               <Switch
                 id="ct-neg"
+                disabled={API_LIMITED}
                 checked={field.value}
                 onCheckedChange={field.onChange}
                 aria-describedby="ct-neg-hint"
@@ -166,16 +183,18 @@ export function ContractSheet({
             <span className="text-ink-3">chọn đủ ngày hiệu lực</span>
           )}
         </div>
-        <div className="sm:col-span-2">
-          <Controller
-            control={control}
-            name="file"
-            render={({ field }) => <ContractFileField value={field.value} onChange={field.onChange} />}
-          />
-        </div>
-        <FormField id="ct-note" label="Ghi chú" error={err('note')} className="sm:col-span-2">
-          <Textarea {...fieldA11y('ct-note', err('note'))} {...register('note')} rows={2} />
-        </FormField>
+        <fieldset disabled={API_LIMITED} className="contents">
+          <div className="sm:col-span-2">
+            <Controller
+              control={control}
+              name="file"
+              render={({ field }) => <ContractFileField value={field.value} onChange={field.onChange} />}
+            />
+          </div>
+          <FormField id="ct-note" label="Ghi chú" error={err('note')} className="sm:col-span-2">
+            <Textarea {...fieldA11y('ct-note', err('note'))} {...register('note')} rows={2} />
+          </FormField>
+        </fieldset>
       </div>
     </EditSheet>
   );
