@@ -1,0 +1,58 @@
+import type { ReactNode } from 'react';
+import { cn } from '@/lib/utils';
+
+interface PageHeaderProps {
+  title: ReactNode;
+  /** Mã chứng từ (mono), vd "BG-2026-0142 · Bản sửa 1". */
+  code?: ReactNode;
+  /** Con dấu trạng thái (StatusStamp) hoặc badge cạnh mã/tiêu đề. */
+  status?: ReactNode;
+  /** Đặt con dấu: cạnh mã (mặc định, dòng trên tiêu đề) hoặc cạnh tiêu đề (phiếu khảo sát S09). */
+  statusPlacement?: 'code' | 'title';
+  /** Dòng mô tả dưới tiêu đề (caption). */
+  description?: ReactNode;
+  /** Bên phải: tối đa 1 nút chính + 2 nút phụ; còn lại vào menu ⋯. */
+  actions?: ReactNode;
+  /** Khối nằm ngay dưới (StatusBanner, dải thông tin). */
+  children?: ReactNode;
+  className?: string;
+}
+
+/** Đầu trang dùng cho mọi màn: tiêu đề serif, mã mono + con dấu, hành động bên phải. */
+export function PageHeader({
+  title,
+  code,
+  status,
+  statusPlacement = 'code',
+  description,
+  actions,
+  children,
+  className,
+}: PageHeaderProps) {
+  const besideTitle = statusPlacement === 'title';
+  return (
+    <header className={cn('flex flex-col gap-3', className)}>
+      <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
+        <div className="min-w-0 flex-1">
+          {(code || (status && !besideTitle)) && (
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              {code && <span className="font-mono text-mono text-ink-3">{code}</span>}
+              {!besideTitle && status}
+            </div>
+          )}
+          {besideTitle && status ? (
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <h1 className="font-serif text-title text-ink">{title}</h1>
+              {status}
+            </div>
+          ) : (
+            <h1 className="font-serif text-title text-ink">{title}</h1>
+          )}
+          {description && <p className="mt-1 text-caption text-ink-3">{description}</p>}
+        </div>
+        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+      </div>
+      {children}
+    </header>
+  );
+}

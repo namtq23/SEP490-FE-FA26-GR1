@@ -1,0 +1,36 @@
+/* Bảng dữ liệu, dòng tổng — chỉ dùng biến từ tokens.css. */
+@layer components {
+  /* ---------- Bảng dữ liệu (table-header / table-row / totals-row) ---------- */
+  .data-table th {
+    height: var(--size-row);
+    background: var(--sheet-2);
+    color: var(--ink-3);
+    border-bottom: 1px solid var(--rule-strong);
+    font: 600 11px/1.3 var(--font-family-sans);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .data-table td {
+    height: var(--size-row);
+    border-bottom: 1px solid var(--rule);
+    font-size: 13px;
+    line-height: 1.35;
+  }
+  .data-table tbody tr:hover {
+    background: var(--sheet-2);
+  }
+  .data-table tbody tr[data-state='selected'] {
+    background: var(--primary-wash);
+  }
+  .data-table[data-density='dense'] td {
+    height: var(--size-row-dense);
+    font-size: 12.5px;
+    line-height: 1.3;
+  }
+  .totals-row td {
+    border-top: 3px double var(--rule-strong);
+    font-weight: 600;
+    font-size: 14px;
+  }
+}

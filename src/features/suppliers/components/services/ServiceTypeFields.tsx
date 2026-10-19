@@ -1,0 +1,143 @@
+import { Controller } from 'react-hook-form';
+import { errorAt, fieldA11y, FormField } from '@/components/common/Form';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
+import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
+import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
+
+/** Trường riêng theo loại dịch vụ (service-pricing.md › cột "Mục dịch vụ — thuộc tính"). */
+export function ServiceTypeFields({ form }: { form: ServiceForm }) {
+  const type = form.watch('type');
+  switch (type) {
+    case 'hotel':
+      return (
+        <>
+          <TextInput form={form} name="capacity" label="Sức chứa" required unit="khách" numeric />
+          <TextInput form={form} name="areaM2" label="Diện tích" unit="m²" numeric />
+          <div className="flex items-center gap-2 sm:col-span-2">
+            <Controller
+              control={form.control}
+              name="isRoh"
+              render={({ field }) => (
+                <Checkbox
+                  id="svc-roh"
+                  checked={field.value}
+                  onCheckedChange={(v) => field.onChange(v === true)}
+                />
+              )}
+            />
+            <Label htmlFor="svc-roh" className="text-table text-ink">
+              Run of House (ROH) — khách sạn tự xếp phòng
+            </Label>
+          </div>
+          <FormField
+            id="svc-description"
+            label="Mô tả"
+            error={errorAt(form.formState.errors, 'description')}
+            className="sm:col-span-2"
+          >
+            <Textarea
+              {...fieldA11y('svc-description', errorAt(form.formState.errors, 'description'))}
+              {...form.register('description')}
+              rows={2}
+            />
+          </FormField>
+        </>
+      );
+    case 'vehicle':
+      return (
+        <>
+          <TextInput form={form} name="standardKm" label="Km chuẩn" required unit="km" numeric />
+          <TextInput
+            form={form}
+            name="standardHours"
+            label="Giờ chuẩn"
+            required
+            unit="giờ"
+            numeric
+            hint="vd 1,5"
+          />
+          <SelectField
+            form={form}
+            name="seats"
+            label="Loại ghế"
+            options={VEHICLE_SEATS.map((s) => ({ value: String(s), label: `${s} chỗ` }))}
+          />
+        </>
+      );
+    case 'restaurant':
+      return (
+        <>
+          <SelectField
+            form={form}
+            name="mealType"
+            label="Bữa"
+            options={MEAL_TYPES.map((m) => ({ value: m, label: MEAL_TYPE_LABELS[m] }))}
+          />
+          <TextInput form={form} name="standardUsd" label="Tiêu chuẩn suất" required unit="US$" numeric />
+          <TextInput form={form} name="cuisine" label="Ẩm thực" required hint="vd Việt, Hoa, Âu" />
+          <fieldset className="grid gap-1.5">
+            <legend className="mb-1.5 text-caption font-semibold text-ink-2">Hỗ trợ ăn kiêng</legend>
+            <Controller
+              control={form.control}
+              name="dietary"
+              render={({ field }) => (
+                <div className="flex flex-wrap gap-x-4 gap-y-2">
+                  {DIETARY_OPTIONS.map((d) => (
+                    <label key={d} className="inline-flex items-center gap-2 text-table text-ink">
+                      <Checkbox
+                        checked={field.value.includes(d)}
+                        onCheckedChange={(v) =>
+                          field.onChange(
+                            v === true ? [...field.value, d] : field.value.filter((x) => x !== d),
+                          )
+                        }
+                      />
+                      {d}
+                    </label>
+                  ))}
+                </div>
+              )}
+            />
+          </fieldset>
+        </>
+      );
+    case 'attraction':
+      return (
+        <>
+          <TextInput form={form} name="venue" label="Điểm tham quan" required />
+          <TextInput form={form} name="ticketType" label="Loại vé" required hint="vd Cáp treo + buffet" />
+          <TextInput
+            form={form}
+            name="publishedPrice"
+            label="Giá công bố"
+            required
+            unit="₫"
+            numeric
+            hint="Giá niêm yết, vd 950.000"
+          />
+        </>
+      );
+    case 'visa':
+      return (
+        <>
+          <SelectField
+            form={form}
+            name="visaKind"
+            label="Loại visa"
+            options={VISA_KINDS.map((k) => ({ value: k, label: VISA_KIND_LABELS[k] }))}
+          />
+          <TextInput
+            form={form}
+            name="countries"
+            label="Quốc gia áp dụng"
+            required
+            hint="Mã ISO 2 chữ, cách nhau dấu phẩy: TW, CN"
+          />
+          <TextInput form={form} name="processingDays" label="Số ngày xử lý" required unit="ngày" numeric />
+        </>
+      );
+  }
+}

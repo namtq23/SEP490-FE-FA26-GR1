@@ -1,0 +1,160 @@
+import {
+  BarChart3,
+  Building2,
+  ClipboardCheck,
+  Database,
+  FileSpreadsheet,
+  FileText,
+  LayoutDashboard,
+  Scale,
+  Settings,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react';
+import type { Permission } from '@/lib/permissions';
+
+type CanFn = (permission: Permission) => boolean;
+
+export interface NavItem {
+  key: string;
+  label: string;
+  icon: LucideIcon;
+  /** Đích theo quyền (vd Quản trị: Tổng quản chỉ có Nhật ký). */
+  to: (can: CanFn) => string;
+  /** Hiện khi có ít nhất quyền R ở khu vực. */
+  visible: (can: CanFn) => boolean;
+  /** Tiền tố đường dẫn được coi là "đang chọn". */
+  match: string[];
+  /** Phím tắt chuỗi `g x`. */
+  shortcut?: string;
+}
+
+export interface NavGroup {
+  label: string;
+  items: NavItem[];
+}
+
+/**
+ * Điều hướng theo công việc (EXPERIENCE › Information Architecture). Mục chỉ hiện khi `can(...)`;
+ * vì vậy menu không bao giờ dẫn tới trang 403.
+ */
+export const NAV_GROUPS: NavGroup[] = [
+  {
+    label: 'Công việc',
+    items: [
+      {
+        key: 'my-work',
+        label: 'Việc của tôi',
+        icon: LayoutDashboard,
+        to: () => '/',
+        visible: (c) => c('my_work.view'),
+        match: ['/'],
+        shortcut: 'h',
+      },
+    ],
+  },
+  {
+    label: 'Dữ liệu giá',
+    items: [
+      {
+        key: 'suppliers',
+        label: 'Nhà cung cấp',
+        icon: Building2,
+        to: () => '/suppliers',
+        visible: (c) => c('suppliers.view'),
+        match: ['/suppliers'],
+        shortcut: 'n',
+      },
+      {
+        key: 'price-sheets',
+        label: 'Bảng giá',
+        icon: FileSpreadsheet,
+        to: () => '/price-sheets',
+        visible: (c) => c('price_sheets.view'),
+        match: ['/price-sheets'],
+        shortcut: 'b',
+      },
+      {
+        key: 'approvals',
+        label: 'Duyệt giá',
+        icon: ClipboardCheck,
+        to: () => '/approvals',
+        visible: (c) => c('approvals.view'),
+        match: ['/approvals'],
+      },
+      {
+        key: 'rates',
+        label: 'Kho giá',
+        icon: Database,
+        to: () => '/rates',
+        visible: (c) => c('rates.view'),
+        match: ['/rates'],
+        shortcut: 'k',
+      },
+    ],
+  },
+  {
+    label: 'Bán hàng',
+    items: [
+      {
+        key: 'quotes',
+        label: 'Báo giá',
+        icon: FileText,
+        to: () => '/quotes',
+        visible: (c) => c('quotes.view'),
+        match: ['/quotes'],
+        shortcut: 'q',
+      },
+      {
+        key: 'rules',
+        label: 'Quy tắc giá',
+        icon: Scale,
+        to: (c) => (c('rules.view') ? '/rules' : '/rules/shared'),
+        visible: (c) => c('rules.view') || c('shared_rules.view'),
+        match: ['/rules'],
+      },
+      {
+        key: 'reports',
+        label: 'Báo cáo',
+        icon: BarChart3,
+        to: () => '/reports',
+        visible: (c) => c('reports.view'),
+        match: ['/reports'],
+      },
+    ],
+  },
+  {
+    label: 'Hệ thống',
+    items: [
+      {
+        key: 'settings',
+        label: 'Cấu hình',
+        icon: Settings,
+        to: () => '/settings/seasons',
+        visible: (c) => c('catalog.view'),
+        match: ['/settings'],
+      },
+      {
+        key: 'admin',
+        label: 'Quản trị',
+        icon: ShieldCheck,
+        to: (c) => (c('admin.view') ? '/admin/users' : '/admin/audit-log'),
+        visible: (c) => c('admin.view') || c('audit.view'),
+        match: ['/admin'],
+      },
+    ],
+  },
+];
+
+export function isNavActive(item: NavItem, pathname: string): boolean {
+  return item.match.some((m) =>
+    m === '/' ? pathname === '/' : pathname === m || pathname.startsWith(`${m}/`),
+  );
+}
+
+/** Nhóm/mục hiển thị cho người dùng hiện tại. */
+export function visibleNav(can: CanFn): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.visible(can)) })).filter(
+    (g) => g.items.length > 0,
+  );
+}

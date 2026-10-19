@@ -1,0 +1,245 @@
+/*
+ * tokens.css — NGUỒN MÀU DUY NHẤT của app (DESIGN.md › frontmatter `colors`).
+ * Không mã màu ở bất kỳ file nào khác: component dùng biến ở đây qua Tailwind
+ * (theme map trong theme.css) hoặc var(--x) trong components.css.
+ *
+ * Cách đổi theme: mọi màu có cặp `-dark`. Lớp `.dark` trên <html> (ThemeProvider)
+ * hoặc hệ điều hành ở chế độ tối (khi chưa chọn `.light`) đổi vai trò sang giá trị tối.
+ */
+
+:root {
+  /* ---- Bảng màu gốc · LIGHT ---- */
+  --c-paper: #f7f4ef;
+  --c-sheet: #fcfaf6;
+  --c-sheet-2: #f2ede4;
+  --c-rule: #e3dbcd;
+  --c-rule-strong: #c9bca6;
+  --c-ink: #21303a;
+  --c-ink-2: #4b5761;
+  --c-ink-3: #616b74;
+  --c-primary: #0f6e6b;
+  --c-primary-ink: #0c5a57;
+  --c-primary-wash: #e5efed;
+  --c-on-primary: #ffffff;
+  --c-gold: #b87a22;
+  --c-gold-ink: #8a5a14;
+  --c-gold-wash: #f7ecd9;
+  --c-gold-line: #dfc293;
+  --c-success: #356b44;
+  --c-success-wash: #e4efe6;
+  --c-danger: #a63d2f;
+  --c-danger-wash: #f6e3df;
+  --c-hatch: #efe9de;
+  --c-hatch-stripe: #ddd3c1;
+  --c-chart-1: #0f6e6b;
+  --c-chart-2: #b87a22;
+  --c-chart-3: #4b5761;
+  --c-chart-4: #356b44;
+  --c-chart-5: #a63d2f;
+  --c-chart-grid: #e3dbcd;
+  --c-chart-target: #b87a22;
+
+  /* ---- Bảng màu gốc · DARK ---- */
+  --c-paper-dark: #11191c;
+  --c-sheet-dark: #162126;
+  --c-sheet-2-dark: #1c2a30;
+  --c-rule-dark: #293840;
+  --c-rule-strong-dark: #3a4d55;
+  --c-ink-dark: #ece6db;
+  --c-ink-2-dark: #bcc2c2;
+  --c-ink-3-dark: #8d989c;
+  --c-primary-dark: #5bbdb4;
+  --c-primary-ink-dark: #84d2ca;
+  --c-primary-wash-dark: #15312f;
+  --c-on-primary-dark: #0b1a1a;
+  --c-gold-dark: #d2a052;
+  --c-gold-ink-dark: #e3b76d;
+  --c-gold-wash-dark: #2f2619;
+  --c-gold-line-dark: #6b5328;
+  --c-success-dark: #7cc59a;
+  --c-success-wash-dark: #183024;
+  --c-danger-dark: #ee8f7f;
+  --c-danger-wash-dark: #36211f;
+  --c-hatch-dark: #1a262b;
+  --c-hatch-stripe-dark: #2a3a42;
+  --c-chart-1-dark: #5bbdb4;
+  --c-chart-2-dark: #d2a052;
+  --c-chart-3-dark: #bcc2c2;
+  --c-chart-4-dark: #7cc59a;
+  --c-chart-5-dark: #ee8f7f;
+  --c-chart-grid-dark: #293840;
+  --c-chart-target-dark: #d2a052;
+
+  /* Nền tờ in (A4) — luôn trắng, độc lập theme */
+  --c-print-paper: #ffffff;
+
+  /* ---- Bo góc (DESIGN › rounded) ---- */
+  --radius-none: 0px;
+  --radius-sm-token: 2px;
+  --radius-md-token: 4px;
+  --radius-lg-token: 6px;
+  --radius: 4px; /* shadcn gốc = rounded.md */
+
+  /* ---- Kích thước có tên (DESIGN › spacing) ---- */
+  --size-row-dense: 28px;
+  --size-row: 32px;
+  --size-row-comfort: 40px;
+  --size-matrix-cell: 56px;
+  --size-sidebar: 240px;
+  --size-sidebar-collapsed: 56px;
+  --size-topbar: 48px;
+  --size-summary-panel: 340px;
+  --size-drawer: 720px;
+  --size-form-max: 720px;
+  --size-page-narrow: 960px;
+  --size-page-x: 24px;
+  --size-section-gap: 24px;
+
+  /* ---- Chữ (DESIGN › typography) ---- */
+  --font-family-serif:
+    'Source Serif 4', 'Source Serif Pro', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --font-family-sans:
+    'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial,
+    sans-serif;
+  --font-family-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-family-print-zh-serif: 'Noto Serif SC', 'Source Serif 4', serif;
+  --font-family-print-zh-sans: 'Noto Sans SC', 'Be Vietnam Pro', sans-serif;
+}
+
+/* ---- Vai trò màu · LIGHT (mặc định) ---- */
+:root,
+.light {
+  --paper: var(--c-paper);
+  --sheet: var(--c-sheet);
+  --sheet-2: var(--c-sheet-2);
+  --rule: var(--c-rule);
+  --rule-strong: var(--c-rule-strong);
+  --ink: var(--c-ink);
+  --ink-2: var(--c-ink-2);
+  --ink-3: var(--c-ink-3);
+  --primary: var(--c-primary);
+  --primary-ink: var(--c-primary-ink);
+  --primary-wash: var(--c-primary-wash);
+  --on-primary: var(--c-on-primary);
+  --gold: var(--c-gold);
+  --gold-ink: var(--c-gold-ink);
+  --gold-wash: var(--c-gold-wash);
+  --gold-line: var(--c-gold-line);
+  --success: var(--c-success);
+  --success-wash: var(--c-success-wash);
+  --danger: var(--c-danger);
+  --danger-wash: var(--c-danger-wash);
+  --hatch: var(--c-hatch);
+  --hatch-stripe: var(--c-hatch-stripe);
+  --chart-1: var(--c-chart-1);
+  --chart-2: var(--c-chart-2);
+  --chart-3: var(--c-chart-3);
+  --chart-4: var(--c-chart-4);
+  --chart-5: var(--c-chart-5);
+  --chart-grid: var(--c-chart-grid);
+  --chart-target: var(--c-chart-target);
+  --scrim: var(--c-ink);
+  color-scheme: light;
+}
+
+/* ---- Vai trò màu · DARK: lớp .dark (ThemeProvider) ---- */
+.dark {
+  --paper: var(--c-paper-dark);
+  --sheet: var(--c-sheet-dark);
+  --sheet-2: var(--c-sheet-2-dark);
+  --rule: var(--c-rule-dark);
+  --rule-strong: var(--c-rule-strong-dark);
+  --ink: var(--c-ink-dark);
+  --ink-2: var(--c-ink-2-dark);
+  --ink-3: var(--c-ink-3-dark);
+  --primary: var(--c-primary-dark);
+  --primary-ink: var(--c-primary-ink-dark);
+  --primary-wash: var(--c-primary-wash-dark);
+  --on-primary: var(--c-on-primary-dark);
+  --gold: var(--c-gold-dark);
+  --gold-ink: var(--c-gold-ink-dark);
+  --gold-wash: var(--c-gold-wash-dark);
+  --gold-line: var(--c-gold-line-dark);
+  --success: var(--c-success-dark);
+  --success-wash: var(--c-success-wash-dark);
+  --danger: var(--c-danger-dark);
+  --danger-wash: var(--c-danger-wash-dark);
+  --hatch: var(--c-hatch-dark);
+  --hatch-stripe: var(--c-hatch-stripe-dark);
+  --chart-1: var(--c-chart-1-dark);
+  --chart-2: var(--c-chart-2-dark);
+  --chart-3: var(--c-chart-3-dark);
+  --chart-4: var(--c-chart-4-dark);
+  --chart-5: var(--c-chart-5-dark);
+  --chart-grid: var(--c-chart-grid-dark);
+  --chart-target: var(--c-chart-target-dark);
+  --scrim: var(--c-paper-dark);
+  color-scheme: dark;
+}
+
+/* ---- Vai trò màu · DARK dự phòng: hệ điều hành tối, chưa chọn theme sáng ---- */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: var(--c-paper-dark);
+    --sheet: var(--c-sheet-dark);
+    --sheet-2: var(--c-sheet-2-dark);
+    --rule: var(--c-rule-dark);
+    --rule-strong: var(--c-rule-strong-dark);
+    --ink: var(--c-ink-dark);
+    --ink-2: var(--c-ink-2-dark);
+    --ink-3: var(--c-ink-3-dark);
+    --primary: var(--c-primary-dark);
+    --primary-ink: var(--c-primary-ink-dark);
+    --primary-wash: var(--c-primary-wash-dark);
+    --on-primary: var(--c-on-primary-dark);
+    --gold: var(--c-gold-dark);
+    --gold-ink: var(--c-gold-ink-dark);
+    --gold-wash: var(--c-gold-wash-dark);
+    --gold-line: var(--c-gold-line-dark);
+    --success: var(--c-success-dark);
+    --success-wash: var(--c-success-wash-dark);
+    --danger: var(--c-danger-dark);
+    --danger-wash: var(--c-danger-wash-dark);
+    --hatch: var(--c-hatch-dark);
+    --hatch-stripe: var(--c-hatch-stripe-dark);
+    --chart-1: var(--c-chart-1-dark);
+    --chart-2: var(--c-chart-2-dark);
+    --chart-3: var(--c-chart-3-dark);
+    --chart-4: var(--c-chart-4-dark);
+    --chart-5: var(--c-chart-5-dark);
+    --chart-grid: var(--c-chart-grid-dark);
+    --chart-target: var(--c-chart-target-dark);
+    --scrim: var(--c-paper-dark);
+    color-scheme: dark;
+  }
+}
+
+/*
+ * ---- Ánh xạ shadcn (DESIGN › Colors "Ánh xạ shadcn") ----
+ * background=paper · card/popover=sheet · muted/accent=sheet-2 · border/input=rule
+ * foreground=ink · muted-foreground=ink-3 · primary=primary · primary-foreground=on-primary
+ * ring=primary · destructive=danger. `accent` là bề mặt hover, KHÔNG phải gold.
+ * Khai báo lại ở .dark/.light để lớp theme đặt trên phần tử con vẫn đúng.
+ */
+:root,
+.light,
+.dark {
+  --background: var(--paper);
+  --foreground: var(--ink);
+  --card: var(--sheet);
+  --card-foreground: var(--ink);
+  --popover: var(--sheet);
+  --popover-foreground: var(--ink);
+  --primary-foreground: var(--on-primary);
+  --secondary: var(--sheet);
+  --secondary-foreground: var(--ink);
+  --muted: var(--sheet-2);
+  --muted-foreground: var(--ink-3);
+  --accent: var(--sheet-2);
+  --accent-foreground: var(--ink);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--on-primary);
+  --border: var(--rule);
+  --input: var(--rule);
+  --ring: var(--primary);
+}

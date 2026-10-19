@@ -1,0 +1,42 @@
+/*
+ * Bản in báo giá (S20) — tờ A4 dọc, lề 16mm, nền trắng. Chỉ dùng biến từ tokens.css.
+ * Thanh công cụ và ghi chú bản dịch dùng `print:hidden` (Tailwind) nên không ra giấy.
+ */
+@page {
+  size: A4 portrait;
+  margin: 16mm;
+}
+
+.quote-print-sheet {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+.quote-print-sheet .destination-band__art {
+  color: var(--gold-line);
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1;
+}
+
+@media print {
+  .quote-print-sheet {
+    width: auto;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .quote-print-keep {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .quote-print-heading {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+}

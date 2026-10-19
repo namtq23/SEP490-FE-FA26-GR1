@@ -1,0 +1,24 @@
+import { ThemeToggle } from '@/components/common/ThemeToggle';
+import { AppBreadcrumb } from './AppBreadcrumb';
+import { CommandPalette } from './CommandPalette';
+import { NotificationBell } from './NotificationBell';
+import { UserMenu } from './UserMenu';
+
+/** Thanh trên (DESIGN › topbar): breadcrumb trái · ⌘K giữa · chuông, sáng/tối, người dùng bên phải. */
+export function Topbar({ onShowShortcuts }: { onShowShortcuts: () => void }) {
+  return (
+    <header className="sticky top-0 z-30 grid h-topbar shrink-0 grid-cols-[minmax(0,1fr)_minmax(0,360px)_minmax(0,1fr)] items-center gap-4 border-b border-rule bg-paper px-page-x">
+      <div className="min-w-0">
+        <AppBreadcrumb />
+      </div>
+      <div className="flex justify-center">
+        <CommandPalette />
+      </div>
+      <div className="flex items-center justify-end gap-1">
+        <NotificationBell />
+        <ThemeToggle />
+        <UserMenu onShowShortcuts={onShowShortcuts} />
+      </div>
+    </header>
+  );
+}

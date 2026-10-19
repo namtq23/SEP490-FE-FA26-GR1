@@ -1,0 +1,45 @@
+import { USE_MOCK } from '@/lib/config';
+import type { Id } from '@/types/common';
+import type {
+  MarketSegment,
+  MarketSegmentInput,
+  Region,
+  Season,
+  SeasonInput,
+  StarTier,
+  StarTierInput,
+} from './catalog.types';
+import { catalogApi } from './catalog.api';
+import { catalogMock } from './catalog.mock';
+
+/** Mức dùng của danh mục (chặn xoá khi đã liên kết). */
+export interface CatalogUsage {
+  /** Số bảng giá theo mùa. */
+  seasons: Record<Id, number>;
+  /** Số bảng giá và báo giá dùng phân khúc. */
+  segments: Record<Id, { sheets: number; quotes: number }>;
+  /** Số khách sạn theo hạng sao. */
+  starTiers: Record<Id, number>;
+}
+
+export interface CatalogService {
+  listRegions(): Promise<Region[]>;
+  listSeasons(): Promise<Season[]>;
+  createSeason(input: SeasonInput): Promise<Season>;
+  updateSeason(id: Id, input: SeasonInput): Promise<Season>;
+  /** "Tắt mùa thay vì xoá" ⇄ bật lại. */
+  setSeasonDisabled(id: Id, disabled: boolean): Promise<Season>;
+  deleteSeason(id: Id): Promise<void>;
+  listSegments(): Promise<MarketSegment[]>;
+  createSegment(input: MarketSegmentInput): Promise<MarketSegment>;
+  updateSegment(id: Id, input: MarketSegmentInput): Promise<MarketSegment>;
+  setSegmentDisabled(id: Id, disabled: boolean): Promise<MarketSegment>;
+  deleteSegment(id: Id): Promise<void>;
+  listStarTiers(): Promise<StarTier[]>;
+  createStarTier(input: StarTierInput): Promise<StarTier>;
+  updateStarTier(id: Id, input: StarTierInput): Promise<StarTier>;
+  deleteStarTier(id: Id): Promise<void>;
+  getUsage(): Promise<CatalogUsage>;
+}
+
+export const catalogService: CatalogService = USE_MOCK ? catalogMock : catalogApi;

@@ -1,0 +1,44 @@
+import type { PermissionMatrix } from '@/lib/permission-matrix';
+import type { AuditLog } from '@/features/admin/services/audit.types';
+import type { User } from '@/features/admin/services/user.types';
+import type { Notification } from '@/features/notifications/services/notification.types';
+import type {
+  ApprovalHistory,
+  PriceCell,
+  PriceSheet,
+} from '@/features/price-sheets/services/price-sheet.types';
+import type { Quotation } from '@/features/quotes/services/quotation.types';
+import type { PriceException, PriceRule, SharedRule } from '@/features/rules/services/rule.types';
+import type { MarketSegment, Region, Season, StarTier } from '@/features/settings/services/catalog.types';
+import type { PriceContract } from '@/features/suppliers/services/contract.types';
+import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
+import type { Supplier } from '@/features/suppliers/services/supplier.types';
+import type { Survey, SurveyCriterion } from '@/features/surveys/services/survey.types';
+
+/** Toàn bộ kho mock (một bản, lưu localStorage). Mỗi khoá là một "bảng". */
+export interface MockDb {
+  users: User[];
+  permissionMatrix: PermissionMatrix;
+  regions: Region[];
+  seasons: Season[];
+  segments: MarketSegment[];
+  starTiers: StarTier[];
+  suppliers: Supplier[];
+  serviceItems: ServiceItem[];
+  contracts: PriceContract[];
+  priceSheets: PriceSheet[];
+  priceCells: PriceCell[];
+  approvalHistory: ApprovalHistory[];
+  rules: PriceRule[];
+  exceptions: PriceException[];
+  sharedRules: SharedRule[];
+  quotations: Quotation[];
+  surveyCriteria: SurveyCriterion[];
+  surveys: Survey[];
+  notifications: Notification[];
+  auditLogs: AuditLog[];
+  /** Bộ đếm sinh mã (BG-2026-xxxx, QT-xxx…). */
+  counters: Record<string, number>;
+}
+
+export type MockTable = keyof MockDb;

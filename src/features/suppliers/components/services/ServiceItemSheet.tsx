@@ -1,0 +1,114 @@
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useForm } from 'react-hook-form';
+import { EditSheet } from '@/components/common/EditSheet';
+import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
+import { Input } from '@/components/ui/input';
+import type { ServiceType } from '@/types/common';
+import { useSaveServiceItem } from '../../hooks/use-suppliers';
+import type { ServiceItem } from '../../services/service-item.types';
+import {
+  emptyServiceItemValues,
+  toServiceItemInput,
+  toServiceItemValues,
+} from '../../utils/service-item-convert';
+import { serviceItemSchema, type ServiceItemFormValues } from '../../utils/service-item-schema';
+import { SERVICE_SECTION } from './service-labels';
+import { ServiceTypeFields } from './ServiceTypeFields';
+
+interface ServiceItemSheetProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  supplierId: string;
+  supplierName: string;
+  type: ServiceType;
+  /** Sửa mục; bỏ trống = thêm mới (cuối danh sách). */
+  item?: ServiceItem;
+  nextSortOrder: number;
+}
+
+/** Form dịch vụ theo loại (EXPERIENCE › ServiceForm). Mục mới thành hàng mới trong ma trận giá của NCC. */
+export function ServiceItemSheet({
+  open,
+  onOpenChange,
+  supplierId,
+  supplierName,
+  type,
+  item,
+  nextSortOrder,
+}: ServiceItemSheetProps) {
+  const save = useSaveServiceItem();
+  const initial = item ? toServiceItemValues(item) : emptyServiceItemValues(type);
+  const form = useForm<ServiceItemFormValues>({
+    resolver: zodResolver(serviceItemSchema),
+    mode: 'onTouched',
+    defaultValues: initial,
+  });
+  useResetOnOpen(form, open, initial, item?.id);
+  const { register, formState } = form;
+  const err = (p: string) => errorAt(formState.errors, p);
+  const labels = SERVICE_SECTION[type];
+
+  const submit = form.handleSubmit((values) =>
+    save.mutate(
+      {
+        id: item?.id,
+        input: toServiceItemInput(values, {
+          supplierId,
+          sortOrder: item?.sortOrder ?? nextSortOrder,
+          active: item?.active ?? true,
+        }),
+      },
+      { onSuccess: () => onOpenChange(false) },
+    ),
+  );
+
+  return (
+    <EditSheet
+      open={open}
+      onOpenChange={onOpenChange}
+      title={item ? `Sửa ${labels.noun}` : labels.add}
+      description={supplierName}
+      dirty={formState.isDirty}
+      submitting={save.isPending}
+      onSubmit={submit}
+    >
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField
+          id="svc-name"
+          label={`Tên ${labels.noun}`}
+          required
+          error={err('name')}
+          className="sm:col-span-2"
+        >
+          <Input {...fieldA11y('svc-name', err('name'))} {...register('name')} autoComplete="off" />
+        </FormField>
+        <FormField
+          id="svc-code"
+          label="Mã dịch vụ"
+          required
+          error={err('code')}
+          hint="Dùng trong file Excel bảng giá"
+        >
+          <Input
+            {...fieldA11y('svc-code', err('code'), true)}
+            {...register('code', { setValueAs: (v: string) => v.toUpperCase() })}
+            className="font-mono uppercase"
+          />
+        </FormField>
+        <div className="hidden sm:block" />
+        <ServiceTypeFields form={form} />
+        <FormField
+          id="svc-name-en"
+          label="Tên tiếng Anh"
+          error={err('nameEn')}
+          hint="Cho bản in EN; thiếu thì in tiếng Việt"
+        >
+          <Input {...fieldA11y('svc-name-en', err('nameEn'), true)} {...register('nameEn')} lang="en" />
+        </FormField>
+        <FormField id="svc-name-zh" label="Tên tiếng Trung" error={err('nameZh')} hint="Cho bản in 中文">
+          <Input {...fieldA11y('svc-name-zh', err('nameZh'), true)} {...register('nameZh')} lang="zh" />
+        </FormField>
+      </div>
+    </EditSheet>
+  );
+}
