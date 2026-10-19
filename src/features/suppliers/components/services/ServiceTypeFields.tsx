@@ -1,9 +1,12 @@
 import { Controller } from 'react-hook-form';
 import { errorAt, fieldA11y, FormField } from '@/components/common/Form';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
+import { fetchVisaTypeOptions } from '../../services/visa.api';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
 
@@ -49,6 +52,12 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
     case 'vehicle':
       return (
         <>
+          {SUPPLIERS_API && (
+            <>
+              <TextInput form={form} name="origin" label="Điểm đi" required hint="vd Đà Nẵng" />
+              <TextInput form={form} name="destination" label="Điểm đến" required hint="vd Hội An" />
+            </>
+          )}
           <TextInput form={form} name="standardKm" label="Km chuẩn" required unit="km" numeric />
           <TextInput
             form={form}
@@ -59,12 +68,15 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
             numeric
             hint="vd 1,5"
           />
-          <SelectField
-            form={form}
-            name="seats"
-            label="Loại ghế"
-            options={VEHICLE_SEATS.map((s) => ({ value: String(s), label: `${s} chỗ` }))}
-          />
+          {/* API thật: số chỗ thuộc loại xe của từng giá (nhập ở bảng giá), không lưu trên tuyến. */}
+          {!SUPPLIERS_API && (
+            <SelectField
+              form={form}
+              name="seats"
+              label="Loại ghế"
+              options={VEHICLE_SEATS.map((s) => ({ value: String(s), label: `${s} chỗ` }))}
+            />
+          )}
         </>
       );
     case 'restaurant':
@@ -76,51 +88,78 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
             label="Bữa"
             options={MEAL_TYPES.map((m) => ({ value: m, label: MEAL_TYPE_LABELS[m] }))}
           />
-          <TextInput form={form} name="standardUsd" label="Tiêu chuẩn suất" required unit="US$" numeric />
-          <TextInput form={form} name="cuisine" label="Ẩm thực" required hint="vd Việt, Hoa, Âu" />
-          <fieldset className="grid gap-1.5">
-            <legend className="mb-1.5 text-caption font-semibold text-ink-2">Hỗ trợ ăn kiêng</legend>
-            <Controller
-              control={form.control}
-              name="dietary"
-              render={({ field }) => (
-                <div className="flex flex-wrap gap-x-4 gap-y-2">
-                  {DIETARY_OPTIONS.map((d) => (
-                    <label key={d} className="inline-flex items-center gap-2 text-table text-ink">
-                      <Checkbox
-                        checked={field.value.includes(d)}
-                        onCheckedChange={(v) =>
-                          field.onChange(
-                            v === true ? [...field.value, d] : field.value.filter((x) => x !== d),
-                          )
-                        }
-                      />
-                      {d}
-                    </label>
-                  ))}
-                </div>
-              )}
-            />
-          </fieldset>
+          {SUPPLIERS_API ? (
+            <>
+              {/* API thật: gói menu (menu_package). Giá suất nhập ở bảng giá, ẩm thực thuộc nhà hàng. */}
+              <TextInput form={form} name="minimumGuests" label="Khách tối thiểu" unit="khách" numeric />
+              <FormField
+                id="svc-menu"
+                label="Nội dung menu"
+                error={errorAt(form.formState.errors, 'menuContent')}
+                className="sm:col-span-2"
+              >
+                <Textarea
+                  {...fieldA11y('svc-menu', errorAt(form.formState.errors, 'menuContent'))}
+                  {...form.register('menuContent')}
+                  rows={3}
+                />
+              </FormField>
+            </>
+          ) : (
+            <RestaurantMockFields form={form} />
+          )}
         </>
       );
     case 'attraction':
       return (
         <>
-          <TextInput form={form} name="venue" label="Điểm tham quan" required />
-          <TextInput form={form} name="ticketType" label="Loại vé" required hint="vd Cáp treo + buffet" />
           <TextInput
             form={form}
-            name="publishedPrice"
-            label="Giá công bố"
+            name="venue"
+            label="Điểm tham quan"
             required
-            unit="₫"
-            numeric
-            hint="Giá niêm yết, vd 950.000"
+            hint={SUPPLIERS_API ? 'Vé gắn vào điểm cùng tên của NCC (chưa có thì tạo mới)' : undefined}
           />
+          {SUPPLIERS_API ? (
+            <>
+              {/* API thật: loại vé (ticket_type). Giá công bố nhập ở bảng giá (giá không HĐ). */}
+              <TextInput
+                form={form}
+                name="visitorCategory"
+                label="Đối tượng khách"
+                hint="vd ADULT, CHILD, SENIOR, STUDENT, INFANT"
+              />
+              <FormField
+                id="svc-eligibility"
+                label="Điều kiện áp dụng"
+                error={errorAt(form.formState.errors, 'eligibilityConditions')}
+                className="sm:col-span-2"
+              >
+                <Textarea
+                  {...fieldA11y('svc-eligibility', errorAt(form.formState.errors, 'eligibilityConditions'))}
+                  {...form.register('eligibilityConditions')}
+                  rows={2}
+                />
+              </FormField>
+            </>
+          ) : (
+            <>
+              <TextInput form={form} name="ticketType" label="Loại vé" required hint="vd Cáp treo + buffet" />
+              <TextInput
+                form={form}
+                name="publishedPrice"
+                label="Giá công bố"
+                required
+                unit="₫"
+                numeric
+                hint="Giá niêm yết, vd 950.000"
+              />
+            </>
+          )}
         </>
       );
     case 'visa':
+      if (SUPPLIERS_API) return <VisaApiFields form={form} />;
       return (
         <>
           <SelectField
@@ -140,4 +179,69 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
         </>
       );
   }
+}
+
+/** Nhà hàng ở chế độ mock: tiêu chuẩn suất, ẩm thực, ăn kiêng (chưa có cột ở BE/DB). */
+function RestaurantMockFields({ form }: { form: ServiceForm }) {
+  return (
+    <>
+      <TextInput form={form} name="standardUsd" label="Tiêu chuẩn suất" required unit="US$" numeric />
+      <TextInput form={form} name="cuisine" label="Ẩm thực" required hint="vd Việt, Hoa, Âu" />
+      <fieldset className="grid gap-1.5">
+        <legend className="mb-1.5 text-caption font-semibold text-ink-2">Hỗ trợ ăn kiêng</legend>
+        <Controller
+          control={form.control}
+          name="dietary"
+          render={({ field }) => (
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {DIETARY_OPTIONS.map((d) => (
+                <label key={d} className="inline-flex items-center gap-2 text-table text-ink">
+                  <Checkbox
+                    checked={field.value.includes(d)}
+                    onCheckedChange={(v) =>
+                      field.onChange(v === true ? [...field.value, d] : field.value.filter((x) => x !== d))
+                    }
+                  />
+                  {d}
+                </label>
+              ))}
+            </div>
+          )}
+        />
+      </fieldset>
+    </>
+  );
+}
+
+/** Visa ở API thật: loại visa chọn từ danh mục (dropdown gõ để tìm), quốc gia chữ tự do, nơi làm. */
+function VisaApiFields({ form }: { form: ServiceForm }) {
+  const error = errorAt(form.formState.errors, 'visaTypeId');
+  return (
+    <>
+      <FormField id="svc-visaTypeId" label="Loại visa" required error={error}>
+        <Controller
+          control={form.control}
+          name="visaTypeId"
+          render={({ field }) => (
+            <SearchableSelect
+              {...fieldA11y('svc-visaTypeId', error)}
+              value={field.value || null}
+              selectedLabel={form.watch('visaTypeName') || undefined}
+              queryKey={['visa-types']}
+              fetchOptions={fetchVisaTypeOptions}
+              placeholder="Chọn loại visa"
+              searchPlaceholder="Gõ mã hoặc tên loại visa…"
+              onChange={(value, option) => {
+                field.onChange(value ?? '');
+                form.setValue('visaTypeName', option?.label ?? '', { shouldDirty: true });
+              }}
+            />
+          )}
+        />
+      </FormField>
+      <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
+      <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
+      <TextInput form={form} name="serviceLocation" label="Nơi làm dịch vụ" hint="vd Sân bay Nội Bài" />
+    </>
+  );
 }

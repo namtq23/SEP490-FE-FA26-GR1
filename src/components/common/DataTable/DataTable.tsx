@@ -42,13 +42,26 @@ interface DataTableProps<T> {
   pageIndex?: number;
   /** Tổng số dòng (dùng khi phân trang phía server). Khi không truyền → đếm từ data truyền vào. */
   totalCount?: number;
-  /** Callback khi đổi trang (bắt buộc nếu truyền pageIndex). */
+  /** Callback khi đổi trang (bắt buộc nếu truyền pageIndex). Cùng tác dụng với `serverPagination`. */
   onPageChange?: (pageIndex: number) => void;
   /** Hiện khi không có dòng nào (EmptyState). */
   empty?: ReactNode;
   /** Mô tả bảng cho trình đọc màn hình. */
   caption?: string;
   className?: string;
+  /**
+   * Phân trang phía server: `data` chỉ là trang hiện tại, `total` là tổng số dòng của API.
+   * Bỏ trống = bảng tự cắt trang trên toàn bộ `data`.
+   */
+  serverPagination?: ServerPagination;
+}
+
+export interface ServerPagination {
+  /** Trang hiện tại, bắt đầu từ 1 (giống `page` của API). */
+  page: number;
+  pageSize: number;
+  total: number;
+  onChange: (page: number, pageSize: number) => void;
 }
 
 const INTERACTIVE =
@@ -75,22 +88,32 @@ export function DataTable<T>({
   empty,
   caption,
   className,
+  serverPagination,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [innerSelection, setInnerSelection] = useState<RowSelectionState>({});
-  const [innerPageIndex] = useState(0);
   const rowSelection = controlledSelection ?? innerSelection;
   const allColumns = useMemo(
     () => (enableSelection ? [selectionColumn<T>(), ...columns] : columns),
     [columns, enableSelection],
   );
 
-  const pageIndex = controlledPageIndex ?? innerPageIndex;
+  // pageIndex/totalCount/onPageChange (đánh số từ 0) là cách khai báo cũ của phân trang phía server.
+  const server: ServerPagination | undefined =
+    serverPagination ??
+    (controlledPageIndex !== undefined && totalCount !== undefined && onPageChange
+      ? {
+          page: controlledPageIndex + 1,
+          pageSize,
+          total: totalCount,
+          onChange: (page) => onPageChange(page - 1),
+        }
+      : undefined);
 
   const table = useReactTable({
     data: data ?? [],
     columns: allColumns,
-    state: { sorting, rowSelection, pagination: { pageIndex, pageSize } },
+    state: { sorting, rowSelection },
     onSortingChange: setSorting,
     onRowSelectionChange: (updater) => {
       const next = typeof updater === 'function' ? updater(rowSelection) : updater;
@@ -102,14 +125,24 @@ export function DataTable<T>({
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
+    initialState: { pagination: { pageIndex: 0, pageSize } },
+    ...(server && {
+      manualPagination: true,
+      rowCount: server.total,
+      state: {
+        sorting,
+        rowSelection,
+        pagination: { pageIndex: server.page - 1, pageSize: server.pageSize },
+      },
+      onPaginationChange: (updater) => {
+        const current = { pageIndex: server.page - 1, pageSize: server.pageSize };
+        const next = typeof updater === 'function' ? updater(current) : updater;
+        // Đổi số dòng/trang → về trang 1.
+        const page = next.pageSize !== current.pageSize ? 1 : next.pageIndex + 1;
+        server.onChange(page, next.pageSize);
+      },
+    }),
   });
-
-  // Đồng bộ trang từ bên ngoài khi controlledPageIndex thay đổi
-  useEffect(() => {
-    if (controlledPageIndex !== undefined) {
-      table.setPageIndex(controlledPageIndex);
-    }
-  }, [controlledPageIndex, table]);
 
   useEffect(() => {
     onSelectionChange?.(table.getSelectedRowModel().rows.map((r) => r.original));
@@ -194,14 +227,7 @@ export function DataTable<T>({
           {empty ?? <p className="py-8 text-center text-caption text-ink-3">Không có dữ liệu</p>}
         </div>
       ) : (
-        !isLoading && (
-          <DataTablePagination
-            table={table}
-            totalCount={totalCount}
-            pageIndex={pageIndex}
-            onPageChange={onPageChange}
-          />
-        )
+        !isLoading && <DataTablePagination table={table} />
       )}
     </div>
   );
