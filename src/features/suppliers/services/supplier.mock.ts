@@ -3,24 +3,52 @@ import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
+import { filterSuppliers } from '../utils/supplier-list';
 import type { ServiceItem } from './service-item.types';
 import type { SupplierService } from './supplier.service';
+import type { SupplierFilter } from './supplier.types';
 import { summarize, toContractView, toProfile } from './supplier-views.mock';
 
+const listAll = (filter: SupplierFilter = {}) =>
+  mockStore.read((db) => {
+    const q = filter.search?.trim().toLowerCase();
+    return db.suppliers
+      .filter((s) => !filter.type || s.type === filter.type)
+      .filter((s) => !filter.regionId || s.regionId === filter.regionId)
+      .filter((s) => !q || `${s.name} ${s.code} ${s.nameEn ?? ''}`.toLowerCase().includes(q))
+      .map((s) => summarize(db, s.id))
+      .filter(
+        (row) =>
+          !filter.contractStatus ||
+          (filter.contractStatus === 'none'
+            ? !row.currentContract
+            : row.currentContract?.status === filter.contractStatus),
+      )
+      .sort((a, b) => a.supplier.name.localeCompare(b.supplier.name, 'vi'));
+  });
+
 export const supplierMock: SupplierService = {
-  list: (filter = {}) =>
-    respond(() =>
-      mockStore.read((db) => {
-        const q = filter.search?.trim().toLowerCase();
-        return db.suppliers
-          .filter((s) => !filter.type || s.type === filter.type)
-          .filter((s) => !filter.regionId || s.regionId === filter.regionId)
-          .filter((s) => !q || `${s.name} ${s.code} ${s.nameEn ?? ''}`.toLowerCase().includes(q))
-          .map((s) => summarize(db, s.id))
-          .filter((row) => !filter.contractStatus || row.currentContract?.status === filter.contractStatus)
-          .sort((a, b) => a.supplier.name.localeCompare(b.supplier.name, 'vi'));
-      }),
-    ),
+  list: (filter) => respond(() => listAll(filter)),
+  // Trang danh sách: lọc ở "server" như API thật, rồi cắt trang.
+  page: ({ page, pageSize, search, type, regionId, contractStatus }) =>
+    respond(() => {
+      const rows = filterSuppliers(listAll(), {
+        q: search ?? '',
+        type: type ?? 'all',
+        region: regionId ?? 'all',
+        contract: contractStatus ?? 'all',
+      });
+      const start = (page - 1) * pageSize;
+      return {
+        data: rows.slice(start, start + pageSize),
+        meta: {
+          page,
+          pageSize,
+          total: rows.length,
+          totalPages: Math.max(1, Math.ceil(rows.length / pageSize)),
+        },
+      };
+    }),
   get: (id) =>
     respond(() =>
       mockStore.read((db) => {
@@ -78,6 +106,7 @@ export const supplierMock: SupplierService = {
         return supplier;
       }),
     ),
+  getServiceItem: (id) => respond(() => mockStore.read((db) => byId(db.serviceItems, id, 'dịch vụ'))),
   saveServiceItem: (input, id) =>
     respond(() =>
       mockStore.write(['serviceItems'], (db) => {
@@ -114,6 +143,8 @@ export const supplierMock: SupplierService = {
         db.contracts.filter((c) => !supplierId || c.supplierId === supplierId).map(toContractView),
       ),
     ),
+  getContract: (id) =>
+    respond(() => mockStore.read((db) => toContractView(byId(db.contracts, id, 'hợp đồng')))),
   saveContract: (input, id) =>
     respond(() =>
       mockStore.write(['contracts', 'auditLogs'], (db) => {

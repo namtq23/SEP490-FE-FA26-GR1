@@ -8,7 +8,10 @@ import { PAGE_SIZE_OPTIONS } from './page-size';
 /** Phân trang 25/50/100 — không cuộn vô hạn. */
 export function DataTablePagination<T>({ table }: { table: Table<T> }) {
   const { pageIndex, pageSize } = table.getState().pagination;
-  const total = table.getFilteredRowModel().rows.length;
+  // Phân trang phía server: tổng lấy từ `rowCount` (meta.total của API); còn lại đếm dòng đã lọc.
+  const total = table.options.manualPagination
+    ? table.getRowCount()
+    : table.getFilteredRowModel().rows.length;
   const from = total === 0 ? 0 : pageIndex * pageSize + 1;
   const to = Math.min(total, (pageIndex + 1) * pageSize);
   const selected = table.getFilteredSelectedRowModel().rows.length;

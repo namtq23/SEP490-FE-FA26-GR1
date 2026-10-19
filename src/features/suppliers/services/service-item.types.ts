@@ -33,7 +33,11 @@ export interface VehicleRoute extends ServiceItemBase {
   type: 'vehicle';
   standardKm: number;
   standardHours: number;
+  /** Số chỗ của tuyến (mock). API thật: số chỗ thuộc loại xe gắn trên từng giá, không thuộc tuyến. */
   seats: VehicleSeats;
+  /** Điểm đi / điểm đến — bắt buộc ở API thật (vehicle_route.origin/destination). */
+  origin?: string;
+  destination?: string;
 }
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'set';
@@ -47,6 +51,9 @@ export interface RestaurantMeal extends ServiceItemBase {
   cuisine: string;
   /** Hỗ trợ ăn kiêng, vd "Chay", "Halal". */
   dietarySupport: string[];
+  /** API thật (menu_package): số khách tối thiểu, nội dung menu. */
+  minimumGuests?: number;
+  menuContent?: string;
 }
 
 /** Vé tham quan. */
@@ -57,6 +64,11 @@ export interface AttractionTicket extends ServiceItemBase {
   ticketType: string;
   /** Giá công bố (VND). */
   publishedPriceVnd: number;
+  /** API thật (ticket_type): đối tượng khách (ADULT, CHILD…), điều kiện áp dụng. */
+  visitorCategory?: string;
+  eligibilityConditions?: string;
+  /** API thật: giá công bố đang hiệu lực từ bảng giá (chỉ đọc). */
+  publishedPrice?: { netPrice: number; currencyCode: string };
 }
 
 export type VisaKind = 'group' | 'evisa' | 'approval_letter';
@@ -68,6 +80,10 @@ export interface VisaService extends ServiceItemBase {
   /** Quốc gia áp dụng (ISO alpha-2). */
   countries: string[];
   processingDays: number;
+  /** API thật (visa_service): loại visa theo danh mục visa_type, nơi làm dịch vụ. */
+  visaTypeId?: string;
+  visaTypeName?: string;
+  serviceLocation?: string;
 }
 
 export type ServiceItem = HotelRoomType | VehicleRoute | RestaurantMeal | AttractionTicket | VisaService;
