@@ -1,6 +1,7 @@
 import type { SurveyRow } from '@/features/surveys/services/survey.service';
 import type { SupplierAccess } from '../../hooks/use-supplier-access';
 import type { SupplierProfile } from '../../services/supplier-view.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import type { SeasonSheetRow } from '../../utils/profile-views';
 import { CurrentContractCard, ServiceSummaryCard } from './OverviewMain';
 import { InfoCard, LatestSurveyCard, PrimaryContactsCard } from './OverviewSide';
@@ -22,7 +23,10 @@ export function OverviewTab({ profile, access, seasonRows, surveys, onAddContrac
       <div className="flex flex-col gap-4 xl:col-span-2">
         <CurrentContractCard profile={profile} onAdd={access.canEdit ? onAddContract : undefined} />
         <ServiceSummaryCard profile={profile} />
-        <SeasonSheetsCard rows={seasonRows} supplierId={profile.supplier.id} canSheets={access.canSheets} />
+        {/* API thật: bảng giá/duyệt giá thuộc phần giá (BE-PRC), chưa có ở BE → ẩn. */}
+        {!SUPPLIERS_API && (
+          <SeasonSheetsCard rows={seasonRows} supplierId={profile.supplier.id} canSheets={access.canSheets} />
+        )}
       </div>
       <div className="flex flex-col gap-4">
         <InfoCard profile={profile} />

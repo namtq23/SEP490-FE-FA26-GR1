@@ -6,6 +6,7 @@ import type {
   VehicleSeats,
   VisaKind,
 } from '../services/service-item.types';
+import { SUPPLIERS_API } from './api-mode';
 import { parseCountries, type ServiceItemFormValues } from './service-item-schema';
 import { parseViNumber, toViInput } from './vi-number';
 
@@ -28,16 +29,25 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     standardKm: '',
     standardHours: '',
     seats: '29',
+    origin: '',
+    destination: '',
     mealType: 'lunch',
     standardUsd: '',
     cuisine: '',
     dietary: [],
+    minimumGuests: '',
+    menuContent: '',
     venue: '',
     ticketType: '',
     publishedPrice: '',
+    visitorCategory: '',
+    eligibilityConditions: '',
     visaKind: 'group',
     countries: '',
     processingDays: '',
+    visaTypeId: '',
+    visaTypeName: '',
+    serviceLocation: '',
   };
 }
 
@@ -64,6 +74,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         standardKm: toViInput(item.standardKm),
         standardHours: toViInput(item.standardHours),
         seats: String(item.seats),
+        origin: item.origin ?? '',
+        destination: item.destination ?? '',
       };
     case 'restaurant':
       return {
@@ -72,6 +84,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         standardUsd: toViInput(item.standardUsd),
         cuisine: item.cuisine,
         dietary: item.dietarySupport,
+        minimumGuests: item.minimumGuests ? String(item.minimumGuests) : '',
+        menuContent: item.menuContent ?? '',
       };
     case 'attraction':
       return {
@@ -79,6 +93,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         venue: item.venue,
         ticketType: item.ticketType,
         publishedPrice: String(item.publishedPriceVnd),
+        visitorCategory: item.visitorCategory ?? '',
+        eligibilityConditions: item.eligibilityConditions ?? '',
       };
     case 'visa':
       return {
@@ -86,6 +102,9 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         visaKind: item.visaKind,
         countries: item.countries.join(', '),
         processingDays: String(item.processingDays),
+        visaTypeId: item.visaTypeId ?? '',
+        visaTypeName: item.visaTypeName ?? '',
+        serviceLocation: item.serviceLocation ?? '',
       };
   }
 }
@@ -119,6 +138,8 @@ export function toServiceItemInput(
         standardKm: n(v.standardKm),
         standardHours: n(v.standardHours),
         seats: Number(v.seats) as VehicleSeats,
+        origin: opt(v.origin),
+        destination: opt(v.destination),
       };
     case 'restaurant':
       return {
@@ -128,6 +149,8 @@ export function toServiceItemInput(
         standardUsd: n(v.standardUsd),
         cuisine: v.cuisine.trim(),
         dietarySupport: v.dietary,
+        minimumGuests: v.minimumGuests.trim() ? n(v.minimumGuests) : undefined,
+        menuContent: opt(v.menuContent),
       };
     case 'attraction':
       return {
@@ -136,14 +159,20 @@ export function toServiceItemInput(
         venue: v.venue.trim(),
         ticketType: v.ticketType.trim(),
         publishedPriceVnd: n(v.publishedPrice),
+        visitorCategory: opt(v.visitorCategory),
+        eligibilityConditions: opt(v.eligibilityConditions),
       };
     case 'visa':
       return {
         ...base,
         type: 'visa',
         visaKind: v.visaKind as VisaKind,
-        countries: parseCountries(v.countries),
+        // API thật: quốc gia là chữ tự do (1 giá trị); mock: danh sách mã ISO.
+        countries: SUPPLIERS_API ? [v.countries.trim()].filter(Boolean) : parseCountries(v.countries),
         processingDays: n(v.processingDays),
+        visaTypeId: opt(v.visaTypeId),
+        visaTypeName: opt(v.visaTypeName),
+        serviceLocation: opt(v.serviceLocation),
       };
   }
 }
