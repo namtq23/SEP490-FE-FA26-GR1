@@ -2,13 +2,17 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import type { SupplierSummary } from '../../services/supplier-view.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 import { contractBadgeSuffix } from '../../utils/contract-status';
 import { SheetCounts } from './SheetCounts';
 import { SupplierTypeLabel } from './SupplierTypeIcon';
 import { formatDate } from '@/lib/format';
 
-/** Cột danh sách NCC (S06): Tên · Loại · Khu vực · Hạng/quy mô · HĐ hiện hành · Trạng thái HĐ · Bảng giá · Cập nhật. */
-export const supplierColumns: ColumnDef<SupplierSummary, unknown>[] = [
+/**
+ * Cột danh sách NCC (S06): Tên · Loại · Khu vực · Hạng/quy mô · HĐ hiện hành · Trạng thái HĐ · Bảng giá · Cập nhật.
+ * API thật: bỏ cột Bảng giá — bảng giá/duyệt giá thuộc phần giá (BE-PRC), chưa có ở BE.
+ */
+const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
   {
     id: 'name',
     header: 'Tên NCC',
@@ -81,3 +85,5 @@ export const supplierColumns: ColumnDef<SupplierSummary, unknown>[] = [
     ),
   },
 ];
+
+export const supplierColumns = SUPPLIERS_API ? allColumns.filter((c) => c.id !== 'sheets') : allColumns;

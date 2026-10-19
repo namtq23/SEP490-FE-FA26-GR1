@@ -36,3 +36,9 @@ export interface Timestamps {
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
 }
+
+/** Trang danh sách chuẩn của BE: `{ data, meta }`. */
+export interface Paginated<T> {
+  data: T[];
+  meta: { page: number; pageSize: number; total: number; totalPages: number };
+}

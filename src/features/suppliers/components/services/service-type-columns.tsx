@@ -3,6 +3,7 @@ import { MoneyText } from '@/components/common/MoneyText';
 import { formatNumber } from '@/lib/format';
 import type { ServiceType } from '@/types/common';
 import { MEAL_TYPE_LABELS, VISA_KIND_LABELS, type ServiceItem } from '../../services/service-item.types';
+import { SUPPLIERS_API } from '../../utils/api-mode';
 
 type Col = ColumnDef<ServiceItem, unknown>;
 const n = (v: number, d = 1) => formatNumber(v, Number.isInteger(v) ? 0 : d);
@@ -54,16 +55,60 @@ export function typeColumns(type: ServiceType): Col[] {
           header: 'Giờ chuẩn',
           meta: right,
           accessorFn: (i) => (i.type === 'vehicle' ? i.standardHours : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{n(getValue<number>())} giờ</span>,
+          // Giờ chuẩn luôn > 0; 0 = tuyến cũ chưa ghi giờ.
+          cell: ({ getValue }) =>
+            getValue<number>() > 0 ? (
+              <span className="tabular-nums">{n(getValue<number>())} giờ</span>
+            ) : (
+              <span className="text-ink-3">—</span>
+            ),
         },
-        {
-          id: 'seats',
-          header: 'Loại ghế',
-          accessorFn: (i) => (i.type === 'vehicle' ? i.seats : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} chỗ</span>,
-        },
+        // API thật: tuyến không có số chỗ (thuộc loại xe của từng giá) → hiện điểm đi – điểm đến.
+        SUPPLIERS_API
+          ? {
+              id: 'route',
+              header: 'Điểm đi – điểm đến',
+              accessorFn: (i) => (i.type === 'vehicle' ? `${i.origin ?? ''} – ${i.destination ?? ''}` : ''),
+            }
+          : {
+              id: 'seats',
+              header: 'Loại ghế',
+              accessorFn: (i) => (i.type === 'vehicle' ? i.seats : 0),
+              cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} chỗ</span>,
+            },
       ];
     case 'restaurant':
+      if (SUPPLIERS_API)
+        // API thật: gói menu (menu_package) — giá suất ở bảng giá, ẩm thực thuộc nhà hàng.
+        return [
+          {
+            id: 'meal',
+            header: 'Bữa',
+            accessorFn: (i) => (i.type === 'restaurant' ? MEAL_TYPE_LABELS[i.mealType] : ''),
+          },
+          {
+            id: 'minGuests',
+            header: 'Khách tối thiểu',
+            meta: right,
+            accessorFn: (i) => (i.type === 'restaurant' ? (i.minimumGuests ?? 0) : 0),
+            cell: ({ getValue }) =>
+              getValue<number>() ? (
+                <span className="tabular-nums">{getValue<number>()} khách</span>
+              ) : (
+                <span className="text-ink-3">—</span>
+              ),
+          },
+          {
+            id: 'menu',
+            header: 'Nội dung menu',
+            enableSorting: false,
+            cell: ({ row }) => (
+              <span className="line-clamp-2 text-ink-2">
+                {row.original.type === 'restaurant' ? (row.original.menuContent ?? '—') : ''}
+              </span>
+            ),
+          },
+        ];
       return [
         {
           id: 'meal',
@@ -92,6 +137,37 @@ export function typeColumns(type: ServiceType): Col[] {
         },
       ];
     case 'attraction':
+      if (SUPPLIERS_API)
+        // API thật: loại vé — giá công bố lấy từ bảng giá (giá không HĐ đang hiệu lực), chỉ đọc.
+        return [
+          {
+            id: 'venue',
+            header: 'Điểm tham quan',
+            accessorFn: (i) => (i.type === 'attraction' ? i.venue : ''),
+          },
+          {
+            id: 'visitor',
+            header: 'Đối tượng',
+            accessorFn: (i) => (i.type === 'attraction' ? (i.visitorCategory ?? '—') : ''),
+          },
+          {
+            id: 'published',
+            header: 'Giá công bố hiện hành',
+            meta: right,
+            enableSorting: false,
+            cell: ({ row }) => {
+              const p = row.original.type === 'attraction' ? row.original.publishedPrice : undefined;
+              if (!p) return <span className="text-ink-3">—</span>;
+              return p.currencyCode === 'VND' || p.currencyCode === 'USD' ? (
+                <MoneyText value={p.netPrice} currency={p.currencyCode} unit="/vé" />
+              ) : (
+                <span className="tabular-nums">
+                  {n(p.netPrice)} {p.currencyCode}
+                </span>
+              );
+            },
+          },
+        ];
       return [
         {
           id: 'venue',
@@ -112,7 +188,9 @@ export function typeColumns(type: ServiceType): Col[] {
         {
           id: 'kind',
           header: 'Loại visa',
-          accessorFn: (i) => (i.type === 'visa' ? VISA_KIND_LABELS[i.visaKind] : ''),
+          // API thật: loại visa theo danh mục visa_type; mock: 3 loại cố định.
+          accessorFn: (i) =>
+            i.type === 'visa' ? (SUPPLIERS_API ? (i.visaTypeName ?? '—') : VISA_KIND_LABELS[i.visaKind]) : '',
         },
         {
           id: 'countries',
@@ -129,7 +207,12 @@ export function typeColumns(type: ServiceType): Col[] {
           header: 'Ngày xử lý',
           meta: right,
           accessorFn: (i) => (i.type === 'visa' ? i.processingDays : 0),
-          cell: ({ getValue }) => <span className="tabular-nums">{getValue<number>()} ngày</span>,
+          cell: ({ getValue }) =>
+            getValue<number>() > 0 ? (
+              <span className="tabular-nums">{getValue<number>()} ngày</span>
+            ) : (
+              <span className="text-ink-3">—</span>
+            ),
         },
       ];
   }
