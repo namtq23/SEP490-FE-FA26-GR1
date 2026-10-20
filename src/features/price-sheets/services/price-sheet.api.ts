@@ -1,21 +1,101 @@
 import { httpClient } from '@/lib/http-client';
+import type { Currency, Id, Paginated } from '@/types/common';
+import { catalogApi } from '@/features/settings/services/catalog.api';
+import { getContract } from '@/features/suppliers/services/contract.api';
+import { supplierApi } from '@/features/suppliers/services/supplier.api';
+import {
+  peopleMap,
+  toApprovalHistory,
+  toCopySource,
+  toCreatePriceSheetBody,
+  toPriceCell,
+  toPriceCellPatchBody,
+  toPriceSheet,
+  toPriceSheetQuery,
+  toPriceSheetRow,
+  type ApiApprovalHistory,
+  type ApiCopySource,
+  type ApiPriceCell,
+  type ApiPriceSheet,
+  type ApiPriceSheetDetail,
+  type ApiPriceSheetListItem,
+} from './price-sheet.mapper';
 import type { PriceSheetService } from './price-sheet.service';
 
+async function currencyOf(sheetId: Id): Promise<Currency> {
+  const detail = await httpClient.get<ApiPriceSheetDetail>(`/price-sheets/${sheetId}`);
+  return detail.sheet.currencyCode as Currency;
+}
+
 export const priceSheetApi: PriceSheetService = {
-  list: (filter) =>
-    httpClient.get('/price-sheets', {
-      status: filter?.status,
-      serviceType: filter?.serviceType,
-      seasonId: filter?.seasonId,
-      supplierId: filter?.supplierId,
-      search: filter?.search,
-    }),
-  get: (id) => httpClient.get(`/price-sheets/${id}`),
-  create: (input) => httpClient.post('/price-sheets', input),
-  saveCells: (sheetId, patches, meta) => httpClient.put(`/price-sheets/${sheetId}/cells`, { patches, meta }),
-  submit: (sheetId) => httpClient.post(`/price-sheets/${sheetId}/submit`),
-  createNewVersion: (sheetId) => httpClient.post(`/price-sheets/${sheetId}/new-version`),
-  listCopySources: (sheetId) => httpClient.get(`/price-sheets/${sheetId}/copy-sources`),
-  getSourceCells: (sheetId) => httpClient.get(`/price-sheets/${sheetId}/cells`),
-  history: (sheetId) => httpClient.get(`/price-sheets/${sheetId}/history`),
+  list: async (filter) => {
+    const res = await httpClient.get<Paginated<ApiPriceSheetListItem>>('/price-sheets', toPriceSheetQuery(filter));
+    return res.data.map(toPriceSheetRow);
+  },
+
+  get: async (id) => {
+    const api = await httpClient.get<ApiPriceSheetDetail>(`/price-sheets/${id}`);
+    const sheet = toPriceSheet(api.sheet);
+    const [profile, contract, seasons, segments] = await Promise.all([
+      supplierApi.get(sheet.supplierId),
+      getContract(sheet.contractId),
+      catalogApi.listSeasons(),
+      catalogApi.listSegments(),
+    ]);
+    const season = seasons.find((s) => s.id === sheet.seasonId);
+    if (!season) throw new Error(`Không tìm thấy mùa ${sheet.seasonId}`);
+    const cells = api.cells.map((c) => toPriceCell(c, sheet.currency));
+    const history = api.history.map(toApprovalHistory);
+    const previous = api.previous
+      ? {
+          sheet: toPriceSheet(api.previous.sheet),
+          season: seasons.find((s) => s.id === String(api.previous!.seasonId)) ?? season,
+          cells: api.previous.cells.map((c) => toPriceCell(c, sheet.currency)),
+        }
+      : null;
+    return {
+      sheet,
+      supplier: profile.supplier,
+      contract,
+      season,
+      items: profile.items,
+      segments,
+      cells,
+      previous,
+      history,
+      people: peopleMap(api.people),
+    };
+  },
+
+  create: async (input) => toPriceSheet(await httpClient.post<ApiPriceSheet>('/price-sheets', toCreatePriceSheetBody(input))),
+
+  saveCells: async (sheetId, patches, meta) => {
+    const [cells, currency] = await Promise.all([
+      httpClient.put<ApiPriceCell[]>(`/price-sheets/${sheetId}/cells`, {
+        patches: patches.map(toPriceCellPatchBody),
+        meta,
+      }),
+      currencyOf(sheetId),
+    ]);
+    return cells.map((c) => toPriceCell(c, currency));
+  },
+
+  submit: async (sheetId) => toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/submit`)),
+
+  createNewVersion: async (sheetId) =>
+    toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/new-version`)),
+
+  listCopySources: async (sheetId) =>
+    (await httpClient.get<ApiCopySource[]>(`/price-sheets/${sheetId}/copy-sources`)).map(toCopySource),
+
+  getSourceCells: async (sheetId) => {
+    const [cells, currency] = await Promise.all([
+      httpClient.get<ApiPriceCell[]>(`/price-sheets/${sheetId}/cells`),
+      currencyOf(sheetId),
+    ]);
+    return cells.map((c) => toPriceCell(c, currency));
+  },
+
+  history: async (sheetId) =>
+    (await httpClient.get<ApiApprovalHistory[]>(`/price-sheets/${sheetId}/history`)).map(toApprovalHistory),
 };
