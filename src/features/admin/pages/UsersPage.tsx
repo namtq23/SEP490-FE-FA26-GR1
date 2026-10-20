@@ -13,7 +13,7 @@ import { userColumns } from '../components/users/user-columns';
 import { USER_FILTER_DEFAULTS } from '../components/users/user-filter-defaults';
 import { UserFilters } from '../components/users/UserFilters';
 import { UserSheet } from '../components/users/UserSheet';
-import { useSetUserStatus, useUsers } from '../hooks/use-admin';
+import { useDeleteUser, useSetUserStatus, useUsers } from '../hooks/use-admin';
 import type { User, UserStatus } from '../services/user.types';
 
 const PAGE_SIZE = 25;
@@ -36,9 +36,11 @@ const CONSEQUENCE: Record<Exclude<UserStatus, 'active'>, { title: string; detail
 export function UsersPage() {
   const { user: me } = usePermissions();
   const setStatus = useSetUserStatus();
+  const remove = useDeleteUser();
   const { values, setFilter, clear, isFiltered } = useUrlFilters(USER_FILTER_DEFAULTS);
   const [sheet, setSheet] = useState<{ open: boolean; user?: User }>({ open: false });
   const [confirm, setConfirm] = useState<{ user: User; status: Exclude<UserStatus, 'active'> } | null>(null);
+  const [toDelete, setToDelete] = useState<User | null>(null);
   const [pageIndex, setPageIndex] = useState(0);
   /** Debounce giá trị tìm kiếm trước khi gọi API (tránh gọi quá nhiều lần khi người dùng đang gõ). */
   const [debouncedQ, setDebouncedQ] = useState(values.q);
@@ -65,6 +67,7 @@ export function UsersPage() {
         onEdit: (user) => setSheet({ open: true, user }),
         onStatus: (user, status) =>
           status === 'active' ? setStatus.mutate({ id: user.id, status }) : setConfirm({ user, status }),
+        onDelete: (user) => setToDelete(user),
       }),
     [users.data, me?.id, setStatus],
   );
@@ -150,6 +153,20 @@ export function UsersPage() {
             { onSettled: () => setConfirm(null) },
           )
         }
+      />
+      <ConfirmDialog
+        open={!!toDelete}
+        onOpenChange={(open) => !open && setToDelete(null)}
+        title={toDelete ? `Xoá vĩnh viễn ${toDelete.name}?` : ''}
+        description={
+          toDelete
+            ? `${toDelete.shortName} sẽ bị xoá vĩnh viễn khỏi hệ thống; không thể khôi phục dữ liệu liên quan.`
+            : undefined
+        }
+        confirmLabel="Xoá vĩnh viễn"
+        destructive
+        pending={remove.isPending}
+        onConfirm={() => toDelete && remove.mutate(toDelete.id, { onSettled: () => setToDelete(null) })}
       />
     </div>
   );

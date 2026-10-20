@@ -35,6 +35,7 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
 
 export const LAST_ADMIN_MESSAGE = 'Không khoá được quản trị viên cuối cùng';
 export const LAST_ADMIN_ROLE_MESSAGE = 'Không đổi vai trò được: đây là quản trị viên cuối cùng';
+export const LAST_ADMIN_DELETE_MESSAGE = 'Không xoá được quản trị viên cuối cùng';
 
 /** Phản hồi phân trang từ API danh sách người dùng. */
 export interface Paginated<T> {

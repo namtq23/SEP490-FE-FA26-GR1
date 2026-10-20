@@ -23,7 +23,6 @@ export function LoginPage() {
   const [pending, setPending] = useState(false);
   const [loginValue, setLoginValue] = useState('');
   const [passwordValue, setPasswordValue] = useState('');
-  const [formError, setFormError] = useState<string | null>(null);
 
   const primary = (accounts.data ?? [])
     .filter((u) => u.isDemoPrimary)
@@ -34,13 +33,11 @@ export function LoginPage() {
     e.preventDefault();
     if (!loginValue.trim() || !passwordValue) return;
     setPending(true);
-    setFormError(null);
     try {
       await login({ login: loginValue.trim(), password: passwordValue });
     } catch (error) {
-      const msg = errorMessage(error);
-      setFormError(msg);
-      toast.error(msg);
+      setPasswordValue('');
+      toast.error(errorMessage(error));
     } finally {
       setPending(false);
     }
@@ -48,13 +45,10 @@ export function LoginPage() {
 
   const enter = async (user: User) => {
     setPending(true);
-    setFormError(null);
     try {
       await loginAs(user.id);
     } catch (error) {
-      const msg = errorMessage(error);
-      setFormError(msg);
-      toast.error(msg);
+      toast.error(errorMessage(error));
     } finally {
       setPending(false);
     }
@@ -64,8 +58,6 @@ export function LoginPage() {
     <SinglePageLayout>
       <h1 className="font-serif text-display">Đăng nhập</h1>
       <p className="mt-1 mb-6 text-body text-ink-2">Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.</p>
-
-      {formError && <Banner variant="danger" title={formError} className="mb-4" />}
 
       <form onSubmit={handleSubmit} className="mb-8 space-y-4 max-w-sm">
         <div>

@@ -98,6 +98,33 @@ function mapBeUserToFe(be: BeUser): User {
 }
 
 /* ------------------------------------------------------------------ */
+/*  Catalog vai trò / bộ phận (mã BE → ID)                            */
+/* ------------------------------------------------------------------ */
+
+interface CatalogIds {
+  roleIdByCode: (code: string) => number | undefined;
+  deptIdByCode: (code: string) => number | undefined;
+}
+
+let catalogPromise: Promise<CatalogIds> | undefined;
+
+function loadCatalogIds(): Promise<CatalogIds> {
+  catalogPromise ??= (async () => {
+    const [roles, departments] = await Promise.all([
+      httpClient.get<BeRef[]>('/catalog/roles'),
+      httpClient.get<BeRef[]>('/catalog/departments'),
+    ]);
+    const rolesByCode = new Map(roles.map((r) => [r.code, r.id]));
+    const deptsByCode = new Map(departments.map((d) => [d.code, d.id]));
+    return {
+      roleIdByCode: (code) => rolesByCode.get(code),
+      deptIdByCode: (code) => deptsByCode.get(code),
+    };
+  })();
+  return catalogPromise;
+}
+
+/* ------------------------------------------------------------------ */
 /*  AdminService implementation (gọi API thật)                        */
 /* ------------------------------------------------------------------ */
 
@@ -120,22 +147,26 @@ export const adminApi: AdminService = {
   },
 
   createUser: async (input) => {
-    // FE UserInput → BE CreateUserBody. Mã NV do BE tự sinh; vai trò/bộ phận gửi theo mã BE.
+    // FE UserInput → BE CreateUserBody. Mã NV do BE tự sinh; vai trò/bộ phận gửi theo ID.
+    const { roleIdByCode, deptIdByCode } = await loadCatalogIds();
+    const roleId = roleIdByCode(ROLE_BE_CODE[input.role]);
+    const deptId = input.department ? deptIdByCode(DEPT_BE_CODE[input.department]) : undefined;
     const body = {
       firstName: input.shortName ?? input.name.split(' ').pop() ?? '',
       middleName: null as string | null,
       lastName: input.name.split(' ')[0] ?? '',
       email: input.email,
-      password: 'ChangeMe@2026', // placeholder — BE bắt buộc có password
-      roleCodes: [ROLE_BE_CODE[input.role]],
-      departmentCodes: input.department ? [DEPT_BE_CODE[input.department]] : [],
-      status: input.status.toUpperCase(),
+      // Bỏ trống password → BE tự sinh mật khẩu tạm và gửi qua email chào mừng.
+      roleIds: roleId !== undefined ? [roleId] : [],
+      departmentIds: deptId !== undefined ? [deptId] : [],
     };
     const be = await httpClient.post<BeUser>('/users', body);
     return mapBeUserToFe(be);
   },
 
   updateUser: async (id, input) => {
+    const { roleIdByCode, deptIdByCode } = await loadCatalogIds();
+    // Hồ sơ (tên/email) qua PATCH; vai trò/bộ phận/trạng thái qua endpoint riêng của BE.
     const body: Record<string, unknown> = {};
     if (input.email) body.email = input.email;
     if (input.name) {
@@ -144,12 +175,21 @@ export const adminApi: AdminService = {
       body.firstName = parts[parts.length - 1];
       if (parts.length > 2) body.middleName = parts.slice(1, -1).join(' ');
     }
-    if (input.role) body.roleCodes = [ROLE_BE_CODE[input.role]];
-    if (input.department !== undefined) {
-      body.departmentCodes = input.department ? [DEPT_BE_CODE[input.department]] : [];
+    let be = await httpClient.patch<BeUser>(`/users/${id}`, body);
+    if (input.role) {
+      const roleId = roleIdByCode(ROLE_BE_CODE[input.role]);
+      if (roleId !== undefined) be = await httpClient.put<BeUser>(`/users/${id}/roles`, { roleIds: [roleId] });
     }
-    if (input.status) body.status = input.status.toUpperCase();
-    const be = await httpClient.patch<BeUser>(`/users/${id}`, body);
+    if (input.department !== undefined) {
+      const deptId = input.department ? deptIdByCode(DEPT_BE_CODE[input.department]) : undefined;
+      be = await httpClient.put<BeUser>(`/users/${id}/departments`, {
+        departmentIds: deptId !== undefined ? [deptId] : [],
+      });
+    }
+    if (input.status) {
+      // BE có lock/unlock; 'inactive' tạm map sang lock (BE chưa có endpoint riêng).
+      be = await httpClient.post<BeUser>(`/users/${id}/${input.status === 'active' ? 'unlock' : 'lock'}`);
+    }
     return mapBeUserToFe(be);
   },
 
@@ -166,6 +206,8 @@ export const adminApi: AdminService = {
     }
     return mapBeUserToFe(be);
   },
+
+  deleteUser: (id) => httpClient.delete<void>(`/users/${id}`),
 
   getPermissionMatrix: () => httpClient.get('/catalog/permissions'),
 
