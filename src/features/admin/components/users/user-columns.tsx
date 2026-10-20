@@ -1,10 +1,15 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Ban, Lock, LockOpen, Pencil, RotateCcw } from 'lucide-react';
+import { Ban, Lock, LockOpen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDateTime } from '@/lib/format';
 import { ROLE_LABELS } from '@/lib/labels';
-import { LAST_ADMIN_MESSAGE, type User, type UserStatus } from '../../services/user.types';
+import {
+  LAST_ADMIN_DELETE_MESSAGE,
+  LAST_ADMIN_MESSAGE,
+  type User,
+  type UserStatus,
+} from '../../services/user.types';
 import { departmentText, isLastActiveAdmin } from '../../utils/user-utils';
 
 export interface UserColumnOptions {
@@ -12,6 +17,7 @@ export interface UserColumnOptions {
   currentUserId?: string;
   onEdit: (u: User) => void;
   onStatus: (u: User, status: UserStatus) => void;
+  onDelete: (u: User) => void;
 }
 
 /** Cột bảng Người dùng (S26): mã NV mono · họ tên + email · bộ phận · vai trò · trạng thái · đăng nhập gần nhất · ⋯. */
@@ -73,6 +79,12 @@ export function userColumns(o: UserColumnOptions): ColumnDef<User, unknown>[] {
       cell: ({ row }) => {
         const u = row.original;
         const last = isLastActiveAdmin(u, o.users) ? LAST_ADMIN_MESSAGE : undefined;
+        const deleteReason =
+          u.id === o.currentUserId
+            ? 'Không thể xoá tài khoản của chính mình'
+            : isLastActiveAdmin(u, o.users)
+              ? LAST_ADMIN_DELETE_MESSAGE
+              : undefined;
         return (
           <RowMenu
             label={`Thao tác cho ${u.name}`}
@@ -104,6 +116,15 @@ export function userColumns(o: UserColumnOptions): ColumnDef<User, unknown>[] {
                     onSelect: () => o.onStatus(u, 'inactive'),
                     disabledReason: last,
                   },
+              {
+                key: 'delete',
+                label: 'Xoá vĩnh viễn',
+                icon: Trash2,
+                destructive: true,
+                separatorBefore: true,
+                onSelect: () => o.onDelete(u),
+                disabledReason: deleteReason,
+              },
             ]}
           />
         );

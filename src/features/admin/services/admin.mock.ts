@@ -10,6 +10,7 @@ import { isLastActiveAdmin, nextEmployeeCode, USER_FIELDS, withAdminFields } fro
 import type { AdminService } from './admin.service';
 import type { AuditLog } from './audit.types';
 import {
+  LAST_ADMIN_DELETE_MESSAGE,
   LAST_ADMIN_MESSAGE,
   LAST_ADMIN_ROLE_MESSAGE,
   USER_STATUS_LABELS,
@@ -161,6 +162,28 @@ export const adminMock: AdminService = {
           changes: [{ field: 'Trạng thái', before, after: USER_STATUS_LABELS[status] }],
         });
         return withAdminFields([row])[0];
+      });
+    }),
+  deleteUser: (id) =>
+    respond(() => {
+      const { actor, user, users } = mockStore.read((db) => ({
+        actor: requireActor(db),
+        user: byId(db.users, id, 'người dùng'),
+        users: db.users,
+      }));
+      if (actor.id === id) throw new MockError('Không thể xoá tài khoản của chính mình', 'self_delete');
+      if (isLastActiveAdmin(user, users)) {
+        blocked({ area: 'users', action: 'xoá người dùng', target: user.name }, LAST_ADMIN_DELETE_MESSAGE);
+      }
+      return mockStore.write(['users', 'auditLogs'], (db) => {
+        const row = byId(db.users, id, 'người dùng');
+        db.users.splice(db.users.indexOf(row), 1);
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'users',
+          action: 'xoá người dùng',
+          target: `${row.name} (${row.employeeCode ?? row.id})`,
+        });
       });
     }),
   getPermissionMatrix: () => respond(() => mockStore.read((db) => db.permissionMatrix), 0),
