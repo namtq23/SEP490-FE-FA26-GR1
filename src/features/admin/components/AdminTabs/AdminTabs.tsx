@@ -11,6 +11,7 @@ export function AdminTabs() {
       tabs={[
         { to: '/admin/users', label: 'Người dùng', hidden: admin },
         { to: '/admin/roles', label: 'Vai trò & quyền', hidden: admin },
+        { to: '/admin/regions', label: 'Khu vực', hidden: admin },
         { to: '/admin/audit-log', label: 'Nhật ký', hidden: !can('audit.view') },
       ]}
     />

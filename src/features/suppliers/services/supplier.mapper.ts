@@ -12,6 +12,10 @@ export interface ApiSupplier {
   taxCode: string | null;
   address: string | null;
   status: 'ACTIVE' | 'INACTIVE';
+  /** Khu vực (quốc gia) — null với NCC cũ chưa chọn. */
+  countryId: number | null;
+  countryCode?: string | null;
+  countryName?: string | null;
 }
 
 export interface ApiSupplierContact {
@@ -56,7 +60,7 @@ export function toSupplier(s: ApiSupplier, contacts: ApiSupplierContact[] = []):
     name: s.name,
     nameZh: opt(s.chineseName),
     type: toServiceType(s.serviceCategory),
-    regionId: '',
+    regionId: s.countryId ? String(s.countryId) : '',
     address: s.address ?? '',
     taxCode: opt(s.taxCode),
     status: s.status === 'ACTIVE' ? 'active' : 'inactive',
@@ -71,7 +75,7 @@ export function toSupplier(s: ApiSupplier, contacts: ApiSupplierContact[] = []):
 export function toSummary(s: ApiSupplier): SupplierSummary {
   return {
     supplier: toSupplier(s),
-    regionName: '',
+    regionName: s.countryName ?? '',
     scale: '',
     currentContract: null,
     contractCounts: {},
@@ -107,7 +111,7 @@ export function toContactBody(c: Omit<SupplierContact, 'id'>) {
   };
 }
 
-/** Body tạo/sửa NCC. Khu vực, tên EN, ghi chú, thông tin khách sạn chưa có cột ở BE nên chưa gửi. */
+/** Body tạo/sửa NCC. Khu vực = quốc gia (countryId). Tên EN, ghi chú chưa có cột ở BE nên chưa gửi. */
 export function toSupplierBody(input: SupplierInput) {
   return {
     code: input.code,
@@ -115,6 +119,7 @@ export function toSupplierBody(input: SupplierInput) {
     chineseName: input.nameZh || null,
     taxCode: input.taxCode || null,
     address: input.address || null,
+    countryId: input.regionId ? Number(input.regionId) : undefined,
   };
 }
 

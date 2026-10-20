@@ -24,6 +24,7 @@ const cannotDeactivate = () =>
 const listQuery = (filter: SupplierFilter = {}) => ({
   search: filter.search?.trim() || undefined,
   serviceCategory: filter.type ? toServiceCategory(filter.type) : undefined,
+  countryId: filter.regionId ? Number(filter.regionId) : undefined,
 });
 
 export const supplierApi: SupplierService = {
