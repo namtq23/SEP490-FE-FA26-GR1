@@ -1,16 +1,21 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo, useRef } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import { AddressAutocomplete } from '@/components/common/AddressAutocomplete';
 import { EditSheet } from '@/components/common/EditSheet';
 import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import type { ServiceType } from '@/types/common';
+import { applyServerErrors } from '@/lib/form-errors';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
+import type { Id, ServiceType } from '@/types/common';
+import { countryService } from '@/features/admin/services/country.service';
 import { useRegions, useStarTiers } from '@/features/settings/hooks/use-catalog';
-import { useSaveSupplier } from '../../hooks/use-suppliers';
+import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppliers';
 import type { Supplier } from '../../services/supplier.types';
 import {
+  SUPPLIER_CODE_PATTERN,
   suggestSupplierCode,
   supplierSchema,
   toSupplierInput,
@@ -30,6 +35,17 @@ interface SupplierFormSheetProps {
   /** Mã đang dùng, để gợi ý mã không trùng. */
   existingCodes?: string[];
 }
+
+/** Tên trường BE → tên trong form (lỗi 400/409 theo trường). Form chỉ có 1 liên hệ đầu tiên. */
+const SERVER_FIELDS: Record<string, string> = {
+  chineseName: 'nameZh',
+  'contacts.0.name': 'contact.name',
+  'contacts.0.position': 'contact.title',
+  'contacts.0.phone': 'contact.phone',
+  'contacts.0.email': 'contact.email',
+};
+const ADDRESS_OUTSIDE_REGION = 'Địa chỉ không thuộc khu vực đã chọn — chọn lại địa chỉ hoặc khu vực';
+const CODE_TAKEN = 'Mã NCC đã tồn tại — chọn mã khác';
 
 function uniqueCode(base: string, taken: Set<string>): string {
   if (!base || !taken.has(base)) return base;
@@ -63,7 +79,12 @@ export function SupplierFormSheet({
   });
   useResetOnOpen(form, open, initial, supplier?.id, () => (codeTouched.current = !!supplier));
   const { register, handleSubmit, formState, setValue } = form;
-  const err = (path: string) => errorAt(formState.errors, path);
+  // Kiểm tra mã trùng khi gõ (debounce), chỉ khi mã đúng định dạng.
+  const code = useDebouncedValue((form.watch('code') ?? '').trim());
+  const codeCheck = useSupplierCodeAvailable(SUPPLIER_CODE_PATTERN.test(code) ? code : '', supplier?.id);
+  const codeTaken = codeCheck.data === false;
+  const err = (path: string) =>
+    errorAt(formState.errors, path) ?? (path === 'code' && codeTaken ? CODE_TAKEN : undefined);
   const nameField = register('name', {
     onChange: (e) => {
       if (!codeTouched.current)
@@ -75,7 +96,27 @@ export function SupplierFormSheet({
     setValueAs: (v: string) => v.toUpperCase(),
   });
 
-  const submit = handleSubmit((values) =>
+  // Khu vực của địa chỉ vừa chọn từ gợi ý: đổi khu vực khác sau đó → địa chỉ không còn khớp.
+  const addressCountry = useRef<Id | null>(null);
+  const regionId = form.watch('regionId');
+  useEffect(() => {
+    if (!open) addressCountry.current = null;
+  }, [open]);
+  const addressMismatch = !!addressCountry.current && !!regionId && addressCountry.current !== regionId;
+  useEffect(() => {
+    if (addressMismatch) form.setError('address', { type: 'region', message: ADDRESS_OUTSIDE_REGION });
+    else if (formState.errors.address?.type === 'region') form.clearErrors('address');
+  }, [addressMismatch, form, formState.errors.address?.type]);
+
+  const submit = handleSubmit((values) => {
+    if (addressMismatch) {
+      form.setError('address', { type: 'region', message: ADDRESS_OUTSIDE_REGION }, { shouldFocus: true });
+      return;
+    }
+    if (codeTaken) {
+      form.setError('code', { type: 'server', message: CODE_TAKEN }, { shouldFocus: true });
+      return;
+    }
     save.mutate(
       { id: supplier?.id, input: toSupplierInput(values, supplier) },
       {
@@ -83,9 +124,10 @@ export function SupplierFormSheet({
           onOpenChange(false);
           if (!supplier) navigate(`/suppliers/${saved.id}`);
         },
+        onError: (error) => applyServerErrors(form.setError, error, SERVER_FIELDS),
       },
-    ),
-  );
+    );
+  });
 
   return (
     <EditSheet
@@ -137,8 +179,42 @@ export function SupplierFormSheet({
             inputMode="numeric"
           />
         </FormField>
-        <FormField id="sup-address" label="Địa chỉ" required error={err('address')} className="sm:col-span-2">
-          <Input {...fieldA11y('sup-address', err('address'))} {...register('address')} />
+        <FormField
+          id="sup-address"
+          label="Địa chỉ"
+          required
+          error={err('address')}
+          className="sm:col-span-2"
+          hint={
+            regionId
+              ? 'Gợi ý chỉ trong khu vực đã chọn; không có thì nhập tay'
+              : 'Chưa chọn khu vực: chọn một gợi ý sẽ tự điền khu vực'
+          }
+        >
+          <Controller
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <AddressAutocomplete
+                {...fieldA11y('sup-address', err('address'), true)}
+                value={field.value ?? ''}
+                onChange={(text) => {
+                  field.onChange(text);
+                  addressCountry.current = null; // gõ tay → không còn gắn với gợi ý
+                }}
+                onBlur={field.onBlur}
+                maxLength={255}
+                placeholder="Gõ để tìm địa chỉ, vd Bãi Cháy, Hạ Long"
+                scopeKey={regionId || 'all'}
+                fetchSuggestions={(q) => countryService.suggestAddresses(q, regionId || undefined)}
+                onPick={(option) => {
+                  addressCountry.current = option.countryId ?? null;
+                  if (!regionId && option.countryId)
+                    setValue('regionId', option.countryId, { shouldDirty: true, shouldValidate: true });
+                }}
+              />
+            )}
+          />
         </FormField>
         <FormField id="sup-note" label="Ghi chú" error={err('note')} className="sm:col-span-2">
           <Textarea {...fieldA11y('sup-note', err('note'))} {...register('note')} rows={2} />

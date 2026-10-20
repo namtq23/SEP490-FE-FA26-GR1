@@ -10,6 +10,9 @@ const api: ApiSupplierDetail = {
   taxCode: null,
   address: '105 Võ Nguyên Giáp',
   status: 'INACTIVE',
+  countryId: 1,
+  countryCode: 'VN',
+  countryName: 'Việt Nam',
   contacts: [
     {
       id: 3,
@@ -71,18 +74,29 @@ describe('supplier.mapper', () => {
     });
   });
 
-  it('builds the supplier body without fields the BE does not store yet', () => {
+  it('reads the country as the supplier region', () => {
+    expect(toProfile(api).supplier.regionId).toBe('1');
+  });
+
+  it('builds the supplier body (region → countryId) without fields the BE does not store yet', () => {
     const body = toSupplierBody({
       code: 'X',
       name: 'X',
       nameZh: '',
       nameEn: 'En',
       type: 'visa',
-      regionId: 'r1',
+      regionId: '12',
       address: 'HN',
       status: 'active',
       contacts: [],
     });
-    expect(body).toEqual({ code: 'X', name: 'X', chineseName: null, taxCode: null, address: 'HN' });
+    expect(body).toEqual({
+      code: 'X',
+      name: 'X',
+      chineseName: null,
+      taxCode: null,
+      address: 'HN',
+      countryId: 12,
+    });
   });
 });

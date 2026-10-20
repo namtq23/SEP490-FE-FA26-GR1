@@ -24,6 +24,7 @@ const cannotDeactivate = () =>
 const listQuery = (filter: SupplierFilter = {}) => ({
   search: filter.search?.trim() || undefined,
   serviceCategory: filter.type ? toServiceCategory(filter.type) : undefined,
+  countryId: filter.regionId ? Number(filter.regionId) : undefined,
 });
 
 export const supplierApi: SupplierService = {
@@ -49,6 +50,13 @@ export const supplierApi: SupplierService = {
     );
     return withServiceItems(profile);
   },
+  isCodeAvailable: async (code, excludeId) =>
+    (
+      await httpClient.get<{ available: boolean }>('/suppliers/code-availability', {
+        code,
+        excludeId: excludeId ? Number(excludeId) : undefined,
+      })
+    ).available,
   create: async (input) => {
     const created = await httpClient.post<ApiSupplierDetail>('/suppliers', {
       ...toSupplierBody(input),

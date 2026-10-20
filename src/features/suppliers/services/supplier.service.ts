@@ -20,6 +20,8 @@ export interface SupplierService {
   /** Trang danh sách NCC: phân trang + tìm + lọc phía server. */
   page(query: SupplierPageQuery): Promise<Paginated<SupplierSummary>>;
   get(id: Id): Promise<SupplierProfile>;
+  /** Mã NCC còn trống (bỏ qua NCC đang sửa) — form kiểm tra khi gõ. */
+  isCodeAvailable(code: string, excludeId?: Id): Promise<boolean>;
   create(input: SupplierInput): Promise<Supplier>;
   update(id: Id, input: SupplierInput): Promise<Supplier>;
   saveContacts(supplierId: Id, contacts: Omit<SupplierContact, 'id'>[]): Promise<Supplier>;

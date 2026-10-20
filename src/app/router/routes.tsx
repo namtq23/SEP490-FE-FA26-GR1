@@ -161,6 +161,7 @@ export const routes: RouteObject[] = [
                 children: [
                   { path: 'users', handle: crumb('Người dùng'), element: <P.Users /> },
                   { path: 'roles', handle: crumb('Vai trò & quyền'), element: <P.RolesPermissions /> },
+                  { path: 'regions', handle: crumb('Khu vực'), element: <P.Regions /> },
                 ],
               },
               {
