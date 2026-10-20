@@ -1,4 +1,4 @@
-import { USE_MOCK } from '@/lib/config';
+import { isMock } from '@/lib/config';
 import type { Id } from '@/types/common';
 import type {
   MarketSegment,
@@ -42,4 +42,5 @@ export interface CatalogService {
   getUsage(): Promise<CatalogUsage>;
 }
 
-export const catalogService: CatalogService = USE_MOCK ? catalogMock : catalogApi;
+/** Danh mục nền (mùa, phân khúc, hạng sao, khu vực): API thật khi tắt mock `catalog` (VITE_REAL_API_FEATURES). */
+export const catalogService: CatalogService = isMock('catalog') ? catalogMock : catalogApi;
