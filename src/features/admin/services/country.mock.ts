@@ -31,7 +31,37 @@ function listCountries(): Country[] {
   );
 }
 
+/** Vài địa chỉ mẫu cho chế độ mock (khu vực theo mã của kho mock). */
+const MOCK_ADDRESSES = [
+  { label: 'Bãi Cháy', description: 'Bãi Cháy, Hạ Long, Quảng Ninh, Việt Nam', regionCode: 'HL' },
+  { label: '36 Hàng Bè', description: '36 Hàng Bè, Hoàn Kiếm, Hà Nội, Việt Nam', regionCode: 'HN' },
+  {
+    label: 'Võ Nguyên Giáp',
+    description: 'Võ Nguyên Giáp, Ngũ Hành Sơn, Đà Nẵng, Việt Nam',
+    regionCode: 'DN',
+  },
+];
+
 export const countryMock: CountryService = {
+  suggestAddresses: (q, countryId) =>
+    respond(() => {
+      const regions = listCountries();
+      const query = fold(q);
+      return MOCK_ADDRESSES.flatMap((a) => {
+        const region = regions.find((r) => r.code === a.regionCode);
+        if (!region || (countryId && region.id !== countryId) || !fold(a.description).includes(query))
+          return [];
+        return [
+          {
+            label: a.label,
+            description: a.description,
+            countryCode: region.code,
+            countryId: region.id,
+            placeId: a.label,
+          },
+        ];
+      });
+    }),
   page: ({ search, page, pageSize }) =>
     respond(() => {
       const q = fold(search ?? '');
