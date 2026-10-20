@@ -47,16 +47,23 @@ export const contactTouched = (c: ContactFormValues) =>
 
 const optional = (max: number) => z.string().trim().max(max, `Tối đa ${max} ký tự`);
 
+/** Mã NCC: 2–50 ký tự (cột supplier.code VARCHAR(50)), chữ in hoa / số / gạch ngang. */
+export const SUPPLIER_CODE_PATTERN = /^[A-Z0-9][A-Z0-9-]{1,49}$/;
+
 /** Schema form NCC; `allowedTypes` = loại thuộc bộ phận người dùng (null = mọi loại). */
 export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
   return z
     .object({
-      name: z.string().trim().min(1, 'Nhập tên nhà cung cấp').max(120, 'Tên tối đa 120 ký tự'),
-      nameZh: optional(120),
+      name: z.string().trim().min(1, 'Nhập tên nhà cung cấp').max(255, 'Tên tối đa 255 ký tự'),
+      nameZh: optional(255),
       code: z
         .string()
         .trim()
-        .regex(/^[A-Z0-9][A-Z0-9-]{1,11}$/, 'Mã gồm 2–12 ký tự: chữ in hoa, số, gạch ngang'),
+        .min(1, 'Nhập mã NCC')
+        .regex(
+          SUPPLIER_CODE_PATTERN,
+          'Mã gồm 2–50 ký tự: chữ in hoa, số, gạch ngang; bắt đầu bằng chữ hoặc số',
+        ),
       type: z.enum(SERVICE_TYPES, 'Chọn loại dịch vụ'),
       regionId: z.string().min(1, 'Chọn khu vực'),
       starTierId: z.string(),
@@ -64,7 +71,7 @@ export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
         .string()
         .trim()
         .regex(/^(\d{10}(-\d{3})?)?$/, 'Mã số thuế gồm 10 số (chi nhánh: 10 số-3 số)'),
-      address: z.string().trim().min(1, 'Nhập địa chỉ').max(200, 'Địa chỉ tối đa 200 ký tự'),
+      address: z.string().trim().min(1, 'Nhập địa chỉ').max(255, 'Địa chỉ tối đa 255 ký tự'),
       note: optional(500),
       // Liên hệ đầu tiên tuỳ chọn: chỉ kiểm khi người dùng đã nhập (superRefine bên dưới).
       contact: contactFields.extend({ name: optional(80) }),
