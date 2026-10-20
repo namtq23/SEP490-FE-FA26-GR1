@@ -39,5 +39,6 @@ export const P = {
     () => import('@/features/admin/pages/RolesPermissionsPage'),
     'RolesPermissionsPage',
   ),
+  Regions: lazyPage(() => import('@/features/admin/pages/RegionsPage'), 'RegionsPage'),
   AuditLog: lazyPage(() => import('@/features/admin/pages/AuditLogPage'), 'AuditLogPage'),
 };
