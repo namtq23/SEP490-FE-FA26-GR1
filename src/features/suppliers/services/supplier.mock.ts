@@ -56,6 +56,8 @@ export const supplierMock: SupplierService = {
         return toProfile(db, id);
       }),
     ),
+  isCodeAvailable: (code, excludeId) =>
+    respond(() => mockStore.read((db) => !db.suppliers.some((s) => s.code === code && s.id !== excludeId))),
   create: (input) =>
     respond(() =>
       mockStore.write(['suppliers', 'auditLogs'], (db) => {

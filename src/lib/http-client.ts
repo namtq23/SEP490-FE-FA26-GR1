@@ -5,11 +5,14 @@ import { getAuthToken, notifySessionExpired } from './session';
 export class HttpError extends Error {
   readonly status: number;
   readonly code?: string;
-  constructor(status: number, message: string, code?: string) {
+  /** `details` của BE, vd lỗi theo trường `[{ path: 'code', message }]` (400 validate, 409 trùng mã). */
+  readonly details?: unknown;
+  constructor(status: number, message: string, code?: string, details?: unknown) {
     super(message);
     this.name = 'HttpError';
     this.status = status;
     this.code = code;
+    this.details = details;
   }
 }
 
@@ -44,11 +47,13 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   if (!res.ok) {
     let message = 'Chưa lưu được — Thử lại';
     let code: string | undefined;
+    let details: unknown;
     try {
       const data = await res.json();
       if (data && typeof data === 'object') {
         if ('message' in data && typeof data.message === 'string') message = data.message;
         if ('code' in data && typeof data.code === 'string') code = data.code;
+        if ('details' in data) details = data.details;
       }
     } catch {
       const text = await res.text().catch(() => '');
@@ -57,7 +62,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
     if (res.status === 401 && !path.includes('/auth/login')) {
       notifySessionExpired();
     }
-    throw new HttpError(res.status, message, code);
+    throw new HttpError(res.status, message, code, details);
   }
   if (res.status === 204) return undefined as T;
   return (await res.json()) as T;
