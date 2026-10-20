@@ -28,6 +28,8 @@ export interface AdminService {
   updateUser(id: Id, input: Partial<UserInput>): Promise<User>;
   /** Hoạt động ⇄ Bị khoá; Ngưng hoạt động. Không khoá/ngưng được quản trị viên cuối cùng. */
   setUserStatus(id: Id, status: UserStatus): Promise<User>;
+  /** Xoá vĩnh viễn người dùng (giai đoạn dev). */
+  deleteUser(id: Id): Promise<void>;
   getPermissionMatrix(): Promise<PermissionMatrix>;
   /** Lưu các ô đã đổi; ghi Nhật ký "Quân · đổi quyền Quản lý · Danh mục nền: E → R". */
   savePermissionChanges(changes: PermissionChange[]): Promise<PermissionMatrix>;

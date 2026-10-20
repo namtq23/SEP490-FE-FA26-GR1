@@ -55,7 +55,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
   it('không khoá / ngưng / đổi vai trò được quản trị viên cuối cùng — Nhật ký ghi "Bị chặn"', async () => {
     const users = await adminService.listUsers();
     expect(
-      isLastActiveAdmin(users.data?.find((u) => u.id === 'u-quan')!, users.data),
+      isLastActiveAdmin(users.data.find((u) => u.id === 'u-quan')!, users.data),
     ).toBe(true);
     await expect(adminService.setUserStatus('u-quan', 'locked')).rejects.toThrow(
       'Không khoá được quản trị viên cuối cùng',
@@ -115,7 +115,7 @@ describe('Tiện ích Quản trị', () => {
     mockStore.reset();
     setSessionUserId('u-quan');
     const users = await adminService.listUsers();
-    const quan = users.data?.find((u) => u.id === 'u-quan')!;
+    const quan = users.data.find((u) => u.id === 'u-quan')!;
     const errs = (v: unknown, editing = quan) => {
       const r = userSchema(users.data, editing).safeParse(v);
       return r.success ? [] : r.error.issues.map((i) => i.message);
@@ -126,7 +126,7 @@ describe('Tiện ích Quản trị', () => {
     expect(errs({ ...userFormValues(quan), status: 'locked' })).toContain(
       'Không khoá được quản trị viên cuối cùng',
     );
-    const lan = users.data?.find((u) => u.id === 'u-lan')!;
+    const lan = users.data.find((u) => u.id === 'u-lan')!;
     expect(errs({ ...userFormValues(lan), department: '' }, lan)).toContain(
       'Chọn bộ phận cho Nhân viên giá/Quản lý',
     );

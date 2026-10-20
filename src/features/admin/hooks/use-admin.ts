@@ -54,6 +54,12 @@ export const useSetUserStatus = () =>
     },
   );
 
+export const useDeleteUser = () =>
+  useServiceMutation((id: Id) => adminService.deleteUser(id), {
+    invalidate,
+    successMessage: 'Đã xoá người dùng',
+  });
+
 export const useSavePermissionChanges = () =>
   useServiceMutation((changes: PermissionChange[]) => adminService.savePermissionChanges(changes), {
     invalidate,
