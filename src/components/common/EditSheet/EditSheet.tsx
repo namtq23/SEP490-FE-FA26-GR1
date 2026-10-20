@@ -19,12 +19,15 @@ interface EditSheetProps {
   onSubmit?: (e: FormEvent<HTMLFormElement>) => void;
   submitLabel?: string;
   submitting?: boolean;
+  /** Bên phải tiêu đề Sheet (vd nút mở rộng, thao tác phụ). */
+  headerEnd?: ReactNode;
   /** Bên trái chân Sheet (vd "Đề xuất dùng chung"). */
   footerStart?: ReactNode;
   /** Thay toàn bộ nút bên phải chân Sheet. */
   footerEnd?: ReactNode;
   children: ReactNode;
   className?: string;
+  size?: 'default' | 'narrow' | 'drawer' | 'wide';
 }
 
 /**
@@ -42,10 +45,12 @@ export function EditSheet({
   onSubmit,
   submitLabel = 'Lưu',
   submitting,
+  headerEnd,
   footerStart,
   footerEnd,
   children,
   className,
+  size = 'drawer',
 }: EditSheetProps) {
   const [confirmClose, setConfirmClose] = useState(false);
   const requestClose = () =>
@@ -58,13 +63,16 @@ export function EditSheet({
   return (
     <>
       <Sheet open={open} onOpenChange={(next) => (next ? onOpenChange(true) : requestClose())}>
-        <SheetContent side="right" size="drawer" className={cn('gap-0 p-0', className)}>
+        <SheetContent side="right" size={size} className={cn('gap-0 p-0', className)}>
           <form onSubmit={submit} noValidate className="flex h-full min-h-0 flex-col">
             <SheetHeader className="gap-1 border-b border-rule px-6 py-4 pr-12">
-              <SheetTitle className="flex items-center gap-2 font-serif text-section text-ink">
-                {Icon && <Icon aria-hidden className="size-4 text-ink-3" strokeWidth={1.75} />}
-                {title}
-              </SheetTitle>
+              <div className="flex items-center justify-between gap-3">
+                <SheetTitle className="flex items-center gap-2 font-serif text-section text-ink">
+                  {Icon && <Icon aria-hidden className="size-4 text-ink-3" strokeWidth={1.75} />}
+                  {title}
+                </SheetTitle>
+                {headerEnd}
+              </div>
               <SheetDescription className={description ? 'text-caption text-ink-3' : 'sr-only'}>
                 {description ?? title}
               </SheetDescription>

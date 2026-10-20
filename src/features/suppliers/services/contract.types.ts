@@ -10,6 +10,7 @@ export interface ContractFile {
   sizeBytes: number;
   pages: number;
   mimeType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  url?: string;
 }
 
 export interface PriceContract {
@@ -23,6 +24,7 @@ export interface PriceContract {
   /** Cờ "Đang đàm phán": bảng giá chỉ lưu nháp, chưa gửi duyệt được. */
   negotiating: boolean;
   file?: ContractFile;
+  documentUrl?: string | null;
   note?: string;
   createdBy: Id;
   createdAt: ISODateTime;
