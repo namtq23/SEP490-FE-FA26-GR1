@@ -1,8 +1,10 @@
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { errorAt, fieldA11y, FormField } from '@/components/common/Form';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
+import { countryService } from '@/features/admin/services/country.service';
 import type { Region, StarTier } from '@/features/settings/services/catalog.types';
 import type { SupplierFormValues } from '../../utils/supplier-schemas';
 
@@ -65,23 +67,24 @@ export function SupplierSelectFields({ form, allowedTypes, regions, starTiers, l
           control={control}
           name="regionId"
           render={({ field }) => (
-            <Select value={field.value} onValueChange={field.onChange}>
-              <SelectTrigger
-                ref={field.ref}
-                onBlur={field.onBlur}
-                className="w-full"
-                {...fieldA11y('sup-region', err('regionId'))}
-              >
-                <SelectValue placeholder="Chọn khu vực" />
-              </SelectTrigger>
-              <SelectContent>
-                {regions.map((r) => (
-                  <SelectItem key={r.id} value={r.id}>
-                    {r.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
+            // Gõ đến đâu gợi ý đến đó, chỉ trong danh mục khu vực (Quản trị › Khu vực).
+            <SearchableSelect
+              {...fieldA11y('sup-region', err('regionId'))}
+              value={field.value || null}
+              onChange={(v) => field.onChange(v ?? '')}
+              selectedLabel={regions.find((r) => r.id === field.value)?.name}
+              queryKey={['catalog', 'countries', 'options']}
+              fetchOptions={async (search) =>
+                (await countryService.page({ search, page: 1, pageSize: 20 })).data.map((c) => ({
+                  value: c.id,
+                  label: c.name,
+                  hint: c.code,
+                }))
+              }
+              placeholder="Chọn khu vực"
+              searchPlaceholder="Gõ tên hoặc mã quốc gia…"
+              emptyText="Không có trong danh mục — nhờ quản trị thêm ở Quản trị › Khu vực"
+            />
           )}
         />
       </FormField>
