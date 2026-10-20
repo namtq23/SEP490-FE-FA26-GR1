@@ -6,11 +6,14 @@ import { EditSheet } from '@/components/common/EditSheet';
 import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { applyServerErrors } from '@/lib/form-errors';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { ServiceType } from '@/types/common';
 import { useRegions, useStarTiers } from '@/features/settings/hooks/use-catalog';
-import { useSaveSupplier } from '../../hooks/use-suppliers';
+import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppliers';
 import type { Supplier } from '../../services/supplier.types';
 import {
+  SUPPLIER_CODE_PATTERN,
   suggestSupplierCode,
   supplierSchema,
   toSupplierInput,
@@ -30,6 +33,16 @@ interface SupplierFormSheetProps {
   /** Mã đang dùng, để gợi ý mã không trùng. */
   existingCodes?: string[];
 }
+
+/** Tên trường BE → tên trong form (lỗi 400/409 theo trường). Form chỉ có 1 liên hệ đầu tiên. */
+const SERVER_FIELDS: Record<string, string> = {
+  chineseName: 'nameZh',
+  'contacts.0.name': 'contact.name',
+  'contacts.0.position': 'contact.title',
+  'contacts.0.phone': 'contact.phone',
+  'contacts.0.email': 'contact.email',
+};
+const CODE_TAKEN = 'Mã NCC đã tồn tại — chọn mã khác';
 
 function uniqueCode(base: string, taken: Set<string>): string {
   if (!base || !taken.has(base)) return base;
@@ -63,7 +76,12 @@ export function SupplierFormSheet({
   });
   useResetOnOpen(form, open, initial, supplier?.id, () => (codeTouched.current = !!supplier));
   const { register, handleSubmit, formState, setValue } = form;
-  const err = (path: string) => errorAt(formState.errors, path);
+  // Kiểm tra mã trùng khi gõ (debounce), chỉ khi mã đúng định dạng.
+  const code = useDebouncedValue((form.watch('code') ?? '').trim());
+  const codeCheck = useSupplierCodeAvailable(SUPPLIER_CODE_PATTERN.test(code) ? code : '', supplier?.id);
+  const codeTaken = codeCheck.data === false;
+  const err = (path: string) =>
+    errorAt(formState.errors, path) ?? (path === 'code' && codeTaken ? CODE_TAKEN : undefined);
   const nameField = register('name', {
     onChange: (e) => {
       if (!codeTouched.current)
@@ -75,7 +93,11 @@ export function SupplierFormSheet({
     setValueAs: (v: string) => v.toUpperCase(),
   });
 
-  const submit = handleSubmit((values) =>
+  const submit = handleSubmit((values) => {
+    if (codeTaken) {
+      form.setError('code', { type: 'server', message: CODE_TAKEN }, { shouldFocus: true });
+      return;
+    }
     save.mutate(
       { id: supplier?.id, input: toSupplierInput(values, supplier) },
       {
@@ -83,9 +105,10 @@ export function SupplierFormSheet({
           onOpenChange(false);
           if (!supplier) navigate(`/suppliers/${saved.id}`);
         },
+        onError: (error) => applyServerErrors(form.setError, error, SERVER_FIELDS),
       },
-    ),
-  );
+    );
+  });
 
   return (
     <EditSheet
