@@ -19,6 +19,16 @@ export interface CountryReference {
   added: boolean;
 }
 
+/** Gợi ý địa chỉ (BE: VN qua Goong, nước khác qua OpenStreetMap) — chỉ trong khu vực của danh mục. */
+export interface AddressSuggestion {
+  label: string;
+  description: string | null;
+  countryCode: string;
+  /** Khu vực (id trong danh mục) của địa chỉ — để tự điền ô Khu vực. */
+  countryId: Id;
+  placeId: string;
+}
+
 export interface CountryQuery {
   search?: string;
   page: number;
@@ -31,4 +41,6 @@ export interface CountryService {
   create(code: string): Promise<Country>;
   rename(id: Id, name: string): Promise<Country>;
   remove(id: Id): Promise<void>;
+  /** `countryId` rỗng → gợi ý trong mọi khu vực của danh mục. */
+  suggestAddresses(q: string, countryId?: Id): Promise<AddressSuggestion[]>;
 }

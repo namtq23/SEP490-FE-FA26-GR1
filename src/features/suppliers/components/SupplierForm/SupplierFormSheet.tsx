@@ -1,14 +1,16 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMemo, useRef } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useMemo, useRef } from 'react';
+import { Controller, useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
+import { AddressAutocomplete } from '@/components/common/AddressAutocomplete';
 import { EditSheet } from '@/components/common/EditSheet';
 import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { applyServerErrors } from '@/lib/form-errors';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
-import type { ServiceType } from '@/types/common';
+import type { Id, ServiceType } from '@/types/common';
+import { countryService } from '@/features/admin/services/country.service';
 import { useRegions, useStarTiers } from '@/features/settings/hooks/use-catalog';
 import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppliers';
 import type { Supplier } from '../../services/supplier.types';
@@ -42,6 +44,7 @@ const SERVER_FIELDS: Record<string, string> = {
   'contacts.0.phone': 'contact.phone',
   'contacts.0.email': 'contact.email',
 };
+const ADDRESS_OUTSIDE_REGION = 'Địa chỉ không thuộc khu vực đã chọn — chọn lại địa chỉ hoặc khu vực';
 const CODE_TAKEN = 'Mã NCC đã tồn tại — chọn mã khác';
 
 function uniqueCode(base: string, taken: Set<string>): string {
@@ -93,7 +96,23 @@ export function SupplierFormSheet({
     setValueAs: (v: string) => v.toUpperCase(),
   });
 
+  // Khu vực của địa chỉ vừa chọn từ gợi ý: đổi khu vực khác sau đó → địa chỉ không còn khớp.
+  const addressCountry = useRef<Id | null>(null);
+  const regionId = form.watch('regionId');
+  useEffect(() => {
+    if (!open) addressCountry.current = null;
+  }, [open]);
+  const addressMismatch = !!addressCountry.current && !!regionId && addressCountry.current !== regionId;
+  useEffect(() => {
+    if (addressMismatch) form.setError('address', { type: 'region', message: ADDRESS_OUTSIDE_REGION });
+    else if (formState.errors.address?.type === 'region') form.clearErrors('address');
+  }, [addressMismatch, form, formState.errors.address?.type]);
+
   const submit = handleSubmit((values) => {
+    if (addressMismatch) {
+      form.setError('address', { type: 'region', message: ADDRESS_OUTSIDE_REGION }, { shouldFocus: true });
+      return;
+    }
     if (codeTaken) {
       form.setError('code', { type: 'server', message: CODE_TAKEN }, { shouldFocus: true });
       return;
@@ -160,8 +179,42 @@ export function SupplierFormSheet({
             inputMode="numeric"
           />
         </FormField>
-        <FormField id="sup-address" label="Địa chỉ" required error={err('address')} className="sm:col-span-2">
-          <Input {...fieldA11y('sup-address', err('address'))} {...register('address')} />
+        <FormField
+          id="sup-address"
+          label="Địa chỉ"
+          required
+          error={err('address')}
+          className="sm:col-span-2"
+          hint={
+            regionId
+              ? 'Gợi ý chỉ trong khu vực đã chọn; không có thì nhập tay'
+              : 'Chưa chọn khu vực: chọn một gợi ý sẽ tự điền khu vực'
+          }
+        >
+          <Controller
+            control={form.control}
+            name="address"
+            render={({ field }) => (
+              <AddressAutocomplete
+                {...fieldA11y('sup-address', err('address'), true)}
+                value={field.value ?? ''}
+                onChange={(text) => {
+                  field.onChange(text);
+                  addressCountry.current = null; // gõ tay → không còn gắn với gợi ý
+                }}
+                onBlur={field.onBlur}
+                maxLength={255}
+                placeholder="Gõ để tìm địa chỉ, vd Bãi Cháy, Hạ Long"
+                scopeKey={regionId || 'all'}
+                fetchSuggestions={(q) => countryService.suggestAddresses(q, regionId || undefined)}
+                onPick={(option) => {
+                  addressCountry.current = option.countryId ?? null;
+                  if (!regionId && option.countryId)
+                    setValue('regionId', option.countryId, { shouldDirty: true, shouldValidate: true });
+                }}
+              />
+            )}
+          />
         </FormField>
         <FormField id="sup-note" label="Ghi chú" error={err('note')} className="sm:col-span-2">
           <Textarea {...fieldA11y('sup-note', err('note'))} {...register('note')} rows={2} />
