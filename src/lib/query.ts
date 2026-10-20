@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient, type QueryKey, type UseMutationOptions } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { MockError } from '@/mocks/mock-utils';
+import { hasFieldErrors } from './form-errors';
 import { HttpError } from './http-client';
 
 /** Thông điệp lỗi hiển thị được (MockError/HttpError đã là tiếng Việt). */
@@ -25,6 +26,8 @@ interface ServiceMutationOptions<TData, TVars> extends Omit<
   invalidate?: QueryKey[];
   /** Toast khi thành công; false = không toast. Mặc định "Đã lưu". */
   successMessage?: string | false | ((data: TData) => string);
+  /** Form tự gắn lỗi theo trường của BE (`applyServerErrors`): khi lỗi có `details` theo trường thì không toast. */
+  fieldErrorsInForm?: boolean;
 }
 
 /**
@@ -36,6 +39,7 @@ export function useServiceMutation<TData, TVars>(
   {
     invalidate = [],
     successMessage = 'Đã lưu',
+    fieldErrorsInForm = false,
     onSuccess,
     onError,
     ...options
@@ -53,7 +57,7 @@ export function useServiceMutation<TData, TVars>(
       await onSuccess?.(data, vars, onMutateResult, context);
     },
     onError: (error, vars, onMutateResult, context) => {
-      toast.error(errorMessage(error));
+      if (!(fieldErrorsInForm && hasFieldErrors(error))) toast.error(errorMessage(error));
       onError?.(error, vars, onMutateResult, context);
     },
   });

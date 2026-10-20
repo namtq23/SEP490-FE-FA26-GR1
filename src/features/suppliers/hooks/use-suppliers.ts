@@ -32,6 +32,15 @@ export const useSupplierPage = (query: SupplierPageQuery) =>
     placeholderData: keepPreviousData,
   });
 
+/** Mã NCC còn trống không (debounce ở form; rỗng/sai định dạng thì không gọi). */
+export const useSupplierCodeAvailable = (code: string, excludeId?: Id) =>
+  useQuery({
+    queryKey: [...supplierKeys.all, 'code-available', code, excludeId ?? ''] as const,
+    queryFn: () => supplierService.isCodeAvailable(code, excludeId),
+    enabled: code.length > 0,
+    staleTime: 10_000,
+  });
+
 export const useSupplier = (id: Id | undefined) =>
   useQuery({
     queryKey: supplierKeys.detail(id ?? ''),
@@ -67,7 +76,7 @@ export const useSaveSupplier = () =>
   useServiceMutation(
     ({ id, input }: { id?: Id; input: SupplierInput }) =>
       id ? supplierService.update(id, input) : supplierService.create(input),
-    { invalidate },
+    { invalidate, fieldErrorsInForm: true },
   );
 
 export const useSaveContacts = () =>
