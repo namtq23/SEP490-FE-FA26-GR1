@@ -1,11 +1,12 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { FileText, Plus } from 'lucide-react';
+import { Download, FileText, Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { Link } from 'react-router';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { downloadContractPdf } from '@/lib/cloudinary';
 import { formatDate } from '@/lib/format';
 import type { PriceSheetRow } from '@/features/price-sheets/services/price-sheet-view.types';
 import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
@@ -17,8 +18,8 @@ interface ContractsTabProps {
   sheets: PriceSheetRow[];
   canEdit: boolean;
   canSheets: boolean;
-  /** Mở Sheet HĐ (trang hồ sơ giữ một Sheet duy nhất). */
-  onEdit: (contract?: ContractView) => void;
+  /** Mở Sheet HĐ (trang hồ sơ giữ một Sheet duy nhất). Có thể yêu cầu mở kèm sidebar PDF. */
+  onEdit: (contract?: ContractView, showPdf?: boolean) => void;
 }
 
 /** Tab Hợp đồng: trạng thái tính từ ngày (Đang đàm phán / Hiệu lực / Sắp hết hạn ≤30 ngày / Hết hạn). */
@@ -65,15 +66,40 @@ export function ContractsTab({ profile, sheets, canEdit, canSheets, onEdit }: Co
         id: 'file',
         header: 'File scan',
         enableSorting: false,
-        cell: ({ row }) =>
-          row.original.file ? (
-            <span className="inline-flex items-center gap-1.5 text-ink-2">
-              <FileText aria-hidden className="size-3.5 text-ink-3" />
-              {row.original.file.name} · {row.original.file.pages} trang
-            </span>
-          ) : (
-            <span className="text-ink-3">Chưa có file</span>
-          ),
+        cell: ({ row }) => {
+          const file = row.original.file;
+          if (!file) return <span className="text-ink-3">Chưa có file</span>;
+          return (
+            <div className="flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => onEdit(row.original, true)}
+                className="group inline-flex items-center gap-1.5 text-left text-ink-2 transition-colors hover:text-primary focus-visible:outline-hidden"
+                title="Bấm để xem hợp đồng trên sidebar và chỉnh sửa thông tin bên trái"
+              >
+                <FileText aria-hidden className="size-3.5 text-gold transition-transform group-hover:scale-110" />
+                <span className="max-w-[170px] truncate font-medium underline-offset-2 group-hover:underline">
+                  {file.name}
+                </span>
+                <span className="text-caption text-ink-3">· {file.pages} tr</span>
+              </button>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-xs"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  downloadContractPdf(file.url, file.name, file.mimeType);
+                }}
+                aria-label={`Tải về file ${file.name}`}
+                title="Tải file PDF về máy"
+                className="shrink-0 text-ink-3 hover:text-ink"
+              >
+                <Download aria-hidden className="size-3.5" />
+              </Button>
+            </div>
+          );
+        },
       },
       {
         id: 'sheets',
