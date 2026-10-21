@@ -143,7 +143,7 @@ export function SupplierProfilePage() {
               sheets={sheets.data ?? []}
               canEdit={access.canEdit}
               canSheets={access.canSheets}
-              onEdit={(contract) => openSheet('contract', { contract })}
+              onEdit={(contract, showPdf) => openSheet('contract', { contract, showPdf })}
             />
           ),
           sheets: (
@@ -186,6 +186,7 @@ export function SupplierProfilePage() {
             supplierId={data.supplier.id}
             supplierName={data.supplier.name}
             contract={sheet.kind === 'contract' ? sheet.contract : undefined}
+            initialShowPdf={sheet.kind === 'contract' ? sheet.showPdf : false}
           />
           <ContactSheet
             open={isOpen('contact')}

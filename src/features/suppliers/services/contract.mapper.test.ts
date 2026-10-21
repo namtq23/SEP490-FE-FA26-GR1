@@ -43,4 +43,40 @@ describe('contract.mapper', () => {
       }),
     ).toEqual({ contractNumber: 'HD-1', validFrom: '2027-01-01', validTo: '2027-06-30' });
   });
+
+  it('sends documentUrl if provided', () => {
+    expect(
+      toContractBody({
+        supplierId: '1',
+        code: 'HD-1',
+        kind: 'annual',
+        validFrom: '2027-01-01',
+        validTo: '2027-12-31',
+        negotiating: false,
+        file: {
+          name: 'hd.pdf',
+          sizeBytes: 1000,
+          pages: 1,
+          mimeType: 'application/pdf',
+          url: 'https://res.cloudinary.com/demo/image/upload/hd.pdf',
+        },
+      }),
+    ).toEqual({
+      contractNumber: 'HD-1',
+      validFrom: '2027-01-01',
+      validTo: '2027-12-31',
+      documentUrl: 'https://res.cloudinary.com/demo/image/upload/hd.pdf',
+    });
+  });
+
+  it('maps documentUrl from API to file on ContractView', () => {
+    const withDoc = { ...api, documentUrl: 'https://res.cloudinary.com/demo/image/upload/hop-dong-2026.pdf' };
+    const view = toContractView(withDoc);
+    expect(view.documentUrl).toBe('https://res.cloudinary.com/demo/image/upload/hop-dong-2026.pdf');
+    expect(view.file).toMatchObject({
+      name: 'hop-dong-2026.pdf',
+      url: 'https://res.cloudinary.com/demo/image/upload/hop-dong-2026.pdf',
+      mimeType: 'application/pdf',
+    });
+  });
 });
