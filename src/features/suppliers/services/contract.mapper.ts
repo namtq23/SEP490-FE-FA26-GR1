@@ -26,10 +26,13 @@ const STATUS: Record<ApiContractStatus, ContractStatus> = {
 };
 
 /**
- * HĐ BE → `ContractView`. Loại HĐ, cờ đàm phán, file scan, ghi chú chưa có cột ở BE/DB
- * (BE-PRC-27 sau gói schema đợt 2): đọc về giá trị mặc định.
+ * HĐ BE → `ContractView`. Loại HĐ, cờ đàm phán, ghi chú chưa có cột ở BE/DB
+ * (BE-PRC-27 sau gói schema đợt 2): đọc về giá trị mặc định. File scan lưu ở `documentUrl`.
  */
 export function toContractView(c: ApiContract): ContractView {
+  const fileName = c.documentUrl
+    ? decodeURIComponent(c.documentUrl.split('/').pop()?.split('?')[0] || 'hop-dong.pdf')
+    : undefined;
   return {
     id: String(c.id),
     supplierId: String(c.supplierId),
@@ -38,6 +41,16 @@ export function toContractView(c: ApiContract): ContractView {
     validFrom: c.validFrom,
     validTo: c.validTo,
     negotiating: false,
+    file: c.documentUrl
+      ? {
+          name: fileName ?? 'hop-dong.pdf',
+          sizeBytes: 0,
+          pages: 1,
+          mimeType: 'application/pdf',
+          url: c.documentUrl,
+        }
+      : undefined,
+    documentUrl: c.documentUrl,
     createdBy: c.recordedBy === null ? '' : String(c.recordedBy),
     createdAt: '',
     status: STATUS[c.status],
@@ -46,10 +59,14 @@ export function toContractView(c: ApiContract): ContractView {
 }
 
 /** Body tạo/sửa HĐ: chỉ các cột BE có. */
-export const toContractBody = (input: PriceContractInput) => ({
-  contractNumber: input.code,
-  validFrom: input.validFrom,
-  validTo: input.validTo,
-});
+export const toContractBody = (input: PriceContractInput) => {
+  const docUrl = input.file?.url ?? input.documentUrl;
+  return {
+    contractNumber: input.code,
+    validFrom: input.validFrom,
+    validTo: input.validTo,
+    ...(docUrl !== undefined ? { documentUrl: docUrl } : {}),
+  };
+};
 
 export const contractQuery = (supplierId?: Id) => ({ supplierId, pageSize: 100 });

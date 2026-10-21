@@ -34,12 +34,14 @@ function SheetOverlay({ className, ...props }: React.ComponentProps<typeof Sheet
 
 /**
  * Bề rộng Sheet trái/phải: default = max 384px (shadcn) · narrow = 400px (chi tiết ô) ·
- * drawer = 720px (token spacing.drawer — Sheet sửa, ngăn Kho giá, lịch sử phiên bản).
+ * drawer = 720px (token spacing.drawer — Sheet sửa, ngăn Kho giá, lịch sử phiên bản) ·
+ * wide = 1200px (xem song song biểu mẫu + sidebar tài liệu PDF).
  */
 const SHEET_SIZE = {
   default: 'sm:max-w-sm',
   narrow: 'w-full sm:max-w-[400px]',
   drawer: 'w-full sm:max-w-drawer',
+  wide: 'w-full sm:max-w-[95vw] lg:max-w-[1140px] xl:max-w-[1280px]',
 } as const;
 
 function SheetContent({

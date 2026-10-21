@@ -23,6 +23,7 @@ export const contractFileSchema = z.object({
   sizeBytes: z.number().max(CONTRACT_FILE_MAX_BYTES, 'File tối đa 20MB'),
   pages: z.number().int().min(1),
   mimeType: z.enum(CONTRACT_FILE_TYPES, 'Chỉ nhận PDF hoặc ảnh JPG/PNG'),
+  url: z.string().optional(),
 });
 
 export const contractSchema = z
@@ -66,18 +67,30 @@ export function toContractInput(v: ContractFormValues, supplierId: Id): PriceCon
     validTo: v.validTo,
     negotiating: v.negotiating,
     file: v.file ?? undefined,
+    documentUrl: v.file?.url ?? undefined,
     note: v.note.trim() || undefined,
   };
 }
 
 export function toContractValues(c?: PriceContract): ContractFormValues {
+  const file =
+    c?.file ??
+    (c?.documentUrl
+      ? {
+          name: decodeURIComponent(c.documentUrl.split('/').pop()?.split('?')[0] || 'hop-dong.pdf'),
+          sizeBytes: 0,
+          pages: 1,
+          mimeType: 'application/pdf' as const,
+          url: c.documentUrl,
+        }
+      : null);
   return {
     code: c?.code ?? '',
     kind: c?.kind ?? 'annual',
     validFrom: c?.validFrom ?? '',
     validTo: c?.validTo ?? '',
     negotiating: c?.negotiating ?? false,
-    file: c?.file ?? null,
+    file,
     note: c?.note ?? '',
   };
 }

@@ -1,7 +1,8 @@
-import { FileText } from 'lucide-react';
+import { Download, FileText } from 'lucide-react';
 import { MoneyText } from '@/components/common/MoneyText';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
+import { downloadContractPdf } from '@/lib/cloudinary';
 import { formatDate } from '@/lib/format';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
 import type { SupplierProfile } from '../../services/supplier-view.types';
@@ -50,14 +51,25 @@ export function CurrentContractCard({ profile, onAdd }: { profile: SupplierProfi
           </div>
           {c.file && (
             <div className="flex items-center gap-3 rounded-md border border-rule bg-sheet-2 px-3 py-2">
-              <FileText aria-hidden className="size-5 text-ink-3" strokeWidth={1.5} />
+              <FileText aria-hidden className="size-5 text-gold" strokeWidth={1.5} />
               <div className="flex flex-col">
                 <span className="text-table font-medium text-ink">{c.file.name}</span>
                 <span className="text-caption text-ink-3">
-                  {c.file.pages} trang · {formatFileSize(c.file.sizeBytes)} · tải lên{' '}
-                  {formatDate(c.createdAt)}
+                  {c.file.pages} trang {c.file.sizeBytes > 0 ? `· ${formatFileSize(c.file.sizeBytes)}` : ''}{' '}
+                  {c.createdAt ? `· ${formatDate(c.createdAt)}` : ''}
                 </span>
               </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="icon-sm"
+                onClick={() => downloadContractPdf(c.file?.url, c.file?.name, c.file?.mimeType)}
+                title="Tải file PDF về máy"
+                aria-label={`Tải về file ${c.file.name}`}
+                className="ml-auto"
+              >
+                <Download aria-hidden className="size-4 text-ink-2" />
+              </Button>
             </div>
           )}
         </div>
