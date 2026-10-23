@@ -5,6 +5,7 @@ import { getContract } from '@/features/suppliers/services/contract.api';
 import { supplierApi } from '@/features/suppliers/services/supplier.api';
 import {
   peopleMap,
+  toAddendumSheet,
   toApprovalHistory,
   toCopySource,
   toCreatePriceSheetBody,
@@ -13,6 +14,7 @@ import {
   toPriceSheet,
   toPriceSheetQuery,
   toPriceSheetRow,
+  type ApiAddendumSheet,
   type ApiApprovalHistory,
   type ApiCopySource,
   type ApiPriceCell,
@@ -44,6 +46,10 @@ export const priceSheetApi: PriceSheetService = {
     ]);
     const season = seasons.find((s) => s.id === sheet.seasonId);
     if (!season) throw new Error(`Không tìm thấy mùa ${sheet.seasonId}`);
+    // Bảng giá của phụ lục offer: đọc thêm phụ lục để đầu Trình nhập chỉ rõ đang nhập cho đợt nào.
+    const addendum = sheet.addendumId
+      ? (await supplierApi.listAddenda(sheet.contractId)).find((a) => a.id === sheet.addendumId)
+      : undefined;
     const cells = api.cells.map((c) => toPriceCell(c, sheet.currency));
     const history = api.history.map(toApprovalHistory);
     const previous = api.previous
@@ -57,6 +63,7 @@ export const priceSheetApi: PriceSheetService = {
       sheet,
       supplier: profile.supplier,
       contract,
+      addendum,
       season,
       items: profile.items,
       segments,
@@ -80,6 +87,12 @@ export const priceSheetApi: PriceSheetService = {
     return cells.map((c) => toPriceCell(c, currency));
   },
 
+  // BE chỉ lưu URL Cloudinary; chuỗi rỗng = bỏ file đã gắn.
+  saveFile: async (sheetId, file) =>
+    toPriceSheet(
+      await httpClient.patch<ApiPriceSheet>(`/price-sheets/${sheetId}`, { documentUrl: file?.url ?? '' }),
+    ),
+
   submit: async (sheetId) => toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/submit`)),
 
   createNewVersion: async (sheetId) =>
@@ -87,6 +100,11 @@ export const priceSheetApi: PriceSheetService = {
 
   listCopySources: async (sheetId) =>
     (await httpClient.get<ApiCopySource[]>(`/price-sheets/${sheetId}/copy-sources`)).map(toCopySource),
+
+  listAddendumSheets: async (contractId) =>
+    (
+      await httpClient.get<ApiAddendumSheet[]>(`/price-sheets/contracts/${contractId}/addendum-sheets`)
+    ).map(toAddendumSheet),
 
   getSourceCells: async (sheetId) => {
     const [cells, currency] = await Promise.all([

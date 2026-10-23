@@ -1,8 +1,8 @@
 import type { Currency, Id } from '@/types/common';
-import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import type { PriceCell, PriceCellPatch } from '../services/price-sheet.types';
 import type { GridPos } from '../utils/grid-nav';
+import type { MatrixColumn } from '../utils/matrix-columns';
 import type { DiffRow } from '../utils/sheet-diff';
 
 export interface EditingState {
@@ -17,7 +17,8 @@ export type CommitMove = 'down' | 'right' | 'left' | 'none';
 
 export interface MatrixControllerOptions {
   items: ServiceItem[];
-  segments: MarketSegment[];
+  /** Cột lưới = phân khúc × {GC, Offer}, đã bỏ các cột người dùng ẩn (utils/matrix-columns.ts). */
+  columns: MatrixColumn[];
   currency: Currency;
   cellAt: (serviceItemId: Id, segmentId: Id) => PriceCell | undefined;
   editable: boolean;

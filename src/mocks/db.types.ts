@@ -9,8 +9,14 @@ import type {
 } from '@/features/price-sheets/services/price-sheet.types';
 import type { Quotation } from '@/features/quotes/services/quotation.types';
 import type { PriceException, PriceRule, SharedRule } from '@/features/rules/services/rule.types';
-import type { MarketSegment, Region, Season, StarTier } from '@/features/settings/services/catalog.types';
-import type { PriceContract } from '@/features/suppliers/services/contract.types';
+import type {
+  ContractKindItem,
+  MarketSegment,
+  Region,
+  Season,
+  StarTier,
+} from '@/features/settings/services/catalog.types';
+import type { ContractAddendum, PriceContract } from '@/features/suppliers/services/contract.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import type { Supplier } from '@/features/suppliers/services/supplier.types';
 import type { Survey, SurveyCriterion } from '@/features/surveys/services/survey.types';
@@ -23,9 +29,12 @@ export interface MockDb {
   seasons: Season[];
   segments: MarketSegment[];
   starTiers: StarTier[];
+  contractKinds: ContractKindItem[];
   suppliers: Supplier[];
   serviceItems: ServiceItem[];
   contracts: PriceContract[];
+  /** Phụ lục HĐ — các đợt offer của HĐ nguyên tắc, chia version (BE-PRC-29). */
+  contractAddenda: ContractAddendum[];
   priceSheets: PriceSheet[];
   priceCells: PriceCell[];
   approvalHistory: ApprovalHistory[];

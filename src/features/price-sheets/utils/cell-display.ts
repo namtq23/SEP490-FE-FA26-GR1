@@ -8,7 +8,8 @@ import {
   type ServiceItem,
 } from '@/features/suppliers/services/service-item.types';
 import type { PriceCell } from '../services/price-sheet.types';
-import { netPrice, offerVsCommonPct } from './cell-price';
+import { offerVsCommonPct } from './cell-price';
+import { columnValue, fieldTitle, type MatrixField } from './matrix-columns';
 
 /**
  * Biến thể ma trận theo loại dịch vụ (EXPERIENCE › bảng con "Biến thể ma trận"):
@@ -31,7 +32,18 @@ const amount = (v: number, currency: Currency) => formatAmount(v, currency);
 
 function offerPart(cell: PriceCell, type: ServiceType): { line: SubLine; detail: string } | null {
   const pct = offerVsCommonPct(cell);
-  if (pct === null || cell.commonPrice === null) return null;
+  // Có offer nhưng thiếu giá chung: không đối chiếu được mức giảm, nhắc ngay trong ô.
+  if (pct === null) {
+    if (cell.offerPrice && !cell.commonPrice) {
+      const offer = amount(cell.offerPrice, cell.currency);
+      return {
+        line: { text: 'Offer, chưa có giá chung', tone: 'warning' },
+        detail: `Giá offer ${offer} — chưa nhập giá chung để đối chiếu`,
+      };
+    }
+    return null;
+  }
+  if (cell.commonPrice === null) return null;
   const common = amount(cell.commonPrice, cell.currency);
   const signed = formatSignedPercent(pct, 1);
   if (pct > 0)
@@ -83,11 +95,21 @@ function typePart(
   }
 }
 
-export function cellSummary(cell: PriceCell | undefined, item: ServiceItem): CellSummary {
-  const net = netPrice(cell);
-  if (!cell || net === null) return { lines: [], details: [] };
-  const offer = offerPart(cell, item.type);
-  const typed = typePart(cell, item, net);
+/**
+ * Ô của một cột con (GC hoặc Offer): giá của đúng cột đó + dòng phụ.
+ * Cột Offer nói mức giảm so với giá chung; dòng phụ theo loại dịch vụ (PT đơn · FOC, km phát sinh)
+ * thuộc cả ô nên chỉ hiện ở cột đang giữ giá NET, khỏi lặp hai lần.
+ */
+export function columnSummary(
+  cell: PriceCell | undefined,
+  item: ServiceItem,
+  field: MatrixField,
+  isNetColumn: boolean,
+): CellSummary {
+  const value = columnValue(cell, field);
+  if (!cell || value === null) return { lines: [], details: [] };
+  const offer = field === 'offerPrice' ? offerPart(cell, item.type) : null;
+  const typed = isNetColumn ? typePart(cell, item, value) : null;
   return {
     lines: [offer?.line, typed && { text: typed.line }].filter((l): l is SubLine => !!l),
     details: [offer?.detail, ...(typed?.details ?? [])].filter((d): d is string => !!d),
@@ -157,19 +179,21 @@ export function itemAriaLabel(item: ServiceItem): string {
   return item.name;
 }
 
-export function cellAriaLabel(
+/** Nhãn ARIA ô của một cột con: "Deluxe Garden × Đông Á, Giá offer: 3.640.000 đồng mỗi phòng mỗi đêm". */
+export function columnAriaLabel(
   item: ServiceItem,
   segmentName: string,
+  field: MatrixField,
   cell: PriceCell | undefined,
   states: string[] = [],
 ): string {
-  const net = netPrice(cell);
+  const value = columnValue(cell, field);
   const currency = cell?.currency ?? 'VND';
-  const value =
-    net === null
+  const text =
+    value === null
       ? 'chưa có giá'
-      : `${amount(net, currency)} ${currency === 'VND' ? 'đồng' : 'đô la'} ${UNIT_WORDS[item.type]}`;
-  return [`${itemAriaLabel(item)} × ${segmentName}: ${value}`, ...states].join(', ');
+      : `${amount(value, currency)} ${currency === 'VND' ? 'đồng' : 'đô la'} ${UNIT_WORDS[item.type]}`;
+  return [`${itemAriaLabel(item)} × ${segmentName}, ${fieldTitle(field)}: ${text}`, ...states].join(', ');
 }
 
 /** "3.640.000 ₫" — dùng trong câu chữ (Σ, chip, toast). */

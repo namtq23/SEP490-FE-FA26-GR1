@@ -21,8 +21,16 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
   {
     id: 'contract',
     header: 'HĐ',
-    accessorFn: (r) => r.contractCode,
-    cell: ({ row }) => <span className="font-mono text-mono text-ink-2">{row.original.contractCode}</span>,
+    accessorFn: (r) => `${r.contractCode} ${r.addendumLabel ?? ''}`,
+    cell: ({ row }) => (
+      <span className="grid gap-0.5">
+        <span className="font-mono text-mono text-ink-2">{row.original.contractCode}</span>
+        {/* HĐ nguyên tắc: giá thuộc đợt offer nào (phụ lục) mới là thông tin cần thấy. */}
+        {row.original.addendumLabel && (
+          <span className="text-caption text-ink-3">{row.original.addendumLabel}</span>
+        )}
+      </span>
+    ),
   },
   {
     id: 'season',

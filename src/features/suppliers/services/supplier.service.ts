@@ -1,6 +1,6 @@
 import { isMock } from '@/lib/config';
 import type { Id, Paginated, ServiceType } from '@/types/common';
-import type { PriceContractInput } from './contract.types';
+import type { ContractAddendum, ContractAddendumInput, PriceContractInput } from './contract.types';
 import type { ServiceItem, ServiceItemInput } from './service-item.types';
 import type { ContractView, SupplierProfile, SupplierSummary } from './supplier-view.types';
 import type {
@@ -35,6 +35,16 @@ export interface SupplierService {
   /** Chi tiết HĐ (sheet sửa luôn gọi theo id). */
   getContract(id: Id): Promise<ContractView>;
   saveContract(input: PriceContractInput, id?: Id): Promise<ContractView>;
+  /** Số HĐ kế tiếp của NCC theo quy ước `<mã NCC>-<năm>-<NN>`. */
+  nextContractCode(supplierId: Id, year?: number): Promise<string>;
+  /** Số HĐ còn trống trong phạm vi NCC (bỏ qua HĐ đang sửa). */
+  isContractCodeAvailable(supplierId: Id, code: string, excludeId?: Id): Promise<boolean>;
+  /** Phụ lục của một HĐ — các đợt offer của HĐ nguyên tắc, mới nhất trước (BE-PRC-29). */
+  listAddenda(contractId: Id): Promise<ContractAddendum[]>;
+  /** Thêm/sửa phụ lục; thêm mới thì version do BE/mock đánh tiếp và bản cũ bị thay thế. */
+  saveAddendum(contractId: Id, input: ContractAddendumInput, id?: Id): Promise<ContractAddendum>;
+  /** Xoá phụ lục chưa có bảng giá. */
+  deleteAddendum(id: Id): Promise<void>;
 }
 
 export const supplierService: SupplierService = isMock('suppliers') ? supplierMock : supplierApi;

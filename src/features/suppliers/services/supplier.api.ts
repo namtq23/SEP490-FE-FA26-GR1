@@ -1,6 +1,14 @@
 import { HttpError, httpClient } from '@/lib/http-client';
 import type { Paginated } from '@/types/common';
-import { getContract, listContracts, saveContract, withContracts } from './contract.api';
+import {
+  getContract,
+  isContractCodeAvailable,
+  listContracts,
+  nextContractCode,
+  saveContract,
+  withContracts,
+} from './contract.api';
+import { deleteAddendum, listAddenda, saveAddendum } from './addendum.api';
 import { saveSupplierHotel } from './hotel.api';
 import { getServiceItem, saveServiceItem, withServiceItems } from './service-items.api';
 import {
@@ -92,4 +100,9 @@ export const supplierApi: SupplierService = {
   listContracts,
   getContract,
   saveContract: (input, id) => saveContract(input, id),
+  nextContractCode,
+  isContractCodeAvailable,
+  listAddenda,
+  saveAddendum,
+  deleteAddendum,
 };

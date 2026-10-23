@@ -1,7 +1,7 @@
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id, ServiceType } from '@/types/common';
-import type { PriceContractInput } from '../services/contract.types';
+import type { ContractAddendumInput, PriceContractInput } from '../services/contract.types';
 import type { ServiceItemInput } from '../services/service-item.types';
 import { supplierService } from '../services/supplier.service';
 import type {
@@ -19,6 +19,7 @@ export const supplierKeys = {
   serviceItem: (id: Id) => [...supplierKeys.all, 'service-item', id] as const,
   contract: (id: Id) => [...supplierKeys.all, 'contract', id] as const,
   contracts: (supplierId?: Id) => [...supplierKeys.all, 'contracts', supplierId ?? 'all'] as const,
+  addenda: (contractId: Id) => [...supplierKeys.all, 'addenda', contractId] as const,
 };
 
 export const useSuppliers = (filter: SupplierFilter = {}) =>
@@ -64,6 +65,21 @@ export const useContract = (id: Id | undefined) =>
     enabled: !!id,
   });
 
+/** Số HĐ còn trống trong phạm vi NCC (debounce ở form; sai định dạng thì không gọi). */
+export const useContractCodeAvailable = (supplierId: Id | undefined, code: string, excludeId?: Id) =>
+  useQuery({
+    queryKey: [...supplierKeys.all, 'contract-code', supplierId ?? '', code, excludeId ?? ''] as const,
+    queryFn: () => supplierService.isContractCodeAvailable(supplierId ?? '', code, excludeId),
+    enabled: !!supplierId && code.length > 0,
+    staleTime: 10_000,
+  });
+
+/** Gợi ý số HĐ kế tiếp — gọi khi mở form/bấm nút, nên dùng mutation (không toast "Đã lưu"). */
+export const useNextContractCode = () =>
+  useServiceMutation((supplierId: Id) => supplierService.nextContractCode(supplierId), {
+    successMessage: false,
+  });
+
 export const useContracts = (supplierId?: Id) =>
   useQuery({
     queryKey: supplierKeys.contracts(supplierId),
@@ -107,3 +123,21 @@ export const useSaveContract = () =>
       invalidate,
     },
   );
+
+/** Phụ lục của một HĐ — các đợt offer của HĐ nguyên tắc (BE-PRC-29). */
+export const useAddenda = (contractId: Id | undefined) =>
+  useQuery({
+    queryKey: supplierKeys.addenda(contractId ?? ''),
+    queryFn: () => supplierService.listAddenda(contractId ?? ''),
+    enabled: !!contractId,
+  });
+
+export const useSaveAddendum = () =>
+  useServiceMutation(
+    ({ contractId, id, input }: { contractId: Id; id?: Id; input: ContractAddendumInput }) =>
+      supplierService.saveAddendum(contractId, input, id),
+    { invalidate, successMessage: (a) => `Đã lưu phụ lục ${a.number} (v${a.version})` },
+  );
+
+export const useDeleteAddendum = () =>
+  useServiceMutation(supplierService.deleteAddendum, { invalidate, successMessage: 'Đã xoá phụ lục' });

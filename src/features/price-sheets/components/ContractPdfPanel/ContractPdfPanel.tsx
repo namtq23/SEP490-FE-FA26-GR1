@@ -7,10 +7,11 @@ import type { MarketSegment, Season } from '@/features/settings/services/catalog
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
 import type { PdfPanelState } from '../../hooks/use-pdf-panel';
-import type { PriceCell } from '../../services/price-sheet.types';
+import type { PriceCell, SheetFile } from '../../services/price-sheet.types';
 import { netPrice } from '../../utils/cell-price';
 import { ContractPageMock } from './ContractPageMock';
 import { PanelFrame } from './PanelFrame';
+import { SheetFilePane } from './SheetFilePane';
 
 interface ContractPdfPanelProps {
   panel: PdfPanelState;
@@ -23,13 +24,24 @@ interface ContractPdfPanelProps {
   activeRow?: number;
   /** Tab "Lịch sử" (ActivityLog). */
   history: ReactNode;
+  /** Tab "Bảng giá NCC gửi": file đã gắn + thao tác gắn/bỏ. */
+  sheetFile: {
+    file?: SheetFile;
+    editable: boolean;
+    saving: boolean;
+    onSave: (file: SheetFile | null) => void;
+  };
 }
 
-/** Khung PDF hợp đồng (ContractPdfPanel): tên file · trang x/y, tab Hợp đồng / Lịch sử, thu gọn Alt+P. */
+/**
+ * Khung tài liệu bên phải ma trận: tab Hợp đồng (bản scan HĐ) / Bảng giá NCC gửi / Lịch sử,
+ * tên file · trang x/y ở đầu khung, thu gọn Alt+P. Mặc định mở tab bảng giá khi đã có file NCC gửi về.
+ */
 export function ContractPdfPanel(p: ContractPdfPanelProps) {
   const pages = p.contract.file?.pages ?? 1;
   const pricePage = Math.min(3, pages);
   const [page, setPage] = useState(pricePage);
+  const [tab, setTab] = useState(p.sheetFile.file ? 'sheet-file' : 'contract');
   const type = p.items[0]?.type ?? 'hotel';
   const segs = p.segments.slice(0, 2);
   const extra = type === 'hotel' ? 'PT đơn' : type === 'vehicle' ? 'Km phát sinh' : null;
@@ -41,39 +53,47 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
   });
 
   return (
-    <PanelFrame panel={p.panel} collapsedLabel="Hợp đồng PDF">
-      <Tabs defaultValue="contract" className="min-h-0 flex-1 gap-0">
+    <PanelFrame panel={p.panel} collapsedLabel="Tài liệu giá">
+      <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
         <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3">
           <FileText aria-hidden className="size-4 shrink-0 text-gold" />
           <span className="min-w-0 truncate font-mono text-mono text-ink">
-            {p.contract.file?.name ?? `${p.contract.code}.pdf`}
+            {tab === 'sheet-file'
+              ? (p.sheetFile.file?.name ?? 'Chưa gắn file bảng giá')
+              : (p.contract.file?.name ?? `${p.contract.code}.pdf`)}
           </span>
-          <span className="shrink-0 text-caption text-ink-3">
-            · trang {page}/{pages}
-          </span>
+          {tab === 'contract' && (
+            <span className="shrink-0 text-caption text-ink-3">
+              · trang {page}/{pages}
+            </span>
+          )}
           <div className="ml-auto flex items-center">
+            {tab === 'contract' && (
+              <>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Trang trước"
+                  disabled={page <= 1}
+                  onClick={() => setPage(page - 1)}
+                >
+                  <ChevronLeft />
+                </Button>
+                <Button
+                  variant="ghost"
+                  size="icon-sm"
+                  aria-label="Trang sau"
+                  disabled={page >= pages}
+                  onClick={() => setPage(page + 1)}
+                >
+                  <ChevronRight />
+                </Button>
+              </>
+            )}
             <Button
               variant="ghost"
               size="icon-sm"
-              aria-label="Trang trước"
-              disabled={page <= 1}
-              onClick={() => setPage(page - 1)}
-            >
-              <ChevronLeft />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Trang sau"
-              disabled={page >= pages}
-              onClick={() => setPage(page + 1)}
-            >
-              <ChevronRight />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              aria-label="Thu gọn khung PDF (Alt+P)"
+              aria-label="Thu gọn khung tài liệu (Alt+P)"
               onClick={p.panel.toggle}
             >
               <Minimize2 />
@@ -86,6 +106,9 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
         >
           <TabsTrigger value="contract" className="flex-none">
             Hợp đồng
+          </TabsTrigger>
+          <TabsTrigger value="sheet-file" className="flex-none">
+            Bảng giá NCC gửi
           </TabsTrigger>
           <TabsTrigger value="history" className="flex-none">
             Lịch sử
@@ -105,6 +128,9 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
             currency={p.cellAt(p.items[0]?.id ?? '', segs[0]?.id ?? '')?.currency ?? 'VND'}
             highlightRow={p.activeRow}
           />
+        </TabsContent>
+        <TabsContent value="sheet-file" className="flex min-h-0 flex-1 flex-col">
+          <SheetFilePane {...p.sheetFile} />
         </TabsContent>
         <TabsContent value="history" className="min-h-0 overflow-y-auto p-3">
           {p.history}

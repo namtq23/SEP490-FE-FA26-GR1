@@ -8,6 +8,16 @@ import type { PriceSheetDetail } from '@/features/price-sheets/services/price-sh
 import type { ReturnReason } from '@/features/price-sheets/services/price-sheet.types';
 import { buildCellFlags } from '@/features/price-sheets/utils/cell-flags';
 import { cellKey } from '@/features/price-sheets/utils/draft-overlay';
+import {
+  hiddenCount,
+  hideColumn,
+  hideRow,
+  hideSegment,
+  matrixColumns,
+  NO_HIDDEN,
+  type HiddenMatrix,
+  type MatrixColumn,
+} from '@/features/price-sheets/utils/matrix-columns';
 import { matrixComfortWidth } from '@/features/price-sheets/utils/matrix-size';
 import type { GridPos } from '@/features/price-sheets/utils/grid-nav';
 import { sheetProgress } from '@/features/price-sheets/utils/sheet-progress';
@@ -32,7 +42,14 @@ export function useReview(detail: PriceSheetDetail) {
       ),
     [cells, previous?.cells, sheet.status, sheet.returnInfo],
   );
-  const conflicts = useMemo(() => conflictItems(detail, flags), [detail, flags]);
+  /** Cột con / hàng người duyệt bỏ khỏi khung nhìn — chỉ đổi cách xem, không đụng dữ liệu. */
+  const [hidden, setHidden] = useState<HiddenMatrix>(NO_HIDDEN);
+  const visibleItems = useMemo(() => items.filter((i) => !hidden.rows.has(i.id)), [items, hidden.rows]);
+  const columns = useMemo(() => matrixColumns(segments, hidden), [segments, hidden]);
+  const conflicts = useMemo(
+    () => conflictItems({ items: visibleItems, previous }, columns, flags),
+    [visibleItems, previous, columns, flags],
+  );
   const byKey = useMemo(() => new Map(cells.map((c) => [cellKey(c.serviceItemId, c.segmentId), c])), [cells]);
   const cellAt = useCallback((i: Id, s: Id) => byKey.get(cellKey(i, s)), [byKey]);
   const progress = useMemo(
@@ -57,7 +74,9 @@ export function useReview(detail: PriceSheetDetail) {
   const pdf = usePdfPanel(user?.id, matrixComfortWidth(segments.length));
 
   const keyAt = (p: GridPos) =>
-    items[p.row] && segments[p.col] ? cellKey(items[p.row].id, segments[p.col].id) : '';
+    visibleItems[p.row] && columns[p.col]
+      ? cellKey(visibleItems[p.row].id, columns[p.col].segment.id)
+      : '';
   const toggle = (keys: string[]) =>
     setFlagged((prev) => {
       const next = new Set(prev);
@@ -67,8 +86,8 @@ export function useReview(detail: PriceSheetDetail) {
     });
 
   const ctrl = useMatrixController({
-    items,
-    segments,
+    items: visibleItems,
+    columns,
     currency: sheet.currency,
     cellAt,
     editable: false,
@@ -112,6 +131,10 @@ export function useReview(detail: PriceSheetDetail) {
           },
         },
       ),
+    hideColumn: (col: MatrixColumn) => setHidden((h) => hideColumn(h, col, columns.length)),
+    hideSegment: (segmentId: Id) => setHidden((h) => hideSegment(h, segmentId, columns)),
+    hideRow: (itemId: Id) => setHidden((h) => hideRow(h, itemId, visibleItems.length)),
+    resetHidden: () => setHidden(NO_HIDDEN),
     nextConflict: () => {
       const { row, col } = ctrl.grid.active;
       const next = conflicts.find((c) => c.row * 1000 + c.col > row * 1000 + col) ?? conflicts[0];
@@ -123,6 +146,9 @@ export function useReview(detail: PriceSheetDetail) {
     detail,
     flags,
     conflicts,
+    visibleItems,
+    columns,
+    hiddenCount: hiddenCount(hidden),
     cellAt,
     progress,
     ctrl,

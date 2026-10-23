@@ -1,6 +1,6 @@
 import type { Currency, Id, ServiceType } from '@/types/common';
 import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
-import type { CopySource, PriceSheetRow } from './price-sheet-view.types';
+import type { AddendumSheet, CopySource, PriceSheetRow } from './price-sheet-view.types';
 import type {
   ApprovalAction,
   ApprovalHistory,
@@ -11,6 +11,7 @@ import type {
   PriceSheetFilter,
   PriceSheetStatus,
   ReturnReason,
+  SheetFile,
 } from './price-sheet.types';
 
 export type ApiPriceSheetStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'RETURNED' | 'EXPIRED';
@@ -44,6 +45,8 @@ export interface ApiPriceSheet {
   id: number;
   supplierId: number;
   priceContractId: number;
+  /** Phụ lục offer của HĐ nguyên tắc mà bảng giá này thuộc về; NULL = bảng giá của chính HĐ. */
+  contractAddendumId: number | null;
   seasonId: number;
   serviceType: ServiceType;
   currencyCode: string;
@@ -64,6 +67,25 @@ export interface ApiPriceSheet {
   returnNote: string | null;
   returnBy: number | null;
   returnAt: string | null;
+  /** File bảng giá NCC gửi về (Cloudinary) — BE chỉ lưu URL. */
+  documentUrl: string | null;
+}
+
+const MIME_BY_EXT: Record<string, SheetFile['mimeType']> = {
+  jpg: 'image/jpeg',
+  jpeg: 'image/jpeg',
+  png: 'image/png',
+};
+
+/**
+ * BE chỉ lưu URL nên tên/loại file suy ra từ đuôi đường dẫn (giống `contract.mapper.ts`);
+ * dung lượng và số trang không có trong CSDL nên để 0/1.
+ */
+export function toSheetFile(documentUrl: string | null): SheetFile | undefined {
+  if (!documentUrl) return undefined;
+  const name = decodeURIComponent(documentUrl.split('/').pop()?.split('?')[0] || 'bang-gia.pdf');
+  const ext = name.split('.').pop()?.toLowerCase() ?? '';
+  return { name, sizeBytes: 0, pages: 1, mimeType: MIME_BY_EXT[ext] ?? 'application/pdf', url: documentUrl };
 }
 
 export function toPriceSheet(s: ApiPriceSheet): PriceSheet {
@@ -71,6 +93,7 @@ export function toPriceSheet(s: ApiPriceSheet): PriceSheet {
     id: String(s.id),
     supplierId: String(s.supplierId),
     contractId: String(s.priceContractId),
+    addendumId: s.contractAddendumId != null ? String(s.contractAddendumId) : undefined,
     seasonId: String(s.seasonId),
     serviceType: s.serviceType,
     currency: s.currencyCode as Currency,
@@ -96,12 +119,14 @@ export function toPriceSheet(s: ApiPriceSheet): PriceSheet {
           at: s.returnAt ?? '',
         }
       : undefined,
+    file: toSheetFile(s.documentUrl),
   };
 }
 
 export const toCreatePriceSheetBody = (input: CreatePriceSheetInput) => ({
   supplierId: Number(input.supplierId),
   contractId: Number(input.contractId),
+  addendumId: input.addendumId ? Number(input.addendumId) : undefined,
   seasonId: Number(input.seasonId),
 });
 
@@ -121,6 +146,7 @@ export interface ApiPriceSheetListItem {
   supplierCountryId: number | null;
   contractCode: string;
   contractStatus: ApiContractStatus;
+  addendumLabel: string | null;
   seasonName: string;
   progress: { filled: number; total: number };
 }
@@ -133,6 +159,7 @@ export function toPriceSheetRow(r: ApiPriceSheetListItem): PriceSheetRow {
     regionId: r.supplierCountryId != null ? String(r.supplierCountryId) : '',
     contractCode: r.contractCode,
     contractStatus: CONTRACT_STATUS[r.contractStatus],
+    addendumLabel: r.addendumLabel ?? undefined,
     seasonName: r.seasonName,
     progress: r.progress,
   };
@@ -229,6 +256,10 @@ export interface ApiCopySource {
   sheetId: number;
   seasonId: number;
   seasonName: string;
+  contractId: number;
+  contractCode: string;
+  /** Nhãn phụ lục offer (`PL-02 · v3`) nếu bảng nguồn thuộc phụ lục — để phân biệt khi sao chép. */
+  addendumLabel: string | null;
   version: number;
   status: ApiPriceSheetStatus;
   cellCount: number;
@@ -239,9 +270,45 @@ export function toCopySource(c: ApiCopySource): CopySource {
     sheetId: String(c.sheetId),
     seasonId: String(c.seasonId),
     seasonName: c.seasonName,
+    contractId: String(c.contractId),
+    contractCode: c.contractCode,
+    addendumLabel: c.addendumLabel ?? undefined,
     version: c.version,
     status: STATUS_FROM_BE[c.status],
     cellCount: c.cellCount,
+  };
+}
+
+/** Một đợt offer của HĐ nguyên tắc (`PriceSheetAddendumSheet` của BE). */
+export interface ApiAddendumSheet {
+  sheetId: number;
+  seasonId: number;
+  seasonName: string;
+  version: number;
+  addendumId: number;
+  addendumNumber: string;
+  addendumKind: string;
+  addendumVersion: number;
+  validFrom: string;
+  validTo: string;
+  status: ApiPriceSheetStatus;
+  cellCount: number;
+}
+
+export function toAddendumSheet(a: ApiAddendumSheet): AddendumSheet {
+  return {
+    sheetId: String(a.sheetId),
+    seasonId: String(a.seasonId),
+    seasonName: a.seasonName,
+    version: a.version,
+    addendumId: String(a.addendumId),
+    addendumNumber: a.addendumNumber,
+    addendumKind: a.addendumKind,
+    addendumVersion: a.addendumVersion,
+    validFrom: a.validFrom,
+    validTo: a.validTo,
+    status: STATUS_FROM_BE[a.status],
+    cellCount: a.cellCount,
   };
 }
 

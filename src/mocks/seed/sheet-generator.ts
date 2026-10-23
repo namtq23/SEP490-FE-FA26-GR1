@@ -8,6 +8,7 @@ import type {
   PriceSheet,
   PriceSheetStatus,
   ReturnReason,
+  SheetFile,
 } from '@/features/price-sheets/services/price-sheet.types';
 import type { SupplierSeed } from './seed-types';
 
@@ -25,6 +26,8 @@ export interface SheetSpec {
   id: string;
   supplierId: string;
   contractId: string;
+  /** Phụ lục offer của HĐ nguyên tắc mà bảng giá thuộc về (BE-PRC-29). */
+  addendumId?: string;
   seasonId: string;
   status: PriceSheetStatus;
   version?: number;
@@ -44,6 +47,8 @@ export interface SheetSpec {
   dropSingleSupplement?: string[];
   /** Ghi đè một ô: [mã mục, mã phân khúc, giá chung, offer]. */
   overrides?: [string, string, number, number | null][];
+  /** Có file bảng giá NCC gửi về (metadata, chưa có URL thật như file scan HĐ trong dữ liệu mẫu). */
+  sheetFile?: boolean;
   returnInfo?: { reason: ReturnReason; note: string; flagged: [string, string][]; by: string; at: string };
 }
 
@@ -52,6 +57,14 @@ export interface GeneratedSheets {
   cells: PriceCell[];
   history: ApprovalHistory[];
 }
+
+/** File bảng giá NCC gửi về trong dữ liệu mẫu: chỉ metadata, không URL (giống file scan HĐ). */
+const sheetFileFor = (contractCode: string, seasonName: string): SheetFile => ({
+  name: `BangGia_${contractCode}_${seasonName.replace(/[\s–—]+/g, '-')}.pdf`,
+  sizeBytes: 1_248_576,
+  pages: 4,
+  mimeType: 'application/pdf',
+});
 
 export function generateSheets(
   specs: SheetSpec[],
@@ -74,6 +87,7 @@ export function generateSheets(
       id: spec.id,
       supplierId: spec.supplierId,
       contractId: spec.contractId,
+      addendumId: spec.addendumId,
       seasonId: spec.seasonId,
       serviceType: seed.supplier.type,
       currency: seed.currency,
@@ -89,6 +103,7 @@ export function generateSheets(
       effectiveFrom: approvedLike ? range?.from : undefined,
       effectiveTo: approvedLike ? range?.to : undefined,
       approvalNote: spec.approvalNote,
+      file: spec.sheetFile ? sheetFileFor(contract.code, season.name) : undefined,
     };
 
     let index = 0;

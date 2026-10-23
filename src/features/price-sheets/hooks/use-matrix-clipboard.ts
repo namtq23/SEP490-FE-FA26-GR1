@@ -1,11 +1,10 @@
 import { useCallback, type ClipboardEvent } from 'react';
 import { toast } from 'sonner';
 import type { Currency, Id } from '@/types/common';
-import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import type { PriceCell, PriceCellPatch } from '../services/price-sheet.types';
-import { netPrice } from '../utils/cell-price';
 import { rangeOf, type GridPos, type GridState } from '../utils/grid-nav';
+import { columnValue, type MatrixColumn } from '../utils/matrix-columns';
 import { parseClipboardGrid, pasteToDiff, toTsv } from '../utils/matrix-clipboard';
 import type { DiffRow } from '../utils/sheet-diff';
 
@@ -14,10 +13,10 @@ interface MatrixClipboardOptions {
   editable: boolean;
   grid: GridState;
   items: ServiceItem[];
-  segments: MarketSegment[];
+  columns: MatrixColumn[];
   currency: Currency;
   cellAt: (serviceItemId: Id, segmentId: Id) => PriceCell | undefined;
-  cellOf: (pos: GridPos) => { cell: PriceCell | undefined } | null;
+  cellOf: (pos: GridPos) => { cell: PriceCell | undefined; column: MatrixColumn } | null;
   onEdit?: (patches: PriceCellPatch[]) => void;
   onPasteBlock?: (rows: DiffRow[]) => void;
   startEdit: (pos: GridPos, typed?: string) => void;
@@ -30,7 +29,7 @@ export function useMatrixClipboard(p: MatrixClipboardOptions) {
     editable,
     grid,
     items,
-    segments,
+    columns,
     currency,
     cellAt,
     cellOf,
@@ -46,7 +45,11 @@ export function useMatrixClipboard(p: MatrixClipboardOptions) {
       const values: (number | null)[][] = [];
       for (let row = r.r0; row <= r.r1; row += 1) {
         const line: (number | null)[] = [];
-        for (let col = r.c0; col <= r.c1; col += 1) line.push(netPrice(cellOf({ row, col })?.cell));
+        for (let col = r.c0; col <= r.c1; col += 1) {
+          // Chép đúng giá của cột con đang chọn (GC hoặc Offer), không phải NET.
+          const at = cellOf({ row, col });
+          line.push(at ? columnValue(at.cell, at.column.field) : null);
+        }
         values.push(line);
       }
       e.preventDefault();
@@ -64,7 +67,7 @@ export function useMatrixClipboard(p: MatrixClipboardOptions) {
       const lines = parseClipboardGrid(e.clipboardData.getData('text/plain'));
       const r = rangeOf(grid);
       const start = { row: r.r0, col: r.c0 };
-      const rows = pasteToDiff(lines, start, { items, segments, currency, cellAt });
+      const rows = pasteToDiff(lines, start, { items, columns, currency, cellAt });
       if (rows.length === 0) return;
       if (rows.length === 1 && lines.length === 1) {
         const [only] = rows;
@@ -74,7 +77,7 @@ export function useMatrixClipboard(p: MatrixClipboardOptions) {
       }
       onPasteBlock?.(rows);
     },
-    [editing, editable, grid, items, segments, currency, cellAt, onEdit, onPasteBlock, startEdit],
+    [editing, editable, grid, items, columns, currency, cellAt, onEdit, onPasteBlock, startEdit],
   );
 
   return { onCopy, onPaste };

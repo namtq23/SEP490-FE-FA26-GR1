@@ -1,6 +1,7 @@
 import type { Id } from '@/types/common';
 import type { PriceCell } from '../services/price-sheet.types';
 import { hasPrice, netPrice } from './cell-price';
+import { columnValue, type MatrixColumn } from './matrix-columns';
 
 export interface SheetProgress {
   filled: number;
@@ -43,21 +44,37 @@ export function sigmaOf(cells: (PriceCell | undefined)[]): SigmaSummary {
   };
 }
 
-/** Σ của vùng chọn chữ nhật (hàng = mục dịch vụ, cột = phân khúc). */
+/** Σ của các giá đã lấy sẵn (dùng cho vùng chọn theo cột con GC/Offer). */
+export function sigmaOfValues(values: (number | null)[]): SigmaSummary {
+  const nums = values.filter((v): v is number => v !== null);
+  return {
+    count: values.length,
+    sum: nums.reduce((s, v) => s + v, 0),
+    min: nums.length ? Math.min(...nums) : null,
+    max: nums.length ? Math.max(...nums) : null,
+  };
+}
+
+/**
+ * Σ của vùng chọn chữ nhật: hàng = mục dịch vụ, cột = cột con (phân khúc × GC/Offer).
+ * Cộng đúng giá của từng cột con đang chọn, không phải NET của cả ô.
+ */
 export function rangeSigma(
   range: { r0: number; r1: number; c0: number; c1: number },
   itemIds: Id[],
-  segmentIds: Id[],
+  columns: MatrixColumn[],
   cellAt: (serviceItemId: Id, segmentId: Id) => PriceCell | undefined,
 ): SigmaSummary {
-  const cells: (PriceCell | undefined)[] = [];
+  const values: (number | null)[] = [];
   for (let r = range.r0; r <= range.r1; r += 1) {
     for (let c = range.c0; c <= range.c1; c += 1) {
-      if (itemIds[r] !== undefined && segmentIds[c] !== undefined)
-        cells.push(cellAt(itemIds[r], segmentIds[c]));
+      const itemId = itemIds[r];
+      const column = columns[c];
+      if (itemId !== undefined && column !== undefined)
+        values.push(columnValue(cellAt(itemId, column.segment.id), column.field));
     }
   }
-  return sigmaOf(cells);
+  return sigmaOfValues(values);
 }
 
 /** Ô trống kế tiếp sau ô đang chọn (theo thứ tự đọc, quay vòng) — bước "Nhập giá x/y". */

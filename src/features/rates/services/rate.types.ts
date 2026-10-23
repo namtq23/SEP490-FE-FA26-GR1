@@ -60,6 +60,8 @@ export interface RateVersion {
   /** Đọc sẵn để hiển thị (Sheet lịch sử phiên bản). */
   seasonName?: string;
   contractCode?: string;
+  /** Đợt offer của HĐ nguyên tắc (`PL-02 · v3`) — để so sánh giá giữa các version phụ lục. */
+  addendumLabel?: string;
   approvedByName?: string;
   /** Phiên bản này đã bị bản mới hơn cùng HĐ × mùa thay thế (không còn trong Kho giá). */
   superseded?: boolean;

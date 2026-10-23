@@ -1,10 +1,17 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Download, ExternalLink, FileText, PanelRightClose, PanelRightOpen } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import {
+  Download,
+  ExternalLink,
+  FileText,
+  PanelRightClose,
+  PanelRightOpen,
+  Wand2,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
-import { Banner } from '@/components/common/Banner';
 import { DatePicker } from '@/components/common/DatePicker';
 import { EditSheet } from '@/components/common/EditSheet';
+import { FilePreview } from '@/components/common/FilePreview';
 import { errorAt, fieldA11y, FormField, useResetOnOpen } from '@/components/common/Form';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -14,13 +21,22 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { downloadContractPdf } from '@/lib/cloudinary';
 import { today } from '@/lib/clock';
-import { isMock } from '@/lib/config';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { useContractKinds } from '@/features/settings/hooks/use-catalog';
 import { cn } from '@/lib/utils';
-import { useContract, useSaveContract } from '../../hooks/use-suppliers';
-import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
+import {
+  useContract,
+  useContractCodeAvailable,
+  useNextContractCode,
+  useSaveContract,
+} from '../../hooks/use-suppliers';
 import type { ContractView } from '../../services/supplier-view.types';
 import {
-  CONTRACT_KINDS,
+  CONTRACT_CODE_HINT,
+  CONTRACT_CODE_PATTERN,
+  CONTRACT_CODE_TAKEN,
+  contractKindsFor,
   contractSchema,
   toContractInput,
   toContractValues,
@@ -28,9 +44,6 @@ import {
 } from '../../utils/contract-schema';
 import { contractDaysLeft, contractStatus } from '../../utils/contract-status';
 import { ContractFileField } from './ContractFileField';
-
-/** API thật chưa lưu loại HĐ / đàm phán / ghi chú (BE-PRC-27); Số HĐ, hiệu lực và documentUrl (Cloudinary) đã hỗ trợ đầy đủ. */
-const API_LIMITED = !isMock('suppliers');
 
 interface ContractSheetProps {
   open: boolean;
@@ -51,6 +64,7 @@ export function ContractSheet({
   initialShowPdf = false,
 }: ContractSheetProps) {
   const save = useSaveContract();
+  const { user } = useAuth();
   const detail = useContract(open ? contract?.id : undefined);
   const current = detail.data ?? contract;
   const initial = toContractValues(current);
@@ -65,8 +79,14 @@ export function ContractSheet({
 
   useResetOnOpen(form, open, initial, `${contract?.id ?? 'new'}:${detail.data ? 'detail' : 'row'}`);
 
-  const { register, control, formState, watch } = form;
-  const err = (p: string) => errorAt(formState.errors, p);
+  // Loại HĐ lấy từ danh mục (Cấu hình › Loại hợp đồng); HĐ đang sửa vẫn giữ loại cũ trong danh sách.
+  const catalogKinds = useContractKinds().data;
+  const kinds = useMemo(
+    () => contractKindsFor(catalogKinds, user?.department, current?.kind),
+    [catalogKinds, user?.department, current?.kind],
+  );
+
+  const { register, control, formState, watch, setValue } = form;
   const [code, validFrom, validTo, negotiating, file] = watch([
     'code',
     'validFrom',
@@ -74,6 +94,36 @@ export function ContractSheet({
     'negotiating',
     'file',
   ]);
+
+  // Số HĐ chỉ cần duy nhất trong phạm vi NCC — hỏi BE khi gõ đúng quy ước.
+  const debouncedCode = useDebouncedValue((code ?? '').trim());
+  const codeCheck = useContractCodeAvailable(
+    supplierId,
+    CONTRACT_CODE_PATTERN.test(debouncedCode) ? debouncedCode : '',
+    contract?.id,
+  );
+  const codeTaken = codeCheck.data === false;
+  const err = (p: string) =>
+    errorAt(formState.errors, p) ?? (p === 'code' && codeTaken ? CONTRACT_CODE_TAKEN : undefined);
+
+  // Mã gợi ý chỉ ghi đè khi người dùng chưa tự nhập (HĐ mới, ô còn trống).
+  const nextCode = useNextContractCode();
+  const { mutate: fetchNextCode, isPending: suggesting } = nextCode;
+  const suggest = useCallback(
+    () =>
+      fetchNextCode(supplierId, {
+        onSuccess: (next) => setValue('code', next, { shouldDirty: true, shouldValidate: true }),
+      }),
+    [fetchNextCode, setValue, supplierId],
+  );
+  const suggested = useRef(false);
+  useEffect(() => {
+    if (!open) suggested.current = false;
+    else if (!contract && !suggested.current) {
+      suggested.current = true;
+      suggest();
+    }
+  }, [open, contract, suggest]);
 
   // Tự động mở sidebar xem PDF nếu được yêu cầu từ ngoài (nhấn vào file scan) hoặc khi HĐ/file có sẵn
   useEffect(() => {
@@ -89,12 +139,16 @@ export function ContractSheet({
   const preview =
     validTo && validFrom && validTo >= validFrom ? contractStatus({ negotiating, validTo }, today()) : null;
 
-  const submit = form.handleSubmit((values) =>
+  const submit = form.handleSubmit((values) => {
+    if (codeTaken) {
+      form.setError('code', { type: 'server', message: CONTRACT_CODE_TAKEN }, { shouldFocus: true });
+      return;
+    }
     save.mutate(
       { id: contract?.id, input: toContractInput(values, supplierId) },
       { onSuccess: () => onOpenChange(false) },
-    ),
-  );
+    );
+  });
 
   const pdfUrl = file?.url || current?.documentUrl || current?.file?.url;
   const pdfName = file?.name || (code ? `${code}.pdf` : 'hop-dong.pdf');
@@ -137,21 +191,26 @@ export function ContractSheet({
       <div className={cn('grid gap-6', showPdfSidebar ? 'grid-cols-1 lg:grid-cols-2' : 'grid-cols-1')}>
         {/* CỘT BÊN TRÁI: Thêm và chỉnh sửa thông tin hợp đồng */}
         <div className="flex flex-col gap-4">
-          {API_LIMITED && (
-            <Banner
-              variant="info"
-              title="Lưu số HĐ, hiệu lực và file scan Cloudinary"
-              detail="Số HĐ, ngày hiệu lực và file scan hợp đồng được lưu trữ an toàn. Loại HĐ, đang đàm phán và ghi chú tạm thời chưa lưu vào CSDL (chờ BE-PRC-27)."
-            />
-          )}
-
           <div className="grid gap-4 sm:grid-cols-2">
-            <FormField id="ct-code" label="Số HĐ" required error={err('code')} hint="vd STT-2026-01">
-              <Input
-                {...fieldA11y('ct-code', err('code'), true)}
-                {...register('code', { setValueAs: (v: string) => v.toUpperCase() })}
-                className="font-mono uppercase"
-              />
+            <FormField id="ct-code" label="Số HĐ" required error={err('code')} hint={CONTRACT_CODE_HINT}>
+              <div className="flex gap-2">
+                <Input
+                  {...fieldA11y('ct-code', err('code'), true)}
+                  {...register('code', { setValueAs: (v: string) => v.toUpperCase() })}
+                  className="font-mono uppercase"
+                />
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={suggest}
+                  disabled={suggesting}
+                  title="Gợi ý số HĐ kế tiếp của NCC này"
+                >
+                  <Wand2 aria-hidden className="size-4" />
+                  <span className="sr-only">Gợi ý số HĐ</span>
+                </Button>
+              </div>
             </FormField>
 
             <FormField id="ct-kind" label="Loại HĐ" required error={err('kind')}>
@@ -159,14 +218,19 @@ export function ContractSheet({
                 control={control}
                 name="kind"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange} disabled={API_LIMITED}>
+                  <Select value={field.value} onValueChange={field.onChange}>
                     <SelectTrigger ref={field.ref} className="w-full" {...fieldA11y('ct-kind', err('kind'))}>
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
-                      {CONTRACT_KINDS.map((k) => (
-                        <SelectItem key={k} value={k}>
-                          {CONTRACT_KIND_LABELS[k]}
+                      {kinds.map((k) => (
+                        <SelectItem key={k.code} value={k.code}>
+                          <span className="grid gap-0.5">
+                            <span>{k.name}</span>
+                            {k.description && (
+                              <span className="text-caption text-ink-3">{k.description}</span>
+                            )}
+                          </span>
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -217,7 +281,6 @@ export function ContractSheet({
                 render={({ field }) => (
                   <Switch
                     id="ct-neg"
-                    disabled={API_LIMITED}
                     checked={field.value}
                     onCheckedChange={field.onChange}
                     aria-describedby="ct-neg-hint"
@@ -274,7 +337,6 @@ export function ContractSheet({
               <Textarea
                 {...fieldA11y('ct-note', err('note'))}
                 {...register('note')}
-                disabled={API_LIMITED}
                 rows={2}
               />
             </FormField>
@@ -339,17 +401,12 @@ export function ContractSheet({
             {/* KHUNG XEM PDF HOẶC ẢNH */}
             <div className="flex min-h-[580px] flex-1 flex-col overflow-hidden rounded-md border border-rule bg-white shadow-inner">
               {pdfUrl ? (
-                file?.mimeType === 'image/jpeg' || file?.mimeType === 'image/png' ? (
-                  <div className="flex flex-1 items-center justify-center overflow-auto p-4 bg-sheet-2">
-                    <img src={pdfUrl} alt={pdfName} className="max-h-[560px] max-w-full rounded object-contain shadow" />
-                  </div>
-                ) : (
-                  <iframe
-                    src={`${pdfUrl}#toolbar=1`}
-                    className="h-full min-h-[580px] w-full border-0"
-                    title={pdfName}
-                  />
-                )
+                <FilePreview
+                  url={pdfUrl}
+                  name={pdfName}
+                  mimeType={file?.mimeType}
+                  className="min-h-[580px]"
+                />
               ) : file ? (
                 <div className="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center bg-sheet">
                   <FileText className="size-12 text-gold" strokeWidth={1.5} />

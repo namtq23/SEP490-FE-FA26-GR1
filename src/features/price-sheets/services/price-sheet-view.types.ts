@@ -1,6 +1,7 @@
-import type { Id } from '@/types/common';
+import type { ISODate, Id } from '@/types/common';
 import type { MarketSegment, Season } from '@/features/settings/services/catalog.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
+import type { ContractAddendum } from '@/features/suppliers/services/contract.types';
 import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
 import type { Supplier } from '@/features/suppliers/services/supplier.types';
 import type { ApprovalHistory, PriceCell, PriceSheet } from './price-sheet.types';
@@ -10,6 +11,8 @@ export interface PriceSheetRow {
   sheet: PriceSheet;
   supplierName: string;
   supplierCode: string;
+  /** Nhãn đợt offer (`PL-02 · v3`) khi bảng giá thuộc phụ lục của HĐ nguyên tắc. */
+  addendumLabel?: string;
   regionId: Id;
   contractCode: string;
   contractStatus: ContractView['status'];
@@ -22,6 +25,8 @@ export interface PriceSheetDetail {
   sheet: PriceSheet;
   supplier: Supplier;
   contract: ContractView;
+  /** Đợt offer của HĐ nguyên tắc mà bảng giá này thuộc về; bỏ trống = bảng giá của chính HĐ. */
+  addendum?: ContractAddendum;
   season: Season;
   items: ServiceItem[];
   segments: MarketSegment[];
@@ -38,7 +43,31 @@ export interface CopySource {
   sheetId: Id;
   seasonId: Id;
   seasonName: string;
+  /** HĐ của bảng nguồn — cho phép sao chép giữa các HĐ, miễn cùng NCC. */
+  contractId: Id;
+  contractCode: string;
+  /** Nhãn phụ lục offer (`PL-02 · v3`) khi bảng nguồn thuộc một đợt offer của HĐ nguyên tắc. */
+  addendumLabel?: string;
   version: number;
+  status: PriceSheet['status'];
+  cellCount: number;
+}
+
+/**
+ * Một đợt offer của HĐ nguyên tắc: phụ lục + bảng giá của nó. Dùng để so sánh giá giữa các version
+ * phụ lục trong cùng HĐ, thay vì phải tạo HĐ offer riêng (BE-PRC-29).
+ */
+export interface AddendumSheet {
+  sheetId: Id;
+  seasonId: Id;
+  seasonName: string;
+  version: number;
+  addendumId: Id;
+  addendumNumber: string;
+  addendumKind: string;
+  addendumVersion: number;
+  validFrom: ISODate;
+  validTo: ISODate;
   status: PriceSheet['status'];
   cellCount: number;
 }

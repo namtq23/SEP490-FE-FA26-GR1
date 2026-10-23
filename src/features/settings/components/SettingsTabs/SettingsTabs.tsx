@@ -1,6 +1,6 @@
 import { RouteTabs } from '@/components/common/RouteTabs';
 
-/** Cấu hình: Mùa · Phân khúc thị trường · Hạng sao. */
+/** Cấu hình: Mùa · Phân khúc thị trường · Hạng sao · Loại hợp đồng. */
 export function SettingsTabs() {
   return (
     <RouteTabs
@@ -9,6 +9,7 @@ export function SettingsTabs() {
         { to: '/settings/seasons', label: 'Mùa' },
         { to: '/settings/segments', label: 'Phân khúc thị trường' },
         { to: '/settings/star-tiers', label: 'Hạng sao' },
+        { to: '/settings/contract-kinds', label: 'Loại hợp đồng' },
       ]}
     />
   );

@@ -69,14 +69,40 @@ export function NewSheetWizard() {
           }))}
           onSelect={w.selectContract}
         />
+        {w.needsAddendum && (
+          <>
+            <ChevronRight aria-hidden className="size-3.5 text-ink-3" />
+            <StepPicker
+              step={3}
+              name="Phụ lục"
+              placeholder="Chọn đợt offer"
+              searchPlaceholder="Tìm số phụ lục"
+              emptyText="HĐ nguyên tắc chưa có phụ lục offer — thêm ở hồ sơ NCC."
+              disabled={!w.contract}
+              value={w.addendum?.id}
+              valueLabel={
+                <span>
+                  {w.addendum?.number} <span className="text-ink-3">v{w.addendum?.version}</span>
+                </span>
+              }
+              options={w.addendumOptions.map((o) => ({
+                value: o.addendum.id,
+                label: `${o.addendum.number} · v${o.addendum.version} · ${formatDateRange(o.addendum.validFrom, o.addendum.validTo)}`,
+                disabled: o.disabled,
+                hint: o.hint ? <span className="text-caption text-ink-3">{o.hint}</span> : undefined,
+              }))}
+              onSelect={w.selectAddendum}
+            />
+          </>
+        )}
         <ChevronRight aria-hidden className="size-3.5 text-ink-3" />
         <StepPicker
-          step={3}
+          step={w.needsAddendum ? 4 : 3}
           name="Mùa"
           placeholder="Chọn mùa"
           searchPlaceholder="Tìm mùa"
-          emptyText="Chưa có mùa nào trong danh mục."
-          disabled={!w.contract}
+          emptyText="Chưa có mùa nào trong khoảng hiệu lực."
+          disabled={!w.contract || (w.needsAddendum && !w.addendum)}
           value={w.seasonOption?.season.id}
           valueLabel={w.seasonOption?.season.name}
           options={w.seasonOptions.map((o) => ({
@@ -102,7 +128,7 @@ export function NewSheetWizard() {
       {w.ready && w.supplier && w.contract && w.seasonOption ? (
         <EmptyState
           icon={FileSpreadsheet}
-          title={`${w.supplier.supplier.name} · ${w.contract.code} · ${w.seasonOption.season.name}`}
+          title={`${w.supplier.supplier.name} · ${w.contract.code}${w.addendum ? ` · ${w.addendum.number} v${w.addendum.version}` : ''} · ${w.seasonOption.season.name}`}
           description={`${itemCount} mục dịch vụ × ${w.segmentCount} phân khúc = ${itemCount * w.segmentCount} ô. Có thể sao chép từ mùa khác hoặc nhập Excel sau khi tạo.`}
           action={
             <Button onClick={w.startCreate} disabled={w.creating}>
@@ -113,11 +139,17 @@ export function NewSheetWizard() {
       ) : (
         <EmptyState
           icon={FileSpreadsheet}
-          title="Chọn NCC, hợp đồng và mùa để bắt đầu"
+          title={
+            w.needsAddendum
+              ? 'Chọn NCC, hợp đồng, phụ lục offer và mùa để bắt đầu'
+              : 'Chọn NCC, hợp đồng và mùa để bắt đầu'
+          }
           description={
-            w.contract && w.suggestedSeason
-              ? `Gợi ý: ${w.suggestedSeason.season.name} chưa có bảng giá cho HĐ ${w.contract.code}.`
-              : 'NCC chỉ gồm loại dịch vụ thuộc bộ phận của bạn. HĐ Hết hạn không chọn được.'
+            w.needsAddendum && !w.addendum
+              ? 'HĐ nguyên tắc chốt giá theo từng đợt NCC chào giá — chọn phụ lục offer để nhập giá cho đợt đó.'
+              : w.contract && w.suggestedSeason
+                ? `Gợi ý: ${w.suggestedSeason.season.name} chưa có bảng giá cho HĐ ${w.contract.code}.`
+                : 'NCC chỉ gồm loại dịch vụ thuộc bộ phận của bạn. HĐ Hết hạn không chọn được.'
           }
         />
       )}
