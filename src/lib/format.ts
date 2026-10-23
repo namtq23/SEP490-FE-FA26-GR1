@@ -82,6 +82,12 @@ export function weekdayLabel(weekday: number): string {
   return WEEKDAY_LABELS[weekday] ?? '';
 }
 
+/** Dung lượng file "2,4 MB" / "860 KB". */
+export function formatFileSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 /** Khoảng ngày "01/10–19/12/2026" (rút gọn năm khi trùng). */
 export function formatDateRange(from: ISODate, to: ISODate): string {
   if (from.slice(0, 4) === to.slice(0, 4)) return `${formatDayMonth(from)}–${formatDate(to)}`;

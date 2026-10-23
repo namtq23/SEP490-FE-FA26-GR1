@@ -4,9 +4,16 @@ import { editableServiceTypes } from '@/lib/permissions';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSeasons, useSegments } from '@/features/settings/hooks/use-catalog';
-import { useContracts, useSupplier, useSuppliers } from '@/features/suppliers/hooks/use-suppliers';
+import { useAddenda, useContracts, useSupplier, useSuppliers } from '@/features/suppliers/hooks/use-suppliers';
+import { PRINCIPLE_KIND } from '@/features/suppliers/services/contract.types';
 import { useCreatePriceSheet, usePriceSheets } from '../../hooks/use-price-sheets';
-import { firstFreeSeason, wizardContracts, wizardSeasons, wizardSuppliers } from '../../utils/sheet-wizard';
+import {
+  firstFreeSeason,
+  wizardAddenda,
+  wizardContracts,
+  wizardSeasons,
+  wizardSuppliers,
+} from '../../utils/sheet-wizard';
 
 /** Dữ liệu + lựa chọn tuần tự NCC › HĐ › Mùa của "Tạo bảng giá"; điền sẵn từ URL (?supplierId&contractId&seasonId). */
 export function useNewSheet() {
@@ -15,6 +22,7 @@ export function useNewSheet() {
   const { user } = usePermissions();
   const [supplierId, setSupplierId] = useState<Id | undefined>(params.get('supplierId') ?? undefined);
   const [contractId, setContractId] = useState<Id | undefined>(params.get('contractId') ?? undefined);
+  const [addendumId, setAddendumId] = useState<Id | undefined>(params.get('addendumId') ?? undefined);
   const [seasonId, setSeasonId] = useState<Id | undefined>(params.get('seasonId') ?? undefined);
   const suppliers = useSuppliers();
   const contracts = useContracts(supplierId);
@@ -34,16 +42,22 @@ export function useNewSheet() {
     [contracts.data, supplierId],
   );
   const contract = contractOptions.find((o) => o.contract.id === contractId)?.contract;
+  // HĐ nguyên tắc chốt giá bằng phụ lục offer → thêm một bước chọn đợt offer giữa HĐ và mùa (BE-PRC-29).
+  const isPrinciple = contract?.kind === PRINCIPLE_KIND;
+  const addenda = useAddenda(isPrinciple ? contract?.id : undefined);
+  const addendumOptions = useMemo(() => wizardAddenda(addenda.data ?? []), [addenda.data]);
+  const addendum = addendumOptions.find((o) => o.addendum.id === addendumId)?.addendum;
   const seasonOptions = useMemo(
     () =>
-      contract
+      contract && (!isPrinciple || addendum)
         ? wizardSeasons(
             seasons.data ?? [],
             contract,
             (sheets.data ?? []).map((r) => r.sheet),
+            addendum,
           )
         : [],
-    [contract, seasons.data, sheets.data],
+    [addendum, contract, isPrinciple, seasons.data, sheets.data],
   );
   const seasonOption = seasonOptions.find((o) => o.season.id === seasonId);
 
@@ -53,12 +67,28 @@ export function useNewSheet() {
     if (!contractId && selectable.length === 1) setContractId(selectable[0].contract.id);
   }, [contractOptions, contractId]);
 
+  // Chỉ có một đợt offer còn hiệu lực → điền sẵn, khỏi bắt chọn lại.
+  useEffect(() => {
+    const selectable = addendumOptions.filter((o) => !o.disabled);
+    if (!addendumId && selectable.length === 1) setAddendumId(selectable[0].addendum.id);
+  }, [addendumOptions, addendumId]);
+
   const ready =
-    !!supplierId && !!contract && !!seasonOption && !seasonOption.disabled && !seasonOption.existingSheetId;
+    !!supplierId &&
+    !!contract &&
+    (!isPrinciple || !!addendum) &&
+    !!seasonOption &&
+    !seasonOption.disabled &&
+    !seasonOption.existingSheetId;
   const startCreate = () => {
     if (!ready || create.isPending) return;
     create.mutate(
-      { supplierId: supplierId!, contractId: contract!.id, seasonId: seasonOption!.season.id },
+      {
+        supplierId: supplierId!,
+        contractId: contract!.id,
+        addendumId: addendum?.id,
+        seasonId: seasonOption!.season.id,
+      },
       { onSuccess: (s) => navigate(`/price-sheets/${s.id}`, { replace: true }) },
     );
   };
@@ -81,14 +111,21 @@ export function useNewSheet() {
   return {
     supplierId,
     contractId,
+    addendumId,
     seasonId,
     selectSupplier: (id: Id) => {
       setSupplierId(id);
       setContractId(undefined);
+      setAddendumId(undefined);
       setSeasonId(undefined);
     },
     selectContract: (id: Id) => {
       setContractId(id);
+      setAddendumId(undefined);
+      setSeasonId(undefined);
+    },
+    selectAddendum: (id: Id) => {
+      setAddendumId(id);
       setSeasonId(undefined);
     },
     selectSeason: (id: Id) => {
@@ -98,10 +135,13 @@ export function useNewSheet() {
     },
     supplierOptions,
     contractOptions,
+    addendumOptions,
     seasonOptions,
     suggestedSeason: firstFreeSeason(seasonOptions),
     supplier: supplier.data,
     contract,
+    needsAddendum: isPrinciple,
+    addendum,
     seasonOption,
     segmentCount: segments.data?.length ?? 0,
     loading: suppliers.isLoading,

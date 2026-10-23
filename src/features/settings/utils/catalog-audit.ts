@@ -2,6 +2,7 @@ import { formatDate, formatSignedPercent } from '@/lib/format';
 import type { DiffField } from '@/features/admin/utils/audit-diff';
 import {
   EQUIVALENT_TIER_LABELS,
+  type ContractKindItem,
   type MarketSegment,
   type Season,
   type StarTier,
@@ -31,4 +32,11 @@ export const STAR_TIER_FIELDS: DiffField<StarTier>[] = [
   { label: 'Tên', get: (s) => s.name },
   { label: 'Số sao', get: (s) => `${s.stars}★` },
   { label: 'Hạng tương đương', get: (s) => EQUIVALENT_TIER_LABELS[s.equivalentTier] },
+];
+
+export const CONTRACT_KIND_FIELDS: DiffField<ContractKindItem>[] = [
+  { label: 'Mã', get: (k) => k.code },
+  { label: 'Tên', get: (k) => k.name },
+  { label: 'Mô tả', get: (k) => k.description },
+  { label: 'Dùng cho', get: (k) => (k.isAddendum ? 'Phụ lục' : 'Hợp đồng độc lập') },
 ];

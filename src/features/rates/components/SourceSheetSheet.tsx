@@ -9,6 +9,7 @@ import { usePriceSheet } from '@/features/price-sheets/hooks/use-price-sheets';
 import type { PriceSheetDetail } from '@/features/price-sheets/services/price-sheet-view.types';
 import { buildCellFlags } from '@/features/price-sheets/utils/cell-flags';
 import { cellKey } from '@/features/price-sheets/utils/draft-overlay';
+import { matrixColumns, netFieldOf } from '@/features/price-sheets/utils/matrix-columns';
 
 interface SourceSheetSheetProps {
   sheetId?: Id;
@@ -67,15 +68,20 @@ function ReadOnlyMatrix({
   );
   const cellAt = useCallback((i: Id, s: Id) => byKey.get(cellKey(i, s)), [byKey]);
   const flags = useMemo(() => buildCellFlags(detail.cells, detail.previous?.cells ?? []), [detail]);
+  const columns = useMemo(() => matrixColumns(detail.segments), [detail.segments]);
   const ctrl = useMatrixController({
     items: detail.items,
-    segments: detail.segments,
+    columns,
     currency: detail.sheet.currency,
     cellAt,
     editable: false,
   });
   const row = focus ? detail.items.findIndex((i) => i.id === focus.serviceItemId) : -1;
-  const col = focus ? detail.segments.findIndex((s) => s.id === focus.segmentId) : -1;
+  // Nhảy tới cột con đang giữ giá NET của ô vừa bấm trong Kho giá.
+  const field = focus ? netFieldOf(cellAt(focus.serviceItemId, focus.segmentId)) : null;
+  const col = focus
+    ? columns.findIndex((c) => c.segment.id === focus.segmentId && c.field === field)
+    : -1;
   const { dispatch } = ctrl;
   // Chọn sẵn ô vừa bấm trong Kho giá (khi mở).
   useEffect(() => {
@@ -85,7 +91,7 @@ function ReadOnlyMatrix({
     <PriceMatrix
       label={`Ma trận giá ${detail.supplier.name} — ${detail.season.name} (chỉ đọc)`}
       items={detail.items}
-      segments={detail.segments}
+      columns={columns}
       serviceType={detail.sheet.serviceType}
       currency={detail.sheet.currency}
       cellAt={cellAt}

@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useSaveSegment } from '../../hooks/use-catalog';
 import type { MarketSegment } from '../../services/catalog.types';
-import { CountryChipsInput } from './CountryChipsInput';
+import { CountryPicker } from './CountryPicker';
 import {
   segmentFormValues,
   segmentSchema,
@@ -85,14 +85,14 @@ export function SegmentSheet({ open, onOpenChange, segment, segments }: SegmentS
           label="Quốc gia"
           required
           error={errors.countries?.message}
-          hint="Mã ISO 2 chữ cái, vd CN, TW, JP"
+          hint="Chọn từ danh sách quốc gia chuẩn ISO (cùng nguồn với Quản trị › Khu vực)"
           className="sm:col-span-2"
         >
           <Controller
             control={form.control}
             name="countries"
             render={({ field }) => (
-              <CountryChipsInput
+              <CountryPicker
                 id="seg-countries"
                 value={field.value}
                 onChange={field.onChange}

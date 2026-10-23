@@ -4,8 +4,15 @@ import { buildPricingContext } from '@/features/rules/utils/pricing-context';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import type { MockDb } from '../db.types';
 import { SEED_AUDIT_LOGS } from './audit-logs';
-import { SEED_REGIONS, SEED_SEASONS, SEED_SEGMENTS, SEED_STAR_TIERS, SEED_SURVEY_CRITERIA } from './catalog';
-import { SEED_CONTRACTS } from './contracts';
+import {
+  SEED_CONTRACT_KINDS,
+  SEED_REGIONS,
+  SEED_SEASONS,
+  SEED_SEGMENTS,
+  SEED_STAR_TIERS,
+  SEED_SURVEY_CRITERIA,
+} from './catalog';
+import { SEED_ADDENDA, SEED_CONTRACTS } from './contracts';
 import { HOTEL_SEEDS } from './hotels';
 import { SEED_NOTIFICATIONS } from './notifications';
 import { SHEET_SPECS } from './price-sheets';
@@ -21,7 +28,7 @@ import { SEED_SURVEYS } from './surveys';
 import { SEED_USERS } from './users';
 
 /** Tăng khi đổi cấu trúc/nội dung seed → kho localStorage cũ tự khôi phục lại. */
-export const SEED_VERSION = 2;
+export const SEED_VERSION = 3;
 
 export const SUPPLIER_SEEDS = [
   ...HOTEL_SEEDS,
@@ -77,9 +84,11 @@ export function buildSeed(): MockDb {
     seasons: SEED_SEASONS,
     segments: SEED_SEGMENTS,
     starTiers: SEED_STAR_TIERS,
+    contractKinds: SEED_CONTRACT_KINDS,
     suppliers: SUPPLIER_SEEDS.map((s) => s.supplier),
     serviceItems: SUPPLIER_SEEDS.flatMap((s) => s.items.map(stripPricing)),
     contracts: SEED_CONTRACTS,
+    contractAddenda: SEED_ADDENDA,
     priceSheets: generated.sheets,
     priceCells: generated.cells,
     approvalHistory: generated.history,

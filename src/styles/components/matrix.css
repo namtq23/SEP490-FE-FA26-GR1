@@ -3,7 +3,7 @@
   /* ---------- Ô ma trận giá (matrix-cell) ---------- */
   .matrix-cell {
     position: relative;
-    /* Dòng phụ không xuống hàng: container bỏ bề rộng nội tại của chữ để cột co theo lưới (tối thiểu min-w-32)
+    /* Dòng phụ không xuống hàng: container bỏ bề rộng nội tại của chữ để cột co theo lưới (tối thiểu min-w-24)
        thay vì tràn; đồng thời cho phép @container ẩn bớt chi tiết khi ô hẹp. */
     container-type: inline-size;
     min-height: var(--size-matrix-cell);
@@ -17,6 +17,14 @@
     text-align: right;
     cursor: cell;
     outline: none;
+  }
+  /* Cột con đầu của mỗi phân khúc: viền đậm bên trái để tách nhóm GC | Offer giữa các phân khúc. */
+  .matrix-cell[data-group-start] {
+    border-left-color: var(--rule-strong);
+  }
+  /* Cột Offer: nền nhạt hơn để phân biệt với cột giá chung ngay bên cạnh. */
+  .matrix-cell[data-field='offerPrice'] {
+    background: var(--sheet-2);
   }
   .matrix-cell[data-in-range] {
     background: var(--primary-wash);
@@ -84,7 +92,7 @@
     color: var(--gold);
   }
   /* Ô hẹp (lưới cuộn ngang, cột ở mức tối thiểu): chỉ giữ icon lệch, % xem ở tooltip/ARIA. */
-  @container (max-width: 124px) {
+  @container (max-width: 112px) {
     .matrix-cell .matrix-cell__flag-pct {
       display: none;
     }

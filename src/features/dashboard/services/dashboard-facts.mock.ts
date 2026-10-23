@@ -6,6 +6,7 @@ import { conflictItems } from '@/features/approvals/utils/review';
 import { toDetail, toRow } from '@/features/price-sheets/services/price-sheet-views.mock';
 import { RETURN_REASON_LABELS } from '@/features/price-sheets/services/price-sheet.types';
 import { buildCellFlags, countConflicts } from '@/features/price-sheets/utils/cell-flags';
+import { matrixColumns } from '@/features/price-sheets/utils/matrix-columns';
 import type { Quotation } from '@/features/quotes/services/quotation.types';
 import { computeQuotation } from '@/features/quotes/utils/pricing';
 import { buildPricingContext } from '@/features/rules/utils/pricing-context';
@@ -154,7 +155,7 @@ export function pendingSheetFacts(db: Db, types: ServiceType[] | null): PendingS
       const row = toRow(db, raw);
       const detail = toDetail(db, raw);
       const flags = buildCellFlags(detail.cells, detail.previous?.cells ?? []);
-      const first = conflictItems(detail, flags)[0];
+      const first = conflictItems(detail, matrixColumns(detail.segments), flags)[0];
       return {
         id: raw.id,
         supplierName: row.supplierName,

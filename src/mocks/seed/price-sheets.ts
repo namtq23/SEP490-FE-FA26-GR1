@@ -55,8 +55,14 @@ function approved(
   };
 }
 
-function many(dept: Dept, supplier: string, contractId: string, seasons: string[]): SheetSpec[] {
-  return seasons.map((s) => approved(dept, supplier, contractId, s));
+function many(
+  dept: Dept,
+  supplier: string,
+  contractId: string,
+  seasons: string[],
+  extra: Partial<SheetSpec> = {},
+): SheetSpec[] {
+  return seasons.map((s) => approved(dept, supplier, contractId, s, extra));
 }
 
 const ALL = ['ss-td26', 'ss-tet27', 'ss-xuan27', 'ss-he27'];
@@ -75,6 +81,7 @@ export const SHEET_SPECS: SheetSpec[] = [
     createdAt: '2026-10-01T08:20:00.000Z',
     submittedBy: 'u-lan',
     submittedAt: '2026-10-03T03:05:00.000Z',
+    sheetFile: true,
     dropSingleSupplement: ['OSU'],
     overrides: [['OSU', 'SEA_DOM', 7_126_000, 8_050_000]],
     returnInfo: {
@@ -90,8 +97,9 @@ export const SHEET_SPECS: SheetSpec[] = [
       at: '2026-10-04T07:20:00.000Z',
     },
   },
-  approved('hotel', 'novotel', 'ct-nov-2025', 'ss-td25'),
-  ...many('hotel', 'novotel', 'ct-nov-2026', ALL),
+  // Novotel: bảng giá gắn vào phụ lục offer của HĐ nguyên tắc — đợt v1 (mùa 2025–26) rồi đợt v2.
+  approved('hotel', 'novotel', 'ct-nov-2025', 'ss-td25', { addendumId: 'ad-nov-offer-1' }),
+  ...many('hotel', 'novotel', 'ct-nov-2025', ALL, { addendumId: 'ad-nov-offer-2' }),
   ...many('hotel', 'mtdn', 'ct-mtdn-2026', THREE),
   ...many('hotel', 'sala', 'ct-sala-2026', ['ss-td26', 'ss-tet27']),
   approved('hotel', 'ichn', 'ct-ichn-2025', 'ss-td25'),
@@ -104,6 +112,7 @@ export const SHEET_SPECS: SheetSpec[] = [
     contractId: 'ct-lasiesta-2026',
     seasonId: 'ss-td26',
     status: 'pending',
+    sheetFile: true,
     createdBy: 'u-lan',
     createdAt: '2026-10-01T03:00:00.000Z',
     submittedBy: 'u-lan',
@@ -116,6 +125,7 @@ export const SHEET_SPECS: SheetSpec[] = [
     seasonId: 'ss-td26',
     status: 'draft',
     fill: 7,
+    sheetFile: true,
     createdBy: 'u-lan',
     createdAt: '2026-10-02T02:15:00.000Z',
   },

@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router';
+import { ServiceItemSheet } from '@/features/suppliers/components/services/ServiceItemSheet';
 import { ROW_HEADER_LABELS } from '../../utils/cell-display';
 import { netPrice } from '../../utils/cell-price';
 import { CellDetailSheet } from '../CellDetailSheet';
@@ -7,14 +8,15 @@ import { DiffDialog } from '../DiffDialog';
 import { VersionHistorySheet } from '../VersionHistory';
 import type { Workbench } from './use-workbench';
 
-/** Hộp thoại (sao chép mùa, diff) và Sheet (chi tiết ô, lịch sử phiên bản) — 1 tầng, 1 Sheet. */
+/** Hộp thoại (sao chép mùa, diff) và Sheet (chi tiết ô, lịch sử phiên bản, thêm mục dịch vụ) — 1 tầng, 1 Sheet. */
 export function WorkbenchOverlays({ wb }: { wb: Workbench }) {
   const navigate = useNavigate();
-  const { detail, ctrl, draft, dialog } = wb;
-  const { sheet, items, segments, previous } = detail;
+  const { detail, ctrl, draft, dialog, columns, visibleItems } = wb;
+  const { sheet, previous } = detail;
   const pos = ctrl.grid.active;
-  const item = items[pos.row];
-  const segment = segments[pos.col];
+  const item = visibleItems[pos.row];
+  // Chi tiết ô là của cả ô (cả GC lẫn Offer) nên chỉ cần phân khúc của cột đang chọn.
+  const segment = columns[pos.col]?.segment;
   const prevCell =
     item && segment
       ? previous?.cells.find((c) => c.serviceItemId === item.id && c.segmentId === segment.id)
@@ -54,6 +56,16 @@ export function WorkbenchOverlays({ wb }: { wb: Workbench }) {
           navigate(`/price-sheets/${id}`);
         }}
       />
+      {wb.canAddItem && (
+        <ServiceItemSheet
+          open={wb.panel === 'new-item'}
+          onOpenChange={(open) => wb.setPanel(open ? 'new-item' : null)}
+          supplierId={sheet.supplierId}
+          supplierName={detail.supplier.name}
+          type={sheet.serviceType}
+          nextSortOrder={wb.nextSortOrder}
+        />
+      )}
       {wb.editable && (
         <CopySeasonDialog
           open={dialog?.kind === 'copy'}
@@ -61,6 +73,7 @@ export function WorkbenchOverlays({ wb }: { wb: Workbench }) {
           sheetId={sheet.id}
           currency={sheet.currency}
           defaultSeasonId={previous?.season.id}
+          supplierName={detail.supplier.name}
           labelOf={(i, s) => {
             const l = wb.labelOf(i, s);
             return `${l.service} × ${l.segment}`;

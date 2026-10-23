@@ -25,8 +25,9 @@ export function ReviewWorkspace({ review }: { review: Review }) {
   const seasons = useSeasons();
   const { detail, ctrl, returnState: rs } = review;
   const { sheet, supplier, contract, season, items, segments, previous } = detail;
-  const item = items[ctrl.grid.active.row];
-  const seg = segments[ctrl.grid.active.col];
+  const { columns, visibleItems } = review;
+  const item = visibleItems[ctrl.grid.active.row];
+  const seg = columns[ctrl.grid.active.col]?.segment;
   const net = item && seg ? netPrice(review.cellAt(item.id, seg.id)) : null;
   const prevNet =
     item && seg
@@ -48,8 +49,8 @@ export function ReviewWorkspace({ review }: { review: Review }) {
         <div className="flex min-w-0 flex-1 flex-col gap-5 overflow-y-auto bg-paper pb-3">
           <PriceMatrix
             label={`Ma trận giá ${supplier.name} — ${season.name} (chỉ đọc)`}
-            items={items}
-            segments={segments}
+            items={visibleItems}
+            columns={columns}
             serviceType={sheet.serviceType}
             currency={sheet.currency}
             cellAt={review.cellAt}
@@ -57,6 +58,11 @@ export function ReviewWorkspace({ review }: { review: Review }) {
             previousSeasonName={previous?.season.name}
             ctrl={ctrl}
             locked
+            hide={{
+              onHideColumn: review.actions.hideColumn,
+              onHideSegment: review.actions.hideSegment,
+              onHideRow: review.actions.hideRow,
+            }}
             returnMode={
               review.mode === 'return'
                 ? { flagged: rs.flagged, onToggle: review.actions.toggleKey }
@@ -102,6 +108,8 @@ export function ReviewWorkspace({ review }: { review: Review }) {
             segments={segments}
             cellAt={review.cellAt}
             activeRow={ctrl.grid.active.row}
+            // Người duyệt chỉ đối chiếu với file NCC gửi về, không gắn/bỏ file.
+            sheetFile={{ file: sheet.file, editable: false, saving: false, onSave: () => {} }}
             history={history}
           />
         )}

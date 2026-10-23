@@ -1,8 +1,8 @@
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import type { PriceSheetDetail } from '../../services/price-sheet-view.types';
-import { moneyLabel } from '../../utils/cell-display';
-import { netPrice } from '../../utils/cell-price';
+import { moneyLabel, ROW_HEADER_LABELS } from '../../utils/cell-display';
 import { rangeSize } from '../../utils/grid-nav';
+import { columnValue, fieldTitle } from '../../utils/matrix-columns';
 import { rangeSigma } from '../../utils/sheet-progress';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
 import { ActivityLog } from '../ActivityLog';
@@ -33,11 +33,16 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   const wb = useWorkbench(detail);
   const seasons = useSeasons();
   const { sheet, supplier, contract, season, items, segments, previous } = detail;
-  const { ctrl, draft } = wb;
+  const { ctrl, draft, columns, visibleItems } = wb;
   const multi = rangeSize(ctrl.range) > 1;
-  const activeItem = items[ctrl.grid.active.row];
-  const activeSeg = segments[ctrl.grid.active.col];
-  const activeNet = activeItem && activeSeg ? netPrice(draft.cellAt(activeItem.id, activeSeg.id)) : null;
+  const activeItem = visibleItems[ctrl.grid.active.row];
+  const activeCol = columns[ctrl.grid.active.col];
+  const activeSeg = activeCol?.segment;
+  // Giá của đúng cột con đang chọn (GC hay Offer), không phải NET của cả ô.
+  const activeValue =
+    activeItem && activeCol
+      ? columnValue(draft.cellAt(activeItem.id, activeCol.segment.id), activeCol.field)
+      : null;
   const flaggedLabels = (sheet.returnInfo?.flaggedCellIds ?? [])
     .map((id) => draft.cells.find((c) => c.id === id))
     .map((c) =>
@@ -67,6 +72,10 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             editable={wb.editable}
             hasCopySource={wb.hasCopySource}
             busy={wb.bulk.busy}
+            hiddenCount={wb.hiddenCount}
+            onResetHidden={wb.actions.resetHidden}
+            addItemLabel={wb.canAddItem ? ROW_HEADER_LABELS[sheet.serviceType] : null}
+            onAddItem={() => wb.setPanel('new-item')}
             onCopy={() => wb.setDialog({ kind: 'copy' })}
             onImport={(f) => void wb.actions.importFile(f)}
             onExport={wb.excel.exportExcel}
@@ -100,8 +109,8 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
           <PriceMatrix
             label={`Ma trận giá ${supplier.name} — ${season.name}`}
             className="min-w-0 flex-1 border-0"
-            items={items}
-            segments={segments}
+            items={visibleItems}
+            columns={columns}
             serviceType={sheet.serviceType}
             currency={sheet.currency}
             cellAt={draft.cellAt}
@@ -110,6 +119,11 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             conflictDetail="short"
             ctrl={ctrl}
             locked={!wb.editable}
+            hide={{
+              onHideColumn: wb.actions.hideColumn,
+              onHideSegment: wb.actions.hideSegment,
+              onHideRow: wb.actions.hideRow,
+            }}
           />
           <ContractPdfPanel
             panel={wb.pdf}
@@ -120,6 +134,12 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             segments={segments}
             cellAt={draft.cellAt}
             activeRow={ctrl.grid.active.row}
+            sheetFile={{
+              file: sheet.file,
+              editable: wb.editable,
+              saving: wb.savingFile,
+              onSave: wb.actions.saveSheetFile,
+            }}
             history={
               <ActivityLog
                 history={detail.history}
@@ -138,21 +158,22 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             multi
               ? rangeSigma(
                   ctrl.range,
-                  items.map((i) => i.id),
-                  segments.map((s) => s.id),
+                  visibleItems.map((i) => i.id),
+                  columns,
                   draft.cellAt,
                 )
               : null
           }
           activeLabel={
             activeItem &&
-            activeSeg && (
+            activeCol && (
               <>
-                Ô đang chọn: {activeItem.name} × {activeSeg.name} ·{' '}
+                Ô đang chọn: {activeItem.name} × {activeSeg?.name} ·{' '}
+                <span className="font-semibold text-ink-2">{fieldTitle(activeCol.field)}</span> ·{' '}
                 <span className="font-semibold text-primary-ink">
-                  {activeNet === null
+                  {activeValue === null
                     ? 'chưa có giá'
-                    : `${moneyLabel(activeNet, sheet.currency)}${SERVICE_UNIT_LABELS[sheet.serviceType]}`}
+                    : `${moneyLabel(activeValue, sheet.currency)}${SERVICE_UNIT_LABELS[sheet.serviceType]}`}
                 </span>
               </>
             )

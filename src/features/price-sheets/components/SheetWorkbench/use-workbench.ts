@@ -7,13 +7,29 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useBulkApply } from '../../hooks/use-bulk-apply';
 import { useMatrixController } from '../../hooks/use-matrix-controller';
 import { usePdfPanel } from '../../hooks/use-pdf-panel';
-import { useCopySources, useCreateNewVersion, useSubmitPriceSheet } from '../../hooks/use-price-sheets';
+import {
+  useCopySources,
+  useCreateNewVersion,
+  useSaveSheetFile,
+  useSubmitPriceSheet,
+} from '../../hooks/use-price-sheets';
 import { useSheetDraft } from '../../hooks/use-sheet-draft';
 import type { SaveCellsMeta } from '../../services/price-sheet.service';
 import type { PriceSheetDetail } from '../../services/price-sheet-view.types';
-import type { PriceCellPatch } from '../../services/price-sheet.types';
+import type { PriceCellPatch, SheetFile } from '../../services/price-sheet.types';
 import { buildCellFlags } from '../../utils/cell-flags';
 import { netPrice } from '../../utils/cell-price';
+import {
+  hiddenCount,
+  hideColumn,
+  hideRow,
+  hideSegment,
+  matrixColumns,
+  netFieldOf,
+  NO_HIDDEN,
+  type HiddenMatrix,
+  type MatrixColumn,
+} from '../../utils/matrix-columns';
 import { matrixComfortWidth } from '../../utils/matrix-size';
 import { diffPatches, type DiffRow } from '../../utils/sheet-diff';
 import { nextEmptyPos, sheetProgress } from '../../utils/sheet-progress';
@@ -43,16 +59,25 @@ export function useWorkbench(detail: PriceSheetDetail) {
   const canEditType = can('price_sheets.edit', { serviceType: sheet.serviceType });
   const editable = canEditType && isSheetEditable(sheet.status);
   const [dialog, setDialog] = useState<WorkbenchDialog | null>(null);
-  const [panel, setPanel] = useState<'detail' | 'versions' | null>(null);
+  /**
+   * Cột con / hàng đang bị bỏ khỏi khung nhìn cho đỡ rối. Chỉ đổi cách xem — giá đã nhập vẫn còn,
+   * tiến độ và điều kiện gửi duyệt vẫn tính trên toàn bảng.
+   */
+  const [hidden, setHidden] = useState<HiddenMatrix>(NO_HIDDEN);
+  const [panel, setPanel] = useState<'detail' | 'versions' | 'new-item' | null>(null);
   const bulk = useBulkApply(sheet.id, draft.cellAt, draft.flush);
   const pdf = usePdfPanel(user?.id, matrixComfortWidth(segments.length));
   const submit = useSubmitPriceSheet();
   const newVersion = useCreateNewVersion();
+  const sheetFile = useSaveSheetFile();
   const copySources = useCopySources(editable ? sheet.id : undefined);
   const excel = useSheetExcel(detail, draft.cells);
 
   const itemIds = useMemo(() => items.map((i) => i.id), [items]);
   const segmentIds = useMemo(() => segments.map((s) => s.id), [segments]);
+  /** Hàng/cột còn hiện — ma trận vẽ theo đây, còn tiến độ vẫn theo bảng đầy đủ. */
+  const visibleItems = useMemo(() => items.filter((i) => !hidden.rows.has(i.id)), [items, hidden.rows]);
+  const columns = useMemo(() => matrixColumns(segments, hidden), [segments, hidden]);
   const progress = useMemo(
     () => sheetProgress(draft.cells, itemIds, segmentIds),
     [draft.cells, itemIds, segmentIds],
@@ -79,8 +104,8 @@ export function useWorkbench(detail: PriceSheetDetail) {
   }, [draft]);
 
   const ctrl = useMatrixController({
-    items,
-    segments,
+    items: visibleItems,
+    columns,
     currency: sheet.currency,
     cellAt: draft.cellAt,
     editable,
@@ -102,20 +127,30 @@ export function useWorkbench(detail: PriceSheetDetail) {
       }),
   });
 
+  /** Ô → vị trí trong lưới đang hiện; nhảy tới cột con đang giữ giá NET của ô đó. */
   const posOfCell = (cellId: Id) => {
     const cell = draft.cells.find((c) => c.id === cellId);
-    const row = cell ? itemIds.indexOf(cell.serviceItemId) : -1;
-    const col = cell ? segmentIds.indexOf(cell.segmentId) : -1;
+    if (!cell) return null;
+    const row = visibleItems.findIndex((i) => i.id === cell.serviceItemId);
+    const field = netFieldOf(cell);
+    const exact = columns.findIndex((c) => c.segment.id === cell.segmentId && c.field === field);
+    const col = exact >= 0 ? exact : columns.findIndex((c) => c.segment.id === cell.segmentId);
     return row >= 0 && col >= 0 ? { row, col } : null;
   };
 
   const actions = {
     saveDraft,
     jumpNext: () => {
-      const empty = (r: number, c: number) => netPrice(draft.cellAt(itemIds[r], segmentIds[c])) === null;
-      const pos = nextEmptyPos(ctrl.grid.active, itemIds.length, segmentIds.length, empty);
+      // Ô trống = chưa có giá nào; tính trên các hàng/cột đang hiện để khới nhảy vào chỗ không thấy.
+      const empty = (r: number, c: number) =>
+        netPrice(draft.cellAt(visibleItems[r].id, columns[c].segment.id)) === null;
+      const pos = nextEmptyPos(ctrl.grid.active, visibleItems.length, columns.length, empty);
       if (pos) ctrl.jumpTo(pos);
     },
+    hideColumn: (col: MatrixColumn) => setHidden((h) => hideColumn(h, col, columns.length)),
+    hideSegment: (segmentId: Id) => setHidden((h) => hideSegment(h, segmentId, columns)),
+    hideRow: (itemId: Id) => setHidden((h) => hideRow(h, itemId, visibleItems.length)),
+    resetHidden: () => setHidden(NO_HIDDEN),
     jumpFlagged: () => {
       const positions = flaggedIds.map(posOfCell).filter((p): p is { row: number; col: number } => !!p);
       const { row, col } = ctrl.grid.active;
@@ -123,8 +158,14 @@ export function useWorkbench(detail: PriceSheetDetail) {
       if (next) ctrl.jumpTo(next);
     },
     copyConfirm: (r: CopySeasonResult) => {
-      const meta: SaveCellsMeta = { action: 'copied', sourceSeasonId: r.sourceSeasonId, percent: r.percent };
-      const message = (n: number) => `Đã điền ${n} ô từ ${r.seasonName} ${pctText(r.percent)}`;
+      const meta: SaveCellsMeta = {
+        action: 'copied',
+        sourceSheetId: r.sourceSheetId,
+        sourceSeasonId: r.sourceSeasonId,
+        percent: r.percent,
+      };
+      const source = `${r.contractCode} · ${r.seasonName}`;
+      const message = (n: number) => `Đã điền ${n} ô từ ${source} ${pctText(r.percent)}`;
       if (progress.filled === 0) {
         setDialog(null);
         void bulk.apply(r.patches, meta, message(r.patches.length));
@@ -133,7 +174,7 @@ export function useWorkbench(detail: PriceSheetDetail) {
       const rows = diffPatches(draft.cells, r.patches, (i, s) => labelOf(i, s));
       setDialog({
         kind: 'diff',
-        title: `Sao chép từ ${r.seasonName} ${pctText(r.percent)} — xem trước thay đổi`,
+        title: `Sao chép từ ${source} ${pctText(r.percent)} — xem trước thay đổi`,
         rows,
         meta,
         message,
@@ -159,12 +200,22 @@ export function useWorkbench(detail: PriceSheetDetail) {
       if (await draft.flush()) submit.mutate(sheet.id);
     },
     newVersion: () => newVersion.mutate(sheet.id, { onSuccess: (s) => navigate(`/price-sheets/${s.id}`) }),
+    /** Gắn/bỏ file bảng giá NCC gửi về; gắn xong thì mở khung xem ngay cạnh ma trận. */
+    saveSheetFile: (file: SheetFile | null) =>
+      sheetFile.mutate(
+        { sheetId: sheet.id, file },
+        { onSuccess: () => file && pdf.setCollapsed(false) },
+      ),
   };
 
   return {
     detail,
     draft,
     ctrl,
+    /** Hàng/cột đang hiện của ma trận. */
+    visibleItems,
+    columns,
+    hiddenCount: hiddenCount(hidden),
     pdf,
     flags,
     progress,
@@ -172,6 +223,13 @@ export function useWorkbench(detail: PriceSheetDetail) {
     editable,
     canEditType,
     outOfDepartment: !canEditType && can('price_sheets.edit'),
+    /**
+     * Thêm hạng phòng/dịch vụ ngay trong màn nhập giá — dùng quyền sửa NCC chứ không phải
+     * quyền sửa bảng giá, vì mục mới thuộc hồ sơ NCC (hiện luôn ở tab Dịch vụ của NCC đó).
+     */
+    canAddItem: can('suppliers.edit', { serviceType: sheet.serviceType }),
+    /** Mục mới xếp cuối ma trận. */
+    nextSortOrder: Math.max(0, ...items.map((i) => i.sortOrder)) + 1,
     /** Người duyệt được bộ phận của bảng này (Quản lý đúng bộ phận, Tổng quản). */
     canApprove: can('approvals.approve', { serviceType: sheet.serviceType }),
     dialog,
@@ -184,6 +242,7 @@ export function useWorkbench(detail: PriceSheetDetail) {
     hasCopySource: (copySources.data?.length ?? 0) > 0,
     submitting: submit.isPending,
     creatingVersion: newVersion.isPending,
+    savingFile: sheetFile.isPending,
     actions,
   };
 }

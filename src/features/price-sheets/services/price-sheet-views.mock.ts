@@ -37,6 +37,7 @@ export function toRow(db: Readonly<MockDb>, raw: PriceSheet): PriceSheetRow {
     regionId: supplier.regionId,
     contractCode: contract.code,
     contractStatus: toContractView(contract).status,
+    addendumLabel: addendumLabel(db, sheet.addendumId),
     seasonName: db.seasons.find((s) => s.id === sheet.seasonId)?.name ?? '',
     progress: { filled: progress.filled, total: progress.total },
   };
@@ -65,6 +66,12 @@ export function peopleOf(db: Readonly<MockDb>, ids: (Id | undefined)[]): Record<
   return out;
 }
 
+/** `PL-02 · v3` — nhãn nhận ra bảng giá thuộc đợt offer nào của HĐ nguyên tắc. */
+export function addendumLabel(db: Readonly<MockDb>, addendumId?: Id): string | undefined {
+  const a = addendumId ? db.contractAddenda.find((x) => x.id === addendumId) : undefined;
+  return a ? `${a.number} · v${a.version}` : undefined;
+}
+
 export function toDetail(db: Readonly<MockDb>, raw: PriceSheet): PriceSheetDetail {
   const sheet = withEffectiveStatus(raw);
   const history = db.approvalHistory
@@ -77,6 +84,7 @@ export function toDetail(db: Readonly<MockDb>, raw: PriceSheet): PriceSheetDetai
     sheet,
     supplier: db.suppliers.find((s) => s.id === sheet.supplierId)!,
     contract: toContractView(db.contracts.find((c) => c.id === sheet.contractId)!),
+    addendum: db.contractAddenda.find((a) => a.id === sheet.addendumId),
     season: db.seasons.find((s) => s.id === sheet.seasonId)!,
     items: db.serviceItems.filter((i) => itemIds.has(i.id)).sort((a, b) => a.sortOrder - b.sortOrder),
     segments: [...db.segments].sort((a, b) => a.sortOrder - b.sortOrder),

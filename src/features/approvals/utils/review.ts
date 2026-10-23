@@ -4,6 +4,7 @@ import type { ISODate, ISODateTime } from '@/types/common';
 import type { PriceSheetDetail } from '@/features/price-sheets/services/price-sheet-view.types';
 import type { CellFlags } from '@/features/price-sheets/utils/cell-flags';
 import { cellKey } from '@/features/price-sheets/utils/draft-overlay';
+import type { MatrixColumn } from '@/features/price-sheets/utils/matrix-columns';
 
 /** Thời gian chờ duyệt: "20 phút", "1 giờ 07 phút", "2 giờ", "3 ngày". */
 export function formatWaiting(from: ISODateTime | undefined, nowMs: number): string {
@@ -52,14 +53,18 @@ export interface ConflictItem {
   text: string;
 }
 
-/** Danh sách ô lệch bất thường cho banner "1 ô lệch bất thường — Ocean Suite × Âu–Mỹ–Úc +24% so với …". */
+/** Danh sách ô lệch bất thường cho banner (vị trí theo cột con đang hiện của lưới) — banner "1 ô lệch bất thường — Ocean Suite × Âu–Mỹ–Úc +24% so với …". */
 export function conflictItems(
-  detail: Pick<PriceSheetDetail, 'items' | 'segments' | 'previous'>,
+  detail: Pick<PriceSheetDetail, 'items' | 'previous'>,
+  columns: MatrixColumn[],
   flags: Map<string, CellFlags>,
 ): ConflictItem[] {
   const out: ConflictItem[] = [];
   detail.items.forEach((item, row) =>
-    detail.segments.forEach((seg, col) => {
+    columns.forEach((column, col) => {
+      // Cờ lệch là của cả ô nên chỉ lấy một lần ở cột con đầu của phân khúc, khỏi đếm đôi GC và Offer.
+      if (!column.groupStart) return;
+      const seg = column.segment;
       const f = flags.get(cellKey(item.id, seg.id));
       if (!f || (!f.deviation && f.offerAbove === undefined)) return;
       const text = f.deviation

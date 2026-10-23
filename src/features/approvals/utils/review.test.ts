@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { PriceSheetDetail } from '@/features/price-sheets/services/price-sheet-view.types';
 import type { CellFlags } from '@/features/price-sheets/utils/cell-flags';
+import { matrixColumns } from '@/features/price-sheets/utils/matrix-columns';
 import { checkEffectiveRange, conflictItems, defaultEffectiveRange, formatWaiting } from './review';
 
 describe('Màn duyệt', () => {
@@ -41,8 +42,9 @@ describe('Màn duyệt', () => {
       ['osu:eu', { deviation: { pct: 24, previousNet: 6_653_000 } }],
       ['osu:ea', { flagged: true }],
     ]);
-    expect(conflictItems(detail, flags)).toEqual([
-      { key: 'osu:eu', row: 0, col: 1, label: 'Ocean Suite × Âu–Mỹ–Úc', text: '+24% so với Thu–Đông 2025' },
+    // Lưới tách GC | Offer → Âu–Mỹ–Úc bắt đầu ở cột 2; cờ lệch của cả ô nên chỉ đếm một lần.
+    expect(conflictItems(detail, matrixColumns(detail.segments), flags)).toEqual([
+      { key: 'osu:eu', row: 0, col: 2, label: 'Ocean Suite × Âu–Mỹ–Úc', text: '+24% so với Thu–Đông 2025' },
     ]);
   });
 });

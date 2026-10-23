@@ -1,12 +1,19 @@
-import { now } from '@/lib/clock';
+import { now, today } from '@/lib/clock';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import type { MockDb } from '@/mocks/db.types';
 import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
+import type { Id } from '@/types/common';
+import {
+  CONTRACT_CODE_TAKEN,
+  suggestContractCode,
+} from '../utils/contract-schema';
 import { filterSuppliers } from '../utils/supplier-list';
 import type { ServiceItem } from './service-item.types';
 import type { SupplierService } from './supplier.service';
 import type { SupplierFilter } from './supplier.types';
+import { addendumMock } from './addendum.mock';
 import { summarize, toContractView, toProfile } from './supplier-views.mock';
 
 const listAll = (filter: SupplierFilter = {}) =>
@@ -26,6 +33,10 @@ const listAll = (filter: SupplierFilter = {}) =>
       )
       .sort((a, b) => a.supplier.name.localeCompare(b.supplier.name, 'vi'));
   });
+
+/** Số HĐ đã dùng của 1 NCC (bỏ qua HĐ đang sửa) — mã chỉ cần duy nhất trong phạm vi NCC. */
+const takenCodes = (db: MockDb, supplierId: Id, excludeId?: Id) =>
+  db.contracts.filter((c) => c.supplierId === supplierId && c.id !== excludeId).map((c) => c.code);
 
 export const supplierMock: SupplierService = {
   list: (filter) => respond(() => listAll(filter)),
@@ -152,8 +163,8 @@ export const supplierMock: SupplierService = {
       mockStore.write(['contracts', 'auditLogs'], (db) => {
         const actor = requireActor(db);
         if (input.validTo < input.validFrom) throw new MockError('Ngày hết hiệu lực phải sau ngày bắt đầu');
-        if (db.contracts.some((c) => c.code === input.code && c.id !== id))
-          throw new MockError(`Số HĐ ${input.code} đã tồn tại`);
+        if (takenCodes(db, input.supplierId, id).includes(input.code))
+          throw new MockError(CONTRACT_CODE_TAKEN);
         if (id) {
           const contract = byId(db.contracts, id, 'hợp đồng');
           Object.assign(contract, input);
@@ -171,4 +182,22 @@ export const supplierMock: SupplierService = {
         return toContractView(contract);
       }),
     ),
+  nextContractCode: (supplierId, year) =>
+    respond(() =>
+      mockStore.read((db) => {
+        const supplier = byId(db.suppliers, supplierId, 'nhà cung cấp');
+        const inYear = year ?? Number(today().slice(0, 4));
+        const prefix = `${supplier.code.toUpperCase()}-${inYear}-`;
+        const max = takenCodes(db, supplierId)
+          .filter((code) => code.startsWith(prefix))
+          .reduce((acc, code) => {
+            const seq = Number(code.slice(prefix.length));
+            return Number.isInteger(seq) ? Math.max(acc, seq) : acc;
+          }, 0);
+        return suggestContractCode(supplier.code, inYear, max + 1);
+      }),
+    ),
+  isContractCodeAvailable: (supplierId, code, excludeId) =>
+    respond(() => mockStore.read((db) => !takenCodes(db, supplierId, excludeId).includes(code))),
+  ...addendumMock,
 };

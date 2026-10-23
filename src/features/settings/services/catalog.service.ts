@@ -1,6 +1,8 @@
 import { isMock } from '@/lib/config';
 import type { Id } from '@/types/common';
 import type {
+  ContractKindInput,
+  ContractKindItem,
   MarketSegment,
   MarketSegmentInput,
   Region,
@@ -20,6 +22,8 @@ export interface CatalogUsage {
   segments: Record<Id, { sheets: number; quotes: number }>;
   /** Số khách sạn theo hạng sao. */
   starTiers: Record<Id, number>;
+  /** Số HĐ + phụ lục theo loại HĐ. */
+  contractKinds: Record<Id, number>;
 }
 
 export interface CatalogService {
@@ -35,6 +39,13 @@ export interface CatalogService {
   updateSegment(id: Id, input: MarketSegmentInput): Promise<MarketSegment>;
   setSegmentDisabled(id: Id, disabled: boolean): Promise<MarketSegment>;
   deleteSegment(id: Id): Promise<void>;
+  /** Loại HĐ dùng cho cả form HĐ và phụ lục offer; `usageCount` để chặn xoá. */
+  listContractKinds(): Promise<ContractKindItem[]>;
+  createContractKind(input: ContractKindInput): Promise<ContractKindItem>;
+  updateContractKind(id: Id, input: ContractKindInput): Promise<ContractKindItem>;
+  /** Khoá loại thay cho xoá khi đã có HĐ dùng ⇄ mở lại. */
+  setContractKindDisabled(id: Id, disabled: boolean): Promise<ContractKindItem>;
+  deleteContractKind(id: Id): Promise<void>;
   listStarTiers(): Promise<StarTier[]>;
   createStarTier(input: StarTierInput): Promise<StarTier>;
   updateStarTier(id: Id, input: StarTierInput): Promise<StarTier>;
@@ -42,5 +53,5 @@ export interface CatalogService {
   getUsage(): Promise<CatalogUsage>;
 }
 
-/** Danh mục nền (mùa, phân khúc, hạng sao, khu vực): API thật khi tắt mock `catalog` (VITE_REAL_API_FEATURES). */
+/** Danh mục nền (mùa, phân khúc, hạng sao, loại HĐ, khu vực): API thật khi tắt mock `catalog` (VITE_REAL_API_FEATURES). */
 export const catalogService: CatalogService = isMock('catalog') ? catalogMock : catalogApi;

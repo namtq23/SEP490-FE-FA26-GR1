@@ -25,12 +25,23 @@ export function getCloudinaryConfig() {
   };
 }
 
+/** Thư mục trên Cloudinary theo loại tài liệu — giữ file scan HĐ và bảng giá NCC gửi về tách nhau. */
+export const CLOUDINARY_FOLDERS = {
+  contract: 'contracts',
+  priceSheet: 'price-sheets',
+} as const;
+
+export type CloudinaryFolder = (typeof CLOUDINARY_FOLDERS)[keyof typeof CLOUDINARY_FOLDERS];
+
 /**
  * Tải file lên Cloudinary thông qua Unsigned Upload API.
  * Nếu chưa cấu hình biến môi trường Cloudinary, tự động fallback sang URL Blob cục bộ
  * để người dùng vẫn có thể xem trước và thử nghiệm giao diện.
  */
-export async function uploadContractToCloudinary(file: File): Promise<CloudinaryUploadResult> {
+export async function uploadContractToCloudinary(
+  file: File,
+  folder: CloudinaryFolder = CLOUDINARY_FOLDERS.contract,
+): Promise<CloudinaryUploadResult> {
   const { cloudName, uploadPreset, isConfigured } = getCloudinaryConfig();
 
   const pages = file.type === 'application/pdf' ? Math.max(1, Math.round(file.size / 200_000)) : 1;
@@ -53,7 +64,7 @@ export async function uploadContractToCloudinary(file: File): Promise<Cloudinary
   const formData = new FormData();
   formData.append('file', file);
   formData.append('upload_preset', uploadPreset!);
-  formData.append('folder', 'contracts');
+  formData.append('folder', folder);
 
   const endpoint = `https://api.cloudinary.com/v1_1/${cloudName}/auto/upload`;
 

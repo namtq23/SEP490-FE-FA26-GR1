@@ -9,7 +9,9 @@ import { Button } from '@/components/ui/button';
 import { downloadContractPdf } from '@/lib/cloudinary';
 import { formatDate } from '@/lib/format';
 import type { PriceSheetRow } from '@/features/price-sheets/services/price-sheet-view.types';
-import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
+import { useContractKinds } from '@/features/settings/hooks/use-catalog';
+import { contractKindLabel, PRINCIPLE_KIND } from '../../services/contract.types';
+import { AddendaPanel } from './AddendaPanel';
 import type { ContractView, SupplierProfile } from '../../services/supplier-view.types';
 import { contractBadgeSuffix, contractSelectable } from '../../utils/contract-status';
 
@@ -25,6 +27,9 @@ interface ContractsTabProps {
 /** Tab Hợp đồng: trạng thái tính từ ngày (Đang đàm phán / Hiệu lực / Sắp hết hạn ≤30 ngày / Hết hạn). */
 export function ContractsTab({ profile, sheets, canEdit, canSheets, onEdit }: ContractsTabProps) {
   const { supplier, contracts } = profile;
+  const kinds = useContractKinds().data;
+  // HĐ nguyên tắc chốt giá bằng phụ lục offer, nên hiện luôn danh sách phụ lục dưới bảng HĐ.
+  const principles = useMemo(() => contracts.filter((c) => c.kind === PRINCIPLE_KIND), [contracts]);
   const sheetCount = useMemo(() => {
     const m = new Map<string, number>();
     sheets.forEach((s) => m.set(s.sheet.contractId, (m.get(s.sheet.contractId) ?? 0) + 1));
@@ -39,7 +44,7 @@ export function ContractsTab({ profile, sheets, canEdit, canSheets, onEdit }: Co
         accessorFn: (c) => c.code,
         cell: ({ getValue }) => <span className="font-mono text-mono text-ink">{getValue<string>()}</span>,
       },
-      { id: 'kind', header: 'Loại', accessorFn: (c) => CONTRACT_KIND_LABELS[c.kind] },
+      { id: 'kind', header: 'Loại', accessorFn: (c) => contractKindLabel(kinds, c.kind) },
       {
         id: 'validity',
         header: 'Hiệu lực',
@@ -131,7 +136,7 @@ export function ContractsTab({ profile, sheets, canEdit, canSheets, onEdit }: Co
         ),
       },
     ],
-    [sheetCount, canSheets, canEdit, supplier.id, onEdit],
+    [sheetCount, canSheets, canEdit, supplier.id, onEdit, kinds],
   );
 
   const add = () => onEdit();
@@ -166,6 +171,15 @@ export function ContractsTab({ profile, sheets, canEdit, canSheets, onEdit }: Co
           />
         }
       />
+      {principles.map((c) => (
+        <AddendaPanel
+          key={c.id}
+          contract={c}
+          canEdit={canEdit}
+          canSheets={canSheets}
+          supplierId={supplier.id}
+        />
+      ))}
     </section>
   );
 }
