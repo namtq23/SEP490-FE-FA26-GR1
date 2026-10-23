@@ -13,6 +13,10 @@ export interface AuthContextValue {
   login: (credentials: LoginCredentials) => Promise<User>;
   loginAs: (userId: Id) => Promise<User>;
   logout: () => Promise<void>;
+  /** Yêu cầu gửi link đặt lại mật khẩu qua email. */
+  forgotPassword: (email: string) => Promise<void>;
+  /** Đặt lại mật khẩu bằng token từ link trong email. */
+  resetPassword: (token: string, newPassword: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextValue | null>(null);
