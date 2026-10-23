@@ -50,6 +50,15 @@ export const authMock: AuthService = {
       return sessionFor(userId) as AuthSession;
     }),
   logout: () => respond(() => clearSession(), 0),
+  forgotPassword: (email) => {
+    const needle = email.trim().toLowerCase();
+    const user = mockStore.read((db) => db.users.find((u) => u.email.toLowerCase() === needle));
+    if (!user) {
+      throw new MockError('Email không tồn tại trong hệ thống', 'not_found');
+    }
+    return respond(() => undefined);
+  },
+  resetPassword: () => respond(() => undefined),
   listDemoAccounts: () => respond(() => mockStore.read((db) => db.users), 0),
   resetDemoData: () => respond(() => mockStore.reset(), 0),
 };
