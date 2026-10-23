@@ -49,12 +49,20 @@ Nguồn hợp đồng: `_bmad-output/specs/spec-erp-bao-gia-tour/*`, `ux-erp-bao
   - Lệch phân khúc, vi phạm min-stay, hoặc phương án thiếu KS.
 - Báo giá đã gửi/xác nhận lưu `totalsSnapshot`; báo cáo dùng số chốt này.
 
+## Quy ước mã (HĐ giá & bảng giá)
+- Số HĐ: `<mã NCC>-<năm hiệu lực>-<số thứ tự 2 chữ số>`, vd `HGD-2026-01`. Mã NCC viết hoa 2–12 ký tự chữ/số, năm 4 số, đuôi ≥ 2 số (HĐ thứ 100+ vẫn hợp lệ). Regex dùng chung ở `CONTRACT_CODE_PATTERN` (`utils/contract-schema.ts`), BE enforce bằng zod cùng mẫu.
+- Số HĐ **chỉ cần duy nhất trong phạm vi một NCC**, không duy nhất toàn hệ thống — hai NCC khác nhau có thể trùng số thứ tự. BE kiểm tra theo `supplierId` (`GET /prices/contracts/number-availability`) và trả 409 kèm `path: contractNumber` để form gắn lỗi đúng ô.
+- Form HĐ tự gợi ý số kế tiếp khi mở thêm mới, và có nút gợi ý lại (`GET /prices/contracts/next-number`): lấy số lớn nhất đã dùng trong `<mã NCC>-<năm>-` rồi +1, bỏ qua số không đúng quy ước.
+- Bảng giá **không có mã riêng**: tên hiển thị ghép tự động `<số HĐ> · <mùa> · v<phiên bản>`. Phiên bản đã đủ phân biệt trong một HĐ × mùa, nên không thêm cột mã vào CSDL.
+
 ## Bảng giá & Kho giá
 - File Excel dạng bảng dài: một dòng cho mỗi cặp dịch vụ × phân khúc, đủ các trường. Khi nhập đọc được cả số thô lẫn chuỗi vi-VN.
 - Thư viện đọc/ghi xlsx không phụ thuộc gói ngoài được port vào `src/lib/xlsx`. Phần này chỉ chạy trên trình duyệt; logic lưới ↔ ô được test riêng.
 - Sao chép mùa ±% làm tròn mọi trường giá, giữ FOC.
 - Cờ lệch giá: lệch >20% so với bảng Đã duyệt/Hết hiệu lực gần nhất của mùa liền trước, hoặc offer > giá chung.
 - Bảng Đã duyệt quá ngày hiệu lực hiển thị "Hết hiệu lực" (tính theo hôm nay).
+- **File bảng giá NCC gửi về**: mỗi bảng giá gắn được một file (PDF/ảnh ≤20MB) lên Cloudinary, thư mục `price-sheets` (file scan HĐ nằm ở `contracts` — xem `CLOUDINARY_FOLDERS`). BE lưu đúng một cột `price_sheet.document_url` (`PATCH /price-sheets/:id`, chỉ khi bảng đang Nháp/Bị trả về); tên, dung lượng, loại file suy ra từ đuôi URL ở `toSheetFile`. Phiên bản mới kế thừa file của bản cũ vì nhập lại trên cùng bản NCC gửi.
+- File mở trong tab "Bảng giá NCC gửi" của khung tài liệu bên phải ma trận (cùng chỗ với tab Hợp đồng và Lịch sử), nên người nhập đọc file và gõ giá trên một màn hình; người duyệt thấy tab này ở chế độ chỉ đọc.
 - Duyệt một phiên bản mới thì phiên bản cũ cùng HĐ × mùa chuyển sang hết hiệu lực. Phiên bản bị thay chỉ còn trong lịch sử phiên bản, không hiện trong Kho giá.
 
 ## Dữ liệu mẫu & kho mock

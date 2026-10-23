@@ -1,9 +1,9 @@
 import type { Currency, Id } from '@/types/common';
-import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
-import type { PriceCell, PriceCellPatch } from '../services/price-sheet.types';
+import type { PriceCell } from '../services/price-sheet.types';
 import { netPrice, validatePriceInput, type PriceValidation } from './cell-price';
 import type { GridPos } from './grid-nav';
+import { columnPatch, fieldLabel, type MatrixColumn } from './matrix-columns';
 import { classifyPatch, netAfter, type DiffRow } from './sheet-diff';
 
 /**
@@ -30,23 +30,10 @@ export function parsePriceText(raw: string, currency: Currency): PriceValidation
   return validatePriceInput(text, currency);
 }
 
-/** Trường giá bị sửa khi sửa NET: offer nếu ô đang có offer, ngược lại giá chung. */
-export function netField(cell: Pick<PriceCell, 'offerPrice'> | undefined): 'offerPrice' | 'commonPrice' {
-  return cell?.offerPrice != null && cell.offerPrice > 0 ? 'offerPrice' : 'commonPrice';
-}
-
-export function netPatch(
-  serviceItemId: Id,
-  segmentId: Id,
-  cell: PriceCell | undefined,
-  value: number | null,
-): PriceCellPatch {
-  return { serviceItemId, segmentId, [netField(cell)]: value };
-}
-
 export interface PasteContext {
   items: ServiceItem[];
-  segments: MarketSegment[];
+  /** Cột đang hiện của ma trận (phân khúc × GC/Offer) — dán theo đúng cột con. */
+  columns: MatrixColumn[];
   currency: Currency;
   cellAt: (serviceItemId: Id, segmentId: Id) => PriceCell | undefined;
 }
@@ -59,9 +46,9 @@ export function pasteToDiff(grid: string[][], start: GridPos, ctx: PasteContext)
       const value = raw.trim();
       if (value === '') return;
       const item = ctx.items[start.row + i];
-      const seg = ctx.segments[start.col + j];
+      const column = ctx.columns[start.col + j];
       const rowNumber = i + 1;
-      if (!item || !seg) {
+      if (!item || !column) {
         rows.push({
           rowNumber,
           serviceLabel: 'Ngoài ma trận',
@@ -73,6 +60,7 @@ export function pasteToDiff(grid: string[][], start: GridPos, ctx: PasteContext)
         });
         return;
       }
+      const seg = column.segment;
       const existing = ctx.cellAt(item.id, seg.id);
       const parsed = parsePriceText(value, ctx.currency);
       const base = {
@@ -80,7 +68,8 @@ export function pasteToDiff(grid: string[][], start: GridPos, ctx: PasteContext)
         serviceItemId: item.id,
         serviceLabel: item.name,
         segmentId: seg.id,
-        segmentLabel: seg.name,
+        // Dán vào cột con nào thì nói rõ cột đó, vì GC và Offer là hai cột riêng.
+        segmentLabel: `${seg.name} · ${fieldLabel(column.field)}`,
         oldNet: netPrice(existing),
       };
       if (!parsed.ok) {
@@ -92,7 +81,7 @@ export function pasteToDiff(grid: string[][], start: GridPos, ctx: PasteContext)
         });
         return;
       }
-      const patch = netPatch(item.id, seg.id, existing, parsed.value);
+      const patch = columnPatch(item.id, seg.id, column.field, parsed.value);
       rows.push({
         ...base,
         status: classifyPatch(existing, patch),

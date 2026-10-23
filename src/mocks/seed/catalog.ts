@@ -1,4 +1,10 @@
-import type { MarketSegment, Region, Season, StarTier } from '@/features/settings/services/catalog.types';
+import type {
+  ContractKindItem,
+  MarketSegment,
+  Region,
+  Season,
+  StarTier,
+} from '@/features/settings/services/catalog.types';
 import type { SurveyCriterion } from '@/features/surveys/services/survey.types';
 
 /** Danh mục nền (mock-data.md): mã phân khúc thống nhất, mùa 2026-10 → 2027-06 + mùa cũ đã hết. */
@@ -127,6 +133,53 @@ export const SEED_STAR_TIERS: StarTier[] = [
     name: '5★ gần ngưỡng',
     stars: 5,
     equivalentTier: 'near_threshold',
+    sortOrder: 5,
+  },
+];
+
+/**
+ * Loại HĐ cấu hình được (Cấu hình › Loại hợp đồng) — khớp bảng `contract_kind` của BE.
+ * `isAddendum` = loại dùng cho phụ lục gắn vào HĐ chính, không tạo HĐ riêng.
+ */
+export const SEED_CONTRACT_KINDS: ContractKindItem[] = [
+  {
+    id: 'ck-annual',
+    code: 'ANNUAL',
+    name: 'Hợp đồng năm',
+    description: 'Áp dụng cả năm, giá cố định theo HĐ',
+    isAddendum: false,
+    sortOrder: 1,
+  },
+  {
+    id: 'ck-seasonal',
+    code: 'SEASONAL',
+    name: 'Hợp đồng mùa',
+    description: 'Chỉ áp dụng trong một mùa',
+    isAddendum: false,
+    sortOrder: 2,
+  },
+  {
+    id: 'ck-principle',
+    code: 'PRINCIPLE',
+    name: 'Hợp đồng nguyên tắc',
+    description: 'HĐ khung: thống nhất điều khoản, giá chốt bằng phụ lục offer',
+    isAddendum: false,
+    sortOrder: 3,
+  },
+  {
+    id: 'ck-promotion',
+    code: 'PROMOTION',
+    name: 'Phụ lục ưu đãi',
+    description: 'Phụ lục ưu đãi gắn với HĐ chính',
+    isAddendum: true,
+    sortOrder: 4,
+  },
+  {
+    id: 'ck-offer',
+    code: 'OFFER',
+    name: 'Phụ lục offer',
+    description: 'NCC chào giá ưu đãi cho một khoảng thời gian của HĐ nguyên tắc',
+    isAddendum: true,
     sortOrder: 5,
   },
 ];

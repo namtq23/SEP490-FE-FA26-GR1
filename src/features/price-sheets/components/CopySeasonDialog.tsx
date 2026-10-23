@@ -22,8 +22,11 @@ import { copySeasonCells, isValidCopyPercent, ROUNDING_NOTE } from '../utils/cop
 
 export interface CopySeasonResult {
   patches: PriceCellPatch[];
+  sourceSheetId: Id;
   sourceSeasonId: Id;
   seasonName: string;
+  /** Mã HĐ của bảng nguồn — hiện trong thông báo vì có thể khác HĐ đang nhập. */
+  contractCode: string;
   percent: number;
 }
 
@@ -34,6 +37,8 @@ interface CopySeasonDialogProps {
   currency: Currency;
   /** Mùa nguồn gợi ý (mùa liền trước). */
   defaultSeasonId?: Id;
+  /** Tên NCC — nhắc rõ nguồn sao chép chỉ gói trong NCC này. */
+  supplierName?: string;
   labelOf: (serviceItemId: Id, segmentId: Id) => string;
   onConfirm: (result: CopySeasonResult) => void;
 }
@@ -63,13 +68,14 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
         <DialogHeader>
           <DialogTitle className="font-serif text-section">Sao chép từ mùa…</DialogTitle>
           <DialogDescription>
-            Lấy toàn bộ ô từ bảng giá mùa khác của cùng NCC, điều chỉnh theo %.
+            Chỉ lấy được bảng giá của {p.supplierName ? <strong>{p.supplierName}</strong> : 'cùng NCC'} — mùa
+            hoặc hợp đồng khác đều được, điều chỉnh theo %.
           </DialogDescription>
         </DialogHeader>
         <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
           <div className="flex flex-col gap-1.5">
             <label htmlFor="copy-source" className="text-table font-medium text-ink">
-              Mùa nguồn
+              Bảng giá nguồn
             </label>
             <Select value={sourceId ?? ''} onValueChange={setPicked}>
               <SelectTrigger id="copy-source" className="w-full">
@@ -78,7 +84,10 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
               <SelectContent>
                 {sources.data?.map((s) => (
                   <SelectItem key={s.sheetId} value={s.sheetId}>
-                    {s.seasonName} · v{s.version} · {STATUS_MAP.priceSheet[s.status].label} · {s.cellCount} ô
+                    {s.contractCode}
+                    {/* Cùng HĐ nguyên tắc nhưng khác đợt offer thì giá khác nhau, nên phải phân biệt. */}
+                    {s.addendumLabel && ` · ${s.addendumLabel}`} · {s.seasonName} · v{s.version} ·{' '}
+                    {STATUS_MAP.priceSheet[s.status].label} · {s.cellCount} ô
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -138,8 +147,10 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
               source &&
               p.onConfirm({
                 patches,
+                sourceSheetId: source.sheetId,
                 sourceSeasonId: source.seasonId,
                 seasonName: source.seasonName,
+                contractCode: source.contractCode,
                 percent: pct,
               })
             }

@@ -8,11 +8,10 @@ import {
   type MouseEvent,
 } from 'react';
 import { formatAmount } from '@/lib/format';
-import { netPrice } from '../utils/cell-price';
-import { clearPatch } from '../utils/draft-overlay';
 import { gridReducer, initialGridState, rangeOf, rangePositions, type GridPos } from '../utils/grid-nav';
 import { matrixKeyCommand } from '../utils/matrix-keys';
-import { netPatch, parsePriceText } from '../utils/matrix-clipboard';
+import { columnPatch, columnValue } from '../utils/matrix-columns';
+import { parsePriceText } from '../utils/matrix-clipboard';
 import type { CommitMove, EditingState, MatrixControllerOptions } from './matrix-controller.types';
 import { useMatrixClipboard } from './use-matrix-clipboard';
 
@@ -20,25 +19,26 @@ export type { CommitMove, EditingState, MatrixControllerOptions } from './matrix
 
 /** Bộ điều khiển ma trận: chọn ô/vùng, sửa tại chỗ, bàn phím, chép/dán (EXPERIENCE › Ma trận giá). */
 export function useMatrixController(opts: MatrixControllerOptions) {
-  const { items, segments, currency, cellAt, editable } = opts;
-  const [grid, dispatch] = useReducer(gridReducer, initialGridState(items.length, segments.length));
+  const { items, columns, currency, cellAt, editable } = opts;
+  const [grid, dispatch] = useReducer(gridReducer, initialGridState(items.length, columns.length));
   const [editing, setEditing] = useState<EditingState | null>(null);
   const gridRef = useRef<HTMLDivElement>(null);
   const refocus = useRef(false);
   const dragging = useRef(false);
 
   useEffect(
-    () => dispatch({ type: 'resize', rows: items.length, cols: segments.length }),
-    [items.length, segments.length],
+    () => dispatch({ type: 'resize', rows: items.length, cols: columns.length }),
+    [items.length, columns.length],
   );
 
   const cellOf = useCallback(
     (pos: GridPos) => {
       const item = items[pos.row];
-      const seg = segments[pos.col];
-      return item && seg ? { item, seg, cell: cellAt(item.id, seg.id) } : null;
+      const column = columns[pos.col];
+      if (!item || !column) return null;
+      return { item, column, seg: column.segment, cell: cellAt(item.id, column.segment.id) };
     },
-    [items, segments, cellAt],
+    [items, columns, cellAt],
   );
 
   // Ô đang chọn luôn giữ focus khi lưới đang được thao tác.
@@ -60,12 +60,13 @@ export function useMatrixController(opts: MatrixControllerOptions) {
 
   const startEdit = useCallback(
     (pos: GridPos, typed?: string) => {
-      if (!editable || !cellOf(pos)) return;
-      const net = netPrice(cellOf(pos)?.cell);
+      const target = cellOf(pos);
+      if (!editable || !target) return;
+      const current = columnValue(target.cell, target.column.field);
       dispatch({ type: 'goto', pos });
       setEditing({
         pos,
-        text: typed ?? (net === null ? '' : formatAmount(net, currency)),
+        text: typed ?? (current === null ? '' : formatAmount(current, currency)),
         selectAll: typed === undefined,
       });
     },
@@ -89,8 +90,10 @@ export function useMatrixController(opts: MatrixControllerOptions) {
         setEditing({ ...editing, error: parsed.message });
         return;
       }
-      if (parsed.value !== netPrice(target.cell))
-        opts.onEdit?.([netPatch(target.item.id, target.seg.id, target.cell, parsed.value)]);
+      if (parsed.value !== columnValue(target.cell, target.column.field))
+        opts.onEdit?.([
+          columnPatch(target.item.id, target.seg.id, target.column.field, parsed.value),
+        ]);
       refocus.current = true;
       setEditing(null);
       if (move === 'down') dispatch({ type: 'move', dRow: 1, dCol: 0 });
@@ -126,10 +129,11 @@ export function useMatrixController(opts: MatrixControllerOptions) {
         case 'toggleFlag':
           return opts.onToggleFlag?.(rangePositions(range));
         case 'clear': {
+          // Mỗi cột con là một trường giá riêng → Delete chỉ xoá đúng cột đang chọn.
           const patches = rangePositions(range)
             .map(cellOf)
-            .filter((t) => t && netPrice(t.cell) !== null)
-            .map((t) => clearPatch(t!.item.id, t!.seg.id));
+            .filter((t) => t !== null && columnValue(t.cell, t.column.field) !== null)
+            .map((t) => columnPatch(t!.item.id, t!.seg.id, t!.column.field, null));
           if (patches.length) opts.onEdit?.(patches);
         }
       }
@@ -142,7 +146,7 @@ export function useMatrixController(opts: MatrixControllerOptions) {
     editable,
     grid,
     items,
-    segments,
+    columns,
     currency,
     cellAt,
     cellOf,

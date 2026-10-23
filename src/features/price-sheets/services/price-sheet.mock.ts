@@ -9,7 +9,13 @@ import type { PriceSheetService } from './price-sheet.service';
 import type { PriceSheet } from './price-sheet.types';
 import { addHistory, applyPatch, sheetLabel } from './price-sheet-cells.mock';
 import { logManualEdits } from './price-sheet-history.mock';
-import { activeItemIds, toDetail, toRow, withEffectiveStatus } from './price-sheet-views.mock';
+import {
+  activeItemIds,
+  addendumLabel,
+  toDetail,
+  toRow,
+  withEffectiveStatus,
+} from './price-sheet-views.mock';
 
 export const priceSheetMock: PriceSheetService = {
   list: (filter = {}) =>
@@ -38,10 +44,28 @@ export const priceSheetMock: PriceSheetService = {
         if (contract.supplierId !== supplier.id) throw new MockError('Hợp đồng không thuộc nhà cung cấp này');
         if (contractStatus(contract, today()) === 'expired')
           throw new MockError(`HĐ ${contract.code} đã hết hạn`);
+        // Phụ lục offer: bảng giá gắn vào phụ lục của chính HĐ nguyên tắc, không tạo HĐ mới (BE-PRC-29).
+        if (input.addendumId) {
+          const addendum = byId(db.contractAddenda, input.addendumId, 'phụ lục');
+          if (addendum.contractId !== contract.id)
+            throw new MockError('Phụ lục không thuộc hợp đồng này');
+          if (!db.contractKinds.find((k) => k.code === addendum.kind)?.isAddendum)
+            throw new MockError(`Phụ lục ${addendum.number} không phải loại phụ lục`);
+        }
         const existing = db.priceSheets.find(
-          (s) => s.contractId === input.contractId && s.seasonId === input.seasonId && s.status !== 'expired',
+          (s) =>
+            s.contractId === input.contractId &&
+            (s.addendumId ?? undefined) === (input.addendumId ?? undefined) &&
+            s.seasonId === input.seasonId &&
+            s.status !== 'expired',
         );
-        if (existing) throw new MockError('Mùa này đã có bảng giá cho HĐ — mở bảng đã có', 'exists');
+        if (existing)
+          throw new MockError(
+            input.addendumId
+              ? 'Mùa này đã có bảng giá cho phụ lục — mở bảng đã có'
+              : 'Mùa này đã có bảng giá cho HĐ — mở bảng đã có',
+            'exists',
+          );
         const stamp = now();
         const sheet: PriceSheet = {
           id: newId('sh'),
@@ -66,6 +90,12 @@ export const priceSheetMock: PriceSheetService = {
         const sheet = byId(db.priceSheets, sheetId, 'bảng giá');
         if (!isSheetEditable(sheet.status))
           throw new MockError('Bảng giá đang khoá — không sửa được', 'locked');
+        // Sao chép giá chỉ lấy được nguồn trong cùng NCC (kể cả khi client tự gửi sheetId khác).
+        if (meta.sourceSheetId) {
+          const source = byId(db.priceSheets, meta.sourceSheetId, 'bảng giá nguồn');
+          if (source.supplierId !== sheet.supplierId)
+            throw new MockError('Chỉ sao chép được bảng giá của cùng nhà cung cấp', 'conflict');
+        }
         const cells = patches.map((p) => applyPatch(db, sheet, p));
         sheet.updatedAt = now();
         if (meta.action === 'edited') {
@@ -86,6 +116,17 @@ export const priceSheetMock: PriceSheetService = {
           });
         }
         return cells;
+      }),
+    ),
+  saveFile: (sheetId, file) =>
+    respond(() =>
+      mockStore.write(['priceSheets'], (db) => {
+        const sheet = byId(db.priceSheets, sheetId, 'bảng giá');
+        if (!isSheetEditable(sheet.status))
+          throw new MockError('Bảng giá đang khoá — không đổi file được', 'locked');
+        sheet.file = file ?? undefined;
+        sheet.updatedAt = now();
+        return sheet;
       }),
     ),
   submit: (sheetId) =>
@@ -138,12 +179,16 @@ export const priceSheetMock: PriceSheetService = {
           id: newId('sh'),
           supplierId: source.supplierId,
           contractId: source.contractId,
+          // Version mới vẫn thuộc đúng phụ lục offer của bản cũ.
+          addendumId: source.addendumId,
           seasonId: source.seasonId,
           serviceType: source.serviceType,
           currency: source.currency,
           version: source.version + 1,
           status: 'draft',
           previousVersionId: source.id,
+          // Phiên bản mới nhập lại trên cùng file NCC gửi về nên kế thừa file của bản cũ.
+          file: source.file,
           createdBy: actor.id,
           createdAt: stamp,
           updatedAt: stamp,
@@ -178,10 +223,41 @@ export const priceSheetMock: PriceSheetService = {
             sheetId: s.id,
             seasonId: s.seasonId,
             seasonName: db.seasons.find((x) => x.id === s.seasonId)?.name ?? '',
+            contractId: s.contractId,
+            contractCode: db.contracts.find((c) => c.id === s.contractId)?.code ?? '',
+            addendumLabel: addendumLabel(db, s.addendumId),
             version: s.version,
             status: withEffectiveStatus(s).status,
             cellCount: db.priceCells.filter((c) => c.sheetId === s.id).length,
           }));
+      }),
+    ),
+  listAddendumSheets: (contractId) =>
+    respond(() =>
+      mockStore.read((db) => {
+        const addenda = db.contractAddenda.filter((a) => a.contractId === contractId);
+        return db.priceSheets
+          .filter((s) => s.addendumId && addenda.some((a) => a.id === s.addendumId))
+          .map((s) => {
+            const a = addenda.find((x) => x.id === s.addendumId)!;
+            return {
+              sheetId: s.id,
+              seasonId: s.seasonId,
+              seasonName: db.seasons.find((x) => x.id === s.seasonId)?.name ?? '',
+              version: s.version,
+              addendumId: a.id,
+              addendumNumber: a.number,
+              addendumKind: a.kind,
+              addendumVersion: a.version,
+              validFrom: a.validFrom,
+              validTo: a.validTo,
+              status: withEffectiveStatus(s).status,
+              cellCount: db.priceCells.filter((c) => c.sheetId === s.id).length,
+            };
+          })
+          .sort(
+            (x, y) => y.addendumVersion - x.addendumVersion || x.seasonName.localeCompare(y.seasonName),
+          );
       }),
     ),
   getSourceCells: (sheetId) =>

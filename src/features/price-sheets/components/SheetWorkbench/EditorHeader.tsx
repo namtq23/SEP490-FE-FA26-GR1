@@ -32,14 +32,16 @@ interface EditorHeaderProps {
 
 /** Đầu Trình nhập: tên NCC serif + mã HĐ mono + mùa + con dấu; Lưu nháp · Gửi duyệt · ⋯. */
 export function EditorHeader(p: EditorHeaderProps) {
-  const { sheet, supplier, contract, season } = p.detail;
+  const { sheet, supplier, contract, addendum, season } = p.detail;
   const resubmit = sheet.status === 'returned';
   return (
     <PageHeader
       title={supplier.name}
       code={
         <>
-          {contract.code} · v{sheet.version}
+          {contract.code}
+          {/* HĐ nguyên tắc: nói rõ đang nhập giá cho đợt offer (phụ lục) nào, không phải cho cả HĐ. */}
+          {addendum && ` · ${addendum.number} v${addendum.version}`} · v{sheet.version}
         </>
       }
       status={

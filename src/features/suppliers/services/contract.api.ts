@@ -28,6 +28,29 @@ export async function saveContract(input: PriceContractInput, id?: Id): Promise<
   return getContract(String(saved.id));
 }
 
+/** Gợi ý số HĐ kế tiếp theo quy ước `<mã NCC>-<năm>-<NN>`. */
+export async function nextContractCode(supplierId: Id, year?: number): Promise<string> {
+  const res = await httpClient.get<{ contractNumber: string }>('/prices/contracts/next-number', {
+    supplierId: Number(supplierId),
+    year,
+  });
+  return res.contractNumber;
+}
+
+/** Số HĐ còn trống trong phạm vi 1 NCC (BE kiểm tra theo supplierId). */
+export async function isContractCodeAvailable(
+  supplierId: Id,
+  code: string,
+  excludeId?: Id,
+): Promise<boolean> {
+  const res = await httpClient.get<{ available: boolean }>('/prices/contracts/number-availability', {
+    supplierId: Number(supplierId),
+    contractNumber: code,
+    excludeId: excludeId ? Number(excludeId) : undefined,
+  });
+  return res.available;
+}
+
 /** Hồ sơ NCC: gắn danh sách HĐ, HĐ hiện hành và đếm theo trạng thái. */
 export async function withContracts(profile: SupplierProfile): Promise<SupplierProfile> {
   const contracts = await listContracts(profile.supplier.id);

@@ -28,6 +28,12 @@ export interface PriceSheet {
   id: Id;
   supplierId: Id;
   contractId: Id;
+  /**
+   * Phụ lục offer mà bảng giá này thuộc về (BE-PRC-29). Bỏ trống = bảng giá của chính HĐ như trước.
+   * HĐ nguyên tắc thì mỗi đợt NCC chào giá là một phụ lục riêng, không phải HĐ mới — nhờ đó cùng một
+   * mùa vẫn có nhiều bảng giá của các đợt khác nhau để so sánh.
+   */
+  addendumId?: Id;
   seasonId: Id;
   serviceType: ServiceType;
   currency: Currency;
@@ -47,6 +53,17 @@ export interface PriceSheet {
   effectiveTo?: ISODate;
   approvalNote?: string;
   returnInfo?: ReturnInfo;
+  /** File bảng giá NCC gửi về (PDF/ảnh trên Cloudinary) — mở cạnh ma trận để nhập theo. */
+  file?: SheetFile;
+}
+
+/** Metadata file đã tải lên, đủ để hiện tên/dung lượng và nhúng xem trước. */
+export interface SheetFile {
+  name: string;
+  sizeBytes: number;
+  pages: number;
+  mimeType: 'application/pdf' | 'image/jpeg' | 'image/png';
+  url?: string;
 }
 
 /**
@@ -115,5 +132,7 @@ export interface PriceSheetFilter {
 export interface CreatePriceSheetInput {
   supplierId: Id;
   contractId: Id;
+  /** Phụ lục offer của HĐ nguyên tắc (nếu bảng giá thuộc một đợt chào giá). */
+  addendumId?: Id;
   seasonId: Id;
 }

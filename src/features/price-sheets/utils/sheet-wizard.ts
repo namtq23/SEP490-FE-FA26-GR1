@@ -2,6 +2,10 @@ import { intersectRange } from '@/lib/dates';
 import type { Id, ServiceType } from '@/types/common';
 import type { Season } from '@/features/settings/services/catalog.types';
 import { pickable } from '@/features/settings/utils/pickable';
+import {
+  isCurrentAddendum,
+  type ContractAddendum,
+} from '@/features/suppliers/services/contract.types';
 import type { ContractView, SupplierSummary } from '@/features/suppliers/services/supplier-view.types';
 import type { PriceSheet } from '../services/price-sheet.types';
 
@@ -51,6 +55,27 @@ export function wizardContracts(contracts: ContractView[]): ContractOption[] {
     }));
 }
 
+export interface AddendumOption {
+  addendum: ContractAddendum;
+  /** Bản đã bị thay thế bởi version mới — xem lại được nhưng không nhập giá mới. */
+  disabled: boolean;
+  hint?: string;
+}
+
+/**
+ * Bước "Phụ lục offer": HĐ nguyên tắc chốt giá theo từng đợt NCC chào giá, nên bảng giá gắn vào phụ lục
+ * chứ không vào HĐ. Chỉ version hiện hành của mỗi loại phụ lục mới nhập được giá mới.
+ */
+export function wizardAddenda(addenda: ContractAddendum[]): AddendumOption[] {
+  return [...addenda]
+    .sort((a, b) => b.version - a.version || a.number.localeCompare(b.number))
+    .map((addendum) => ({
+      addendum,
+      disabled: !isCurrentAddendum(addendum),
+      hint: isCurrentAddendum(addendum) ? undefined : 'đã bị thay thế',
+    }));
+}
+
 export interface SeasonOption {
   season: Season;
   /** Đã có bảng (khác Hết hiệu lực) cho HĐ × mùa này → mở bảng đã có. */
@@ -62,26 +87,28 @@ export interface SeasonOption {
 export function wizardSeasons(
   seasons: Season[],
   contract: Pick<ContractView, 'id' | 'validFrom' | 'validTo'>,
-  sheets: Pick<PriceSheet, 'id' | 'contractId' | 'seasonId' | 'status'>[],
+  sheets: Pick<PriceSheet, 'id' | 'contractId' | 'addendumId' | 'seasonId' | 'status'>[],
+  /** Phụ lục offer đã chọn — mùa phải nằm trong khoảng của phụ lục, không chỉ của HĐ. */
+  addendum?: Pick<ContractAddendum, 'id' | 'validFrom' | 'validTo'>,
 ): SeasonOption[] {
+  const [from, to] = addendum ? [addendum.validFrom, addendum.validTo] : [contract.validFrom, contract.validTo];
   // Mùa Đã tắt không còn trong bộ chọn (Cấu hình › Tắt mùa).
   return pickable(seasons)
     .sort((a, b) => a.startDate.localeCompare(b.startDate))
     .map((season) => {
       const existing = sheets.find(
-        (s) => s.contractId === contract.id && s.seasonId === season.id && s.status !== 'expired',
+        (s) =>
+          s.contractId === contract.id &&
+          (s.addendumId ?? undefined) === addendum?.id &&
+          s.seasonId === season.id &&
+          s.status !== 'expired',
       );
-      const overlaps = !!intersectRange(
-        contract.validFrom,
-        contract.validTo,
-        season.startDate,
-        season.endDate,
-      );
+      const overlaps = !!intersectRange(from, to, season.startDate, season.endDate);
       return {
         season,
         existingSheetId: existing?.id,
         disabled: !overlaps,
-        reason: overlaps ? undefined : 'Ngoài hiệu lực HĐ',
+        reason: overlaps ? undefined : addendum ? 'Ngoài hiệu lực phụ lục' : 'Ngoài hiệu lực HĐ',
       };
     });
 }

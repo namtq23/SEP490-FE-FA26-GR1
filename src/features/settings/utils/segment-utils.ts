@@ -2,9 +2,6 @@ import type { MarketSegment } from '../services/catalog.types';
 
 /** Mã phân khúc: chữ hoa, số, gạch dưới (EAST_ASIA). */
 export const SEGMENT_CODE_PATTERN = /^[A-Z][A-Z0-9_]{1,19}$/;
-/** Mã quốc gia ISO-3166 alpha-2. */
-export const COUNTRY_CODE_PATTERN = /^[A-Z]{2}$/;
-
 /** Kiểm tra phân khúc mới/sửa: mã duy nhất, markup tối thiểu ≤ tối đa. */
 export function validateSegment(
   input: Pick<MarketSegment, 'code' | 'markupMinPct' | 'markupMaxPct'> & { id?: string },

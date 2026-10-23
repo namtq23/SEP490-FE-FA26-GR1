@@ -52,6 +52,26 @@ export interface StarTier {
   sortOrder: number;
 }
 
+/**
+ * Loại hợp đồng là danh mục cấu hình được (Cấu hình › Loại hợp đồng) chứ không phải enum cứng:
+ * bộ phận Lưu trú tự thêm loại mới mà không cần sửa code. `id`/`code` lấy từ BE.
+ */
+export interface ContractKindItem {
+  id: Id;
+  /** Mã loại dùng ở HĐ và phụ lục, vd `PRINCIPLE`, `OFFER`. */
+  code: string;
+  name: string;
+  /** Gợi ý hiện ngay trong ô chọn loại HĐ — người nhập không phải tra tài liệu. */
+  description?: string;
+  /** Loại dùng cho phụ lục (gắn vào HĐ chính) chứ không phải HĐ độc lập. */
+  isAddendum: boolean;
+  sortOrder: number;
+  /** Khoá loại: HĐ cũ giữ nguyên, form nhập mới không chọn được nữa. Bỏ trống = đang dùng. */
+  disabled?: boolean;
+  /** Số HĐ/phụ lục đang dùng loại này — chặn xoá. */
+  usageCount?: number;
+}
+
 export interface Region {
   id: Id;
   code: string;
@@ -61,6 +81,7 @@ export interface Region {
 export type SeasonInput = Omit<Season, 'id'>;
 export type MarketSegmentInput = Omit<MarketSegment, 'id'>;
 export type StarTierInput = Omit<StarTier, 'id'>;
+export type ContractKindInput = Pick<ContractKindItem, 'code' | 'name' | 'description' | 'isAddendum'>;
 
 export const EQUIVALENT_TIER_LABELS: Record<EquivalentTier, string> = {
   standard: 'Tiêu chuẩn',

@@ -34,6 +34,10 @@ export const P = {
   Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
   Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),
   StarTiers: lazyPage(() => import('@/features/settings/pages/StarTiersPage'), 'StarTiersPage'),
+  ContractKinds: lazyPage(
+    () => import('@/features/settings/pages/ContractKindsPage'),
+    'ContractKindsPage',
+  ),
   Users: lazyPage(() => import('@/features/admin/pages/UsersPage'), 'UsersPage'),
   RolesPermissions: lazyPage(
     () => import('@/features/admin/pages/RolesPermissionsPage'),

@@ -2,7 +2,10 @@ import { MockError, requireActor } from '@/mocks/mock-utils';
 import type { MockDb } from '@/mocks/db.types';
 import type { CatalogUsage } from './catalog.service';
 
-/** Mức dùng của danh mục: số bảng giá theo mùa; bảng giá + báo giá theo phân khúc; khách sạn theo hạng sao. */
+/**
+ * Mức dùng của danh mục: số bảng giá theo mùa; bảng giá + báo giá theo phân khúc; khách sạn theo
+ * hạng sao; HĐ + phụ lục theo loại HĐ.
+ */
 export function catalogUsage(db: Readonly<MockDb>): CatalogUsage {
   const seasons: Record<string, number> = {};
   db.priceSheets.forEach((s) => (seasons[s.seasonId] = (seasons[s.seasonId] ?? 0) + 1));
@@ -21,7 +24,16 @@ export function catalogUsage(db: Readonly<MockDb>): CatalogUsage {
   db.suppliers.forEach((s) => {
     if (s.hotel) starTiers[s.hotel.starTierId] = (starTiers[s.hotel.starTierId] ?? 0) + 1;
   });
-  return { seasons, segments, starTiers };
+  // Loại HĐ: đếm theo id của dòng danh mục, gộp cả HĐ và phụ lục offer đang dùng mã đó.
+  const contractKinds: Record<string, number> = {};
+  const idOfCode = new Map(db.contractKinds.map((k) => [k.code, k.id]));
+  const bump = (code: string) => {
+    const id = idOfCode.get(code);
+    if (id) contractKinds[id] = (contractKinds[id] ?? 0) + 1;
+  };
+  db.contracts.forEach((c) => bump(c.kind));
+  db.contractAddenda.forEach((a) => bump(a.kind));
+  return { seasons, segments, starTiers, contractKinds };
 }
 
 export function blockDelete(n: number, what: string, unit: string): void {

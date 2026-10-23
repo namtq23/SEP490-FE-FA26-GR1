@@ -1,5 +1,6 @@
 import type { Id } from '@/types/common';
-import type { ContractStatus, PriceContractInput } from './contract.types';
+import { DEFAULT_CONTRACT_KIND } from '../utils/contract-schema';
+import type { ContractKind, ContractStatus, PriceContractInput } from './contract.types';
 import type { ContractView } from './supplier-view.types';
 
 export type ApiContractStatus = 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED';
@@ -15,6 +16,9 @@ export interface ApiContract {
   documentUrl: string | null;
   status: ApiContractStatus;
   daysToExpiry: number;
+  kind: ContractKind;
+  negotiating: boolean;
+  note: string | null;
 }
 
 /** HĐ chưa tới ngày hiệu lực vẫn dùng được để lập bảng giá → FE xếp vào "Hiệu lực". */
@@ -26,8 +30,8 @@ const STATUS: Record<ApiContractStatus, ContractStatus> = {
 };
 
 /**
- * HĐ BE → `ContractView`. Loại HĐ, cờ đàm phán, ghi chú chưa có cột ở BE/DB
- * (BE-PRC-27 sau gói schema đợt 2): đọc về giá trị mặc định. File scan lưu ở `documentUrl`.
+ * HĐ BE → `ContractView`. `kind` là **mã** danh mục `contract_kind` (BE-PRC-29) nên đi thẳng qua,
+ * không map enum nữa; nhãn do `contractKindLabel` tra từ danh mục.
  */
 export function toContractView(c: ApiContract): ContractView {
   const fileName = c.documentUrl
@@ -37,10 +41,11 @@ export function toContractView(c: ApiContract): ContractView {
     id: String(c.id),
     supplierId: String(c.supplierId),
     code: c.contractNumber,
-    kind: 'annual',
+    kind: c.kind ?? DEFAULT_CONTRACT_KIND,
     validFrom: c.validFrom,
     validTo: c.validTo,
-    negotiating: false,
+    negotiating: c.negotiating ?? false,
+    note: c.note ?? undefined,
     file: c.documentUrl
       ? {
           name: fileName ?? 'hop-dong.pdf',
@@ -63,8 +68,11 @@ export const toContractBody = (input: PriceContractInput) => {
   const docUrl = input.file?.url ?? input.documentUrl;
   return {
     contractNumber: input.code,
+    kind: input.kind,
     validFrom: input.validFrom,
     validTo: input.validTo,
+    negotiating: input.negotiating,
+    note: input.note ?? null,
     ...(docUrl !== undefined ? { documentUrl: docUrl } : {}),
   };
 };

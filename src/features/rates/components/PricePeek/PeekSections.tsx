@@ -4,10 +4,11 @@ import { formatDate, formatDateRange, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { ISODate } from '@/types/common';
 import { ContactChannels } from '@/features/suppliers/components/profile/ContactChannels';
-import { CONTRACT_KIND_LABELS } from '@/features/suppliers/services/contract.types';
+import { contractKindLabel } from '@/features/suppliers/services/contract.types';
 import type { SupplierProfile } from '@/features/suppliers/services/supplier-view.types';
 import { orderContacts } from '@/features/suppliers/utils/profile-views';
 import { RULE_KIND_LABELS } from '@/features/rules/services/rule.types';
+import { useContractKinds } from '@/features/settings/hooks/use-catalog';
 import { describeCondition, type CatalogName, ruleValueText } from '@/features/rules/utils/rule-format';
 import type { PeekRule } from '../../utils/price-peek';
 
@@ -33,6 +34,7 @@ export function PeekSection({
 
 /** HĐ của NCC: HĐ của bảng giá đang xem đứng đầu, kèm trạng thái theo hôm nay. */
 export function PeekContracts({ profile, currentCode }: { profile: SupplierProfile; currentCode?: string }) {
+  const kinds = useContractKinds().data;
   const contracts = [...profile.contracts].sort(
     (a, b) =>
       Number(b.code === currentCode) - Number(a.code === currentCode) || b.validTo.localeCompare(a.validTo),
@@ -45,7 +47,7 @@ export function PeekContracts({ profile, currentCode }: { profile: SupplierProfi
           <span className={cn('font-mono text-caption', c.code === currentCode ? 'text-ink' : 'text-ink-2')}>
             {c.code}
           </span>
-          <span className="text-ink-2">{CONTRACT_KIND_LABELS[c.kind]}</span>
+          <span className="text-ink-2">{contractKindLabel(kinds, c.kind)}</span>
           <span className="text-ink-2 tabular-nums">{formatDateRange(c.validFrom, c.validTo)}</span>
           <StatusBadge
             entity="contract"

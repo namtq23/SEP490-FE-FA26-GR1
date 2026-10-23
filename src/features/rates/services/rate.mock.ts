@@ -3,7 +3,7 @@ import { respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import type { MockDb } from '@/mocks/db.types';
 import { netPrice } from '@/features/price-sheets/utils/cell-price';
-import { withEffectiveStatus } from '@/features/price-sheets/services/price-sheet-views.mock';
+import { addendumLabel, withEffectiveStatus } from '@/features/price-sheets/services/price-sheet-views.mock';
 import { rateValidity } from '../utils/rate-validity';
 import type { RateService } from './rate.service';
 import type { RateEntry } from './rate.types';
@@ -121,10 +121,12 @@ export const rateMock: RateService = {
             approvedAt: s.approvedAt,
             seasonName: db.seasons.find((x) => x.id === s.seasonId)?.name,
             contractCode: db.contracts.find((c) => c.id === s.contractId)?.code,
+            addendumLabel: addendumLabel(db, s.addendumId),
             approvedByName: db.users.find((u) => u.id === s.approvedBy)?.name,
             superseded: db.priceSheets.some(
               (o) =>
                 o.contractId === s.contractId &&
+                (o.addendumId ?? undefined) === (s.addendumId ?? undefined) &&
                 o.seasonId === s.seasonId &&
                 o.version > s.version &&
                 (o.status === 'approved' || o.status === 'expired'),

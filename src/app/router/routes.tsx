@@ -149,6 +149,11 @@ export const routes: RouteObject[] = [
               { path: 'seasons', handle: crumb('Mùa'), element: <P.Seasons /> },
               { path: 'segments', handle: crumb('Phân khúc thị trường'), element: <P.Segments /> },
               { path: 'star-tiers', handle: crumb('Hạng sao'), element: <P.StarTiers /> },
+              {
+                path: 'contract-kinds',
+                handle: crumb('Loại hợp đồng'),
+                element: <P.ContractKinds />,
+              },
             ],
           },
           {

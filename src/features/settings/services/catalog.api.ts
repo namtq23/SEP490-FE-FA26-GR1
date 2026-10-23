@@ -1,6 +1,8 @@
 import { httpClient } from '@/lib/http-client';
 import type { CatalogService, CatalogUsage } from './catalog.service';
 import type {
+  ContractKindInput,
+  ContractKindItem,
   EquivalentTier,
   MarketSegment,
   MarketSegmentInput,
@@ -47,6 +49,17 @@ interface BeStarTier {
   stars: 3 | 4 | 5;
   equivalentTier: 'STANDARD' | 'INTERNATIONAL' | 'LOCAL' | 'NEAR_THRESHOLD';
   sortOrder: number;
+}
+
+interface BeContractKind {
+  id: number;
+  code: string;
+  name: string;
+  description: string | null;
+  isAddendum: boolean;
+  sortOrder: number;
+  disabled: boolean;
+  usageCount: number;
 }
 
 interface BeRegion {
@@ -124,6 +137,19 @@ function mapStarTier(be: BeStarTier): StarTier {
   };
 }
 
+function mapContractKind(be: BeContractKind): ContractKindItem {
+  return {
+    id: String(be.id),
+    code: be.code,
+    name: be.name,
+    description: be.description ?? undefined,
+    isAddendum: be.isAddendum,
+    sortOrder: be.sortOrder,
+    disabled: be.disabled || undefined,
+    usageCount: be.usageCount,
+  };
+}
+
 function mapRegion(be: BeRegion): Region {
   return { id: String(be.id), code: be.code, name: be.name };
 }
@@ -148,6 +174,15 @@ function toSegmentBody(input: MarketSegmentInput) {
     markupMin: input.markupMinPct,
     markupMax: input.markupMaxPct,
     description: input.surchargeNote ?? null,
+  };
+}
+
+function toKindBody(input: ContractKindInput) {
+  return {
+    code: input.code,
+    name: input.name,
+    description: input.description ?? null,
+    isAddendum: input.isAddendum,
   };
 }
 
@@ -183,6 +218,19 @@ export const catalogApi: CatalogService = {
   setSegmentDisabled: async (id, disabled) =>
     mapSegment(await httpClient.patch<BeSegment>(`/catalog/market-segments/${id}/status`, { disabled })),
   deleteSegment: (id) => httpClient.delete<void>(`/catalog/market-segments/${id}`),
+  listContractKinds: async () =>
+    (await httpClient.get<BeContractKind[]>('/catalog/contract-kinds')).map(mapContractKind),
+  createContractKind: async (input) =>
+    mapContractKind(await httpClient.post<BeContractKind>('/catalog/contract-kinds', toKindBody(input))),
+  updateContractKind: async (id, input) =>
+    mapContractKind(
+      await httpClient.patch<BeContractKind>(`/catalog/contract-kinds/${id}`, toKindBody(input)),
+    ),
+  setContractKindDisabled: async (id, disabled) =>
+    mapContractKind(
+      await httpClient.patch<BeContractKind>(`/catalog/contract-kinds/${id}/status`, { disabled }),
+    ),
+  deleteContractKind: (id) => httpClient.delete<void>(`/catalog/contract-kinds/${id}`),
   listStarTiers: async () => (await httpClient.get<BeStarTier[]>('/catalog/star-tiers')).map(mapStarTier),
   createStarTier: async (input) =>
     mapStarTier(await httpClient.post<BeStarTier>('/catalog/star-tiers', toStarTierBody(input))),

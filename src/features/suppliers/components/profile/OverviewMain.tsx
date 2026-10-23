@@ -5,8 +5,9 @@ import { Button } from '@/components/ui/button';
 import { downloadContractPdf } from '@/lib/cloudinary';
 import { formatDate } from '@/lib/format';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
+import { useContractKinds } from '@/features/settings/hooks/use-catalog';
 import type { SupplierProfile } from '../../services/supplier-view.types';
-import { CONTRACT_KIND_LABELS } from '../../services/contract.types';
+import { contractKindLabel } from '../../services/contract.types';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { formatFileSize } from '../../utils/contract-schema';
 import { contractBadgeSuffix } from '../../utils/contract-status';
@@ -17,6 +18,7 @@ import { TabLink } from './TabLink';
 /** HĐ hiện hành: mã, trạng thái + ngày còn lại, hiệu lực, loại, ngoại lệ NCC đang áp dụng, file scan. */
 export function CurrentContractCard({ profile, onAdd }: { profile: SupplierProfile; onAdd?: () => void }) {
   const c = profile.currentContract;
+  const kinds = useContractKinds().data;
   return (
     <ProfileCard
       id="ov-contract"
@@ -40,7 +42,7 @@ export function CurrentContractCard({ profile, onAdd }: { profile: SupplierProfi
               <strong className="font-semibold text-ink">
                 {formatDate(c.validFrom)} – {formatDate(c.validTo)}
               </strong>{' '}
-              · {CONTRACT_KIND_LABELS[c.kind]}
+              · {contractKindLabel(kinds, c.kind)}
             </p>
             {profile.activeExceptions.length > 0 && (
               <p className="text-caption text-ink-2">

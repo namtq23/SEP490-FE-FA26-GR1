@@ -5,10 +5,11 @@ import { diffFields, initialFields } from '@/features/admin/utils/audit-diff';
 import { SEASON_FIELDS, STAR_TIER_FIELDS } from '../utils/catalog-audit';
 import { validateSeason } from '../utils/season-utils';
 import type { CatalogService } from './catalog.service';
+import { contractKindMock } from './catalog-contract-kinds.mock';
 import { segmentMock } from './catalog-segments.mock';
 import { actorOf, blockDelete, catalogUsage } from './catalog-mock-utils';
 
-/** Danh mục nền (CAP-17): mùa, hạng sao ở đây; phân khúc ở catalog-segments.mock. */
+/** Danh mục nền (CAP-17): mùa, hạng sao ở đây; phân khúc và loại HĐ ở file mock riêng. */
 export { catalogUsage };
 
 export const catalogMock: CatalogService = {
@@ -91,6 +92,7 @@ export const catalogMock: CatalogService = {
       }),
     ),
   ...segmentMock,
+  ...contractKindMock,
   listStarTiers: () =>
     respond(() => mockStore.read((db) => [...db.starTiers].sort((a, b) => a.sortOrder - b.sortOrder))),
   createStarTier: (input) =>
