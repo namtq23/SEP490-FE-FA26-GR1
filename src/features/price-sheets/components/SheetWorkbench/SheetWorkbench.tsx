@@ -1,3 +1,6 @@
+import { useState } from 'react';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useSheetRules } from '@/features/rules/hooks/use-sheet-rules';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import type { PriceSheetDetail } from '../../services/price-sheet-view.types';
 import { moneyLabel, ROW_HEADER_LABELS } from '../../utils/cell-display';
@@ -6,7 +9,7 @@ import { columnValue, fieldTitle } from '../../utils/matrix-columns';
 import { rangeSigma } from '../../utils/sheet-progress';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
 import { ActivityLog } from '../ActivityLog';
-import { ContractPdfPanel } from '../ContractPdfPanel';
+import { ContractPdfPanel, defaultPanelTab, SheetRulesPane, type PanelTab } from '../ContractPdfPanel';
 import { PriceMatrix } from '../PriceMatrix';
 import { SheetProgressBar } from '../SheetProgressBar';
 import { SheetStatusBanner } from '../SheetStatusBanner';
@@ -52,6 +55,14 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
     )
     .filter(Boolean);
   const seasonName = (id: string) => seasons.data?.find((s) => s.id === id)?.name ?? '';
+  // Tab "Quy tắc" (spec quy-tac-gia §7.2): nút trên thanh công cụ mở panel thẳng vào tab này.
+  const canSeeRules = usePermissions().can('rules.view');
+  const sheetRules = useSheetRules(sheet.id, canSeeRules);
+  const [panelTab, setPanelTab] = useState<PanelTab>(defaultPanelTab(!!sheet.file));
+  const showRules = () => {
+    setPanelTab('rules');
+    wb.pdf.setCollapsed(false);
+  };
 
   return (
     <div className="flex h-[calc(100dvh-var(--size-topbar)-3rem)] min-h-[560px] flex-col gap-3">
@@ -79,6 +90,8 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             onCopy={() => wb.setDialog({ kind: 'copy' })}
             onImport={(f) => void wb.actions.importFile(f)}
             onExport={wb.excel.exportExcel}
+            onShowRules={canSeeRules ? showRules : undefined}
+            rulesCount={sheetRules.data?.rules.length}
           />
         }
       />
@@ -134,6 +147,31 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             segments={segments}
             cellAt={draft.cellAt}
             activeRow={ctrl.grid.active.row}
+            tab={panelTab}
+            onTabChange={setPanelTab}
+            rules={
+              canSeeRules
+                ? {
+                    count: sheetRules.data?.rules.length,
+                    content: (
+                      <SheetRulesPane
+                        sheetId={sheet.id}
+                        currency={sheet.currency}
+                        segments={segments}
+                        active={{
+                          segmentId: activeSeg?.id,
+                          label:
+                            activeItem && activeSeg ? `${activeItem.name} × ${activeSeg.name}` : undefined,
+                          price:
+                            activeItem && activeSeg
+                              ? (draft.cellAt(activeItem.id, activeSeg.id)?.commonPrice ?? null)
+                              : null,
+                        }}
+                      />
+                    ),
+                  }
+                : undefined
+            }
             sheetFile={{
               file: sheet.file,
               editable: wb.editable,
