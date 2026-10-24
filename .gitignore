@@ -6,3 +6,4 @@ dist
 *.tsbuildinfo
 docs
 node_modules
+.env
