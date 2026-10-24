@@ -14,7 +14,7 @@ export function KindPicker({
   disabled,
 }: {
   id: string;
-  kinds: SharedRuleKind[];
+  kinds: readonly SharedRuleKind[];
   value: SharedRuleKind;
   onChange: (kind: SharedRuleKind) => void;
   disabled?: boolean;
