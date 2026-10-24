@@ -5,10 +5,13 @@ import type { Currency, FocPolicy, Id, ISODate, ISODateTime, ServiceType } from 
  * Điều kiện chuẩn hoá: "[thuộc tính] [toán tử] [giá trị]" nối bằng VÀ.
  * Phạm vi (hạng sao, phân khúc, mùa, khu vực) cũng là điều kiện `in`; bỏ trống = "Tất cả".
  */
-export type RuleKind = 'surcharge' | 'discount' | 'foc' | 'markup' | 'min_stay';
+/** 5 loại quy tắc — danh sách cố định (mentor chốt "constant"): không có danh mục/màn thêm loại. */
+export const RULE_KINDS = ['surcharge', 'discount', 'foc', 'markup', 'min_stay'] as const;
+export type RuleKind = (typeof RULE_KINDS)[number];
 
 /** Quy tắc dùng chung có thêm "sàn lãi gộp" (lãi gộp / doanh thu tối thiểu). */
-export type SharedRuleKind = RuleKind | 'margin_floor';
+export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
+export type SharedRuleKind = (typeof SHARED_RULE_KINDS)[number];
 
 /** Đang áp dụng ⇄ Tạm tắt. Ngoại lệ quá ngày hiệu lực hiển thị "Hết hạn" (tính từ ngày). */
 export type RuleStatus = 'active' | 'paused';
@@ -122,8 +125,6 @@ export const RULE_KIND_LABELS: Record<SharedRuleKind, string> = {
   min_stay: 'Min-stay',
   margin_floor: 'Sàn lãi gộp',
 };
-
-export const RULE_KINDS: RuleKind[] = ['surcharge', 'discount', 'foc', 'markup', 'min_stay'];
 
 export const CONDITION_ATTRIBUTE_LABELS: Record<ConditionAttribute, string> = {
   star_tier: 'Hạng sao',

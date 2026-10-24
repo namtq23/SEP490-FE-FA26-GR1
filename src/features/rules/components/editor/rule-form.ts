@@ -4,6 +4,7 @@ import type { ServiceType } from '@/types/common';
 import {
   BUILDER_ATTRIBUTES,
   SCOPE_ATTRIBUTES,
+  SHARED_RULE_KINDS,
   type BuilderAttribute,
   type RuleCondition,
   type ScopeAttribute,
@@ -33,7 +34,7 @@ const conditionRow = z.object({
 export const ruleFormSchema = z
   .object({
     name: z.string().trim().min(1, 'Nhập tên quy tắc').max(120, 'Tên tối đa 120 ký tự'),
-    kind: z.enum(['surcharge', 'discount', 'foc', 'markup', 'min_stay', 'margin_floor']),
+    kind: z.enum(SHARED_RULE_KINDS),
     serviceTypes: z.array(z.enum(['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'])),
     scope: z.object({
       star_tier: z.array(z.string()).nullable(),

@@ -1,4 +1,4 @@
-import { USE_MOCK } from '@/lib/config';
+import { isMock } from '@/lib/config';
 import type { Id, ISODate } from '@/types/common';
 import type { PricingContext } from '@/features/quotes/utils/pricing.types';
 import type { MarkupAnalysis, MarkupSource } from '../utils/markup-analysis';
@@ -47,4 +47,8 @@ export interface RuleService {
   markupAnalysis(source: MarkupSource): Promise<MarkupAnalysis>;
 }
 
-export const ruleService: RuleService = USE_MOCK ? ruleMock : ruleApi;
+/**
+ * Bật API thật bằng cờ `rules` trong `VITE_REAL_API_FEATURES`. Khi bật, chỉ quy tắc chung/riêng KS gọi BE;
+ * các phần BE chưa có (dùng chung, ngữ cảnh báo giá, mẫu, markup) vẫn chạy mock.
+ */
+export const ruleService: RuleService = isMock('rules') ? ruleMock : { ...ruleMock, ...ruleApi };

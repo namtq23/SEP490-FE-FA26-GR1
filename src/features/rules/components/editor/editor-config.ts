@@ -1,15 +1,15 @@
 import { addDays } from '@/lib/dates';
 import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
-import { RULE_KINDS } from '../../services/rule.types';
+import { RULE_KINDS, SHARED_RULE_KINDS } from '../../services/rule.types';
 import { formValues, type RuleFormValues } from './rule-form';
 
 export type EditorMode = 'rule' | 'exception' | 'shared';
 export type EditableRule = PriceRule | PriceException | SharedRule;
 
-export const MODE_KINDS: Record<EditorMode, SharedRuleKind[]> = {
+export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
   rule: RULE_KINDS,
   exception: RULE_KINDS,
-  shared: [...RULE_KINDS, 'margin_floor'],
+  shared: SHARED_RULE_KINDS,
 };
 
 export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; view: string }> = {
