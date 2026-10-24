@@ -74,13 +74,21 @@ describe('rule.mapper — BE → FE', () => {
   });
 
   it('keeps a signed amount with its currency', () => {
-    const rule = toPriceRule({ ...api, kind: 'DISCOUNT', value: { mode: 'AMOUNT', amount: -200000, currency: 'VND' } });
+    const rule = toPriceRule({
+      ...api,
+      kind: 'DISCOUNT',
+      value: { mode: 'AMOUNT', amount: -200000, currency: 'VND' },
+    });
     expect(rule.value).toEqual({ mode: 'amount', amount: -200000, currency: 'VND' });
   });
 
   it('maps FOC and min-stay, which carry no value', () => {
     const foc = toPriceRule({ ...api, kind: 'FOC', value: null, focPolicy: { paid: 15, free: 1 } });
-    expect(foc).toMatchObject({ kind: 'foc', focPolicy: { paid: 15, free: 1 }, value: { mode: 'percent', amount: 0 } });
+    expect(foc).toMatchObject({
+      kind: 'foc',
+      focPolicy: { paid: 15, free: 1 },
+      value: { mode: 'percent', amount: 0 },
+    });
     expect(toPriceRule({ ...api, kind: 'MIN_STAY', value: null, minNights: 2 }).minNights).toBe(2);
   });
 
@@ -99,7 +107,12 @@ describe('rule.mapper — BE → FE', () => {
   });
 
   it('maps a paused supplier rule to a PriceException', () => {
-    const ex = toPriceException({ ...api, supplierId: 3, status: 'PAUSED', documentRef: 'PL01/HD-KS-HN01-2026' });
+    const ex = toPriceException({
+      ...api,
+      supplierId: 3,
+      status: 'PAUSED',
+      documentRef: 'PL01/HD-KS-HN01-2026',
+    });
     expect(ex).toMatchObject({ supplierId: '3', status: 'paused', documentRef: 'PL01/HD-KS-HN01-2026' });
   });
 });
@@ -122,7 +135,9 @@ describe('rule.mapper — FE → BE', () => {
   });
 
   it('sends an amount with currency, defaulting to VND', () => {
-    expect(toRuleBody({ ...input, kind: 'discount', value: { mode: 'amount', amount: -50000 } }).value).toEqual({
+    expect(
+      toRuleBody({ ...input, kind: 'discount', value: { mode: 'amount', amount: -50000 } }).value,
+    ).toEqual({
       mode: 'AMOUNT',
       amount: -50000,
       currency: 'VND',
@@ -131,9 +146,20 @@ describe('rule.mapper — FE → BE', () => {
 
   it('sends no value for FOC / min-stay, only their own fields', () => {
     const foc = toRuleBody({ ...input, kind: 'foc', focPolicy: { paid: 20, free: 1 }, minNights: 3 });
-    expect(foc).toMatchObject({ kind: 'FOC', value: null, focPolicy: { paid: 20, free: 1 }, minNights: null });
+    expect(foc).toMatchObject({
+      kind: 'FOC',
+      value: null,
+      focPolicy: { paid: 20, free: 1 },
+      minNights: null,
+    });
     const stay = toRuleBody({ ...input, kind: 'min_stay', minNights: 2, status: 'paused' });
-    expect(stay).toMatchObject({ kind: 'MIN_STAY', value: null, focPolicy: null, minNights: 2, status: 'PAUSED' });
+    expect(stay).toMatchObject({
+      kind: 'MIN_STAY',
+      value: null,
+      focPolicy: null,
+      minNights: 2,
+      status: 'PAUSED',
+    });
   });
 
   it('covers every constant kind', () => {

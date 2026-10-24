@@ -52,9 +52,10 @@ const TO_API_KIND: Record<RuleKind, ApiRuleKind> = {
   markup: 'MARKUP',
   min_stay: 'MIN_STAY',
 };
-const TO_KIND = Object.fromEntries(
-  Object.entries(TO_API_KIND).map(([kind, api]) => [api, kind]),
-) as Record<ApiRuleKind, RuleKind>;
+const TO_KIND = Object.fromEntries(Object.entries(TO_API_KIND).map(([kind, api]) => [api, kind])) as Record<
+  ApiRuleKind,
+  RuleKind
+>;
 
 const TO_STATUS: Record<ApiRuleStatus, RuleStatus> = { ACTIVE: 'active', PAUSED: 'paused' };
 export const toApiStatus = (status: RuleStatus): ApiRuleStatus => (status === 'active' ? 'ACTIVE' : 'PAUSED');
@@ -111,7 +112,9 @@ export function toPriceException(r: ApiRule): PriceException {
 function toApiValue(input: PriceRuleInput): ApiRuleValue | null {
   if (input.kind === 'foc' || input.kind === 'min_stay') return null;
   const { mode, amount, currency } = input.value;
-  return mode === 'percent' ? { mode: 'PERCENT', amount } : { mode: 'AMOUNT', amount, currency: currency ?? 'VND' };
+  return mode === 'percent'
+    ? { mode: 'PERCENT', amount }
+    : { mode: 'AMOUNT', amount, currency: currency ?? 'VND' };
 }
 
 /** Body POST/PATCH `/rules`. `status` gửi kèm để form lưu được "Tạm tắt" ngay khi tạo. */
