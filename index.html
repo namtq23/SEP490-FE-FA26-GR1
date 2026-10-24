@@ -6,14 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta
       name="description"
-      content="BBK Travel — ERP báo giá tour: số hoá giá nhà cung cấp, duyệt, kho giá và báo giá theo ngày."
+      content="BBK Travel — Báo giá tour: số hoá giá nhà cung cấp, duyệt, kho giá và báo giá theo ngày."
     />
-    <title>BBK Travel — ERP Báo giá Tour</title>
+    <title>BBK Travel — Báo giá Tour</title>
     <script>
-      // Gắn lớp theme trước khi vẽ để không nháy (khớp ThemeProvider, khoá bbk-erp-travel:theme).
+      // Gắn lớp theme trước khi vẽ để không nháy (khớp ThemeProvider, khoá bbk-travel:theme).
       (function () {
         try {
-          var t = localStorage.getItem('bbk-erp-travel:theme');
+          var t = localStorage.getItem('bbk-travel:theme');
           if (t !== 'light' && t !== 'dark')
             t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
           document.documentElement.classList.add(t);

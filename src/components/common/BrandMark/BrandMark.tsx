@@ -16,7 +16,7 @@ export function BrandMark({ compact, className }: BrandMarkProps) {
       {!compact && (
         <span className="leading-tight">
           <span className="block font-serif text-section text-ink">BBK Travel</span>
-          <span className="block text-label text-ink-3 uppercase">ERP báo giá tour</span>
+          <span className="block text-label text-ink-3 uppercase">Báo giá tour</span>
         </span>
       )}
     </span>

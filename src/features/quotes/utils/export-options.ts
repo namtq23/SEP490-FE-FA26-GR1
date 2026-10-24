@@ -20,7 +20,7 @@ export const EXPORT_DETAIL_LABELS: Record<ExportDetail, string> = {
   services: 'Kèm dịch vụ theo ngày',
 };
 
-const KEY = (quoteId: Id) => `bbk-erp-travel:quote-export:${quoteId}`;
+const KEY = (quoteId: Id) => `bbk-travel:quote-export:${quoteId}`;
 const LANGS: PrintLanguage[] = ['vi', 'en', 'zh'];
 const DETAILS: ExportDetail[] = ['price', 'itinerary', 'services'];
 
