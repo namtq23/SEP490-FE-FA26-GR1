@@ -1,8 +1,15 @@
 import { DEFAULT_PERMISSION_MATRIX } from '@/lib/permission-matrix';
 import { httpClient } from '@/lib/http-client';
-import { clearSession, getAuthToken, notifySessionExpired, setAuthToken, setSessionUserId } from '@/lib/session';
+import {
+  clearSession,
+  getAuthToken,
+  notifySessionExpired,
+  setAuthToken,
+  setSessionUserId,
+} from '@/lib/session';
 import type { Department, Role } from '@/types/common';
 import type { User, UserStatus } from '@/features/admin/services/user.types';
+import { DEV_PASSWORD, devLoginFor } from '../utils/dev-login';
 import { authMock } from './auth.mock';
 import type { AuthService, AuthSession, LoginCredentials } from './auth.service';
 
@@ -102,14 +109,12 @@ export const authApi: AuthService = {
     return session;
   },
 
+  /** Thẻ demo (người dùng mock) → đăng nhập tài khoản dev BE cùng vai trò + bộ phận. */
   loginAs: async (userId: string): Promise<AuthSession> => {
-    let login = userId;
-    const password = 'Dev@123456';
-    if (userId === 'u-quan') login = 'QT-ADMIN';
-    else if (userId === 'u-thuha' || userId === 'u-lan' || userId === 'u-minh' || userId === 'u-tuan') {
-      login = 'SALE-01';
-    }
-    return authApi.login({ login, password });
+    const user = (await authMock.listDemoAccounts()).find((u) => u.id === userId);
+    const login = user ? devLoginFor(user) : null;
+    if (!login) throw new Error('Tài khoản demo này chưa có tài khoản tương ứng ở máy chủ');
+    return authApi.login({ login, password: DEV_PASSWORD });
   },
 
   logout: async (): Promise<void> => {
