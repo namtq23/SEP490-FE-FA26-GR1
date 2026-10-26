@@ -54,17 +54,6 @@ export function matrixColumns(segments: MarketSegment[], hidden: HiddenMatrix = 
   return out;
 }
 
-/** Tiêu đề cấp 1: tên phân khúc trải trên các cột con còn hiện. */
-export function columnGroups(columns: MatrixColumn[]): { segment: MarketSegment; span: number }[] {
-  const out: { segment: MarketSegment; span: number }[] = [];
-  for (const col of columns) {
-    const last = out[out.length - 1];
-    if (last && last.segment.id === col.segment.id) last.span += 1;
-    else out.push({ segment: col.segment, span: 1 });
-  }
-  return out;
-}
-
 const withColumns = (hidden: HiddenMatrix, keys: string[]): HiddenMatrix => ({
   columns: new Set([...hidden.columns, ...keys]),
   rows: hidden.rows,

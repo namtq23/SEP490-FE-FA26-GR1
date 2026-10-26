@@ -72,21 +72,26 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
             hoặc hợp đồng khác đều được, điều chỉnh theo %.
           </DialogDescription>
         </DialogHeader>
-        <div className="grid gap-4 sm:grid-cols-[1fr_9rem]">
-          <div className="flex flex-col gap-1.5">
+        {/* `minmax(0,1fr)`: cột lưới mặc định không hẹp hơn nội dung, nên nhãn nguồn dài sẽ nong
+            hộp thoại rộng quá nền của nó. */}
+        <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem]">
+          <div className="flex min-w-0 flex-col gap-1.5">
             <label htmlFor="copy-source" className="text-table font-medium text-ink">
               Bảng giá nguồn
             </label>
             <Select value={sourceId ?? ''} onValueChange={setPicked}>
-              <SelectTrigger id="copy-source" className="w-full">
-                <SelectValue placeholder="Chọn mùa" />
+              <SelectTrigger id="copy-source" className="w-full min-w-0">
+                {/* Nhãn nguồn ("HD-2026-0013 v2 · Tết_2026 · Đã duyệt · 6 ô") dài hơn ô thì cắt "…",
+                    vì `SelectTrigger` mặc định `whitespace-nowrap` sẽ đẩy rộng cả hộp thoại. */}
+                <SelectValue placeholder="Chọn mùa" className="truncate" />
               </SelectTrigger>
               <SelectContent>
                 {sources.data?.map((s) => (
                   <SelectItem key={s.sheetId} value={s.sheetId}>
-                    {s.contractCode}
+                    {/* v{n} là phiên bản của hợp đồng/bảng giá nên đứng liền mã HĐ, không dính vào tên mùa. */}
+                    {s.contractCode} v{s.version}
                     {/* Cùng HĐ nguyên tắc nhưng khác đợt offer thì giá khác nhau, nên phải phân biệt. */}
-                    {s.addendumLabel && ` · ${s.addendumLabel}`} · {s.seasonName} · v{s.version} ·{' '}
+                    {s.addendumLabel && ` · ${s.addendumLabel}`} · {s.seasonName} ·{' '}
                     {STATUS_MAP.priceSheet[s.status].label} · {s.cellCount} ô
                   </SelectItem>
                 ))}

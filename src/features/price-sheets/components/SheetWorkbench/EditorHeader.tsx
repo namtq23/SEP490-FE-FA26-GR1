@@ -39,9 +39,10 @@ export function EditorHeader(p: EditorHeaderProps) {
       title={supplier.name}
       code={
         <>
-          {contract.code}
+          {/* Phiên bản bảng giá đi liền mã HĐ ("HD-2026-0013 v2"), đứng rời cuối dòng dễ bị đọc nhầm là version của mùa. */}
+          {contract.code} v{sheet.version}
           {/* HĐ nguyên tắc: nói rõ đang nhập giá cho đợt offer (phụ lục) nào, không phải cho cả HĐ. */}
-          {addendum && ` · ${addendum.number} v${addendum.version}`} · v{sheet.version}
+          {addendum && ` · ${addendum.number} v${addendum.version}`}
         </>
       }
       status={
