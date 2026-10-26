@@ -64,6 +64,12 @@ export interface ServerPagination {
   onChange: (page: number, pageSize: number) => void;
 }
 
+/**
+ * Mảng rỗng cố định khi `data` chưa có (đang tải / lỗi API). `data ?? []` tạo mảng mới mỗi lần render
+ * → TanStack coi là dữ liệu đổi, tự reset trang (setState) → render lại → lặp vô hạn, treo trang.
+ */
+const NO_ROWS: never[] = [];
+
 const INTERACTIVE =
   'button, a, input, select, textarea, label, [role="checkbox"], [role="menuitem"], [role="switch"]';
 
@@ -111,7 +117,7 @@ export function DataTable<T>({
       : undefined);
 
   const table = useReactTable({
-    data: data ?? [],
+    data: data ?? NO_ROWS,
     columns: allColumns,
     state: { sorting, rowSelection },
     onSortingChange: setSorting,

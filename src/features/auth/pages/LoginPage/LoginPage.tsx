@@ -3,6 +3,14 @@ import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -16,13 +24,17 @@ import { useAuth } from '../../hooks/use-auth';
 import { useDemoAccounts } from '../../hooks/use-demo-accounts';
 
 export function LoginPage() {
-  const { login, loginAs } = useAuth();
+  const { login, loginAs, forgotPassword } = useAuth();
   const accounts = useDemoAccounts();
   const [showOthers, setShowOthers] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
   const [pending, setPending] = useState(false);
   const [loginValue, setLoginValue] = useState('');
   const [passwordValue, setPasswordValue] = useState('');
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [forgotEmail, setForgotEmail] = useState('');
+  const [forgotPending, setForgotPending] = useState(false);
+  const [forgotError, setForgotError] = useState<string | null>(null);
 
   const primary = (accounts.data ?? [])
     .filter((u) => u.isDemoPrimary)
@@ -51,6 +63,23 @@ export function LoginPage() {
       toast.error(errorMessage(error));
     } finally {
       setPending(false);
+    }
+  };
+
+  const handleForgotPassword = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!forgotEmail.trim() || forgotPending) return;
+    setForgotPending(true);
+    setForgotError(null);
+    try {
+      await forgotPassword(forgotEmail.trim());
+      setForgotOpen(false);
+      setForgotEmail('');
+      toast.success('Link đặt lại mật khẩu đã được gửi đến email của bạn');
+    } catch (error) {
+      setForgotError(errorMessage(error));
+    } finally {
+      setForgotPending(false);
     }
   };
 
@@ -88,11 +117,66 @@ export function LoginPage() {
             disabled={pending}
             className="mt-1.5"
           />
+          <div className="mt-1.5 text-right">
+            <Button
+              type="button"
+              variant="link"
+              size="sm"
+              className="text-caption"
+              onClick={() => {
+                setForgotError(null);
+                setForgotOpen(true);
+              }}
+            >
+              Quên mật khẩu?
+            </Button>
+          </div>
         </div>
         <Button type="submit" disabled={pending} className="w-full">
           {pending ? 'Đang đăng nhập...' : 'Đăng nhập'}
         </Button>
       </form>
+
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Quên mật khẩu</DialogTitle>
+            <DialogDescription>
+              Nhập email đã đăng ký, chúng tôi sẽ gửi mật khẩu mới đến email của bạn.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={handleForgotPassword} className="space-y-4">
+            <div>
+              <Label htmlFor="forgot-email">Email</Label>
+              <Input
+                id="forgot-email"
+                type="email"
+                value={forgotEmail}
+                onChange={(e) => setForgotEmail(e.target.value)}
+                placeholder="admin@bbk.local"
+                autoComplete="email"
+                required
+                disabled={forgotPending}
+                className="mt-1.5"
+              />
+            </div>
+            {forgotError && <Banner variant="danger" title={forgotError} />}
+            <DialogFooter>
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setForgotOpen(false)}
+                disabled={forgotPending}
+              >
+                Đóng
+              </Button>
+              <Button type="submit" disabled={forgotPending}>
+                {forgotPending ? 'Đang gửi...' : 'Gửi mật khẩu mới'}
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <div className="border-t border-rule pt-6">
         <Button

@@ -6,8 +6,8 @@ import { buildSeed, SEED_VERSION } from './seed';
  * Kho mock DUY NHẤT, lưu localStorage (khoá có phiên bản), có sự kiện để mọi feature thấy
  * thay đổi của nhau (gửi duyệt → hàng đợi → duyệt → kho giá → báo giá → báo cáo).
  */
-export const STORAGE_KEY = `bbk-erp-travel:db:v${SEED_VERSION}`;
-const storageKeyOf = (version: number) => `bbk-erp-travel:db:v${version}`;
+export const STORAGE_KEY = `bbk-travel:db:v${SEED_VERSION}`;
+const storageKeyOf = (version: number) => `bbk-travel:db:v${version}`;
 
 /**
  * Nâng kho của phiên bản cũ thay vì dựng lại (giữ báo giá người dùng đã tạo):

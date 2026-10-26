@@ -4,7 +4,7 @@ export type ThemeSetting = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
 /** Khoá localStorage — index.html đọc cùng khoá để gắn lớp trước khi vẽ (không nháy). */
-export const THEME_STORAGE_KEY = 'bbk-erp-travel:theme';
+export const THEME_STORAGE_KEY = 'bbk-travel:theme';
 
 export interface ThemeContextValue {
   theme: ThemeSetting;
