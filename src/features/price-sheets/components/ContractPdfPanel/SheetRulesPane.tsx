@@ -5,7 +5,6 @@ import { Banner } from '@/components/common/Banner';
 import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { formatMoney } from '@/lib/format';
-import { cn } from '@/lib/utils';
 import type { Currency, Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useRuleLookup } from '@/features/rules/hooks/use-rule-lookup';
@@ -20,8 +19,11 @@ interface SheetRulesPaneProps {
   sheetId: Id;
   currency: Currency;
   segments: { id: Id; name: string }[];
-  /** Ô đang chọn trên ma trận: phân khúc + giá chung để tính "Ảnh hưởng". */
-  active: { segmentId?: Id; label?: string; price: number | null };
+  /**
+   * Ô đang chọn trên ma trận: phân khúc + giá chung và giá offer để tính "Ảnh hưởng". Chọn giá nào
+   * làm nền để bán là việc của màn Báo giá (spec §7.2) — ở đây hiện cả hai để BBK so sánh.
+   */
+  active: { segmentId?: Id; label?: string; commonPrice: number | null; offerPrice: number | null };
 }
 
 type Scope = 'cell' | 'all';
@@ -103,7 +105,7 @@ export function SheetRulesPane({ sheetId, currency, segments, active }: SheetRul
                 key={m.rule.id}
                 match={m}
                 currency={currency}
-                price={active.price}
+                prices={{ common: active.commonPrice, offer: active.offerPrice }}
                 showEffect={scope === 'cell' && affects(m, active.segmentId)}
                 conditionText={
                   m.pendingConditions.length ? (
@@ -136,21 +138,29 @@ export function SheetRulesPane({ sheetId, currency, segments, active }: SheetRul
 interface RuleCardProps {
   match: SheetRuleMatch;
   currency: Currency;
-  price: number | null;
+  prices: { common: number | null; offer: number | null };
   showEffect: boolean;
   conditionText: ReactNode;
   segmentText: string | null;
 }
 
-function RuleCard({ match, currency, price, showEffect, conditionText, segmentText }: RuleCardProps) {
-  const { rule, overridden } = match;
-  const effect = showEffect && !overridden ? ruleEffect(rule, price, currency) : null;
+function RuleCard({ match, currency, prices, showEffect, conditionText, segmentText }: RuleCardProps) {
+  const { rule } = match;
+  // Quy tắc của BBK luôn cộng dồn với ưu đãi riêng của khách sạn (spec §9.7) nên luôn có dòng ảnh hưởng.
+  const effects = showEffect
+    ? (
+        [
+          ['Giá chung', prices.common],
+          ['Giá offer', prices.offer],
+        ] as const
+      ).flatMap(([label, price]) => {
+        const e = ruleEffect(rule, price, currency);
+        return e ? [{ label, ...e }] : [];
+      })
+    : [];
   const documentRef = 'documentRef' in rule ? rule.documentRef : undefined;
   return (
-    <article
-      className={cn('rounded-md border border-rule bg-sheet p-3', overridden && 'opacity-60')}
-      aria-label={rule.name}
-    >
+    <article className="rounded-md border border-rule bg-sheet p-3" aria-label={rule.name}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-caption text-ink-3">
@@ -166,16 +176,19 @@ function RuleCard({ match, currency, price, showEffect, conditionText, segmentTe
         <Row label="Hiệu lực">{validityText(rule)}</Row>
         {documentRef && <Row label="Căn cứ">{documentRef}</Row>}
       </dl>
-      {effect && (
-        <p className="mt-2 text-caption">
-          Ảnh hưởng:{' '}
-          <span className="num text-ink-3 line-through">{formatMoney(effect.before, currency)}</span>{' '}
-          <ArrowRight aria-label="thành" className="inline size-3" />{' '}
-          <span className="num font-semibold text-primary-ink">{formatMoney(effect.after, currency)}</span>
-        </p>
-      )}
-      {overridden && (
-        <p className="mt-2 text-caption text-ink-3">Bị quy tắc riêng khách sạn cùng loại thay thế</p>
+      {effects.length > 0 && (
+        <dl className="mt-2 grid gap-0.5 text-caption">
+          {effects.map((e) => (
+            <div key={e.label} className="flex flex-wrap items-center gap-1">
+              <dt className="text-ink-3">Ảnh hưởng · {e.label}:</dt>
+              <dd className="flex items-center gap-1">
+                <span className="num text-ink-3 line-through">{formatMoney(e.before, currency)}</span>
+                <ArrowRight aria-label="thành" className="inline size-3" />
+                <span className="num font-semibold text-primary-ink">{formatMoney(e.after, currency)}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
       )}
     </article>
   );

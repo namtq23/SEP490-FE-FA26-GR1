@@ -41,6 +41,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   const activeItem = visibleItems[ctrl.grid.active.row];
   const activeCol = columns[ctrl.grid.active.col];
   const activeSeg = activeCol?.segment;
+  const activeCell = activeItem && activeSeg ? draft.cellAt(activeItem.id, activeSeg.id) : undefined;
   // Giá của đúng cột con đang chọn (GC hay Offer), không phải NET của cả ô.
   const activeValue =
     activeItem && activeCol
@@ -162,10 +163,8 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
                           segmentId: activeSeg?.id,
                           label:
                             activeItem && activeSeg ? `${activeItem.name} × ${activeSeg.name}` : undefined,
-                          price:
-                            activeItem && activeSeg
-                              ? (draft.cellAt(activeItem.id, activeSeg.id)?.commonPrice ?? null)
-                              : null,
+                          commonPrice: activeCell?.commonPrice ?? null,
+                          offerPrice: activeCell?.offerPrice ?? null,
                         }}
                       />
                     ),
