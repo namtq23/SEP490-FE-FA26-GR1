@@ -1,0 +1,81 @@
+.root {
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  border-radius: var(--radius-md-token);
+  padding: 14px;
+}
+.header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  height: 23px;
+  margin-bottom: var(--quote-space-3);
+}
+.header > button:first-child {
+  padding: 0;
+  height: 23px;
+  font-size: 12px;
+  gap: var(--quote-space-1);
+}
+.header > button:first-child svg {
+  width: 12px;
+  height: 12px;
+}
+.header span {
+  font-size: 12px;
+  font-weight: 500;
+}
+.header > button:last-child:not(:first-child) {
+  height: 24px;
+  width: 58px;
+  padding: 0;
+  border: 1px solid var(--rule-strong);
+  border-radius: 0;
+  font-size: var(--quote-text-body);
+  color: var(--ink);
+  text-decoration: none;
+}
+.header > button:last-child:not(:first-child) svg {
+  display: none;
+}
+.fields {
+  display: grid;
+  grid-template-columns: 180fr 170fr 230fr 156fr 170fr 160fr 164fr;
+  gap: var(--quote-space-3);
+  min-height: 71px;
+}
+.cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.label,
+.sub {
+  font-size: var(--quote-text-small);
+  line-height: 15px;
+  color: var(--ink-3);
+}
+.label {
+  text-transform: uppercase;
+}
+.value {
+  font-size: var(--quote-text-value);
+  line-height: 18px;
+  font-weight: 500;
+  color: var(--ink);
+}
+.edit {
+  padding: var(--quote-space-4);
+}
+@media (max-width: 1100px) {
+  .fields {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    row-gap: var(--quote-space-4);
+  }
+}
+@media (max-width: 650px) {
+  .fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

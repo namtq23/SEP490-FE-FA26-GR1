@@ -1,0 +1,9 @@
+.root {
+  display: flex;
+  flex-direction: column;
+  gap: var(--quote-space-3);
+  padding-bottom: var(--quote-space-6);
+}
+.root > div {
+  margin-top: 13px;
+}
