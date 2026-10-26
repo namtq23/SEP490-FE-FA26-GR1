@@ -1,10 +1,21 @@
 import { addDays } from '@/lib/dates';
 import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
-import { EXCEPTION_RULE_KINDS, RULE_KINDS, SHARED_RULE_KINDS } from '../../services/rule.types';
+import {
+  EXCEPTION_RULE_KINDS,
+  RULE_KINDS,
+  SHARED_RULE_KINDS,
+  type ScopeAttribute,
+} from '../../services/rule.types';
 import { formValues, type RuleFormValues } from './rule-form';
 
 export type EditorMode = 'rule' | 'exception' | 'shared';
 export type EditableRule = PriceRule | PriceException | SharedRule;
+
+/**
+ * Phạm vi của ngoại lệ nhà cung cấp: chỉ phân khúc — hạng sao, khu vực đã cố định theo khách sạn,
+ * mùa trùng với ngày hiệu lực của phụ lục.
+ */
+export const EXCEPTION_SCOPE: readonly ScopeAttribute[] = ['segment'];
 
 export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
   rule: RULE_KINDS,

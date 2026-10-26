@@ -12,6 +12,7 @@ import { AdjustmentFields } from './AdjustmentFields';
 import { ConditionBuilder } from './ConditionBuilder';
 import {
   MODE_DESCRIPTIONS,
+  EXCEPTION_SCOPE,
   MODE_KINDS,
   MODE_TITLES,
   type EditableRule,
@@ -64,7 +65,7 @@ export function RuleEditorSheet({
   // useWatch không tên trả đủ giá trị form (có mặc định); đối tượng mới mỗi lần đổi → ô Ví dụ tính lại.
   const values = useWatch({ control: form.control }) as RuleFormValues;
   const { errors, isDirty } = form.formState;
-  const supplierLocked = mode === 'exception' && !!values.supplierId;
+  const exception = mode === 'exception';
   const titles = MODE_TITLES[mode];
 
   const footerStart = readOnly ? null : mode === 'rule' && can('shared_rules.propose') ? (
@@ -92,11 +93,13 @@ export function RuleEditorSheet({
       footerStart={footerStart}
     >
       <fieldset disabled={readOnly} className="grid gap-5">
+        {/* Ngoại lệ gắn với đúng một nhà cung cấp: chọn nhà cung cấp trước, loại dịch vụ đi theo nhà cung cấp. */}
+        {exception && <SupplierFields form={form} suppliers={suppliers} />}
         <FormField labelStyle="caps" id="rule-name" label="Tên quy tắc" required error={errors.name?.message}>
           <Input
             {...fieldA11y('rule-name', errors.name?.message)}
             {...form.register('name')}
-            placeholder="Phụ thu cuối tuần +15% 4–5★"
+            placeholder={exception ? 'Vd: Ưu đãi đoàn từ 20 khách' : 'Vd: Phụ thu cuối tuần +15% 4–5★'}
           />
         </FormField>
         <FormField labelStyle="caps" id="rule-kind" label="Loại quy tắc" required>
@@ -115,31 +118,38 @@ export function RuleEditorSheet({
           />
         </FormField>
         {mode !== 'shared' && <StatusField form={form} disabled={readOnly} />}
-        {mode === 'exception' && <SupplierFields form={form} suppliers={suppliers} />}
-        <FormField
-          labelStyle="caps"
-          id="rule-types"
-          label="Áp lên loại dịch vụ"
-          required
-          error={errors.serviceTypes?.message}
-        >
-          <Controller
-            control={form.control}
-            name="serviceTypes"
-            render={({ field }) => (
-              <ServiceTypePicker
-                id="rule-types"
-                value={field.value}
-                onChange={field.onChange}
-                disabled={readOnly || supplierLocked}
-                invalid={!!errors.serviceTypes}
-              />
-            )}
-          />
-        </FormField>
+        {!exception && (
+          <FormField
+            labelStyle="caps"
+            id="rule-types"
+            label="Áp lên loại dịch vụ"
+            required
+            error={errors.serviceTypes?.message}
+          >
+            <Controller
+              control={form.control}
+              name="serviceTypes"
+              render={({ field }) => (
+                <ServiceTypePicker
+                  id="rule-types"
+                  value={field.value}
+                  onChange={field.onChange}
+                  disabled={readOnly}
+                  invalid={!!errors.serviceTypes}
+                />
+              )}
+            />
+          </FormField>
+        )}
         <div className="grid gap-1.5">
-          <span className={SECTION}>Phạm vi áp dụng</span>
-          <ScopeFields form={form} lookup={lookup} disabled={readOnly} />
+          {/* Ngoại lệ: hạng sao, khu vực đã cố định theo khách sạn, mùa trùng với ngày hiệu lực → chỉ còn phân khúc. */}
+          <span className={SECTION}>{exception ? 'Phân khúc áp dụng' : 'Phạm vi áp dụng'}</span>
+          <ScopeFields
+            form={form}
+            lookup={lookup}
+            disabled={readOnly}
+            attributes={exception ? EXCEPTION_SCOPE : undefined}
+          />
         </div>
         <div className="grid gap-1.5">
           <span className={SECTION}>Điều kiện</span>
@@ -193,7 +203,8 @@ export function RuleEditorSheet({
         <FormField labelStyle="caps" id="rule-note" label="Ghi chú" error={errors.note?.message}>
           <Textarea rows={2} {...fieldA11y('rule-note', errors.note?.message)} {...form.register('note')} />
         </FormField>
-        <RuleExampleBox values={values} samples={lookup.samples} lookup={lookup.lookup} />
+        {/* Dòng mẫu là của khách sạn khác → với ngoại lệ luôn "không áp", không có ích. */}
+        {!exception && <RuleExampleBox values={values} samples={lookup.samples} lookup={lookup.lookup} />}
       </fieldset>
     </EditSheet>
   );
