@@ -36,7 +36,7 @@ function Done({ children }: { children: ReactNode }) {
 export function SheetProgressBar(p: SheetProgressBarProps) {
   const complete = p.progress.total > 0 && p.progress.filled === p.progress.total;
   const steps: ReactNode[] = [
-    <Done key="ncc">NCC · {p.supplierName}</Done>,
+    <Done key="ncc">Nhà cung cấp · {p.supplierName}</Done>,
     <span key="hd" className="inline-flex items-center gap-2">
       <Done>
         HĐ · <span className="font-mono text-mono">{p.contract.code}</span>

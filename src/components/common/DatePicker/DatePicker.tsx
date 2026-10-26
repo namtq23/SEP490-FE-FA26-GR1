@@ -31,7 +31,11 @@ interface DatePickerProps {
   className?: string;
   /** react-hook-form `field.ref` → focus khi lưu còn lỗi. */
   ref?: Ref<HTMLButtonElement>;
+  /** Có ô chọn tháng + năm ở đầu lịch (nhảy nhanh tới ngày xa), năm từ hiện tại −5 tới +5. Mặc định tắt. */
+  monthYearSelect?: boolean;
 }
+
+const YEAR_SPAN = 5;
 
 const toDate = (iso: ISODate) => {
   const [y, m, d] = iso.split('-').map(Number);
@@ -88,6 +92,11 @@ export function DatePicker(p: DatePickerProps) {
           selected={value ? toDate(value) : undefined}
           defaultMonth={value ? toDate(value) : p.min ? toDate(p.min) : undefined}
           disabled={disabled}
+          {...(p.monthYearSelect && {
+            captionLayout: 'dropdown' as const,
+            startMonth: new Date(new Date().getFullYear() - YEAR_SPAN, 0),
+            endMonth: new Date(new Date().getFullYear() + YEAR_SPAN, 11),
+          })}
           onSelect={(d) => {
             if (!d) return;
             p.onChange(toIso(d));

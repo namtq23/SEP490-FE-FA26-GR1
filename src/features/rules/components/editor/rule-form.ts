@@ -4,6 +4,8 @@ import type { ServiceType } from '@/types/common';
 import {
   BUILDER_ATTRIBUTES,
   SCOPE_ATTRIBUTES,
+  RULE_SERVICE_TYPES,
+  SHARED_RULE_KINDS,
   type BuilderAttribute,
   type RuleCondition,
   type ScopeAttribute,
@@ -33,7 +35,7 @@ const conditionRow = z.object({
 export const ruleFormSchema = z
   .object({
     name: z.string().trim().min(1, 'Nhập tên quy tắc').max(120, 'Tên tối đa 120 ký tự'),
-    kind: z.enum(['surcharge', 'discount', 'foc', 'markup', 'min_stay', 'margin_floor']),
+    kind: z.enum(SHARED_RULE_KINDS),
     serviceTypes: z.array(z.enum(['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'])),
     scope: z.object({
       star_tier: z.array(z.string()).nullable(),
@@ -51,6 +53,8 @@ export const ruleFormSchema = z
     validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày bắt đầu'),
     validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày kết thúc'),
     supplierId: z.string(),
+    /** Quy tắc / ngoại lệ: Đang áp dụng ⇄ Tạm tắt (dùng chung có luồng duyệt riêng, không dùng trường này). */
+    status: z.enum(['active', 'paused']),
     documentRef: z.string().trim().max(120, 'Tối đa 120 ký tự'),
     note: z.string().trim().max(200, 'Tối đa 200 ký tự'),
   })
@@ -58,6 +62,8 @@ export const ruleFormSchema = z
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: 'custom', path, message });
     if (!v.serviceTypes.length) issue(['serviceTypes'], 'Chọn ít nhất một loại dịch vụ');
+    else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
+      issue(['serviceTypes'], 'Hiện chỉ áp dụng cho Khách sạn — bỏ chọn các loại dịch vụ khác');
     for (const attr of SCOPE_ATTRIBUTES) {
       if (v.scope[attr] && !v.scope[attr]?.length) {
         issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');
@@ -123,6 +129,8 @@ export interface RuleLike {
   focPolicy?: { paid: number; free: number };
   minNights?: number;
   supplierId?: string;
+  /** Quy tắc dùng chung có trạng thái duyệt riêng → chỉ đọc `active`/`paused`. */
+  status?: string;
   documentRef?: string;
   note?: string;
 }
@@ -161,6 +169,7 @@ export function formValues(
     validFrom: rule.validFrom ?? defaults.from,
     validTo: rule.validTo ?? defaults.to,
     supplierId: rule.supplierId ?? '',
+    status: rule.status === 'paused' ? 'paused' : 'active',
     documentRef: rule.documentRef ?? '',
     note: rule.note ?? '',
   };

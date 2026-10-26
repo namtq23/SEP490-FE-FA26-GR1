@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight, FileText, Minimize2 } from 'lucide-react';
+import { ChevronLeft, ChevronRight, FileText, Minimize2, Scale } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
@@ -10,6 +10,7 @@ import type { PdfPanelState } from '../../hooks/use-pdf-panel';
 import type { PriceCell, SheetFile } from '../../services/price-sheet.types';
 import { netPrice } from '../../utils/cell-price';
 import { ContractPageMock } from './ContractPageMock';
+import { defaultPanelTab, type PanelTab } from './panel-tab';
 import { PanelFrame } from './PanelFrame';
 import { SheetFilePane } from './SheetFilePane';
 
@@ -24,6 +25,11 @@ interface ContractPdfPanelProps {
   activeRow?: number;
   /** Tab "Lịch sử" (ActivityLog). */
   history: ReactNode;
+  /** Tab "Quy tắc" (quy tắc giá áp cho bảng giá); không truyền = ẩn tab (không có quyền xem). */
+  rules?: { count?: number; content: ReactNode };
+  /** Tab đang mở — truyền vào để nút "Quy tắc" trên thanh công cụ mở thẳng tab này; bỏ trống = tự giữ. */
+  tab?: PanelTab;
+  onTabChange?: (tab: PanelTab) => void;
   /** Tab "Bảng giá NCC gửi": file đã gắn + thao tác gắn/bỏ. */
   sheetFile: {
     file?: SheetFile;
@@ -34,14 +40,16 @@ interface ContractPdfPanelProps {
 }
 
 /**
- * Khung tài liệu bên phải ma trận: tab Hợp đồng (bản scan HĐ) / Bảng giá NCC gửi / Lịch sử,
+ * Khung tài liệu bên phải ma trận: tab Hợp đồng (bản scan HĐ) / Bảng giá NCC gửi / Lịch sử / Quy tắc,
  * tên file · trang x/y ở đầu khung, thu gọn Alt+P. Mặc định mở tab bảng giá khi đã có file NCC gửi về.
  */
 export function ContractPdfPanel(p: ContractPdfPanelProps) {
   const pages = p.contract.file?.pages ?? 1;
   const pricePage = Math.min(3, pages);
   const [page, setPage] = useState(pricePage);
-  const [tab, setTab] = useState(p.sheetFile.file ? 'sheet-file' : 'contract');
+  const [ownTab, setOwnTab] = useState<PanelTab>(defaultPanelTab(!!p.sheetFile.file));
+  const tab = p.tab ?? ownTab;
+  const setTab = p.onTabChange ?? setOwnTab;
   const type = p.items[0]?.type ?? 'hotel';
   const segs = p.segments.slice(0, 2);
   const extra = type === 'hotel' ? 'PT đơn' : type === 'vehicle' ? 'Km phát sinh' : null;
@@ -54,13 +62,19 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
 
   return (
     <PanelFrame panel={p.panel} collapsedLabel="Tài liệu giá">
-      <Tabs value={tab} onValueChange={setTab} className="min-h-0 flex-1 gap-0">
+      <Tabs value={tab} onValueChange={(v) => setTab(v as PanelTab)} className="min-h-0 flex-1 gap-0">
         <div className="flex h-11 shrink-0 items-center gap-2 border-b border-rule bg-sheet px-3">
-          <FileText aria-hidden className="size-4 shrink-0 text-gold" />
+          {tab === 'rules' ? (
+            <Scale aria-hidden className="size-4 shrink-0 text-gold" />
+          ) : (
+            <FileText aria-hidden className="size-4 shrink-0 text-gold" />
+          )}
           <span className="min-w-0 truncate font-mono text-mono text-ink">
-            {tab === 'sheet-file'
-              ? (p.sheetFile.file?.name ?? 'Chưa gắn file bảng giá')
-              : (p.contract.file?.name ?? `${p.contract.code}.pdf`)}
+            {tab === 'rules'
+              ? 'Quy tắc giá áp dụng'
+              : tab === 'sheet-file'
+                ? (p.sheetFile.file?.name ?? 'Chưa gắn file bảng giá')
+                : (p.contract.file?.name ?? `${p.contract.code}.pdf`)}
           </span>
           {tab === 'contract' && (
             <span className="shrink-0 text-caption text-ink-3">
@@ -102,17 +116,22 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
         </div>
         <TabsList
           variant="line"
-          className="h-9 w-full justify-start rounded-none border-b border-rule bg-sheet px-2"
+          className="h-9 w-full shrink-0 justify-start overflow-x-auto overflow-y-hidden rounded-none border-b border-rule bg-sheet px-2"
         >
           <TabsTrigger value="contract" className="flex-none">
             Hợp đồng
           </TabsTrigger>
           <TabsTrigger value="sheet-file" className="flex-none">
-            Bảng giá NCC gửi
+            Bảng giá nhà cung cấp gửi
           </TabsTrigger>
           <TabsTrigger value="history" className="flex-none">
             Lịch sử
           </TabsTrigger>
+          {p.rules && (
+            <TabsTrigger value="rules" className="flex-none">
+              Quy tắc{p.rules.count !== undefined && ` (${p.rules.count})`}
+            </TabsTrigger>
+          )}
         </TabsList>
         <TabsContent value="contract" className="min-h-0 overflow-y-auto p-4">
           <ContractPageMock
@@ -135,6 +154,11 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
         <TabsContent value="history" className="min-h-0 overflow-y-auto p-3">
           {p.history}
         </TabsContent>
+        {p.rules && (
+          <TabsContent value="rules" className="min-h-0 overflow-y-auto p-3">
+            {p.rules.content}
+          </TabsContent>
+        )}
       </Tabs>
     </PanelFrame>
   );

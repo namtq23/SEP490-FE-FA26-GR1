@@ -31,10 +31,10 @@ export function NewSheetWizard() {
         ) : (
           <StepPicker
             step={1}
-            name="NCC"
+            name="Nhà cung cấp"
             placeholder="Chọn nhà cung cấp"
-            searchPlaceholder="Tìm NCC theo tên hoặc mã"
-            emptyText="Không có NCC nào bạn được nhập giá."
+            searchPlaceholder="Tìm nhà cung cấp theo tên hoặc mã"
+            emptyText="Không có nhà cung cấp nào bạn được nhập giá."
             value={w.supplierId}
             valueLabel={supplierRow?.supplier.name ?? w.supplier?.supplier.name}
             options={w.supplierOptions.map((s) => ({
@@ -51,7 +51,7 @@ export function NewSheetWizard() {
           name="HĐ"
           placeholder="Chọn hợp đồng"
           searchPlaceholder="Tìm số HĐ"
-          emptyText="NCC chưa có hợp đồng — thêm HĐ ở hồ sơ NCC."
+          emptyText="Nhà cung cấp chưa có hợp đồng — thêm HĐ ở hồ sơ nhà cung cấp."
           disabled={!w.supplierId}
           value={w.contract?.id}
           valueLabel={<span className="font-mono">{w.contract?.code}</span>}
@@ -77,7 +77,7 @@ export function NewSheetWizard() {
               name="Phụ lục"
               placeholder="Chọn đợt offer"
               searchPlaceholder="Tìm số phụ lục"
-              emptyText="HĐ nguyên tắc chưa có phụ lục offer — thêm ở hồ sơ NCC."
+              emptyText="HĐ nguyên tắc chưa có phụ lục offer — thêm ở hồ sơ nhà cung cấp."
               disabled={!w.contract}
               value={w.addendum?.id}
               valueLabel={
@@ -141,15 +141,15 @@ export function NewSheetWizard() {
           icon={FileSpreadsheet}
           title={
             w.needsAddendum
-              ? 'Chọn NCC, hợp đồng, phụ lục offer và mùa để bắt đầu'
-              : 'Chọn NCC, hợp đồng và mùa để bắt đầu'
+              ? 'Chọn nhà cung cấp, hợp đồng, phụ lục offer và mùa để bắt đầu'
+              : 'Chọn nhà cung cấp, hợp đồng và mùa để bắt đầu'
           }
           description={
             w.needsAddendum && !w.addendum
-              ? 'HĐ nguyên tắc chốt giá theo từng đợt NCC chào giá — chọn phụ lục offer để nhập giá cho đợt đó.'
+              ? 'HĐ nguyên tắc chốt giá theo từng đợt nhà cung cấp chào giá — chọn phụ lục offer để nhập giá cho đợt đó.'
               : w.contract && w.suggestedSeason
                 ? `Gợi ý: ${w.suggestedSeason.season.name} chưa có bảng giá cho HĐ ${w.contract.code}.`
-                : 'NCC chỉ gồm loại dịch vụ thuộc bộ phận của bạn. HĐ Hết hạn không chọn được.'
+                : 'Nhà cung cấp chỉ gồm loại dịch vụ thuộc bộ phận của bạn. HĐ Hết hạn không chọn được.'
           }
         />
       )}
