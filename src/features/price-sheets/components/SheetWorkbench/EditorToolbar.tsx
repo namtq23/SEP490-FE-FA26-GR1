@@ -47,7 +47,7 @@ export function EditorToolbar(p: EditorToolbarProps) {
           size="sm"
           disabled={p.busy}
           onClick={p.onAddItem}
-          title={`Thêm ${p.addItemLabel.toLowerCase()} mới — hiện ngay thành hàng mới trong ma trận và trong hồ sơ NCC`}
+          title={`Thêm ${p.addItemLabel.toLowerCase()} mới — hiện ngay thành hàng mới trong ma trận và trong hồ sơ nhà cung cấp`}
         >
           <Plus aria-hidden />
           Thêm {p.addItemLabel.toLowerCase()}
