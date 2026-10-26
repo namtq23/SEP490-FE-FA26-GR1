@@ -28,4 +28,4 @@ export function itemNames(item: Pick<QuotationItem, 'serviceType' | 'serviceName
 }
 
 /** Cột của bảng lịch trình — dùng chung cho colgroup và các dòng gộp cột. */
-export const ITINERARY_COLUMNS = 8;
+export const ITINERARY_COLUMNS = 9;

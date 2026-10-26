@@ -5,7 +5,7 @@ import { CommandDialog, CommandInput } from '@/components/ui/command';
 import { CommandResults } from './CommandResults';
 
 /** ⌘K / Ctrl+K: tìm NCC, khách sạn, bảng giá, báo giá theo mã/tên; lệnh nhanh theo quyền. */
-export function CommandPalette() {
+export function CommandPalette({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,9 +27,11 @@ export function CommandPalette() {
         className="flex h-8 w-full max-w-[360px] items-center gap-2 rounded-md border border-rule-strong bg-sheet px-2.5 text-table text-ink-3 transition-colors hover:bg-sheet-2 focus-visible:outline-2 focus-visible:outline-ring"
         aria-label="Tìm kiếm và lệnh nhanh"
       >
-        <Search aria-hidden className="size-4" />
-        <span className="flex-1 truncate text-left">Tìm NCC, bảng giá, báo giá…</span>
-        <KeyboardHint keys={[modKeyLabel(), 'K']} />
+        {!compact && <Search aria-hidden className="size-4" />}
+        <span className={compact ? 'flex-1 truncate text-center' : 'flex-1 truncate text-left'}>
+          {compact ? '⌕ Tìm' : 'Tìm NCC, bảng giá, báo giá…'}
+        </span>
+        {!compact && <KeyboardHint keys={[modKeyLabel(), 'K']} />}
       </button>
       <CommandDialog open={open} onOpenChange={setOpen} title="Tìm kiếm" description="Tìm theo mã hoặc tên">
         <CommandInput placeholder="Gõ mã hoặc tên…" />

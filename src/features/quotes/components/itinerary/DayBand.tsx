@@ -1,10 +1,10 @@
 import { ChevronDown, ChevronRight, Pencil } from 'lucide-react';
-import { DestinationArt } from '@/components/common/DestinationArt';
 import { MoneyText } from '@/components/common/MoneyText';
 import { Button } from '@/components/ui/button';
 import { formatWeekdayDate } from '@/lib/format';
 import type { ISODate } from '@/types/common';
 import type { ArtKey } from '@/lib/places';
+import styles from './DayBand.module.css';
 
 interface DayBandProps {
   dayNo: number;
@@ -29,9 +29,9 @@ interface DayBandProps {
  * ngày (đích của phím `n`); ngày đang chọn có vạch trái teal.
  */
 export function DayBand(props: DayBandProps) {
-  const { dayNo, title, date, serviceCount, costUsd, revenueUsd, art, selected, expanded } = props;
+  const { dayNo, title, date, serviceCount, costUsd, revenueUsd, selected, expanded } = props;
   return (
-    <div className="destination-band" data-selected={selected ? '' : undefined} data-day={dayNo}>
+    <div className={`destination-band ${styles.band}`} data-selected={selected ? '' : undefined} data-day={dayNo}>
       <Button
         variant="ghost"
         size="icon-xs"
@@ -48,11 +48,11 @@ export function DayBand(props: DayBandProps) {
         aria-pressed={selected}
         className="min-w-0 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <span className="block truncate font-serif text-section text-ink">
+        <span className={styles.dayTitle}>
           Ngày {dayNo}
           {title && ` · ${title}`}
         </span>
-        <span className="block truncate text-caption text-ink-3">
+        <span className={styles.dayDate}>
           {formatWeekdayDate(date)} · {serviceCount} dịch vụ
         </span>
       </button>
@@ -62,11 +62,12 @@ export function DayBand(props: DayBandProps) {
           size="icon-xs"
           onClick={props.onEdit}
           aria-label={`Sửa tên, khu vực, ghi chú Ngày ${dayNo}`}
+          className={styles.editDay}
         >
           <Pencil aria-hidden />
         </Button>
       )}
-      <p className="ml-auto shrink-0 text-caption whitespace-nowrap text-ink-3">
+      <p className="sr-only">
         vốn <MoneyText value={costUsd} currency="USD" hideSymbol className="text-ink-2" />
         <span className="mx-1.5">·</span>
         bán{' '}
@@ -74,7 +75,6 @@ export function DayBand(props: DayBandProps) {
           <MoneyText value={revenueUsd} currency="USD" hideSymbol className="font-semibold text-ink" />
         </span>
       </p>
-      <DestinationArt art={art} className="ml-2 self-end" />
     </div>
   );
 }

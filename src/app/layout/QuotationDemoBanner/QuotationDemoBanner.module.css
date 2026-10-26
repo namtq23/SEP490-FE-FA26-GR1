@@ -1,0 +1,12 @@
+.root {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--quote-space-2);
+  padding: var(--quote-space-2) var(--size-page-x);
+  border-bottom: 1px solid var(--gold-line);
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+  font-size: 12px;
+}

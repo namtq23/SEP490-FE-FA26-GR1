@@ -79,6 +79,8 @@ export interface QuotationItem {
   extraKm?: number;
   /** null = tính theo chính sách FOC NCC; số = Sale sửa tay. */
   focQty: number | null;
+  /** Markup riêng của dòng; null/trống = quy tắc hoặc mức mặc định báo giá. */
+  markupPct?: number | null;
   /** null = giá vốn × (1 + markup); số = Sale sửa tay. */
   quotedUnitUsd: number | null;
   /** Phương án của dòng; trống = A (dòng gốc, dùng chung cho phương án không có lựa chọn riêng). */

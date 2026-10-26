@@ -1,14 +1,9 @@
 import { httpClient } from '@/lib/http-client';
 import type { QuotationService } from './quotation.service';
+import { listQuotationRows } from './quotation-list.api';
 
 export const quotationApi: QuotationService = {
-  list: (f) =>
-    httpClient.get('/quotations', {
-      status: f?.status,
-      ownerId: f?.ownerId,
-      search: f?.search,
-      segmentId: f?.segmentId,
-    }),
+  list: listQuotationRows,
   get: (id) => httpClient.get(`/quotations/${id}`),
   revisions: (id) => httpClient.get(`/quotations/${id}/revisions`),
   create: (header) => httpClient.post('/quotations', header),

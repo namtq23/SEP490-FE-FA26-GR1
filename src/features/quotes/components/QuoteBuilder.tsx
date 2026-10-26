@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import styles from './QuoteBuilder.module.css';
 import { toast } from 'sonner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SaveIndicator } from '@/components/common/SaveIndicator';
@@ -52,7 +53,8 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
   const peek = usePricePeek();
 
   const ownerName =
-    (quote.ownerId === user?.id ? user?.name : users?.data?.find((u) => u.id === quote.ownerId)?.name) ?? 'Sale';
+    (quote.ownerId === user?.id ? user?.name : users?.data?.find((u) => u.id === quote.ownerId)?.name) ??
+    'Sale';
   const regionNames = useMemo(() => new Map(regions.map((r) => [r.id, r.name])), [regions]);
   const segmentName = segments.find((s) => s.id === draft.segmentId)?.name;
   const swap = useSwapController({
@@ -86,8 +88,9 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
   });
 
   return (
-    <div className="flex flex-col gap-4 pb-16 xl:pb-0">
+    <div className={styles.root}>
       <PageHeader
+        className="quotation-page-header"
         code={code}
         status={
           <>
@@ -159,6 +162,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
               quote={draft}
               calculation={calculation}
               editable={editable}
+              floorPct={floorPct}
               regionNames={regionNames}
               view={view}
               actions={actions}
