@@ -20,6 +20,7 @@ import {
 import { KindPicker, ServiceTypePicker } from './KindPicker';
 import { RuleExampleBox } from './RuleExampleBox';
 import { ScopeFields } from './ScopeFields';
+import { StatusField } from './StatusField';
 import { SupplierFields, type SupplierOption } from './SupplierFields';
 import type { RuleFormValues } from './rule-form';
 import { useRuleEditor } from './use-rule-editor';
@@ -113,6 +114,7 @@ export function RuleEditorSheet({
             )}
           />
         </FormField>
+        {mode !== 'shared' && <StatusField form={form} disabled={readOnly} />}
         {mode === 'exception' && <SupplierFields form={form} suppliers={suppliers} />}
         <FormField
           labelStyle="caps"
@@ -163,6 +165,7 @@ export function RuleEditorSheet({
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                   disabled={readOnly}
+                  monthYearSelect
                   className="w-full"
                 />
               )}
@@ -180,6 +183,7 @@ export function RuleEditorSheet({
                   onChange={field.onChange}
                   onBlur={field.onBlur}
                   disabled={readOnly}
+                  monthYearSelect
                   className="w-full"
                 />
               )}

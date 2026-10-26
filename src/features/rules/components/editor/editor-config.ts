@@ -1,6 +1,6 @@
 import { addDays } from '@/lib/dates';
 import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
-import { RULE_KINDS, SHARED_RULE_KINDS } from '../../services/rule.types';
+import { EXCEPTION_RULE_KINDS, RULE_KINDS, SHARED_RULE_KINDS } from '../../services/rule.types';
 import { formValues, type RuleFormValues } from './rule-form';
 
 export type EditorMode = 'rule' | 'exception' | 'shared';
@@ -8,7 +8,7 @@ export type EditableRule = PriceRule | PriceException | SharedRule;
 
 export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
   rule: RULE_KINDS,
-  exception: RULE_KINDS,
+  exception: EXCEPTION_RULE_KINDS,
   shared: SHARED_RULE_KINDS,
 };
 
@@ -27,7 +27,7 @@ export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; vie
 };
 
 export const MODE_DESCRIPTIONS: Record<EditorMode, string> = {
-  rule: 'Lưu → Đang áp dụng; báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh.',
+  rule: 'Báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh khi quy tắc đang áp dụng.',
   exception: 'Ngoại lệ của một nhà cung cấp thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
   shared: 'Lưu nháp rồi gửi Tổng quản duyệt; đã duyệt mới áp cho mọi báo giá.',
 };
@@ -41,6 +41,7 @@ export function initialValues(
 ): RuleFormValues {
   const defaults = { from: today, to: addDays(today, 364) };
   if (rule) return formValues(rule, defaults);
-  if (template) return { ...formValues(template, defaults), name: `${template.name} (bản sao)` };
+  if (template)
+    return { ...formValues(template, defaults), name: `${template.name} (bản sao)`, status: 'active' };
   return formValues({ kind: 'surcharge', serviceTypes: ['hotel'] }, defaults);
 }

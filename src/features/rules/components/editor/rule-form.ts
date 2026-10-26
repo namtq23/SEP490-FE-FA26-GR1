@@ -53,6 +53,8 @@ export const ruleFormSchema = z
     validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày bắt đầu'),
     validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày kết thúc'),
     supplierId: z.string(),
+    /** Quy tắc / ngoại lệ: Đang áp dụng ⇄ Tạm tắt (dùng chung có luồng duyệt riêng, không dùng trường này). */
+    status: z.enum(['active', 'paused']),
     documentRef: z.string().trim().max(120, 'Tối đa 120 ký tự'),
     note: z.string().trim().max(200, 'Tối đa 200 ký tự'),
   })
@@ -127,6 +129,8 @@ export interface RuleLike {
   focPolicy?: { paid: number; free: number };
   minNights?: number;
   supplierId?: string;
+  /** Quy tắc dùng chung có trạng thái duyệt riêng → chỉ đọc `active`/`paused`. */
+  status?: string;
   documentRef?: string;
   note?: string;
 }
@@ -165,6 +169,7 @@ export function formValues(
     validFrom: rule.validFrom ?? defaults.from,
     validTo: rule.validTo ?? defaults.to,
     supplierId: rule.supplierId ?? '',
+    status: rule.status === 'paused' ? 'paused' : 'active',
     documentRef: rule.documentRef ?? '',
     note: rule.note ?? '',
   };

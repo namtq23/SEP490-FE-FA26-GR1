@@ -16,7 +16,7 @@ import { RuleFilters } from '../components/list/RuleFilters';
 import { RulesHeader } from '../components/RulesHeader';
 import { useRuleLookup } from '../hooks/use-rule-lookup';
 import { usePriceExceptions, useSetExceptionStatus } from '../hooks/use-rules';
-import type { PriceException } from '../services/rule.types';
+import { EXCEPTION_RULE_KINDS, type PriceException } from '../services/rule.types';
 
 /** S21 — Quy tắc giá › Ngoại lệ NCC: ngoại lệ thắng quy tắc chung cùng loại; quá hạn → Hết hạn. */
 export function RuleExceptionsPage() {
@@ -82,6 +82,7 @@ export function RuleExceptionsPage() {
           isFiltered={isFiltered}
           onClear={clear}
           withExpired
+          kinds={EXCEPTION_RULE_KINDS}
         />
       </div>
       {exceptions.error ? (

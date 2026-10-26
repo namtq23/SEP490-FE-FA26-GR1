@@ -13,6 +13,12 @@ export type RuleKind = (typeof RULE_KINDS)[number];
 export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
 
 /**
+ * Loại của ngoại lệ nhà cung cấp: không có Markup — markup là biên lợi nhuận BBK cộng lên giá vốn để ra
+ * giá bán, không phải điều khoản khách sạn ghi trong hợp đồng.
+ */
+export const EXCEPTION_RULE_KINDS: readonly RuleKind[] = RULE_KINDS.filter((k) => k !== 'markup');
+
+/**
  * Loại dịch vụ được chọn khi tạo/sửa quy tắc. Hiện chỉ Lưu trú — nghiệp vụ quy tắc cho xe, nhà hàng,
  * vé, visa chưa chốt (spec quy-tac-gia §1). Thêm loại vào đây khi đã chốt.
  */
