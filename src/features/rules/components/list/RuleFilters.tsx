@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { FilterBar } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
-import { RULE_KIND_LABELS, RULE_KINDS } from '../../services/rule.types';
+import { RULE_KIND_LABELS, RULE_KINDS, type RuleKind } from '../../services/rule.types';
 import type { RuleFilterValues } from './rule-filter';
 
 interface RuleFiltersProps {
@@ -10,14 +11,41 @@ interface RuleFiltersProps {
   isFiltered: boolean;
   onClear: () => void;
   withExpired?: boolean;
+  /** Loại quy tắc trong bộ lọc; mặc định đủ 5 loại (ngoại lệ không có Markup). */
+  kinds?: readonly RuleKind[];
 }
 
 /** Lọc quy tắc: tên/mã · loại dịch vụ · loại quy tắc · trạng thái (ghi lên URL). */
-export function RuleFilters({ values, onChange, isFiltered, onClear, withExpired }: RuleFiltersProps) {
+export function RuleFilters({
+  values,
+  onChange,
+  isFiltered,
+  onClear,
+  withExpired,
+  kinds = RULE_KINDS,
+}: RuleFiltersProps) {
+  // Ô tìm giữ chữ đang gõ ở state riêng, ngừng gõ 250ms mới ghi lên URL: ghi URL mỗi phím (cập nhật trễ
+  // trong transition của router) làm ô nhập bị gán lại giữa lúc bộ gõ Telex/VNI đang ghép dấu.
+  const [q, setQ] = useState(values.q);
+  // Giá trị ô tìm đã ghi lên URL lần gần nhất: URL khác giá trị này nghĩa là đổi từ ngoài (vd "Xoá lọc").
+  const committed = useRef(values.q);
+  useEffect(() => {
+    if (values.q === committed.current) return;
+    committed.current = values.q;
+    setQ(values.q);
+  }, [values.q]);
+  useEffect(() => {
+    if (q === committed.current) return;
+    const timer = setTimeout(() => {
+      committed.current = q;
+      onChange('q', q);
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [q, onChange]);
   return (
     <FilterBar
-      search={values.q}
-      onSearchChange={(v) => onChange('q', v)}
+      search={q}
+      onSearchChange={setQ}
       searchPlaceholder="Tìm theo tên, mã…"
       isFiltered={isFiltered}
       onClear={onClear}
@@ -41,7 +69,7 @@ export function RuleFilters({ values, onChange, isFiltered, onClear, withExpired
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Loại: Tất cả</SelectItem>
-          {RULE_KINDS.map((k) => (
+          {kinds.map((k) => (
             <SelectItem key={k} value={k}>
               {RULE_KIND_LABELS[k]}
             </SelectItem>

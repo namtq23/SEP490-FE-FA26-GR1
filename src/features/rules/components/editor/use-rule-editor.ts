@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { today } from '@/lib/clock';
 import { useSaveException, useSaveRule, useSaveSharedDraft, useProposeShared } from '../../hooks/use-rules';
-import type { PriceException, PriceRule, RuleKind } from '../../services/rule.types';
+import type { RuleKind } from '../../services/rule.types';
 import { initialValues, type EditableRule, type EditorMode } from './editor-config';
 import { ruleFormSchema, toRuleLike, type RuleFormValues } from './rule-form';
 
@@ -61,18 +61,19 @@ export function useRuleEditor(opts: {
         form.setError('supplierId', { message: 'Chọn nhà cung cấp' }, { shouldFocus: true });
         return;
       }
-      const status = (opts.rule as PriceException | undefined)?.status ?? 'active';
       const input = {
         ...core,
         kind: r.kind as RuleKind,
-        status,
+        status: values.status,
         supplierId: r.supplierId ?? '',
         documentRef: r.documentRef,
       };
       saveException.mutate({ id: opts.rule?.id, input }, done);
     } else {
-      const status = (opts.rule as PriceRule | undefined)?.status ?? 'active';
-      saveRule.mutate({ id: opts.rule?.id, input: { ...core, kind: r.kind as RuleKind, status } }, done);
+      saveRule.mutate(
+        { id: opts.rule?.id, input: { ...core, kind: r.kind as RuleKind, status: values.status } },
+        done,
+      );
     }
   });
 
