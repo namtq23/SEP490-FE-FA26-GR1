@@ -3,7 +3,8 @@ import { Copy, Pencil, Send } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { RULE_KIND_LABELS, type PriceException, type PriceRule } from '../../services/rule.types';
-import { ruleSummary, ruleValueText, validityText, type CatalogName } from '../../utils/rule-format';
+import { ruleValueText, serviceTypesText, validityText, type CatalogName } from '../../utils/rule-format';
+import { ConditionsText } from '../shared/ConditionsText';
 import { exceptionDisplayStatus } from '../../utils/rule-validation';
 import { RuleSwitch } from './RuleSwitch';
 
@@ -50,7 +51,9 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
         <div className="min-w-64 py-1.5">
           <div className="font-semibold text-ink">{row.original.name}</div>
           <div className="text-caption text-ink-3">
-            <span className="font-mono">{row.original.code}</span> · {ruleSummary(row.original, o.name)}
+            <span className="font-mono">{row.original.code}</span> ·{' '}
+            {serviceTypesText(row.original.serviceTypes)} ·{' '}
+            <ConditionsText conditions={row.original.conditions} name={o.name} />
           </div>
         </div>
       ),

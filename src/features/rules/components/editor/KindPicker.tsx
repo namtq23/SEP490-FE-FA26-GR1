@@ -1,7 +1,7 @@
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
-import { RULE_KIND_LABELS, type SharedRuleKind } from '../../services/rule.types';
+import { RULE_KIND_LABELS, RULE_SERVICE_TYPES, type SharedRuleKind } from '../../services/rule.types';
 
 const ON = 'data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:hover:bg-primary-ink';
 
@@ -40,7 +40,10 @@ export function KindPicker({
   );
 }
 
-/** Áp lên loại dịch vụ (chọn nhiều, ít nhất một). */
+/**
+ * Áp lên loại dịch vụ (chọn nhiều, ít nhất một). Loại ngoài `RULE_SERVICE_TYPES` bị khoá — vẫn cho bỏ chọn
+ * nếu quy tắc cũ đang có, để sửa được về Khách sạn.
+ */
 export function ServiceTypePicker({
   id,
   value,
@@ -67,11 +70,20 @@ export function ServiceTypePicker({
       aria-label="Áp lên loại dịch vụ"
       aria-invalid={invalid}
     >
-      {SERVICE_TYPE_ORDER.map((t) => (
-        <ToggleGroupItem key={t} value={t} className={`h-7 text-table ${ON}`}>
-          {SERVICE_TYPE_LABELS[t]}
-        </ToggleGroupItem>
-      ))}
+      {SERVICE_TYPE_ORDER.map((t) => {
+        const supported = RULE_SERVICE_TYPES.includes(t);
+        return (
+          <ToggleGroupItem
+            key={t}
+            value={t}
+            disabled={!supported && !value.includes(t)}
+            title={supported ? undefined : 'Chưa hỗ trợ — nghiệp vụ quy tắc cho loại dịch vụ này chưa chốt'}
+            className={`h-7 text-table ${ON}`}
+          >
+            {SERVICE_TYPE_LABELS[t]}
+          </ToggleGroupItem>
+        );
+      })}
     </ToggleGroup>
   );
 }

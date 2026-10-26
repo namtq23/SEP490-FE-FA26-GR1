@@ -11,6 +11,12 @@ export type RuleKind = (typeof RULE_KINDS)[number];
 
 /** Quy tắc dùng chung có thêm "sàn lãi gộp" (lãi gộp / doanh thu tối thiểu). */
 export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
+
+/**
+ * Loại dịch vụ được chọn khi tạo/sửa quy tắc. Hiện chỉ Lưu trú — nghiệp vụ quy tắc cho xe, nhà hàng,
+ * vé, visa chưa chốt (spec quy-tac-gia §1). Thêm loại vào đây khi đã chốt.
+ */
+export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel'];
 export type SharedRuleKind = (typeof SHARED_RULE_KINDS)[number];
 
 /** Đang áp dụng ⇄ Tạm tắt. Ngoại lệ quá ngày hiệu lực hiển thị "Hết hạn" (tính từ ngày). */

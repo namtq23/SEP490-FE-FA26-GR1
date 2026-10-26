@@ -88,7 +88,7 @@ export const ruleMock: RuleService = {
           logAudit(db, {
             actorId: actor.id,
             area: 'rules',
-            action: 'sửa ngoại lệ NCC',
+            action: 'sửa ngoại lệ nhà cung cấp',
             target: ex.name,
             changes,
           });
@@ -106,7 +106,7 @@ export const ruleMock: RuleService = {
         logAudit(db, {
           actorId: actor.id,
           area: 'rules',
-          action: 'tạo ngoại lệ NCC',
+          action: 'tạo ngoại lệ nhà cung cấp',
           target: ex.name,
           changes: initialFields(ex, fields(db)),
         });
@@ -123,7 +123,7 @@ export const ruleMock: RuleService = {
         logAudit(db, {
           actorId: requireActor(db).id,
           area: 'rules',
-          action: status === 'active' ? 'bật ngoại lệ NCC' : 'tạm tắt ngoại lệ NCC',
+          action: status === 'active' ? 'bật ngoại lệ nhà cung cấp' : 'tạm tắt ngoại lệ nhà cung cấp',
           target: ex.name,
           changes: [{ field: 'Trạng thái', before: STATUS_LABEL[before], after: STATUS_LABEL[status] }],
         });

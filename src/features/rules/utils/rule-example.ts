@@ -136,7 +136,7 @@ export function evaluateExample(rule: ExampleRule, sample: RuleSample, lookup: E
   if (!rule.serviceTypes.includes(sample.serviceType))
     return { sample, applies: false, reason: 'Không áp — loại dịch vụ' };
   if (rule.supplierId && rule.supplierId !== sample.supplierId)
-    return { sample, applies: false, reason: 'Không áp — NCC khác' };
+    return { sample, applies: false, reason: 'Không áp — nhà cung cấp khác' };
   const date = exampleDate(rule, sample, lookup);
   if (!date) return { sample, applies: false, reason: 'Không áp — không có ngày khớp điều kiện' };
   const ctx = evalCtx(sample, lookup);
