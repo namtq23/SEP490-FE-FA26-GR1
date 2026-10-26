@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import { Navigate, Outlet, type RouteObject } from 'react-router';
 import type { Permission } from '@/lib/permissions';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
+import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
 import { AppLoading } from '../guards/AppLoading';
 import { LandingRedirect } from '../guards/LandingRedirect';
 import { PublicOnly } from '../guards/PublicOnly';
@@ -32,6 +33,8 @@ const canOpen = (path: string, can: (permission: Permission) => boolean) => canO
  */
 export const routes: RouteObject[] = [
   { element: <PublicOnly canOpen={canOpen} />, children: [{ path: '/login', element: <LoginPage /> }] },
+  // Link trong email mở được cả khi đã đăng nhập (không chặn bởi PublicOnly).
+  { path: '/reset-password', element: <ResetPasswordPage /> },
   {
     element: <RequireAuth />,
     children: [

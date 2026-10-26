@@ -42,7 +42,7 @@ interface Stored {
 }
 
 // v2: v1 lưu cả độ rộng mặc định khi chỉ bấm thu gọn → không áp được mặc định 35%.
-const storageKey = (userId: Id) => `bbk-erp-travel:pdf-panel:v2:${userId}`;
+const storageKey = (userId: Id) => `bbk-travel:pdf-panel:v2:${userId}`;
 
 function readStored(userId: Id | undefined): Stored | null {
   if (!userId) return null;

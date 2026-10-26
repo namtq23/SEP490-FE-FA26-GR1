@@ -1,8 +1,8 @@
 import type { Id } from '@/types/common';
 
 /** Phiên đăng nhập demo: chỉ lưu id người dùng (không mật khẩu). */
-const SESSION_KEY = 'bbk-erp-travel:session';
-const TOKEN_KEY = 'bbk-erp-travel:token';
+const SESSION_KEY = 'bbk-travel:session';
+const TOKEN_KEY = 'bbk-travel:token';
 
 /** Dự phòng khi không có localStorage (unit test, chế độ riêng tư chặn bộ nhớ). */
 let memorySession: Id | null = null;

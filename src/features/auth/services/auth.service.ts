@@ -24,6 +24,10 @@ export interface AuthService {
   /** Đăng nhập demo bằng thẻ tài khoản (không mật khẩu). Từ chối nếu bị khoá/ngưng. */
   loginAs(userId: Id): Promise<AuthSession>;
   logout(): Promise<void>;
+  /** Yêu cầu gửi link đặt lại mật khẩu qua email (quên mật khẩu). */
+  forgotPassword(email: string): Promise<void>;
+  /** Đặt lại mật khẩu bằng token từ link trong email. */
+  resetPassword(token: string, newPassword: string): Promise<void>;
   /** Tài khoản hiện ở trang đăng nhập (kể cả bị khoá — hiện mờ). */
   listDemoAccounts(): Promise<User[]>;
   /** "Khôi phục dữ liệu mẫu" — mọi thay đổi trong phiên demo sẽ mất. */

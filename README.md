@@ -1,4 +1,4 @@
-# BBK Travel — ERP Báo giá Tour (web)
+# BBK Travel — Báo giá Tour (web)
 
 Hệ thống nội bộ số hoá giá nhà cung cấp (khách sạn, xe, nhà hàng, vé tham quan, visa) và hỗ trợ Sale làm báo giá tour B2B theo ngày. Bản UI chạy hoàn toàn trên dữ liệu mẫu (mock), sẵn đường nối sang API thật.
 
@@ -46,6 +46,6 @@ Gắn API thật: đặt `VITE_USE_MOCK=false` và hiện thực các file `feat
 ## Tài liệu
 
 - Quyết định kỹ thuật: `DECISIONS.md`
-- SPEC: `../_bmad-output/specs/spec-erp-bao-gia-tour/`
-- UX (DESIGN.md, EXPERIENCE.md, ảnh màn Stitch, gallery): `../_bmad-output/planning-artifacts/ux-designs/ux-erp-bao-gia-tour-2026-10-05/`
+- SPEC: `../_bmad-output/specs/spec-bao-gia-tour/`
+- UX (DESIGN.md, EXPERIENCE.md, ảnh màn Stitch, gallery): `../_bmad-output/planning-artifacts/ux-designs/ux-bao-gia-tour-2026-10-05/`
 - Ảnh chụp app thật theo feature: `docs/screens/`

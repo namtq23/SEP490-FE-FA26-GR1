@@ -116,6 +116,14 @@ export const authApi: AuthService = {
     clearSession();
   },
 
+  forgotPassword: async (email: string): Promise<void> => {
+    await httpClient.post<{ message: string }>('/auth/forgot-password', { email });
+  },
+
+  resetPassword: async (token: string, newPassword: string): Promise<void> => {
+    await httpClient.post<{ message: string }>('/auth/reset-password', { token, newPassword });
+  },
+
   listDemoAccounts: () => authMock.listDemoAccounts(),
 
   resetDemoData: () => authMock.resetDemoData(),

@@ -58,6 +58,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     queryClient.setQueryData(authKeys.session, null);
   }, [queryClient]);
 
+  const forgotPassword = useCallback((email: string) => authService.forgotPassword(email), []);
+
+  const resetPassword = useCallback(
+    (token: string, newPassword: string) => authService.resetPassword(token, newPassword),
+    [],
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       user: session.data?.user ?? null,
@@ -67,8 +74,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       login,
       loginAs,
       logout,
+      forgotPassword,
+      resetPassword,
     }),
-    [session.data, session.isLoading, signedOut, login, loginAs, logout],
+    [session.data, session.isLoading, signedOut, login, loginAs, logout, forgotPassword, resetPassword],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
