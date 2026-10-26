@@ -38,7 +38,9 @@ interface Compare {
 }
 
 const label = (v: RateVersion) =>
-  [v.contractCode, v.addendumLabel, `${v.seasonName ?? ''} v${v.version}`].filter(Boolean).join(' · ');
+  [v.contractCode && `${v.contractCode} v${v.version}`, v.addendumLabel, v.seasonName]
+    .filter(Boolean)
+    .join(' · ');
 
 /** Mọi hợp đồng xuất hiện trong lịch sử, để lọc danh sách trước khi chọn 2 bản so sánh. */
 const contractsOf = (list: RateVersion[]) => [...new Set(list.map((v) => v.contractCode ?? ''))].filter(Boolean);
