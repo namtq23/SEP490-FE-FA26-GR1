@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { toSheetFile } from './price-sheet.mapper';
+import { toSaveCellsMetaBody, toSheetFile } from './price-sheet.mapper';
 
 describe('toSheetFile (file bảng giá NCC gửi về)', () => {
   it('không có URL thì không có file', () => {
@@ -17,5 +17,29 @@ describe('toSheetFile (file bảng giá NCC gửi về)', () => {
       mimeType: 'image/png',
     });
     expect(toSheetFile('https://res.cloudinary.com/x/scan.JPG')?.mimeType).toBe('image/jpeg');
+  });
+});
+
+describe('toSaveCellsMetaBody (meta khi sao chép mùa / nhập Excel)', () => {
+  it('không có meta thì không gửi gì', () => {
+    expect(toSaveCellsMetaBody(undefined)).toBeUndefined();
+  });
+
+  it('đổi id chuỗi của FE sang số — BE từ chối id dạng chuỗi', () => {
+    expect(toSaveCellsMetaBody({ action: 'copied', sourceSheetId: '12', sourceSeasonId: '3', percent: 0 })).toEqual({
+      action: 'copied',
+      sourceSheetId: 12,
+      sourceSeasonId: 3,
+      percent: 0,
+    });
+  });
+
+  it('bỏ qua id không được truyền', () => {
+    expect(toSaveCellsMetaBody({ action: 'imported' })).toEqual({
+      action: 'imported',
+      sourceSheetId: undefined,
+      sourceSeasonId: undefined,
+      percent: undefined,
+    });
   });
 });

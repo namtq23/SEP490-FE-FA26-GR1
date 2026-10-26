@@ -21,10 +21,16 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
   {
     id: 'contract',
     header: 'HĐ',
-    accessorFn: (r) => `${r.contractCode} ${r.addendumLabel ?? ''}`,
+    accessorFn: (r) => `${r.contractCode} ${r.addendumLabel ?? ''} v${r.sheet.version}`,
     cell: ({ row }) => (
       <span className="grid gap-0.5">
-        <span className="font-mono text-mono text-ink-2">{row.original.contractCode}</span>
+        <span className="font-mono text-mono text-ink-2">
+          {row.original.contractCode}
+          {/* Phiên bản là của **hợp đồng/bảng giá**, không phải của mùa — mùa chỉ có một. */}
+          {row.original.sheet.version > 1 && (
+            <span className="ml-1 text-caption text-ink-3">· v{row.original.sheet.version}</span>
+          )}
+        </span>
         {/* HĐ nguyên tắc: giá thuộc đợt offer nào (phụ lục) mới là thông tin cần thấy. */}
         {row.original.addendumLabel && (
           <span className="text-caption text-ink-3">{row.original.addendumLabel}</span>
@@ -37,12 +43,7 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
     header: 'Mùa',
     accessorFn: (r) => r.seasonName,
     cell: ({ row }) => (
-      <span className="text-ink-2">
-        {row.original.seasonName}
-        {row.original.sheet.version > 1 && (
-          <span className="ml-1 text-caption text-ink-3">· v{row.original.sheet.version}</span>
-        )}
-      </span>
+      <span className="text-ink-2">{row.original.seasonName}</span>
     ),
   },
   {
