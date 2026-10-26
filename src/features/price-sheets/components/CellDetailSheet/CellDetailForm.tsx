@@ -27,7 +27,7 @@ const LABELS: Record<FieldKey, string> = {
   offerPrice: 'Giá offer',
   singleSupplement: 'Phụ thu phòng đơn',
   extraKmPrice: 'Giá km phát sinh',
-  focPolicy: 'FOC NCC',
+  focPolicy: 'FOC nhà cung cấp',
 };
 
 interface CellDetailFormProps {

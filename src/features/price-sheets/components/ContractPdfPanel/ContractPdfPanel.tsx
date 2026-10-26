@@ -116,13 +116,13 @@ export function ContractPdfPanel(p: ContractPdfPanelProps) {
         </div>
         <TabsList
           variant="line"
-          className="h-9 w-full justify-start rounded-none border-b border-rule bg-sheet px-2"
+          className="h-9 w-full shrink-0 justify-start overflow-x-auto overflow-y-hidden rounded-none border-b border-rule bg-sheet px-2"
         >
           <TabsTrigger value="contract" className="flex-none">
             Hợp đồng
           </TabsTrigger>
           <TabsTrigger value="sheet-file" className="flex-none">
-            Bảng giá NCC gửi
+            Bảng giá nhà cung cấp gửi
           </TabsTrigger>
           <TabsTrigger value="history" className="flex-none">
             Lịch sử

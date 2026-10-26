@@ -90,14 +90,7 @@ describe('Dán khối từ clipboard', () => {
     // Cột lưới: Đông Á GC | Đông Á Offer | Âu–Mỹ–Úc GC | Âu–Mỹ–Úc Offer.
     const grid = parseClipboardGrid('3950000\t3700000\t4186000\t\tx\nabc\t\t5.152.000');
     const rows = pasteToDiff(grid, { row: 0, col: 0 }, { items, columns, currency: 'VND', cellAt });
-    expect(rows.map((r) => r.status)).toEqual([
-      'changed',
-      'changed',
-      'unchanged',
-      'error',
-      'error',
-      'new',
-    ]);
+    expect(rows.map((r) => r.status)).toEqual(['changed', 'changed', 'unchanged', 'error', 'error', 'new']);
     expect(rows[0].patch).toEqual({ serviceItemId: 'dlx', segmentId: 'ea', commonPrice: 3_950_000 });
     expect(rows[1].patch).toEqual({ serviceItemId: 'dlx', segmentId: 'ea', offerPrice: 3_700_000 });
     expect(rows[1]).toMatchObject({ oldNet: 3_640_000, newNet: 3_700_000 });
@@ -163,7 +156,10 @@ describe('Hiển thị ô theo loại dịch vụ', () => {
   it('khách sạn: cột Offer 2 dòng (GC + %, PT đơn · FOC), bản đầy đủ cho tooltip/ARIA', () => {
     // Cột Offer đang giữ giá NET của ô nên là chỗ hiện cả dòng phụ theo loại dịch vụ.
     const summary = columnSummary(cells[0], items[0], 'offerPrice', true);
-    expect(summary.lines.map((l) => l.text)).toEqual(['GC 3.900.000 · −6,7%', 'PT đơn 1.200.000 · FOC 15+1']);
+    expect(summary.lines.map((l) => l.text)).toEqual([
+      'Giá chung 3.900.000 · −6,7%',
+      'PT đơn 1.200.000 · FOC 15+1',
+    ]);
     expect(summary.details).toEqual([
       'Giá chung 3.900.000 · −6,7%',
       'Phụ thu phòng đơn 1.200.000',
@@ -198,7 +194,7 @@ describe('Hiển thị ô theo loại dịch vụ', () => {
       'offerPrice',
       true,
     );
-    expect(summary.lines[0]).toEqual({ text: 'GC 8.120.000 · +4,1%', tone: 'warning' });
+    expect(summary.lines[0]).toEqual({ text: 'Giá chung 8.120.000 · +4,1%', tone: 'warning' });
     expect(summary.details[0]).toBe('Offer cao hơn giá chung 4% (giá chung 8.120.000)');
   });
 
@@ -224,8 +220,8 @@ describe('Hiển thị ô theo loại dịch vụ', () => {
       sortOrder: 1,
     };
     expect(
-      columnSummary(cell('r', 'ea', 1_200_000, { extraKmPrice: 18_000 }), route, 'commonPrice', true)
-        .lines[0].text,
+      columnSummary(cell('r', 'ea', 1_200_000, { extraKmPrice: 18_000 }), route, 'commonPrice', true).lines[0]
+        .text,
     ).toBe('Km phát sinh 18.000 ₫/km');
     expect(itemDetail(route)).toBe('30 km · 1 giờ · 29 chỗ');
   });

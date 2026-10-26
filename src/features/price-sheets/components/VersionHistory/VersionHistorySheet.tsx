@@ -123,7 +123,7 @@ export function VersionHistorySheet(p: VersionHistorySheetProps) {
             {versions.isLoading && <Skeleton className="h-40 w-full" />}
             {versions.data && list.length === 0 && (
               <p className="py-10 text-center text-caption text-ink-3">
-                {all.length === 0 ? 'NCC này chưa có bảng giá nào.' : 'Hợp đồng này chưa có bảng giá nào.'}
+                {all.length === 0 ? 'Nhà cung cấp này chưa có bảng giá nào.' : 'Hợp đồng này chưa có bảng giá nào.'}
               </p>
             )}
             <ol className="divide-y divide-rule rounded-md border border-rule bg-sheet">
