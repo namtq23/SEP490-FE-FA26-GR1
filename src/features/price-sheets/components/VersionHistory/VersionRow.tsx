@@ -33,13 +33,13 @@ export function VersionRow({
         className="mt-0.5"
         checked={checked}
         disabled={disabled}
-        aria-label={`Chọn ${v.contractCode ? `${v.contractCode} ` : ''}${v.addendumLabel ? `${v.addendumLabel} ` : ''}${v.seasonName} v${v.version} để so sánh`}
+        aria-label={`Chọn ${v.contractCode ? `${v.contractCode} v${v.version} ` : `v${v.version} `}${v.addendumLabel ? `${v.addendumLabel} ` : ''}${v.seasonName} để so sánh`}
         onCheckedChange={(on) => onCheck(!!on)}
       />
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <label htmlFor={id} className="text-table font-semibold text-ink">
-            {v.seasonName} · v{v.version}
+            {v.seasonName}
           </label>
           {/* HĐ nguyên tắc: mỗi đợt NCC chào giá là một phụ lục, nên phải thấy đợt nào khi so sánh. */}
           {v.addendumLabel && <Badge variant="neutral">{v.addendumLabel}</Badge>}
@@ -48,7 +48,8 @@ export function VersionRow({
           {current && <Badge variant="info">Đang xem</Badge>}
         </div>
         <p className="mt-0.5 text-caption text-ink-3">
-          {v.contractCode && <span className="font-mono">HĐ {v.contractCode}</span>}
+          {/* Phiên bản thuộc về hợp đồng/bảng giá, nên đi liền mã HĐ chứ không gắn sau tên mùa. */}
+          <span className="font-mono">{v.contractCode ? `HĐ ${v.contractCode} v${v.version}` : `v${v.version}`}</span>
           {v.effectiveFrom &&
             v.effectiveTo &&
             ` · hiệu lực ${formatDateRange(v.effectiveFrom, v.effectiveTo)}`}

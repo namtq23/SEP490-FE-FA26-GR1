@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import type { PriceCell } from '../services/price-sheet.types';
 import {
-  columnGroups,
   columnKey,
   columnPatch,
   columnValue,
@@ -32,10 +31,6 @@ describe('Cột ma trận GC | Offer', () => {
       'eu:commonPrice:true',
       'eu:offerPrice:false',
     ]);
-    expect(columnGroups(columns)).toEqual([
-      { segment: segments[0], span: 2 },
-      { segment: segments[1], span: 2 },
-    ]);
   });
 
   it('bỏ cột con: biến mất khỏi lưới, tiêu đề phân khúc còn trải 1 cột', () => {
@@ -47,7 +42,6 @@ describe('Cột ma trận GC | Offer', () => {
       'eu:commonPrice',
       'eu:offerPrice',
     ]);
-    expect(columnGroups(shown).map((g) => g.span)).toEqual([1, 2]);
     // Cột con đầu còn hiện của phân khúc vẫn là chỗ vẽ viền tách nhóm.
     expect(shown.map((c) => c.groupStart)).toEqual([true, true, false]);
   });

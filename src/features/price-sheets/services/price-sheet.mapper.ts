@@ -13,6 +13,7 @@ import type {
   ReturnReason,
   SheetFile,
 } from './price-sheet.types';
+import type { SaveCellsMeta } from './price-sheet.service';
 
 export type ApiPriceSheetStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'RETURNED' | 'EXPIRED';
 type ApiContractStatus = 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED';
@@ -197,6 +198,20 @@ export function toPriceCell(c: ApiPriceCell, currency: Currency): PriceCell {
         : null,
     extraKmPrice: c.extraKmPrice,
     note: c.note ?? undefined,
+  };
+}
+
+/**
+ * Meta kèm theo lượt lưu ô (sao chép mùa, nhập Excel) — BE nhận id dạng số, FE giữ id dạng chuỗi
+ * nên phải đổi trước khi gửi, nếu không BE trả 400 "Dữ liệu gửi lên không hợp lệ".
+ */
+export function toSaveCellsMetaBody(meta?: SaveCellsMeta) {
+  if (!meta) return undefined;
+  return {
+    action: meta.action,
+    sourceSeasonId: meta.sourceSeasonId === undefined ? undefined : Number(meta.sourceSeasonId),
+    sourceSheetId: meta.sourceSheetId === undefined ? undefined : Number(meta.sourceSheetId),
+    percent: meta.percent,
   };
 }
 

@@ -14,6 +14,7 @@ import {
   toPriceSheet,
   toPriceSheetQuery,
   toPriceSheetRow,
+  toSaveCellsMetaBody,
   type ApiAddendumSheet,
   type ApiApprovalHistory,
   type ApiCopySource,
@@ -80,7 +81,7 @@ export const priceSheetApi: PriceSheetService = {
     const [cells, currency] = await Promise.all([
       httpClient.put<ApiPriceCell[]>(`/price-sheets/${sheetId}/cells`, {
         patches: patches.map(toPriceCellPatchBody),
-        meta,
+        meta: toSaveCellsMetaBody(meta),
       }),
       currencyOf(sheetId),
     ]);
