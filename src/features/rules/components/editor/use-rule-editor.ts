@@ -4,8 +4,8 @@ import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { today } from '@/lib/clock';
 import { useSaveException, useSaveRule, useSaveSharedDraft, useProposeShared } from '../../hooks/use-rules';
-import type { RuleKind } from '../../services/rule.types';
-import { initialValues, type EditableRule, type EditorMode } from './editor-config';
+import { SCOPE_ATTRIBUTES, type RuleKind } from '../../services/rule.types';
+import { EXCEPTION_SCOPE, initialValues, type EditableRule, type EditorMode } from './editor-config';
 import { ruleFormSchema, toRuleLike, type RuleFormValues } from './rule-form';
 
 /** Logic trình sửa quy tắc: form zod, lưu theo chế độ (quy tắc · ngoại lệ · dùng chung), đề xuất dùng chung. */
@@ -61,8 +61,11 @@ export function useRuleEditor(opts: {
         form.setError('supplierId', { message: 'Chọn nhà cung cấp' }, { shouldFocus: true });
         return;
       }
+      // Bỏ phạm vi không dùng cho ngoại lệ (hạng sao, mùa, khu vực) — ngoại lệ cũ có thể còn lưu.
+      const hidden = new Set<string>(SCOPE_ATTRIBUTES.filter((a) => !EXCEPTION_SCOPE.includes(a)));
       const input = {
         ...core,
+        conditions: core.conditions.filter((c) => !hidden.has(c.attribute)),
         kind: r.kind as RuleKind,
         status: values.status,
         supplierId: r.supplierId ?? '',
