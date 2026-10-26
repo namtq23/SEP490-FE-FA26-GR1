@@ -11,7 +11,6 @@ export interface ApiSheetRules {
     source: 'SUPPLIER' | 'GENERAL';
     segmentIds: number[];
     pendingConditions: ApiRuleCondition[];
-    overridden: boolean;
   }[];
 }
 
@@ -25,7 +24,6 @@ export function toSheetRules(res: ApiSheetRules): SheetRules {
       source: m.source === 'SUPPLIER' ? 'supplier' : 'general',
       segmentIds: m.segmentIds.map(String),
       pendingConditions: toPriceRule({ ...m.rule, conditions: m.pendingConditions }).conditions,
-      overridden: m.overridden,
     })),
   };
 }

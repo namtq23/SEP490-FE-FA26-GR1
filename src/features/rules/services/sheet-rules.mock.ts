@@ -23,7 +23,10 @@ export const sheetRulesMock = {
               .map((c) => c.segmentId),
           ),
         ];
-        const match = (rule: PriceRule | PriceException, source: SheetRuleMatch['source']) => {
+        const match = (
+          rule: PriceRule | PriceException,
+          source: SheetRuleMatch['source'],
+        ): SheetRuleMatch | null => {
           const seg = rule.conditions.find((c) => c.attribute === 'segment');
           const segmentIds = seg ? priced.filter((id) => seg.values?.includes(id)) : [];
           if (seg && segmentIds.length === 0) return null;
@@ -32,7 +35,6 @@ export const sheetRulesMock = {
             source,
             segmentIds,
             pendingConditions: rule.conditions.filter((c) => !SCOPE.has(c.attribute)),
-            overridden: false,
           };
         };
         const applies = (r: PriceRule) => r.status === 'active' && r.serviceTypes.includes(sheet.serviceType);

@@ -10,8 +10,6 @@ export interface SheetRuleMatch {
   segmentIds: Id[];
   /** Điều kiện chỉ xét khi làm báo giá (thứ, cỡ đoàn, số đêm…) — hiển thị "Khi: …". */
   pendingConditions: RuleCondition[];
-  /** Quy tắc chung bị quy tắc riêng NCC cùng loại thay thế. */
-  overridden: boolean;
 }
 
 export interface SheetRules {
