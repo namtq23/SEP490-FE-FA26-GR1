@@ -1,22 +1,42 @@
 import { httpClient } from '@/lib/http-client';
+import {
+  toApiStatus,
+  toExceptionBody,
+  toPriceException,
+  toPriceRule,
+  toRuleBody,
+  type ApiRule,
+} from './rule.mapper';
 import type { RuleService } from './rule.service';
 
-export const ruleApi: RuleService = {
-  listRules: () => httpClient.get('/rules'),
-  saveRule: (input, id) => (id ? httpClient.put(`/rules/${id}`, input) : httpClient.post('/rules', input)),
-  setRuleStatus: (id, status) => httpClient.patch(`/rules/${id}/status`, { status }),
-  listExceptions: () => httpClient.get('/rule-exceptions'),
-  saveException: (input, id) =>
-    id ? httpClient.put(`/rule-exceptions/${id}`, input) : httpClient.post('/rule-exceptions', input),
-  setExceptionStatus: (id, status) => httpClient.patch(`/rule-exceptions/${id}/status`, { status }),
-  listSharedRules: () => httpClient.get('/shared-rules'),
-  saveSharedDraft: (input, id) =>
-    id ? httpClient.put(`/shared-rules/${id}`, input) : httpClient.post('/shared-rules', input),
-  proposeShared: (id) => httpClient.post(`/shared-rules/${id}/propose`),
-  approveShared: (id, input) => httpClient.post(`/shared-rules/${id}/approve`, input),
-  rejectShared: (id, input) => httpClient.post(`/shared-rules/${id}/reject`, input),
-  duplicateShared: (id) => httpClient.post(`/shared-rules/${id}/duplicate`),
-  getPricingContext: (onDate) => httpClient.get('/rules/pricing-context', { onDate }),
-  listSamples: () => httpClient.get('/rules/samples'),
-  markupAnalysis: (source) => httpClient.get('/rules/markup-analysis', { source }),
+/**
+ * Quy tắc chung & quy tắc riêng KS — BE có API (spec quy-tac-gia §5).
+ * Quy tắc dùng chung, ngữ cảnh báo giá, dòng mẫu, phân tích markup BE chưa làm → `rule.service` giữ mock.
+ */
+export type RuleCrudApi = Pick<
+  RuleService,
+  'listRules' | 'saveRule' | 'setRuleStatus' | 'listExceptions' | 'saveException' | 'setExceptionStatus'
+>;
+
+export const ruleApi: RuleCrudApi = {
+  listRules: async () => (await httpClient.get<ApiRule[]>('/rules')).map(toPriceRule),
+  saveRule: async (input, id) =>
+    toPriceRule(
+      id
+        ? await httpClient.patch<ApiRule>(`/rules/${id}`, toRuleBody(input))
+        : await httpClient.post<ApiRule>('/rules', toRuleBody(input)),
+    ),
+  setRuleStatus: async (id, status) =>
+    toPriceRule(await httpClient.post<ApiRule>(`/rules/${id}/status`, { status: toApiStatus(status) })),
+  listExceptions: async () => (await httpClient.get<ApiRule[]>('/rule-exceptions')).map(toPriceException),
+  saveException: async (input, id) =>
+    toPriceException(
+      id
+        ? await httpClient.patch<ApiRule>(`/rule-exceptions/${id}`, toExceptionBody(input))
+        : await httpClient.post<ApiRule>('/rule-exceptions', toExceptionBody(input)),
+    ),
+  setExceptionStatus: async (id, status) =>
+    toPriceException(
+      await httpClient.post<ApiRule>(`/rule-exceptions/${id}/status`, { status: toApiStatus(status) }),
+    ),
 };

@@ -10,7 +10,7 @@ import { ProgressMeter } from './ProgressMeter';
 export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
   {
     id: 'supplier',
-    header: 'NCC',
+    header: 'Nhà cung cấp',
     accessorFn: (r) => r.supplierName,
     cell: ({ row }) => (
       <span className={row.original.sheet.status === 'expired' ? 'text-ink-3' : 'font-medium text-ink'}>

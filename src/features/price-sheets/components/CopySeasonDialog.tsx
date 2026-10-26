@@ -68,7 +68,7 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
         <DialogHeader>
           <DialogTitle className="font-serif text-section">Sao chép từ mùa…</DialogTitle>
           <DialogDescription>
-            Chỉ lấy được bảng giá của {p.supplierName ? <strong>{p.supplierName}</strong> : 'cùng NCC'} — mùa
+            Chỉ lấy được bảng giá của {p.supplierName ? <strong>{p.supplierName}</strong> : 'cùng nhà cung cấp'} — mùa
             hoặc hợp đồng khác đều được, điều chỉnh theo %.
           </DialogDescription>
         </DialogHeader>
