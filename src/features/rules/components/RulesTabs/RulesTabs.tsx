@@ -14,7 +14,7 @@ export function RulesTabs() {
       label="Quy tắc giá"
       tabs={[
         { to: '/rules', label: 'Quy tắc', hidden: rules },
-        { to: '/rules/exceptions', label: 'Ngoại lệ NCC', hidden: rules },
+        { to: '/rules/exceptions', label: 'Ngoại lệ nhà cung cấp', hidden: rules },
         { to: '/rules/markup', label: 'Phân tích markup', hidden: rules },
         {
           to: '/rules/shared',

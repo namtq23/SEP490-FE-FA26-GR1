@@ -13,7 +13,8 @@ import { useSheetRules } from '@/features/rules/hooks/use-sheet-rules';
 import { RULE_KIND_LABELS } from '@/features/rules/services/rule.types';
 import type { SheetRuleMatch } from '@/features/rules/services/sheet-rules.types';
 import { ruleEffect } from '@/features/rules/utils/rule-effect';
-import { describeConditions, ruleValueText, validityText } from '@/features/rules/utils/rule-format';
+import { ConditionsText } from '@/features/rules/components/shared/ConditionsText';
+import { ruleValueText, validityText } from '@/features/rules/utils/rule-format';
 
 interface SheetRulesPaneProps {
   sheetId: Id;
@@ -105,7 +106,9 @@ export function SheetRulesPane({ sheetId, currency, segments, active }: SheetRul
                 price={active.price}
                 showEffect={scope === 'cell' && affects(m, active.segmentId)}
                 conditionText={
-                  m.pendingConditions.length ? describeConditions(m.pendingConditions, name) : null
+                  m.pendingConditions.length ? (
+                    <ConditionsText conditions={m.pendingConditions} name={name} />
+                  ) : null
                 }
                 segmentText={
                   m.segmentIds.length && m.segmentIds.length < query.data.segmentIds.length
@@ -135,7 +138,7 @@ interface RuleCardProps {
   currency: Currency;
   price: number | null;
   showEffect: boolean;
-  conditionText: string | null;
+  conditionText: ReactNode;
   segmentText: string | null;
 }
 

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/select';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
+import { RULE_SERVICE_TYPES } from '../../services/rule.types';
 import type { RuleFormValues } from './rule-form';
 
 export interface SupplierOption {
@@ -46,10 +47,11 @@ export function SupplierFields({
               }}
             >
               <SelectTrigger className="w-full" {...fieldA11y('rule-supplier', supplierError)}>
-                <SelectValue placeholder="Chọn NCC" />
+                <SelectValue placeholder="Chọn nhà cung cấp" />
               </SelectTrigger>
               <SelectContent>
-                {SERVICE_TYPE_ORDER.map((t) => {
+                {/* Chỉ nhà cung cấp thuộc loại dịch vụ đã hỗ trợ quy tắc (hiện: Lưu trú). */}
+                {SERVICE_TYPE_ORDER.filter((t) => RULE_SERVICE_TYPES.includes(t)).map((t) => {
                   const rows = suppliers.filter((s) => s.type === t);
                   return rows.length ? (
                     <SelectGroup key={t}>

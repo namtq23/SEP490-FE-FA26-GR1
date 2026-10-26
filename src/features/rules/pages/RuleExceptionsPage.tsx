@@ -73,7 +73,7 @@ export function RuleExceptionsPage() {
     <div className="flex flex-col gap-section-gap">
       <RulesHeader
         action={createButton}
-        description="Ngoại lệ theo NCC (căn cứ phụ lục HĐ) thắng quy tắc chung cùng loại trong thời gian hiệu lực"
+        description="Ngoại lệ theo nhà cung cấp (căn cứ phụ lục HĐ) thắng quy tắc chung cùng loại trong thời gian hiệu lực"
       />
       <div className="rounded-md border border-rule bg-sheet p-3">
         <RuleFilters
@@ -87,7 +87,7 @@ export function RuleExceptionsPage() {
       {exceptions.error ? (
         <Banner
           variant="danger"
-          title="Chưa tải được ngoại lệ NCC"
+          title="Chưa tải được ngoại lệ nhà cung cấp"
           detail={exceptions.error.message}
           action={
             <Button variant="outline" size="sm" onClick={() => void exceptions.refetch()}>
@@ -102,13 +102,15 @@ export function RuleExceptionsPage() {
           isLoading={exceptions.isLoading}
           getRowId={(r) => r.id}
           onRowClick={(rule) => setEditor({ open: true, rule: rule as PriceException })}
-          caption="Danh sách ngoại lệ NCC"
+          caption="Danh sách ngoại lệ nhà cung cấp"
           empty={
             total === 0 ? (
               <EmptyState
-                title="Chưa có ngoại lệ NCC nào."
+                title="Chưa có ngoại lệ nhà cung cấp nào."
                 description={
-                  canEdit ? 'Ngoại lệ ghi điều khoản riêng của một NCC, vd early-bird −8%.' : undefined
+                  canEdit
+                    ? 'Ngoại lệ ghi điều khoản riêng của một nhà cung cấp, vd early-bird −8%.'
+                    : undefined
                 }
                 action={createButton || undefined}
               />

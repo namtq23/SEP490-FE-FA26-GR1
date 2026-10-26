@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import type { RuleLookup } from '../../hooks/use-rule-lookup';
 import { RULE_KIND_LABELS, type SharedRule } from '../../services/rule.types';
-import { describeConditions, ruleValueText, serviceTypesText, validityText } from '../../utils/rule-format';
+import { ruleValueText, serviceTypesText, validityText } from '../../utils/rule-format';
+import { ConditionsText } from './ConditionsText';
 import { DecisionPanel } from './DecisionPanel';
 import { SharedExampleTable } from './SharedExampleTable';
 import { SharedRuleBanner } from './SharedRuleBanner';
@@ -81,7 +82,9 @@ export function SharedRuleDetail(p: SharedRuleDetailProps) {
                 : ' mỗi đơn vị'}
           </Row>
           <Row label="Áp lên">{serviceTypesText(rule.serviceTypes)}</Row>
-          <Row label="Điều kiện">{describeConditions(rule.conditions, p.lookup.name)}</Row>
+          <Row label="Điều kiện">
+            <ConditionsText conditions={rule.conditions} name={p.lookup.name} />
+          </Row>
           <Row label="Hiệu lực">
             <span className="num">{validityText(rule)}</span>
           </Row>

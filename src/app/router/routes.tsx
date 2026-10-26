@@ -128,7 +128,11 @@ export const routes: RouteObject[] = [
                 ...guarded(['rules.view']),
                 children: [
                   { index: true, element: <P.Rules /> },
-                  { path: 'exceptions', handle: crumb('Ngoại lệ NCC'), element: <P.RuleExceptions /> },
+                  {
+                    path: 'exceptions',
+                    handle: crumb('Ngoại lệ nhà cung cấp'),
+                    element: <P.RuleExceptions />,
+                  },
                   { path: 'markup', handle: crumb('Phân tích markup'), element: <P.MarkupAnalysis /> },
                 ],
               },

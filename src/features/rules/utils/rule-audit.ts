@@ -40,7 +40,10 @@ export function ruleDiffFields(
     { label: 'Áp lên', get: (r) => serviceTypesText(r.serviceTypes) },
     { label: 'Điều kiện', get: (r) => describeConditions(r.conditions, name) },
     { label: 'Hiệu lực', get: (r) => validityText(r) },
-    { label: 'NCC', get: (r) => (r.supplierId && supplierName ? supplierName(r.supplierId) : undefined) },
+    {
+      label: 'Nhà cung cấp',
+      get: (r) => (r.supplierId && supplierName ? supplierName(r.supplierId) : undefined),
+    },
     { label: 'Căn cứ', get: (r) => r.documentRef },
   ];
 }

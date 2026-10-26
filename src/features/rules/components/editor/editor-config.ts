@@ -14,7 +14,11 @@ export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
 
 export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; view: string }> = {
   rule: { create: 'Tạo quy tắc', edit: 'Sửa quy tắc', view: 'Quy tắc' },
-  exception: { create: 'Tạo ngoại lệ NCC', edit: 'Sửa ngoại lệ NCC', view: 'Ngoại lệ NCC' },
+  exception: {
+    create: 'Tạo ngoại lệ nhà cung cấp',
+    edit: 'Sửa ngoại lệ nhà cung cấp',
+    view: 'Ngoại lệ nhà cung cấp',
+  },
   shared: {
     create: 'Đề xuất quy tắc dùng chung',
     edit: 'Sửa nháp quy tắc dùng chung',
@@ -24,7 +28,7 @@ export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; vie
 
 export const MODE_DESCRIPTIONS: Record<EditorMode, string> = {
   rule: 'Lưu → Đang áp dụng; báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh.',
-  exception: 'Ngoại lệ của một NCC thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
+  exception: 'Ngoại lệ của một nhà cung cấp thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
   shared: 'Lưu nháp rồi gửi Tổng quản duyệt; đã duyệt mới áp cho mọi báo giá.',
 };
 

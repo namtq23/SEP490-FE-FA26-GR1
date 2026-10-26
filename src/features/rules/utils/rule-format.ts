@@ -10,6 +10,7 @@ import {
   type RuleValue,
   type SharedRuleKind,
 } from '../services/rule.types';
+import { SEED_REGIONS, SEED_SEASONS, SEED_SEGMENTS, SEED_STAR_TIERS } from '@/mocks/seed/catalog';
 import { eventName } from './rule-events';
 
 /** Tra tên danh mục theo id (hạng sao, phân khúc, mùa, khu vực). */
@@ -21,18 +22,28 @@ export function catalogNames(input: {
   seasons?: Season[];
   regions?: Region[];
 }): CatalogName {
+  const named = (rows: { id: Id; name: string }[] | undefined) =>
+    new Map((rows ?? []).map((s) => [s.id, s.name]));
   const maps: Partial<Record<ConditionAttribute, Map<Id, string>>> = {
-    star_tier: new Map((input.starTiers ?? []).map((s) => [s.id, s.name])),
-    segment: new Map((input.segments ?? []).map((s) => [s.id, s.name])),
-    season: new Map((input.seasons ?? []).map((s) => [s.id, s.name])),
-    region: new Map((input.regions ?? []).map((s) => [s.id, s.name])),
+    star_tier: named(input.starTiers),
+    segment: named(input.segments),
+    season: named(input.seasons),
+    region: named(input.regions),
+  };
+  // Quy tắc dùng chung còn chạy mock (id kiểu "st-4", "ss-tet27") trong khi danh mục lấy từ BE (id số):
+  // không có trong danh mục thật thì tra danh mục mock, vẫn không có mới hiện id.
+  const seeds: Partial<Record<ConditionAttribute, Map<Id, string>>> = {
+    star_tier: named(SEED_STAR_TIERS),
+    segment: named(SEED_SEGMENTS),
+    season: named(SEED_SEASONS),
+    region: named(SEED_REGIONS),
   };
   return (attribute, id) =>
     attribute === 'event'
       ? eventName(id)
       : attribute === 'weekday'
         ? weekdayShort(id)
-        : (maps[attribute]?.get(id) ?? id);
+        : (maps[attribute]?.get(id) ?? seeds[attribute]?.get(id) ?? id);
 }
 
 /** "0" → "chủ nhật", "6" → "thứ 7" (đêm của ngày đó với khách sạn). */
@@ -42,7 +53,8 @@ export function weekdayShort(day: string): string {
 
 export const WEEKDAY_OPTIONS = ['1', '2', '3', '4', '5', '6', '0'];
 
-function numberText(c: RuleCondition): string {
+/** Điều kiện số: "≥ 20 khách" · "10–20 đêm". */
+export function conditionNumberText(c: RuleCondition): string {
   const unit = CONDITION_UNITS[c.attribute] ?? '';
   if (c.operator === 'between') return `${c.value ?? '?'}–${c.max ?? '?'} ${unit}`.trim();
   return `${c.operator === 'gte' ? '≥' : '≤'} ${c.value ?? '?'} ${unit}`.trim();
@@ -50,7 +62,7 @@ function numberText(c: RuleCondition): string {
 
 /** Một điều kiện thành câu: "Hạng sao 4★, 5★ quốc tế" · "đêm thứ 6, thứ 7" · "Cỡ đoàn ≥ 16 khách". */
 export function describeCondition(c: RuleCondition, name: CatalogName): string {
-  if (c.operator !== 'in') return `${CONDITION_ATTRIBUTE_LABELS[c.attribute]} ${numberText(c)}`;
+  if (c.operator !== 'in') return `${CONDITION_ATTRIBUTE_LABELS[c.attribute]} ${conditionNumberText(c)}`;
   const values = (c.values ?? []).map((v) => name(c.attribute, v));
   if (c.attribute === 'weekday') return `đêm ${values.join(', ')}`;
   return `${CONDITION_ATTRIBUTE_LABELS[c.attribute]} ${values.join(', ')}`;
