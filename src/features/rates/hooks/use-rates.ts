@@ -1,3 +1,5 @@
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { editableServiceTypes } from '@/lib/permissions';
 import { useQuery } from '@tanstack/react-query';
 import type { Id } from '@/types/common';
 import { rateService } from '../services/rate.service';
@@ -12,23 +14,37 @@ export const rateKeys = {
   versions: (supplierId: Id) => [...rateKeys.all, 'versions', supplierId] as const,
 };
 
-export const useRateSearch = (query: RateQuery, enabled = true) =>
-  useQuery({ queryKey: rateKeys.search(query), queryFn: () => rateService.search(query), enabled });
-
-export const useRateEntries = (cellIds: Id[], useDate?: string) =>
-  useQuery({
-    queryKey: rateKeys.entries(cellIds, useDate),
-    queryFn: () => rateService.getEntries(cellIds, useDate),
-    enabled: cellIds.length > 0,
+export const useRateSearch = (query: RateQuery, enabled = true) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...rateKeys.search(query), user?.id, user?.role, user?.department],
+    queryFn: async () => {
+      const rows = await rateService.search(query);
+      const allowed = user ? editableServiceTypes(user) : [];
+      return allowed ? rows.filter((row) => allowed.includes(row.serviceType)) : rows;
+    },
+    enabled: enabled && !!user,
   });
+};
+
+export const useRateEntries = (cellIds: Id[], useDate?: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...rateKeys.entries(cellIds, useDate), user?.id, user?.role, user?.department],
+    queryFn: () => rateService.getEntries(cellIds, useDate),
+    enabled: cellIds.length > 0 && !!user,
+  });
+};
 
 /** Mọi ô của các mục dịch vụ (bảng so sánh, xem nhanh). */
-export const useItemRates = (serviceItemIds: Id[], useDate: string) =>
-  useQuery({
-    queryKey: rateKeys.items(serviceItemIds, useDate),
+export const useItemRates = (serviceItemIds: Id[], useDate: string) => {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: [...rateKeys.items(serviceItemIds, useDate), user?.id, user?.role, user?.department],
     queryFn: () => rateService.itemRates(serviceItemIds, useDate),
-    enabled: serviceItemIds.length > 0,
+    enabled: serviceItemIds.length > 0 && !!user,
   });
+};
 
 export const useRateVersions = (supplierId: Id | undefined) =>
   useQuery({

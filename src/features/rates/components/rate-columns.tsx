@@ -162,7 +162,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
       header: 'Phiên bản',
       accessorFn: (e) => e.sheetVersion,
       cell: ({ row }) =>
-        ctx.onVersions ? (
+        ctx.onVersions && row.original.sheetId ? (
           <button
             type="button"
             className="text-primary underline underline-offset-2 hover:text-primary-ink"
@@ -172,7 +172,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
             v{row.original.sheetVersion}
           </button>
         ) : (
-          <span>v{row.original.sheetVersion}</span>
+          <span>{row.original.sheetVersion ? 'v' + row.original.sheetVersion : '—'}</span>
         ),
       meta: NOWRAP,
     },

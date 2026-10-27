@@ -1,6 +1,9 @@
 import { useCallback, useMemo } from 'react';
 import { useSearchParams } from 'react-router';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
+import { useAuth } from '@/features/auth/hooks/use-auth';
+import { editableServiceTypes } from '@/lib/permissions';
+import { SERVICE_TYPE_ORDER } from '@/lib/labels';
 import { today } from '@/lib/clock';
 import type { ServiceType } from '@/types/common';
 import { pickable } from '@/features/settings/utils/pickable';
@@ -20,7 +23,16 @@ export function useRatePage(firstPickedSegment?: string) {
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
   const [params, setParams] = useSearchParams();
   const catalog = useRateCatalog();
-  const type = values.type === ALL ? undefined : (values.type as ServiceType);
+  const { user } = useAuth();
+  const allowedTypes = user ? (editableServiceTypes(user) ?? SERVICE_TYPE_ORDER) : [];
+  const requestedType = values.type === ALL ? undefined : (values.type as ServiceType);
+  const type =
+    requestedType && allowedTypes.includes(requestedType)
+      ? requestedType
+      : allowedTypes.length === 1
+        ? allowedTypes[0]
+        : undefined;
+  const displayValues = { ...values, type: type ?? ALL };
   const view: RateView = !type
     ? 'cell'
     : ((params.get('view') as RateView | null) ?? defaultRateView(type, ALL));
@@ -72,7 +84,8 @@ export function useRatePage(firstPickedSegment?: string) {
   const summaryMap = useMemo(() => new Map(summaries.data?.map((s) => [s.supplier.id, s])), [summaries.data]);
 
   return {
-    values,
+    values: displayValues,
+    allowedTypes,
     setFilter,
     clear,
     isFiltered,
