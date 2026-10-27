@@ -40,8 +40,8 @@ export function PriceDrawer(props: PriceDrawerProps) {
           <SheetTitle className="font-serif text-title">Thêm dịch vụ từ Kho giá</SheetTitle>
           <SheetDescription id="price-drawer-desc" className="text-ink-3">
             <span className="text-caption">
-              Giá NET đã duyệt · quy đổi theo tỷ giá của báo giá {formatNumber(props.quote.exchangeRate)}{' '}
-              ₫/US$
+              {props.quote.apiDetail ? 'Giá NET từ Kho giá' : 'Giá NET đã duyệt'} · quy đổi theo tỷ giá của
+              báo giá {formatNumber(props.quote.exchangeRate)} ₫/US$
             </span>
           </SheetDescription>
         </SheetHeader>

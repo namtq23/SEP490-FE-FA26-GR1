@@ -17,6 +17,7 @@ interface GroupInfoStripProps {
   partners: string[];
   editable: boolean;
   onLiveChange: (patch: Partial<QuotationHeaderInput>) => void;
+  onRequestEdit?: () => void;
 }
 
 function Cell({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
@@ -30,7 +31,14 @@ function Cell({ label, value, sub }: { label: string; value: ReactNode; sub?: Re
 }
 
 /** Dải thông tin đoàn (thu gọn được): xem nhanh 7 ô; "Sửa" mở form tại chỗ, đổi pax/tỷ giá/markup tính lại ngay. */
-export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChange }: GroupInfoStripProps) {
+export function GroupInfoStrip({
+  quote,
+  segments,
+  partners,
+  editable,
+  onLiveChange,
+  onRequestEdit,
+}: GroupInfoStripProps) {
   const [open, setOpen] = useState(true);
   const [editing, setEditing] = useState(false);
   const segment = segments.find((s) => s.id === quote.segmentId);
@@ -59,6 +67,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
             size="sm"
             className="ml-auto"
             onClick={() => {
+              if (onRequestEdit) return onRequestEdit();
               setOpen(true);
               setEditing(true);
             }}

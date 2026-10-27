@@ -1,4 +1,4 @@
-import { ArrowRightLeft, Copy, ExternalLink, Eye, Trash2 } from 'lucide-react';
+import { ArrowRightLeft, Copy, ExternalLink, Eye, Trash2, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -15,6 +15,7 @@ interface RowMenuProps {
   onRemove: () => void;
   /** Xem nhanh NCC (PricePeek của Kho giá) — không rời trang. */
   onPeek: () => void;
+  onDetail?: () => void;
 }
 
 /**
@@ -22,7 +23,16 @@ interface RowMenuProps {
  * "Xem nhanh NCC" (Sheet, không rời trang), "Xem ô giá" (mở bảng giá nguồn), "Xoá" (có xác nhận).
  * Báo giá chỉ đọc chỉ còn hai mục xem.
  */
-export function RowMenu({ item, days, editable, onMove, onDuplicate, onRemove, onPeek }: RowMenuProps) {
+export function RowMenu({
+  item,
+  days,
+  editable,
+  onMove,
+  onDuplicate,
+  onRemove,
+  onPeek,
+  onDetail,
+}: RowMenuProps) {
   const navigate = useNavigate();
   const [confirm, setConfirm] = useState(false);
   const { primary } = itemNames(item);
@@ -33,6 +43,13 @@ export function RowMenu({ item, days, editable, onMove, onDuplicate, onRemove, o
         label={`Thao tác với dòng ${primary}`}
         size="icon-xs"
         items={[
+          {
+            key: 'detail',
+            label: 'Chi tiết dịch vụ',
+            icon: Pencil,
+            hidden: !editable || !onDetail,
+            onSelect: onDetail ?? (() => {}),
+          },
           {
             key: 'move',
             label: 'Chuyển sang ngày…',

@@ -1,4 +1,5 @@
 import type { Currency, FocPolicy, Id, ISODate, ISODateTime, ServiceType } from '@/types/common';
+import type { BackendQuotationDetail } from './quotation-detail.api';
 
 /** Nháp → Đã gửi → Đã xác nhận / Huỷ (state-machines.md). Báo giá không có bước duyệt. */
 export type QuotationStatus = 'draft' | 'sent' | 'confirmed' | 'cancelled';
@@ -54,6 +55,9 @@ export interface CostSnapshot {
 }
 
 export interface QuotationItem {
+  /** Real API identifier; presentation may repeat a row across option memberships. */
+  apiItemId?: number;
+  apiOccurrenceCount?: number;
   id: Id;
   dayNo: number;
   sortOrder: number;
@@ -115,6 +119,8 @@ export interface QuotationTotalsSnapshot {
 }
 
 export interface Quotation {
+  /** API read view; editable integration must not silently substitute mock data. */
+  apiDetail?: BackendQuotationDetail;
   id: Id;
   /** "BG-2026-0142". */
   code: string;

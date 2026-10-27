@@ -120,7 +120,20 @@ export function ItineraryTable(props: ItineraryTableProps) {
                 {...props}
                 day={day}
                 departureDate={quote.departureDate}
-                lodging={day.dayNo <= quote.nights}
+                lodging={
+                  day.dayNo > 0 &&
+                  day.dayNo <= quote.nights &&
+                  !(
+                    quote.apiDetail &&
+                    quote.items.some(
+                      (item) =>
+                        item.serviceType === 'hotel' &&
+                        item.dayNo < day.dayNo &&
+                        item.dayNo + (item.nights ?? 1) > day.dayNo &&
+                        calcs.get(item.id)?.included,
+                    )
+                  )
+                }
                 items={quote.items.filter((i) => i.dayNo === day.dayNo)}
                 calcs={calcs}
                 days={quote.itinerary}
@@ -183,7 +196,9 @@ export function ItineraryTable(props: ItineraryTableProps) {
                     <TriangleAlert aria-hidden className="size-3.5" />
                   )}
                   Lãi gộp {formatPercent(t.marginPct)}
-                  {calculation.floorGapPerPaxUsd !== null && props.floorPct !== null ? ` — dưới sàn ${formatPercent(props.floorPct, 0)}` : ''}
+                  {calculation.floorGapPerPaxUsd !== null && props.floorPct !== null
+                    ? ` — dưới sàn ${formatPercent(props.floorPct, 0)}`
+                    : ''}
                 </span>
               </td>
               <td />
