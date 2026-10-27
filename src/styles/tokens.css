@@ -8,6 +8,21 @@
  */
 
 :root {
+  /* Quotation 2 · Figma 25:806. Uses the shared semantic colour palette. */
+  --quote-space-1: 4px;
+  --quote-space-2: 8px;
+  --quote-space-3: 12px;
+  --quote-space-4: 16px;
+  --quote-space-5: 18px;
+  --quote-space-6: 24px;
+  --quote-text-small: 10px;
+  --quote-text-body: 11px;
+  --quote-text-value: 13px;
+  --quote-table-row: 52px;
+  --quote-day-row: 46px;
+  --quote-table-head: 42px;
+  --quote-button: 30px;
+  --quote-summary-width: 350px;
   /* ---- Bảng màu gốc · LIGHT ---- */
   --c-paper: #f7f4ef;
   --c-sheet: #fcfaf6;

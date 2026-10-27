@@ -1,0 +1,176 @@
+.shell {
+  --size-sidebar-collapsed: 56px;
+  --size-topbar: 48px;
+}
+.shell > div > main {
+  padding: 22px 30px 32px var(--size-page-x);
+}
+.shell > div > header {
+  padding-inline: var(--quote-space-3);
+  background: var(--sheet);
+  grid-template-columns: minmax(0, 1fr) 390px minmax(0, 1fr);
+}
+.shell > div > header button {
+  font-size: 12px;
+}
+.shell > div > header > div:last-child > button {
+  padding: 0;
+}
+.shell > div > header > div:last-child > button > span:last-child {
+  display: none;
+}
+.shell > div > header > div:nth-child(2) button {
+  height: 28px;
+  border-radius: 0;
+  font-size: var(--quote-text-body);
+}
+.shell > div > header > div:nth-child(2) button > svg,
+.shell > div > header > div:nth-child(2) button > kbd {
+  display: none;
+}
+.shell > aside {
+  border-color: var(--rule-strong);
+}
+.shell > aside > div:first-child {
+  height: 52px;
+  border: 0;
+}
+.shell > aside :global(.brand-mark) {
+  width: 40px;
+  height: 36px;
+  border: 1px solid var(--gold);
+  font-size: 13px;
+}
+.shell > aside :global(.brand-mark)::after {
+  display: none;
+}
+.shell > aside nav {
+  padding: var(--quote-space-2);
+}
+.shell > aside nav > div {
+  margin-bottom: var(--quote-space-4);
+}
+.shell > aside nav li + li {
+  margin-top: var(--quote-space-4);
+}
+.shell > aside nav a {
+  height: 32px;
+  border: 0;
+}
+.shell :global(.quotation-page-header) {
+  min-height: 72px;
+}
+.shell :global(.quotation-page-header) > div {
+  flex-wrap: nowrap;
+  gap: var(--quote-space-4);
+}
+.shell :global(.quotation-page-header) h1 {
+  font-size: 24px;
+  line-height: 29px;
+  font-weight: 600;
+}
+.shell :global(.quotation-page-header) h1 button {
+  padding: 0;
+}
+.shell :global(.quotation-page-header) > div > div:first-child > div:first-child {
+  margin-bottom: var(--quote-space-2);
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+}
+.shell :global(.quotation-page-header) .font-mono {
+  font-family: var(--font-family-sans);
+  font-size: var(--quote-text-body);
+}
+.shell :global(.quotation-page-header) :global(.status-stamp) {
+  padding: 0;
+  border: 0;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-3);
+  gap: 0;
+}
+.shell :global(.quotation-page-header) :global(.status-stamp)::before {
+  content: '[';
+}
+.shell :global(.quotation-page-header) :global(.status-stamp)::after {
+  content: ']';
+}
+.shell :global(.quotation-page-header) :global(.status-stamp) svg {
+  display: none;
+}
+.shell :global(.quotation-page-header) [aria-live='polite'] {
+  margin-left: 0;
+  font-size: var(--quote-text-body);
+}
+.shell :global(.quotation-page-header) [aria-live='polite'] svg {
+  width: 11px;
+  height: 11px;
+  color: var(--ink-3);
+}
+.shell > div > header nav ol {
+  font-size: 12px;
+}
+.shell > div > header nav li:last-child span {
+  font-weight: 400;
+}
+.shell > div > header > div:nth-child(2) button {
+  max-width: 390px;
+}
+.shell :global(.quotation-page-header) > div > div:last-child {
+  gap: var(--quote-space-2);
+}
+.shell :global(.quotation-page-header) > div > div:last-child > button,
+.shell :global(.quotation-page-header) > div > div:last-child > span > button {
+  height: var(--quote-button);
+  min-width: 102px;
+  font-size: var(--quote-text-body);
+  font-weight: 500;
+}
+.shell :global(.quotation-page-header) > div > div:last-child > button:last-child {
+  min-width: 35px;
+  width: 35px;
+}
+.shell :global(.quotation-page-header) > div > div:last-child button > svg {
+  display: none;
+}
+.shell :global(.quotation-page-header) > div > div:last-child > button:last-child > svg {
+  display: block;
+}
+.shell :global(.quotation-page-header) > div > div:last-child > button[data-variant='default'] {
+  min-width: 150px;
+}
+@media (max-width: 1250px) {
+  .shell :global(.quotation-page-header) > div {
+    flex-wrap: wrap;
+  }
+  .shell :global(.quotation-page-header) > div > div:first-child {
+    flex-basis: 100%;
+  }
+}
+@media (max-width: 700px) {
+  .shell {
+    --size-page-x: 12px;
+  }
+  .shell > div > main {
+    padding-right: var(--size-page-x);
+  }
+  .shell > div > header {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--quote-space-2);
+  }
+  .shell > div > header > div:first-child {
+    display: none;
+  }
+  .shell > div > header > div:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+  .shell :global(.quotation-page-header) > div > div:last-child {
+    flex-shrink: 1;
+  }
+  .shell :global(.quotation-page-header) h1 span {
+    white-space: normal;
+  }
+}

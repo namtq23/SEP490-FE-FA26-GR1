@@ -9,7 +9,7 @@ import type { QuotationTotals } from '../../utils/pricing.types';
 export function MobileSummaryBar({ totals, option }: { totals: QuotationTotals; option: OptionCode }) {
   return (
     <div
-      className="fixed inset-x-0 bottom-0 z-20 flex items-center gap-4 border-t border-rule-strong bg-sheet px-page-x py-2 xl:hidden"
+      className="fixed inset-x-0 bottom-0 z-20 flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-rule-strong bg-sheet px-page-x py-2 lg:left-[var(--size-sidebar-collapsed)]"
       aria-live="polite"
     >
       <p className="text-caption text-ink-3">

@@ -4,10 +4,11 @@ import type { Id } from '@/types/common';
 import type { QuotationItemPatch } from '../../services/quotation.service';
 import type { QuotationDay, QuotationItem } from '../../services/quotation.types';
 import type { AdjustmentLine, ItemCalc } from '../../utils/pricing.types';
-import { AdjustmentRow } from './AdjustmentRow';
 import { InlineNumberCell } from './InlineNumberCell';
-import { ADJUSTMENT_UNITS, SERVICE_ICONS, itemNames } from './item-meta';
-import { LineFlagChip } from './LineFlagChip';
+import { itemNames } from './item-meta';
+import { LineNotesCell } from './LineNotesCell';
+import { TriangleAlert } from 'lucide-react';
+import styles from './ItineraryRow.module.css';
 import { RowMenu } from './RowMenu';
 import { SwapPopover } from '../swap/SwapPopover';
 
@@ -37,11 +38,14 @@ interface ItineraryRowProps extends RowHandlers {
  */
 export function ItineraryRow(props: ItineraryRowProps) {
   const { item, calc, days, editable, asOption, highlighted } = props;
-  const Icon = SERVICE_ICONS[item.serviceType];
   const { primary, secondary } = itemNames(item);
   const isHotel = item.serviceType === 'hotel';
   const selected = asOption && calc.included;
   const name = `${primary}${secondary ? ` · ${secondary}` : ''}`;
+  const markup =
+    item.quotedUnitUsd !== null && calc.adjustedCostUnitUsd > 0
+      ? (calc.quotedUnitUsd / calc.adjustedCostUnitUsd - 1) * 100
+      : calc.markupPct;
 
   return (
     <>
@@ -49,40 +53,33 @@ export function ItineraryRow(props: ItineraryRowProps) {
         data-item-id={item.id}
         tabIndex={-1}
         className={cn(
+          styles.row,
           'itinerary-row group/row h-row border-b border-rule text-table outline-none hover:bg-sheet-2',
           selected &&
             'bg-primary-wash outline-[1.5px] -outline-offset-[1.5px] outline-primary hover:bg-primary-wash',
           highlighted && 'bg-gold-wash outline-2 -outline-offset-2 outline-gold',
         )}
       >
-        <td className="pl-3 text-center">
-          {asOption ? (
-            <button
-              type="button"
-              className="hotel-option-letter"
-              data-selected={selected ? '' : undefined}
-              disabled={!editable || selected}
-              onClick={() => props.onSelectOption(item)}
-              aria-label={`Phương án ${calc.option}${selected ? ' — đang chọn vào tổng' : ': chọn vào tổng'}`}
-            >
-              {calc.option}
-            </button>
-          ) : (
-            <Icon aria-hidden className="mx-auto size-4 text-ink-3" strokeWidth={1.5} />
-          )}
-        </td>
-        <td className="relative min-w-0 py-1 pr-2">
-          <div className="flex min-w-0 items-center gap-2">
+        <td className={styles.service}>
+          <div className={styles.serviceName}>
+            {asOption ? (
+              <button
+                type="button"
+                className={styles.optionLetter}
+                data-selected={selected ? '' : undefined}
+                disabled={!editable || selected}
+                onClick={() => props.onSelectOption(item)}
+                aria-label={`Phương án ${calc.option}${selected ? ' — đang chọn vào tổng' : ': chọn vào tổng'}`}
+              >
+                {calc.option}
+              </button>
+            ) : null}
             <span className="min-w-0 truncate" title={name}>
-              <span className="font-semibold text-ink">{primary}</span>
-              {secondary && <span className="text-caption text-ink-3"> · {secondary}</span>}
+              <span className={calc.flags.length ? 'text-gold-ink' : undefined}>{primary}</span>
+              {secondary && <span> · {secondary}</span>}
             </span>
             {calc.flags.length > 0 && (
-              <span className="flex max-w-[60%] shrink-0 gap-1 overflow-hidden">
-                {calc.flags.map((f) => (
-                  <LineFlagChip key={f.code} flag={f} />
-                ))}
-              </span>
+              <TriangleAlert aria-label="Có cảnh báo" className="size-3 shrink-0 text-gold" />
             )}
           </div>
           {editable && (
@@ -113,6 +110,18 @@ export function ItineraryRow(props: ItineraryRowProps) {
             onCommit={(v) => props.onEdit(item.id, { focQty: v })}
           />
         </td>
+        <td className="px-2">
+          <InlineNumberCell
+            value={markup}
+            display={`${markup.toFixed(2)} %`}
+            editable={editable}
+            decimals={2}
+            allowEmpty
+            outlined
+            label={`Markup (%) của ${primary} (để trống = theo mặc định)`}
+            onCommit={(value) => props.onEdit(item.id, { markupPct: value, quotedUnitUsd: null })}
+          />
+        </td>
         <td className="px-2 text-right">
           <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol className="text-ink-2" />
         </td>
@@ -136,6 +145,13 @@ export function ItineraryRow(props: ItineraryRowProps) {
             <MoneyText value={calc.subtotalUsd} currency="USD" hideSymbol />
           )}
         </td>
+        <LineNotesCell
+          item={item}
+          calc={calc}
+          editable={editable}
+          onEdit={props.onEdit}
+          onToggleRule={props.onToggleRule}
+        />
         <td className="pr-2 text-center">
           <RowMenu
             item={item}
@@ -148,15 +164,6 @@ export function ItineraryRow(props: ItineraryRowProps) {
           />
         </td>
       </tr>
-      {calc.adjustments.map((a) => (
-        <AdjustmentRow
-          key={a.ruleId}
-          adjustment={a}
-          unit={ADJUSTMENT_UNITS[item.serviceType]}
-          editable={editable}
-          onToggle={(enabled) => props.onToggleRule(item, a, enabled)}
-        />
-      ))}
     </>
   );
 }

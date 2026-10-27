@@ -1,0 +1,80 @@
+.notes {
+  position: relative;
+  padding: 6px 10px;
+  font-size: var(--quote-text-small);
+  line-height: 15px;
+  overflow-wrap: anywhere;
+  vertical-align: middle;
+}
+.notes.notes {
+  font-size: var(--quote-text-small);
+}
+.warningNotes {
+  background: var(--danger-wash);
+  color: var(--danger);
+}
+.warningNotes .flag {
+  color: var(--danger);
+}
+.optionNotes {
+  background: var(--gold-wash);
+}
+.flag,
+.rule {
+  display: flex;
+  align-items: flex-start;
+  gap: 3px;
+}
+.flag + .flag,
+.rule + .rule {
+  margin-top: 0;
+}
+.rule {
+  cursor: pointer;
+}
+.rule > button {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  min-width: 0;
+  border: 0;
+  overflow: hidden;
+}
+.rule:focus-within > button,
+.rule:hover > button {
+  opacity: 1;
+  width: 12px;
+  height: 12px;
+}
+.noteButton {
+  display: block;
+  width: 100%;
+  min-height: 16px;
+  text-align: left;
+  color: var(--ink-3);
+  cursor: text;
+}
+.emptyNote {
+  position: absolute;
+  bottom: 0;
+  right: 6px;
+  width: auto;
+  opacity: 0;
+}
+.notes:hover .emptyNote,
+.emptyNote:focus-visible {
+  opacity: 1;
+}
+.noteButton:hover {
+  color: var(--ink);
+  text-decoration: underline;
+}
+.noteInput {
+  min-height: 42px;
+  width: 100%;
+  resize: vertical;
+  padding: var(--quote-space-1) 6px;
+  border: 1px solid var(--primary);
+  border-radius: var(--radius-sm-token);
+  background: var(--sheet);
+}

@@ -73,7 +73,7 @@ function groupItems(entries: RateEntry[], opts: GroupOptions, rate: number): Gro
   for (const [serviceItemId, cells] of byItem) {
     const bySegment: Record<Id, RateEntry> = {};
     for (const segmentId of opts.segmentIds) {
-      const picked = pickApplicable(cells.filter((c) => c.segmentId === segmentId));
+      const picked = pickApplicable(cells.filter((c) => c.segmentId === segmentId || c.segmentId === 'all'));
       if (picked) bySegment[segmentId] = picked;
     }
     const ref = opts.referenceSegmentId ? bySegment[opts.referenceSegmentId] : undefined;

@@ -1,0 +1,45 @@
+.row {
+  height: var(--quote-table-row);
+  border-bottom: 1px solid var(--rule-strong);
+}
+.row button {
+  text-align: left;
+  border-radius: 0;
+  font-size: var(--quote-text-body);
+}
+.row td > button {
+  min-height: 24px;
+}
+.row td:nth-child(4) {
+  padding-inline: 6px;
+}
+.row td:nth-child(4) > button {
+  border-color: var(--rule-strong);
+}
+.row td:last-child {
+  padding: 0;
+  text-align: center;
+}
+.row [data-slot='dropdown-menu-trigger'] {
+  width: 100%;
+  color: var(--ink-3);
+}
+.row :global(.num) {
+  font-weight: 400;
+  font-size: inherit;
+}
+.row .service {
+  position: relative;
+  padding: 7px;
+}
+.serviceName {
+  display: flex;
+  align-items: center;
+  gap: var(--quote-space-1);
+  min-width: 0;
+}
+.optionLetter {
+  color: var(--ink);
+  font: inherit;
+  cursor: pointer;
+}

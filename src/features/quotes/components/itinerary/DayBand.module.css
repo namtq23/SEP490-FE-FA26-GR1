@@ -1,0 +1,41 @@
+.band {
+  height: var(--quote-day-row);
+  padding: var(--quote-space-1) 7px;
+  gap: 0;
+  box-shadow: none;
+  border: 0;
+  background: var(--sheet-2);
+}
+.band[data-selected] {
+  background: var(--primary-wash);
+}
+.band > button:first-child {
+  width: 12px;
+  height: 20px;
+  align-self: flex-start;
+  padding: 0;
+  margin-top: 2px;
+}
+.band > button:first-child svg {
+  width: 10px;
+  height: 10px;
+}
+.dayTitle {
+  display: block;
+  font-size: 14px;
+  line-height: 21px;
+  font-weight: 400;
+}
+.dayDate {
+  display: block;
+  font-size: var(--quote-text-small);
+  line-height: 15px;
+  color: var(--ink-3);
+}
+.editDay {
+  opacity: 0;
+}
+.band:hover .editDay,
+.editDay:focus-visible {
+  opacity: 1;
+}

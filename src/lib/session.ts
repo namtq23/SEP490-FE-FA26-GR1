@@ -1,16 +1,24 @@
 import type { Id } from '@/types/common';
+import { IS_QUOTATION_DEMO } from './quotation-demo';
 
 /** Phiên đăng nhập demo: chỉ lưu id người dùng (không mật khẩu). */
 const SESSION_KEY = 'bbk-travel:session';
 const TOKEN_KEY = 'bbk-travel:token';
 
 /** Dự phòng khi không có localStorage (unit test, chế độ riêng tư chặn bộ nhớ). */
-let memorySession: Id | null = null;
+// MOCK_QUOTATION_DEMO: tài khoản seller mẫu. Khi gỡ preview, khởi tạo memorySession = null.
+let memorySession: Id | null = IS_QUOTATION_DEMO ? 'u-thuha' : null;
 let memoryToken: string | null = null;
 
 function storage(): Storage | null {
+  // MOCK_QUOTATION_DEMO: sessionStorage tách phiên mẫu khỏi token thật trong localStorage.
+  // Khi gỡ preview, trả window.localStorage như luồng đăng nhập thật bình thường.
   try {
-    return typeof window !== 'undefined' ? window.localStorage : null;
+    return typeof window !== 'undefined'
+      ? IS_QUOTATION_DEMO
+        ? window.sessionStorage
+        : window.localStorage
+      : null;
   } catch {
     return null;
   }
@@ -19,7 +27,7 @@ function storage(): Storage | null {
 export function getSessionUserId(): Id | null {
   try {
     const store = storage();
-    return store ? store.getItem(SESSION_KEY) : memorySession;
+    return store ? (store.getItem(SESSION_KEY) ?? memorySession) : memorySession;
   } catch {
     return memorySession;
   }
