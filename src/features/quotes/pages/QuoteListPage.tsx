@@ -16,6 +16,7 @@ import { quoteColumns } from '../components/QuoteList/quote-columns';
 import { useQuoteListParams } from '../hooks/use-quote-list-params';
 import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
+import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
 
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
@@ -80,7 +81,17 @@ export function QuoteListPage() {
             ? `${viewAll ? 'Tất cả báo giá' : 'Báo giá của tôi'} · ${total} báo giá${viewAll ? ' · chỉ xem' : ''}`
             : undefined
         }
-        actions={createButton}
+        actions={
+          <>
+            {/* MOCK_QUOTATION_DEMO: nút mở báo giá mẫu; xoá block này và import quotation-demo khi gỡ preview. */}
+            {import.meta.env.DEV && !IS_QUOTATION_DEMO && (
+              <Button variant="outline" asChild>
+                <a href={QUOTATION_DEMO_URL}>Xem báo giá mẫu</a>
+              </Button>
+            )}
+            {createButton}
+          </>
+        }
       />
       <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
         <div className="rounded-md border border-rule bg-sheet p-3">

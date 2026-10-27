@@ -14,6 +14,7 @@ interface BuilderItineraryProps {
   quote: Quotation;
   calculation: QuotationCalculation;
   editable: boolean;
+  floorPct: number | null;
   regionNames: Map<Id, string>;
   view: ReturnType<typeof useBuilderView>;
   actions: BuilderActions;
@@ -31,6 +32,7 @@ export function BuilderItinerary({ quote, view, actions, draft: d, peek, ...prop
       quote={quote}
       calculation={props.calculation}
       editable={props.editable}
+      floorPct={props.floorPct}
       selectedDay={view.selectedDay}
       collapsed={view.collapsed}
       highlightId={view.highlightId}

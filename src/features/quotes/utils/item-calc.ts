@@ -65,7 +65,7 @@ export function computeItem(
 
   // Markup: quy tắc markup khớp (không bị bỏ áp) thay markup mặc định của báo giá.
   const markupRule = pickByPriority(allMatched.filter((r) => r.kind === 'markup' && isOn(r.id)));
-  const markupPct = markupRule ? markupRule.value.amount : quote.markupPct;
+  const markupPct = item.markupPct ?? (markupRule ? markupRule.value.amount : quote.markupPct);
 
   const costUnit = costUnitUsd(item, rate);
 

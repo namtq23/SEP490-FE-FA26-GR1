@@ -8,7 +8,7 @@ export function useRateCatalog() {
   const regions = useRegions();
   const starTiers = useStarTiers();
   const segmentName = useCallback(
-    (id: Id) => segments.data?.find((s) => s.id === id)?.name ?? '',
+    (id: Id) => (id === 'all' ? 'Mọi phân khúc' : (segments.data?.find((s) => s.id === id)?.name ?? '')),
     [segments.data],
   );
   const regionName = useCallback(

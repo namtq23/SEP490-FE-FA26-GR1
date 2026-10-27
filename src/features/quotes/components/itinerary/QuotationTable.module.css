@@ -1,0 +1,168 @@
+.section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 9px;
+}
+.toolbar {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--quote-space-3);
+  min-height: var(--quote-table-head);
+}
+.toolbar h2 {
+  font-size: 18px;
+  line-height: 23px;
+  font-weight: 600;
+  margin-bottom: 3px;
+}
+.toolbar p {
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+}
+.toolbar > button {
+  height: var(--quote-button);
+  min-width: 135px;
+  font-size: var(--quote-text-body);
+  font-weight: 500;
+}
+.toolbar > button > svg {
+  display: none;
+}
+.toolbar > .addService {
+  min-width: 160px;
+  background: var(--primary-wash);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+.toolbar > .addService > svg {
+  display: block;
+  width: 12px;
+}
+.tableWrap {
+  position: relative;
+  overflow-x: auto;
+  border: 1px solid var(--rule-strong);
+  background: var(--sheet);
+}
+.table {
+  width: 100%;
+  min-width: 1080px;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+}
+.serviceColumn {
+  width: 30.68%;
+}
+.quantityColumn {
+  width: 3.46%;
+}
+.focColumn {
+  width: 4.96%;
+}
+.markupColumn {
+  width: 7.37%;
+}
+.unitColumn {
+  width: 6.92%;
+}
+.amountColumn {
+  width: 8.72%;
+}
+.notesColumn {
+  width: 28.26%;
+}
+.menuColumn {
+  width: 2.71%;
+}
+.table th {
+  height: var(--quote-table-head);
+  padding: 7px;
+  text-align: left;
+  color: var(--ink-2);
+  background: var(--sheet-2);
+  font-size: 9px;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+.table th,
+.table td {
+  border-right: 1px solid var(--rule-strong);
+}
+.table td {
+  font-size: var(--quote-text-body);
+  font-weight: 400;
+  text-align: left;
+  padding-inline: 7px;
+}
+.table th:last-child,
+.table td:last-child {
+  border-right: 0;
+}
+.table tbody > tr > td[colspan='9'] {
+  padding: 0;
+}
+.table :global(.totals-row) {
+  height: 62px;
+  background: var(--sheet-2);
+  border-top: 1px solid var(--rule-strong);
+  font-size: 12px;
+}
+.table :global(.totals-row) td {
+  font-size: 12px;
+  vertical-align: top;
+  padding: var(--quote-space-2) 7px;
+  border-top: 1px solid var(--rule-strong);
+}
+.table :global(.totals-row) :global(.num) {
+  font: inherit;
+}
+.table :global(.totals-row) td:nth-last-child(2) {
+  background: var(--gold-wash);
+}
+.optionHeading {
+  height: 22px;
+  background: var(--sheet-2);
+}
+.table tbody .optionHeading td {
+  font-size: var(--quote-text-small);
+  padding: 0 7px;
+}
+.table .addDay {
+  height: 32px;
+  padding: 0 7px;
+}
+.addDay button {
+  height: 30px;
+  padding: 0;
+  font-size: var(--quote-text-body);
+  font-weight: 400;
+  gap: 2px;
+}
+.addDay svg {
+  width: 10px;
+  height: 10px;
+}
+.help {
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+  min-height: 35px;
+  padding: 7px;
+  color: var(--ink);
+  margin-top: 3px;
+}
+@media (max-width: 700px) {
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .toolbar > div {
+    flex-basis: 100%;
+  }
+  .toolbar > button {
+    min-width: 0;
+  }
+}

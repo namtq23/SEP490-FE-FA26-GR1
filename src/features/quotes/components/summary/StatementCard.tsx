@@ -4,6 +4,7 @@ import { formatMoney, formatPercent } from '@/lib/format';
 import type { OptionCode } from '../../services/quotation.types';
 import type { QuotationTotals } from '../../utils/pricing.types';
 import { formatMarginPct } from '../../utils/margin-format';
+import { cn } from '@/lib/utils';
 
 interface StatementCardProps {
   totals: QuotationTotals;
@@ -14,6 +15,7 @@ interface StatementCardProps {
   exchangeRate: number;
   floorPct: number | null;
   floorGapPerPaxUsd: number | null;
+  compact?: boolean;
 }
 
 /** Đơn vị tiền trên nền teal dùng on-primary (ink-3 mặc định của MoneyText không đủ tương phản). */
@@ -32,17 +34,25 @@ export function StatementCard({
   exchangeRate,
   floorPct,
   floorGapPerPaxUsd,
+  compact = false,
 }: StatementCardProps) {
   return (
     <section
       id="statement-card"
       tabIndex={-1}
-      className="overflow-hidden rounded-lg outline-none"
+      className={cn(
+        'overflow-hidden rounded-lg outline-none',
+        compact && 'border border-rule-strong bg-sheet-2',
+      )}
       aria-live="polite"
     >
-      <div className="bg-primary px-4 pt-3.5 pb-3 text-on-primary">
+      <div className={cn('px-4 pt-3.5 pb-3', compact ? 'text-ink' : 'bg-primary text-on-primary')}>
         <div className="flex items-center justify-between gap-2">
-          <h2 className="font-sans text-label tracking-[0.06em] text-on-primary uppercase">Giá bán / pax</h2>
+          <h2
+            className={cn('font-sans text-label tracking-[0.06em] uppercase', !compact && 'text-on-primary')}
+          >
+            Giá bán / pax
+          </h2>
           <span
             className="max-w-40 truncate rounded-sm border border-on-primary/50 px-1.5 text-caption"
             title={optionName}
@@ -51,13 +61,13 @@ export function StatementCard({
             {optionName ? ` · ${optionName}` : ''}
           </span>
         </div>
-        <p className="mt-1.5 font-serif text-figure">
+        <p className={cn('mt-1.5 font-serif', compact ? 'text-[28px]' : 'text-figure')}>
           <MoneyText
             value={t.pricePerPaxUsd}
             currency="USD"
             unit="/pax"
-            className={ON_PRIMARY}
-            unitClassName="ml-1.5 font-sans text-[0.45em] text-on-primary"
+            className={compact ? 'text-ink' : ON_PRIMARY}
+            unitClassName={cn('ml-1.5 font-sans text-[0.45em]', compact ? 'text-ink' : ON_PRIMARY)}
           />
         </p>
         <p className="mt-1 text-caption">
@@ -65,20 +75,25 @@ export function StatementCard({
           <MoneyText
             value={t.pricePerPaxUsd * exchangeRate}
             currency="VND"
-            className={ON_PRIMARY}
-            unitClassName={ON_PRIMARY}
+            className={compact ? 'text-ink' : ON_PRIMARY}
+            unitClassName={compact ? 'text-ink' : ON_PRIMARY}
           />{' '}
           · {pax} khách trả tiền
           {groupFoc > 0 ? `, ${groupFoc} FOC` : ''}
         </p>
-        <div className="mt-3 flex items-center justify-between gap-2 border-t border-on-primary/30 pt-2.5 text-body">
+        <div
+          className={cn(
+            'mt-3 flex items-center justify-between gap-2 border-t pt-2.5 text-body',
+            compact ? 'border-rule-strong' : 'border-on-primary/30',
+          )}
+        >
           <span>Lãi gộp</span>
           <span className="font-semibold">
             <MoneyText
               value={t.grossMarginUsd}
               currency="USD"
-              className={ON_PRIMARY}
-              unitClassName={ON_PRIMARY}
+              className={compact ? 'text-ink' : ON_PRIMARY}
+              unitClassName={compact ? 'text-ink' : ON_PRIMARY}
             />{' '}
             · <span className="num">{formatMarginPct(t.marginPct, floorPct)}</span>
           </span>
