@@ -7,6 +7,8 @@ import { addDays } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
 import type { Id, ServiceType } from '@/types/common';
 import { useRateSearch } from '@/features/rates/hooks/use-rates';
+import { useApiQuotationRates } from '../../hooks/use-api-quotation-rates';
+import { Banner } from '@/components/common/Banner';
 import type { RateEntry } from '@/features/rates/services/rate.types';
 import { RateCompareTable } from '@/features/rates/components/RateCompareTable';
 import { useRateCatalog } from '@/features/rates/hooks/use-rate-catalog';
@@ -40,12 +42,15 @@ export function PriceDrawerBody({
   const [selected, setSelected] = useState<RateEntry[]>([]);
   const [busy, setBusy] = useState(false);
 
-  const rates = useRateSearch({
+  const query = {
     useDate,
     onlyValid,
     regionId: scoped ? day?.regionId : undefined,
     segmentId: scoped ? quote.segmentId : undefined,
-  });
+  };
+  const mockRates = useRateSearch(query, !quote.apiDetail);
+  const apiRates = useApiQuotationRates(query, !!quote.apiDetail);
+  const rates = quote.apiDetail ? apiRates : mockRates;
   const tiers = new Map((useStarTiers().data ?? []).map((t) => [t.id, t.name]));
   const catalog = useRateCatalog();
   const found = useMemo(
@@ -161,6 +166,9 @@ export function PriceDrawerBody({
               </Button>
             </div>
             <TypeChips entries={found} value={type} onChange={setType} />
+            {rates.error && (
+              <Banner variant="danger" title="Chưa tải được Kho giá" detail={rates.error.message} />
+            )}
             <RatePickerTable
               entries={visible}
               isLoading={rates.isLoading}
@@ -173,11 +181,15 @@ export function PriceDrawerBody({
             <ul className="flex flex-col gap-1 text-caption text-ink-3">
               <li className="flex gap-1.5">
                 <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                Phụ thu theo quy tắc (cuối tuần, mùa…) tự sinh dòng điều chỉnh sau khi thêm.
+                {quote.apiDetail
+                  ? 'Giá nguồn được lưu theo dòng dịch vụ. Kiểm tra đơn vị, số lần và giá bán sau khi thêm.'
+                  : 'Phụ thu theo quy tắc (cuối tuần, mùa…) tự sinh dòng điều chỉnh sau khi thêm.'}
               </li>
               <li className="flex gap-1.5">
                 <Info aria-hidden className="mt-0.5 size-3.5 shrink-0" />
-                Chọn từ 2 khách sạn cho cùng đêm → mỗi khách sạn thành một phương án (A, B…).
+                {quote.apiDetail
+                  ? 'Dịch vụ mới được thêm vào phương án đang chọn. Dùng phần phương án để điều chỉnh danh sách dịch vụ.'
+                  : 'Chọn từ 2 khách sạn cho cùng đêm → mỗi khách sạn thành một phương án (A, B…).'}
               </li>
             </ul>
           </>

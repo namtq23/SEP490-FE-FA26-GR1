@@ -14,6 +14,7 @@ interface Props {
   editable: boolean;
   onSelect: (code: OptionCode) => void;
   onCompare: () => void;
+  compareLabel?: string;
   children?: ReactNode;
 }
 
@@ -26,6 +27,7 @@ export function BottomSummary({
   onSelect,
   onCompare,
   children,
+  compareLabel = 'So sánh chi tiết và bậc số khách',
 }: Props) {
   return (
     <section id="summary-panel" className={styles.root} aria-labelledby="quote-summary-title">
@@ -48,7 +50,7 @@ export function BottomSummary({
             <p className="text-caption text-ink-3">Chưa có phương án khác để so sánh.</p>
           )}
           <Button variant="link" size="xs" onClick={onCompare}>
-            So sánh chi tiết và bậc số khách
+            {compareLabel}
           </Button>
         </div>
       </div>

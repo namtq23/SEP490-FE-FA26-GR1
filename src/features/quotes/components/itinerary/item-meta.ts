@@ -23,7 +23,7 @@ export const ADJUSTMENT_UNITS: Record<ServiceType, string> = {
 /** Tên chính + phụ: khách sạn = tên KS đậm + hạng phòng; loại khác = dịch vụ đậm + NCC. */
 export function itemNames(item: Pick<QuotationItem, 'serviceType' | 'serviceName' | 'supplierName'>) {
   return item.serviceType === 'hotel'
-    ? { primary: item.supplierName, secondary: item.serviceName }
+    ? { primary: item.supplierName || item.serviceName, secondary: item.supplierName ? item.serviceName : '' }
     : { primary: item.serviceName, secondary: item.supplierName };
 }
 

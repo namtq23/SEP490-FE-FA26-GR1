@@ -19,12 +19,24 @@ import type { ExportOptions } from '../utils/export-options';
 import { buildPrintModel } from '../utils/print-content';
 import { isPrintLanguage } from '../utils/print-labels';
 import { formatQuoteCode } from '../utils/revision';
+import { ApiQuotationPrint } from '../components/api-view/ApiQuotationPrint';
+
+export function QuotePrintPage() {
+  const { quoteId = '' } = useParams();
+  const { can, user } = usePermissions();
+  const { data: quote, error, isLoading } = useQuotation(quoteId);
+  if (isNotFound(error)) return <NotFoundPage message="Không tìm thấy báo giá để in." listTo="/quotes" />;
+  if (error) return <Banner variant="danger" title="Chưa tải được báo giá" detail={error.message} />;
+  if (isLoading || !quote) return <Skeleton className="h-96 w-full" />;
+  if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
+  return quote.apiDetail ? <ApiQuotationPrint detail={quote.apiDetail} /> : <MockQuotePrintPage />;
+}
 
 /**
  * S20 — Trình xuất bản gửi khách (ngoài khung app): chọn phương án × bậc pax, mức chi tiết, VI/EN/中文;
  * tờ A4 không có giá vốn/lãi; sao chép text cho WeChat/Zalo. Luôn dùng token theme sáng (giấy trắng).
  */
-export function QuotePrintPage() {
+function MockQuotePrintPage() {
   const { quoteId = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const { can, user } = usePermissions();

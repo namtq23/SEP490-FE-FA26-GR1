@@ -31,7 +31,11 @@ interface DayBandProps {
 export function DayBand(props: DayBandProps) {
   const { dayNo, title, date, serviceCount, costUsd, revenueUsd, selected, expanded } = props;
   return (
-    <div className={`destination-band ${styles.band}`} data-selected={selected ? '' : undefined} data-day={dayNo}>
+    <div
+      className={`destination-band ${styles.band}`}
+      data-selected={selected ? '' : undefined}
+      data-day={dayNo}
+    >
       <Button
         variant="ghost"
         size="icon-xs"
@@ -49,11 +53,12 @@ export function DayBand(props: DayBandProps) {
         className="min-w-0 rounded-sm text-left focus-visible:outline-2 focus-visible:outline-ring"
       >
         <span className={styles.dayTitle}>
-          Ngày {dayNo}
+          {dayNo > 0 ? `Ngày ${dayNo}` : 'Dịch vụ'}
           {title && ` · ${title}`}
         </span>
         <span className={styles.dayDate}>
-          {formatWeekdayDate(date)} · {serviceCount} dịch vụ
+          {dayNo > 0 ? `${formatWeekdayDate(date)} · ` : ''}
+          {serviceCount} dịch vụ
         </span>
       </button>
       {props.editable && (
