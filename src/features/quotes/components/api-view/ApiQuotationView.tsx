@@ -1,0 +1,216 @@
+import { ApiBuilderHeader } from './ApiBuilderHeader';
+import { useNavigate } from 'react-router';
+import { useState } from 'react';
+
+import { Banner } from '@/components/common/Banner';
+
+import { Button } from '@/components/ui/button';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useSegments } from '@/features/settings/hooks/use-catalog';
+import { useBuilderView } from '../../hooks/use-builder-view';
+import { toApiBuilderModel } from '../../services/quotation-builder.adapter';
+import { toApiItemPatch } from '../../services/quotation-builder-patch';
+import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
+import type { Quotation } from '../../services/quotation.types';
+
+import { GroupInfoStrip } from '../header/GroupInfoStrip';
+import { ItineraryTable } from '../itinerary/ItineraryTable';
+import { BottomSummary } from '../summary/BottomSummary';
+import { useApiWorkspaceControls } from './ApiWorkspaceControls';
+
+import { ApiOptionComparison } from './ApiOptionComparison';
+import { PriceDrawer } from '../drawer/PriceDrawer';
+import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
+import styles from '../QuoteBuilder.module.css';
+
+type Props = { quote: Quotation; detail: BackendQuotationDetail };
+
+/** Both environments share ItineraryTable, GroupInfoStrip and BottomSummary. */
+export function ApiQuotationView(props: Props) {
+  try {
+    const model = toApiBuilderModel(props.quote, props.detail);
+    return <StoredQuoteBuilder {...props} model={model} />;
+  } catch (error) {
+    return (
+      <IncompleteQuote
+        {...props}
+        message={error instanceof Error ? error.message : 'Thiếu dữ liệu lịch trình.'}
+      />
+    );
+  }
+}
+
+function IncompleteQuote({ quote, detail, message }: Props & { message: string }) {
+  const controls = useApiWorkspaceControls(quote.id, detail);
+  const { can } = usePermissions();
+  const editable = can('quotes.edit', { ownerId: quote.ownerId }) && !detail.sentAt;
+  return (
+    <div className={styles.root}>
+      <Banner variant="warning" title="Cần bổ sung thông tin dịch vụ" detail={message} />
+      {editable &&
+        detail.items
+          .filter((i) => !i.serviceCategory)
+          .map((item) => (
+            <Button key={item.id} variant="outline" onClick={() => controls.open({ kind: 'item', item })}>
+              Phân loại · {item.name}
+            </Button>
+          ))}
+      {controls.dialog}
+    </div>
+  );
+}
+
+function StoredQuoteBuilder({
+  quote: base,
+  detail,
+  model,
+}: Props & { model: ReturnType<typeof toApiBuilderModel> }) {
+  const { quote, calculation } = model;
+  const { can } = usePermissions();
+  const navigate = useNavigate();
+  const segments = useSegments();
+  const canManage = can('quotes.edit', { ownerId: quote.ownerId });
+  const editable = canManage && !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
+  const controls = useApiWorkspaceControls(quote.id, detail);
+  const view = useBuilderView(quote);
+  const drawer = useApiBuilderDrawer(detail, controls.act);
+  const rawItem = (id: string) => detail.items.find((i) => i.id === Number(id.split('@')[0]));
+  const select = (code: string) => {
+    const option = detail.options.find((o) => o.code === code);
+    if (option) controls.run({ kind: 'select', optionId: option.id });
+  };
+  const [comparing, setComparing] = useState(false);
+  return (
+    <div className={styles.root}>
+      <ApiBuilderHeader
+        quote={quote}
+        detail={detail}
+        controls={controls}
+        editable={editable}
+        canManage={canManage}
+      />
+      <GroupInfoStrip
+        quote={quote}
+        segments={segments.data ?? []}
+        partners={[]}
+        editable={editable && !controls.pending}
+        onLiveChange={() => {}}
+        onRequestEdit={() => controls.open({ kind: 'header' })}
+      />
+      {comparing ? (
+        <ApiOptionComparison
+          quote={quote}
+          detail={detail}
+          calculation={calculation}
+          editable={editable && !controls.pending}
+          select={select}
+          back={() => setComparing(false)}
+        />
+      ) : (
+        <ItineraryTable
+          quote={quote}
+          calculation={calculation}
+          floorPct={null}
+          editable={editable && !controls.pending}
+          selectedDay={view.selectedDay}
+          collapsed={view.collapsed}
+          highlightId={view.highlightId}
+          regionNames={new Map()}
+          onSelectDay={view.setSelectedDay}
+          onToggleDay={view.toggleDay}
+          onToggleAll={view.toggleAll}
+          onAdd={drawer.open}
+          onAddDay={() =>
+            controls.open({ kind: 'day', dayNumber: quote.days + 1, title: '', description: null })
+          }
+          onEditDay={(day) =>
+            day.dayNo > 0 &&
+            controls.open({
+              kind: 'day',
+              dayNumber: day.dayNo,
+              title: day.title,
+              description: day.note ?? null,
+            })
+          }
+          onEdit={(id, patch) => {
+            const item = rawItem(id);
+            if (item)
+              controls.run({ kind: 'item', itemId: item.id, input: toApiItemPatch(item, patch, detail) });
+          }}
+          onSelectOption={(item) =>
+            select(calculation.items.find((c) => c.itemId === item.id)?.option ?? quote.selectedOption)
+          }
+          onMove={(id, dayNo) => {
+            const item = rawItem(id);
+            if (item) controls.run({ kind: 'item', itemId: item.id, input: { dayNumber: dayNo } });
+          }}
+          onDuplicate={(id) => {
+            const item = rawItem(id);
+            if (item) controls.run({ kind: 'duplicate', itemId: item.id });
+          }}
+          onRemove={(id) => {
+            const item = rawItem(id);
+            if (item) controls.run({ kind: 'remove', itemId: item.id });
+          }}
+          onDetail={(item) => {
+            const raw = rawItem(item.id);
+            if (raw) controls.open({ kind: 'item', item: raw });
+          }}
+          onPeek={(item) => item.supplierId && void navigate(`/suppliers/${item.supplierId}`)}
+          onToggleRule={() => {}}
+        />
+      )}
+      <BottomSummary
+        quote={quote}
+        calculation={calculation}
+        floorPct={null}
+        editable={editable && !controls.pending}
+        onSelect={select}
+        onCompare={() => setComparing(true)}
+        compareLabel="So sánh chi tiết phương án"
+      >
+        {editable && (
+          <div className="mt-3 flex flex-wrap gap-2 border-t border-rule pt-3">
+            {detail.options.map((option) => (
+              <Button
+                size="sm"
+                variant="outline"
+                key={option.id}
+                disabled={controls.pending}
+                onClick={() => controls.open({ kind: 'optionItems', option })}
+              >
+                Dịch vụ phương án {option.code}
+              </Button>
+            ))}
+            {detail.options.length < 3 && (
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={controls.pending}
+                onClick={() => controls.open({ kind: 'option' })}
+              >
+                + Thêm phương án
+              </Button>
+            )}
+          </div>
+        )}
+      </BottomSummary>
+      {controls.dialog}
+      <PriceDrawer
+        open={drawer.drawer.open}
+        onOpenChange={(open) => drawer.setDrawer((d) => ({ ...d, open }))}
+        quote={quote}
+        dayNo={drawer.drawer.dayNo}
+        initialType={drawer.drawer.type}
+        segmentName={segments.data?.find((s) => s.id === quote.segmentId)?.name}
+        onAddManual={drawer.addManual}
+        onAddRates={drawer.addRates}
+        onAdded={(ids) => {
+          drawer.setDrawer((d) => ({ ...d, open: false }));
+          if (ids[0]) view.showItem(ids[0]);
+        }}
+      />
+      <span className="sr-only">Dữ liệu báo giá {base.id} từ máy chủ</span>
+    </div>
+  );
+}

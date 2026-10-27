@@ -20,6 +20,7 @@ export interface RowHandlers {
   onDuplicate: (itemId: Id) => void;
   onRemove: (itemId: Id) => void;
   onPeek: (item: QuotationItem) => void;
+  onDetail?: (item: QuotationItem) => void;
 }
 
 interface ItineraryRowProps extends RowHandlers {
@@ -92,7 +93,11 @@ export function ItineraryRow(props: ItineraryRowProps) {
         <td className="px-2">
           <InlineNumberCell
             value={isHotel ? (item.rooms ?? item.quantity) : item.quantity}
-            display={item.quantity}
+            display={
+              item.apiOccurrenceCount && item.apiOccurrenceCount !== 1
+                ? `${item.quantity} × ${item.apiOccurrenceCount}`
+                : item.quantity
+            }
             editable={editable}
             label={`${isHotel ? 'Số phòng' : 'Số lượng'} của ${primary}`}
             onCommit={(v) =>
@@ -106,7 +111,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             display={calc.focQty > 0 ? calc.focQty : <span className="text-ink-3">—</span>}
             editable={editable}
             allowEmpty
-            label={`FOC NCC của ${primary} (để trống = theo chính sách NCC)`}
+            label={`FOC NCC của ${primary} (để trống = ${item.apiItemId ? '0' : 'theo chính sách NCC'})`}
             onCommit={(v) => props.onEdit(item.id, { focQty: v })}
           />
         </td>
@@ -161,6 +166,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             onDuplicate={() => props.onDuplicate(item.id)}
             onRemove={() => props.onRemove(item.id)}
             onPeek={() => props.onPeek(item)}
+            onDetail={props.onDetail ? () => props.onDetail?.(item) : undefined}
           />
         </td>
       </tr>
