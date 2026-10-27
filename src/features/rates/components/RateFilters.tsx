@@ -1,3 +1,4 @@
+import type { ServiceType } from '@/types/common';
 import { DatePicker } from '@/components/common/DatePicker';
 import { FilterBar } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -19,6 +20,7 @@ export interface RateFilterValues {
 
 interface RateFiltersProps {
   values: RateFilterValues;
+  allowedTypes?: readonly ServiceType[];
   onChange: (key: keyof RateFilterValues, value: string) => void;
   regions: Region[];
   segments: MarketSegment[];
@@ -27,7 +29,15 @@ interface RateFiltersProps {
 }
 
 /** Thanh lọc Kho giá: loại · khu vực · ngày sử dụng · phân khúc · "Chỉ còn hiệu lực" (mặc định bật). */
-export function RateFilters({ values, onChange, regions, segments, isFiltered, onClear }: RateFiltersProps) {
+export function RateFilters({
+  values,
+  onChange,
+  regions,
+  segments,
+  isFiltered,
+  onClear,
+  allowedTypes = SERVICE_TYPE_ORDER,
+}: RateFiltersProps) {
   return (
     <FilterBar
       search={values.q}
@@ -42,8 +52,8 @@ export function RateFilters({ values, onChange, regions, segments, isFiltered, o
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-          {SERVICE_TYPE_ORDER.map((t) => (
+          {allowedTypes.length !== 1 && <SelectItem value={ALL}>Loại: Tất cả</SelectItem>}
+          {allowedTypes.map((t) => (
             <SelectItem key={t} value={t}>
               Loại: {SERVICE_TYPE_LABELS[t]}
             </SelectItem>
