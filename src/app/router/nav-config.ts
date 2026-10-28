@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
+  UsersRound,
   Scale,
   Settings,
   ShieldCheck,
@@ -96,6 +97,14 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     label: 'Bán hàng',
     items: [
+      {
+        key: 'partners',
+        label: 'Đối tác đại lý',
+        icon: UsersRound,
+        to: () => '/partners',
+        visible: (c) => c('quotes.view') || c('rates.view') || c('admin.view'),
+        match: ['/partners'],
+      },
       {
         key: 'quotes',
         label: 'Báo giá',
