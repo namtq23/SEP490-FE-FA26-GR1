@@ -12,7 +12,9 @@ import { useItemRates } from './use-rates';
 export function entryFor(entries: readonly RateEntry[], serviceItemId: Id, segmentId: Id, date: ISODate) {
   return pickApplicable(
     entries
-      .filter((e) => e.serviceItemId === serviceItemId && e.segmentId === segmentId)
+      .filter(
+        (e) => e.serviceItemId === serviceItemId && (e.segmentId === segmentId || e.segmentId === 'all'),
+      )
       .map((e) => ({ ...e, validity: rateValidity(e.validFrom, e.validTo, date) })),
   );
 }

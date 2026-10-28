@@ -96,6 +96,7 @@ export function RateSearchPage() {
       <div className="flex">
         <RateFilters
           values={values}
+          allowedTypes={page.allowedTypes}
           onChange={page.setFilter}
           regions={catalog.regions}
           segments={catalog.segments}
@@ -120,36 +121,38 @@ export function RateSearchPage() {
           }
         />
       )}
-      {page.view === 'supplier' && ctx ? (
-        <SupplierGroupTable
-          groups={page.groups}
-          isLoading={page.grouped.isLoading}
-          ctx={ctx}
-          onPickSupplier={(g) => picks.toggleSupplier(g, page.referenceSegment)}
-          empty={empty}
-        />
-      ) : (
-        <RateFlatView
-          data={page.flat.data}
-          isLoading={page.flat.isLoading}
-          pickedIds={pickedIds}
-          onToggle={picks.toggleEntry}
-          useDate={values.date}
-          type={page.type}
-          showSegment={values.segment === 'all'}
-          segmentName={catalog.segmentName}
-          starTierName={catalog.starTierName}
-          onVersions={showVersions}
-          onPeek={peekEntry}
-          onOpenSource={(e) =>
-            setSource({
-              sheetId: e.sheetId,
-              focus: { serviceItemId: e.serviceItemId, segmentId: e.segmentId },
-            })
-          }
-          empty={empty}
-        />
-      )}
+      {!active.isError &&
+        (page.view === 'supplier' && ctx ? (
+          <SupplierGroupTable
+            groups={page.groups}
+            isLoading={page.grouped.isLoading}
+            ctx={ctx}
+            onPickSupplier={(g) => picks.toggleSupplier(g, page.referenceSegment)}
+            empty={empty}
+          />
+        ) : (
+          <RateFlatView
+            data={page.flat.data}
+            isLoading={page.flat.isLoading}
+            pickedIds={pickedIds}
+            onToggle={picks.toggleEntry}
+            useDate={values.date}
+            type={page.type}
+            showSegment={values.segment === 'all'}
+            segmentName={catalog.segmentName}
+            starTierName={catalog.starTierName}
+            onVersions={showVersions}
+            onPeek={peekEntry}
+            onOpenSource={(e) =>
+              e.sheetId &&
+              setSource({
+                sheetId: e.sheetId,
+                focus: { serviceItemId: e.serviceItemId, segmentId: e.segmentId },
+              })
+            }
+            empty={empty}
+          />
+        ))}
       <CompareTray
         items={picks.items}
         onRemove={picks.remove}

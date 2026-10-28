@@ -28,7 +28,7 @@ export interface QuotationRow {
 export type QuotationItemPatch = Partial<
   Pick<
     QuotationItem,
-    'dayNo' | 'quantity' | 'rooms' | 'nights' | 'focQty' | 'quotedUnitUsd' | 'extraKm' | 'note'
+    'dayNo' | 'quantity' | 'rooms' | 'nights' | 'focQty' | 'markupPct' | 'quotedUnitUsd' | 'extraKm' | 'note'
   >
 >;
 

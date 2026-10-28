@@ -12,6 +12,8 @@ interface InlineNumberCellProps {
   decimals?: 0 | 2;
   /** Để trống = trở về mặc định (FOC theo chính sách NCC, giá theo markup). */
   allowEmpty?: boolean;
+  /** Hiện khung ô nhập ngay cả khi chưa focus (cột markup). */
+  outlined?: boolean;
   onCommit: (value: number | null) => void;
 }
 
@@ -30,6 +32,7 @@ export function InlineNumberCell({
   label,
   decimals = 0,
   allowEmpty,
+  outlined,
   onCommit,
 }: InlineNumberCellProps) {
   const [draft, setDraft] = useState<string | null>(null);
@@ -87,7 +90,10 @@ export function InlineNumberCell({
           setDraft(e.key);
         } else if (e.key === 'F2') setDraft(toText(value, decimals));
       }}
-      className="num block w-full cursor-text rounded-sm text-right decoration-rule-strong decoration-dashed underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring"
+      className={cn(
+        'num block w-full cursor-text rounded-sm text-right decoration-rule-strong decoration-dashed underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-ring',
+        outlined && 'min-h-6 border border-rule-strong bg-sheet px-1.5 py-0.5 text-left',
+      )}
     >
       {display}
     </button>

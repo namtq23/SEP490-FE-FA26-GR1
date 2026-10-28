@@ -1,0 +1,89 @@
+import { httpClient } from '@/lib/http-client';
+import { toQuotationRow, type BackendQuotationHeader } from './quotation-list.api';
+import type { Quotation } from './quotation.types';
+
+export interface BackendQuotationItem {
+  sourceUnitPrice?: number | null;
+  sourceCurrencyCode?: string | null;
+  conversionRate?: number | null;
+  tourItemId?: number | null;
+  servicePriceId?: number | null;
+  dayNumber?: number | null;
+  serviceCategory?: string | null;
+  supplierId?: number | null;
+  supplierName?: string | null;
+  validFrom?: string | null;
+  validTo?: string | null;
+  contractNumber?: string | null;
+  contractValidTo?: string | null;
+  id: number;
+  itemOrder: number;
+  name: string;
+  description: string | null;
+  quantity: number;
+  unit: string;
+  occurrenceCount: number;
+  supplierFocQuantity: number;
+  costQuantity: number;
+  saleQuantity: number;
+  costUnitPrice: number;
+  unitPrice: number;
+  costTotalAmount: number | null;
+  totalAmount: number | null;
+  priceSource: 'REPOSITORY' | 'ESTIMATE' | 'REQUESTED';
+  isApplied: boolean;
+  optionIds: number[];
+}
+
+export interface BackendQuotationOption {
+  id: number;
+  code: string;
+  name: string;
+  isSelected: boolean;
+  itemIds: number[];
+  totalCostAmount: number;
+  totalAmount: number;
+  pricePerPerson: number;
+}
+
+/** Stored server contract; pricing and quantity totals are authoritative. */
+export interface BackendQuotationDetail extends BackendQuotationHeader {
+  itinerary?: { dayNumber: number; title: string | null; description: string | null }[];
+  validUntil: string;
+  items: BackendQuotationItem[];
+  options: BackendQuotationOption[];
+  dailyTotals: {
+    dayNumber: number | null;
+    title: string | null;
+    totalCostAmount: number;
+    totalAmount: number;
+  }[];
+  paxTiers: { minPayingGuests: number; maxPayingGuests: number }[];
+  terms: { termType: string; content: string; languageCode: string }[];
+}
+
+export function toQuotationDetail(raw: BackendQuotationDetail): Quotation {
+  if (
+    !raw ||
+    !Number.isInteger(raw.createdBy) ||
+    raw.createdBy <= 0 ||
+    !Array.isArray(raw.items) ||
+    !Array.isArray(raw.options) ||
+    !Array.isArray(raw.dailyTotals) ||
+    !Array.isArray(raw.paxTiers) ||
+    !Array.isArray(raw.terms)
+  ) {
+    throw new Error('Dữ liệu chi tiết báo giá trả về không đúng định dạng.');
+  }
+  const { quote } = toQuotationRow(raw);
+  return {
+    ...quote,
+    paxTiers: raw.paxTiers.map((t) => ({ min: t.minPayingGuests, max: t.maxPayingGuests })),
+    // The read view consumes the original contract, never inventing day/type/snapshot metadata.
+    apiDetail: raw,
+  };
+}
+
+export async function getQuotationDetail(id: string): Promise<Quotation> {
+  return toQuotationDetail(await httpClient.get<BackendQuotationDetail>(`/quotations/${id}`));
+}

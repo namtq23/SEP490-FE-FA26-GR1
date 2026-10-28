@@ -9,6 +9,7 @@ import type { Quotation, QuotationHeaderInput } from '../../services/quotation.t
 import { countryName } from '@/lib/places';
 import { headerToFormValues, segmentDefaultMarkup } from '../../utils/quote-form-schema';
 import { QuoteHeaderForm } from '../QuoteHeaderForm/QuoteHeaderForm';
+import styles from './GroupInfoStrip.module.css';
 
 interface GroupInfoStripProps {
   quote: Quotation;
@@ -16,20 +17,28 @@ interface GroupInfoStripProps {
   partners: string[];
   editable: boolean;
   onLiveChange: (patch: Partial<QuotationHeaderInput>) => void;
+  onRequestEdit?: () => void;
 }
 
 function Cell({ label, value, sub }: { label: string; value: ReactNode; sub?: ReactNode }) {
   return (
-    <div className="min-w-0 border-rule px-3 py-2.5 not-first:border-l xl:flex-auto">
-      <p className="text-label tracking-[0.06em] text-ink-3 uppercase">{label}</p>
-      <p className="truncate text-body font-semibold text-ink">{value}</p>
-      {sub && <p className="text-caption text-ink-3">{sub}</p>}
+    <div className={styles.cell}>
+      <p className={styles.label}>{label}</p>
+      <p className={styles.value}>{value}</p>
+      {sub && <p className={styles.sub}>{sub}</p>}
     </div>
   );
 }
 
 /** Dải thông tin đoàn (thu gọn được): xem nhanh 7 ô; "Sửa" mở form tại chỗ, đổi pax/tỷ giá/markup tính lại ngay. */
-export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChange }: GroupInfoStripProps) {
+export function GroupInfoStrip({
+  quote,
+  segments,
+  partners,
+  editable,
+  onLiveChange,
+  onRequestEdit,
+}: GroupInfoStripProps) {
   const [open, setOpen] = useState(true);
   const [editing, setEditing] = useState(false);
   const segment = segments.find((s) => s.id === quote.segmentId);
@@ -37,8 +46,8 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
   const byMidpoint = segment && segmentDefaultMarkup(segment) === quote.markupPct;
 
   return (
-    <section aria-labelledby="group-info-title" className="rounded-md border border-rule bg-sheet">
-      <div className="flex items-center gap-2 border-b border-rule px-2 py-1">
+    <section aria-labelledby="group-info-title" className={styles.root}>
+      <div className={styles.header}>
         <Button
           variant="ghost"
           size="sm"
@@ -58,6 +67,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
             size="sm"
             className="ml-auto"
             onClick={() => {
+              if (onRequestEdit) return onRequestEdit();
               setOpen(true);
               setEditing(true);
             }}
@@ -69,7 +79,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
       {open && (
         <div id="group-info-body">
           {editing && editable ? (
-            <div className="p-4">
+            <div className={styles.edit}>
               <QuoteHeaderForm
                 mode="edit"
                 initial={headerToFormValues(quote)}
@@ -82,7 +92,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
             </div>
           ) : (
             // ≥1280px: một hàng, mỗi ô rộng theo nội dung (ngày đi → ngày về, "20 pax + 1 FOC" không bị cắt).
-            <div className="grid grid-cols-2 md:grid-cols-4 xl:flex">
+            <div className={styles.fields}>
               <Cell label="Đối tác" value={quote.partnerName} sub={countryName(quote.partnerCountry)} />
               <Cell
                 label="Phân khúc"
@@ -91,7 +101,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
               />
               <Cell
                 label="Khởi hành"
-                value={`${formatDate(quote.departureDate)} → ${formatDate(lastDay)}`}
+                value={`${quote.departureDate.slice(0, 4) === lastDay.slice(0, 4) ? formatDate(quote.departureDate).slice(0, 5) : formatDate(quote.departureDate)} → ${formatDate(lastDay)}`}
                 sub={`${quote.days} ngày ${quote.nights} đêm`}
               />
               <Cell
@@ -104,7 +114,7 @@ export function GroupInfoStrip({ quote, segments, partners, editable, onLiveChan
                 value={<MoneyText value={quote.exchangeRate} currency="VND" unit="/US$" />}
               />
               <Cell
-                label="Markup"
+                label="Markup chung"
                 value={`${formatNumber(quote.markupPct, quote.markupPct % 1 ? 1 : 0)}%`}
                 sub={byMidpoint ? 'theo phân khúc' : 'đã sửa tay'}
               />

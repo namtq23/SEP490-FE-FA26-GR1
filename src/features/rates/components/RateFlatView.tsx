@@ -66,8 +66,8 @@ export function RateFlatView(p: RateFlatViewProps) {
         empty={p.empty}
       />
       <p className="text-caption text-ink-3">
-        Bấm tên NCC hoặc giá để xem nhanh · bấm dòng để mở ma trận chỉ đọc của bảng gốc · so sánh tối đa{' '}
-        {MAX_BOARD} mục.
+        Bấm tên NCC hoặc giá để xem nhanh · so sánh tối đa {MAX_BOARD} mục.
+        {p.data?.some((entry) => entry.sheetId) && ' Bấm dòng để mở ma trận chỉ đọc của bảng gốc.'}
       </p>
     </>
   );

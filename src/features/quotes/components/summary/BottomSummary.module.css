@@ -1,0 +1,102 @@
+.root {
+  scroll-margin-top: 72px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--quote-space-3);
+  padding: var(--quote-space-5);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md-token);
+  background: var(--sheet);
+}
+.heading {
+  font-family: var(--font-family-sans);
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+.grid {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--quote-space-6);
+}
+.comparison {
+  width: var(--quote-summary-width);
+  max-width: 100%;
+  padding: var(--quote-space-4);
+  flex-shrink: 0;
+}
+.comparison > section {
+  gap: 5px;
+}
+.comparison > section > h3 {
+  font-size: var(--quote-text-body);
+  line-height: 16px;
+  color: var(--ink);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+.comparison > section > p {
+  display: none;
+}
+.comparison table {
+  table-layout: fixed;
+  border-color: var(--rule-strong);
+  border-radius: 0;
+}
+.comparison th,
+.comparison td {
+  width: 33.333%;
+  height: 21px;
+  padding: 0 6px;
+  font-size: var(--quote-text-small);
+  line-height: 15px;
+  font-weight: 400;
+  border: 1px solid var(--rule-strong);
+  text-align: left;
+  background: var(--sheet);
+}
+.comparison thead th {
+  background: var(--sheet-2);
+}
+.comparison thead th:first-child span {
+  position: static;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  white-space: normal;
+}
+.comparison th button {
+  font-size: var(--quote-text-small);
+  font-weight: 400;
+  color: var(--ink);
+}
+.comparison th button svg,
+.comparison td svg {
+  display: none;
+}
+.comparison > button {
+  margin-top: var(--quote-space-1);
+  height: 20px;
+  padding: 0;
+  font-size: var(--quote-text-small);
+  opacity: 0;
+}
+.comparison:hover > button,
+.comparison > button:focus-visible {
+  opacity: 1;
+}
+@media (max-width: 850px) {
+  .grid {
+    flex-direction: column;
+    gap: var(--quote-space-3);
+  }
+  .comparison {
+    width: 100%;
+    padding: var(--quote-space-4);
+  }
+  .comparison > button {
+    opacity: 1;
+  }
+}

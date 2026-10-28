@@ -1,13 +1,17 @@
 import { migrateQuotation, type LegacyQuotation } from '@/features/quotes/utils/option-migration';
 import type { MockDb, MockTable } from './db.types';
 import { buildSeed, SEED_VERSION } from './seed';
+import { IS_QUOTATION_DEMO } from '@/lib/quotation-demo';
 
 /**
  * Kho mock DUY NHẤT, lưu localStorage (khoá có phiên bản), có sự kiện để mọi feature thấy
  * thay đổi của nhau (gửi duyệt → hàng đợi → duyệt → kho giá → báo giá → báo cáo).
  */
-export const STORAGE_KEY = `bbk-travel:db:v${SEED_VERSION}`;
-const storageKeyOf = (version: number) => `bbk-travel:db:v${version}`;
+// MOCK_QUOTATION_DEMO: kho mẫu trong trình duyệt, không phải database backend.
+// Khi gỡ preview, giữ STORAGE_PREFIX = 'bbk-travel:db'; không xoá store dùng chung của các module khác.
+const STORAGE_PREFIX = IS_QUOTATION_DEMO ? 'bbk-travel:quotation-demo:db' : 'bbk-travel:db';
+export const STORAGE_KEY = `${STORAGE_PREFIX}:v${SEED_VERSION}`;
+const storageKeyOf = (version: number) => `${STORAGE_PREFIX}:v${version}`;
 
 /**
  * Nâng kho của phiên bản cũ thay vì dựng lại (giữ báo giá người dùng đã tạo):
