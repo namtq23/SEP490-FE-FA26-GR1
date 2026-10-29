@@ -10,13 +10,13 @@ import type { PriceCell, PriceCellPatch } from '../services/price-sheet.types';
 export type MatrixField = 'commonPrice' | 'offerPrice';
 
 export const MATRIX_FIELDS: { field: MatrixField; label: string; title: string }[] = [
-  { field: 'commonPrice', label: 'GC', title: 'Giá chung' },
+  { field: 'commonPrice', label: 'Giá chung', title: 'Giá chung' },
   { field: 'offerPrice', label: 'Offer', title: 'Giá offer' },
 ];
 
 const FIELD = (field: MatrixField) => MATRIX_FIELDS.find((f) => f.field === field)!;
 
-/** Nhãn ngắn trong tiêu đề cột ("GC", "Offer"). */
+/** Nhãn trong tiêu đề cột ("Giá chung", "Offer"). */
 export const fieldLabel = (field: MatrixField): string => FIELD(field).label;
 /** Nhãn đầy đủ cho tooltip / nhãn ARIA ("Giá chung", "Giá offer"). */
 export const fieldTitle = (field: MatrixField): string => FIELD(field).title;
@@ -54,17 +54,6 @@ export function matrixColumns(segments: MarketSegment[], hidden: HiddenMatrix = 
   return out;
 }
 
-/** Tiêu đề cấp 1: tên phân khúc trải trên các cột con còn hiện. */
-export function columnGroups(columns: MatrixColumn[]): { segment: MarketSegment; span: number }[] {
-  const out: { segment: MarketSegment; span: number }[] = [];
-  for (const col of columns) {
-    const last = out[out.length - 1];
-    if (last && last.segment.id === col.segment.id) last.span += 1;
-    else out.push({ segment: col.segment, span: 1 });
-  }
-  return out;
-}
-
 const withColumns = (hidden: HiddenMatrix, keys: string[]): HiddenMatrix => ({
   columns: new Set([...hidden.columns, ...keys]),
   rows: hidden.rows,
@@ -78,9 +67,7 @@ export function hideColumn(hidden: HiddenMatrix, col: MatrixColumn, shown: numbe
 
 /** Ẩn cả phân khúc (cả GC lẫn Offer) — chừa lại ít nhất một cột. */
 export function hideSegment(hidden: HiddenMatrix, segmentId: Id, columns: MatrixColumn[]): HiddenMatrix {
-  const keys = columns
-    .filter((c) => c.segment.id === segmentId)
-    .map((c) => columnKey(c.segment.id, c.field));
+  const keys = columns.filter((c) => c.segment.id === segmentId).map((c) => columnKey(c.segment.id, c.field));
   if (keys.length === 0 || columns.length - keys.length < 1) return hidden;
   return withColumns(hidden, keys);
 }

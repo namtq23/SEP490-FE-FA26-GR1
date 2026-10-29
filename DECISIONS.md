@@ -1,12 +1,12 @@
-# DECISIONS — erp-travel-web (nền tảng)
+# DECISIONS — bbk-travel-web (nền tảng)
 
 Ghi lại các quyết định dev agent (Amelia) đưa ra khi người dùng vắng mặt, 06/10/2026.
-Nguồn hợp đồng: `_bmad-output/specs/spec-erp-bao-gia-tour/*`, `ux-erp-bao-gia-tour-2026-10-05/DESIGN.md` + `EXPERIENCE.md`.
+Nguồn hợp đồng: `_bmad-output/specs/spec-bao-gia-tour/*`, `ux-bao-gia-tour-2026-10-05/DESIGN.md` + `EXPERIENCE.md`.
 
 ## Stack & cấu hình
 - React 19 (theo yêu cầu giao việc; `stack-conventions.md` ghi 18). React Router 7 dạng data router (`createBrowserRouter`), không dùng framework mode.
 - Ghim phiên bản ổn định thay vì bản mới nhất: Vite 7 (không phải 8), TypeScript 5.9 (typescript-eslint chưa hỗ trợ TS 7), TanStack Table 8 (v9 đổi API), Vitest 4, ESLint 9 flat config. Tailwind 4, shadcn CLI 4 kiểu new-york, zod 4, lucide-react 1.x.
-- Dev server: mặc định cổng 5174 (`vite.config.ts`), biến `PORT` ghi đè được. Trong `.claude/launch.json` mục `erp-travel-web` có `autoPort: true`, vì máy này đang có một Vite server khác (OnAir/source-web) và Docker chiếm cổng 5174.
+- Dev server: mặc định cổng 5174 (`vite.config.ts`), biến `PORT` ghi đè được. Trong `.claude/launch.json` mục `bbk-travel-web` có `autoPort: true`, vì máy này đang có một Vite server khác (OnAir/source-web) và Docker chiếm cổng 5174.
 - Bỏ `next-themes`: React 19 cảnh báo thẻ `<script>` mà nó chèn vào. Thay bằng `ThemeProvider` tự viết, gắn lớp `.light`/`.dark` trên `<html>`. `index.html` có script inline gắn lớp trước khi vẽ để không nháy; khi chưa có lớp, `tokens.css` theo `prefers-color-scheme`.
 - Gỡ bảng màu mặc định của Tailwind (`--color-*: initial`), nên không lớp nào dùng được màu ngoài DESIGN.md. Có thêm hai vai trò suy từ bảng màu sẵn có:
   - `--scrim` cho lớp phủ dialog/sheet: ink ở theme sáng, paper-dark ở theme tối.
@@ -66,7 +66,7 @@ Nguồn hợp đồng: `_bmad-output/specs/spec-erp-bao-gia-tour/*`, `ux-erp-bao
 - Duyệt một phiên bản mới thì phiên bản cũ cùng HĐ × mùa chuyển sang hết hiệu lực. Phiên bản bị thay chỉ còn trong lịch sử phiên bản, không hiện trong Kho giá.
 
 ## Dữ liệu mẫu & kho mock
-- Kho mock dùng khoá localStorage `bbk-erp-travel:db:v<SEED_VERSION>` (hiện v2); tăng `SEED_VERSION` để dựng lại dữ liệu mẫu. Kho v1 được nâng (`migrateDb`) thay vì bỏ.
+- Kho mock dùng khoá localStorage `bbk-travel:db:v<SEED_VERSION>` (hiện v2); tăng `SEED_VERSION` để dựng lại dữ liệu mẫu. Kho v1 được nâng (`migrateDb`) thay vì bỏ.
 - Mỗi lần ghi phát sự kiện; `StoreQuerySync` khi đó làm mới mọi query. Query phiên chỉ nạp lại khi bảng người dùng hoặc ma trận quyền đổi.
 - Đồng bộ giữa các tab qua sự kiện `storage`. Khi bộ nhớ đầy hiện banner-danger toàn cục.
 - Mock trả bản `structuredClone`, trễ 120ms (0ms khi chạy test).
@@ -179,7 +179,7 @@ Nguồn hợp đồng: `_bmad-output/specs/spec-erp-bao-gia-tour/*`, `ux-erp-bao
 - "Thêm làm phương án": vào B/C có sẵn (thay dòng riêng cũ của phương án đó ở cùng nhóm) hoặc tạo phương án mới. Chưa có "bỏ dịch vụ khỏi một phương án".
 - Tên phương án tự động khi chưa đặt: tên NCC KS khác biệt đầu tiên (ưu tiên KS), không có thì 3 từ đầu tên dịch vụ. Bản gửi khách EN/中文 bỏ tên Sale đặt nếu còn chữ Việt (in "Option B").
 - Bậc pax: mặc định 10–14/15–19/20–24/25–29, FOC đoàn 1/15, tính tại mức thấp nhất của bậc; HDV chiếm 1 ghế khi xét sức chứa xe; xe đổi sang loại ghế nhỏ nhất đủ chỗ **cùng NCC + cùng tên tuyến** trong Kho giá. Giá bán sửa tay theo đơn vị được giữ (trừ xe bị đổi). Dịch vụ theo người: SL = tổng người nếu đang bằng tổng người, = khách trả tiền nếu đang bằng pax, không thì co giãn tỉ lệ.
-- Tuỳ chọn xuất (phương án, mức chi tiết, bậc, ngôn ngữ) nhớ theo báo giá trong localStorage của trình duyệt (`bbk-erp-travel:quote-export:<id>`), không ghi vào báo giá (báo giá đã gửi vẫn chỉ đọc). `?lang=` trên URL thắng tuỳ chọn đã nhớ.
+- Tuỳ chọn xuất (phương án, mức chi tiết, bậc, ngôn ngữ) nhớ theo báo giá trong localStorage của trình duyệt (`bbk-travel:quote-export:<id>`), không ghi vào báo giá (báo giá đã gửi vẫn chỉ đọc). `?lang=` trên URL thắng tuỳ chọn đã nhớ.
 - Mức chi tiết: "Chỉ giá/pax" bỏ lịch trình; "Kèm lịch trình" = tiêu đề ngày + nghỉ đêm + ghi chú; "Kèm dịch vụ theo ngày" = danh sách dịch vụ. Text chat dùng chung mô hình bản in nên không thể có giá vốn/lãi.
 - Nút "Sao chép cho WeChat/Zalo" ở Trình tạo đặt ngay dưới thẻ giá/pax (đặt ở đầu trang làm tên tour bị cắt ở 1440px); ở Trình xuất nằm trên thanh công cụ.
 - Sửa nhỏ ngoài feature: `features/rules/utils/markup-analysis.ts` lọc dòng theo `optionItemIds` (thay `hotelOption`); `mocks/demo-flow.test.ts` đọc `option`.

@@ -76,7 +76,7 @@ export function PriceSheetListPage() {
         <FilterBar
           search={values.q}
           onSearchChange={(v) => setFilter('q', v)}
-          searchPlaceholder="Tìm NCC hoặc mã HĐ"
+          searchPlaceholder="Tìm nhà cung cấp hoặc mã HĐ"
           isFiltered={isFiltered}
           onClear={clear}
           className="flex-1"

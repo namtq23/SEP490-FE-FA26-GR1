@@ -54,7 +54,7 @@ export function SheetStatusBanner(p: SheetStatusBannerProps) {
       <Banner
         variant="danger"
         title={`HĐ ${contract.code} đã hết hạn — chưa gửi duyệt được`}
-        detail="Vẫn lưu nháp được. Gia hạn hoặc thêm HĐ mới ở hồ sơ NCC."
+        detail="Vẫn lưu nháp được. Gia hạn hoặc thêm HĐ mới ở hồ sơ nhà cung cấp."
       />
     );
   if (sheet.status === 'pending')

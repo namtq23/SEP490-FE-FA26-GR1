@@ -1,4 +1,4 @@
-import { Copy, Eye, FileDown, FileUp, Plus } from 'lucide-react';
+import { Copy, Eye, FileDown, FileUp, Plus, Scale } from 'lucide-react';
 import { useRef } from 'react';
 import { DisabledReason } from '@/components/common/DisabledReason';
 import { Button } from '@/components/ui/button';
@@ -16,10 +16,13 @@ interface EditorToolbarProps {
   onCopy: () => void;
   onImport: (file: File) => void;
   onExport: () => void;
+  /** Mở panel phải ở tab "Quy tắc"; bỏ trống = ẩn nút (không có quyền xem quy tắc). */
+  onShowRules?: () => void;
+  rulesCount?: number;
 }
 
 /**
- * Công cụ nhập liệu: Hiện lại cột/hàng đã bỏ · Thêm hạng phòng · Sao chép từ mùa… · Nhập Excel · Xuất Excel.
+ * Công cụ nhập liệu: Hiện lại cột/hàng đã bỏ · Thêm hạng phòng · Sao chép từ mùa… · Nhập Excel · Xuất Excel · Quy tắc.
  * Khoá thì chỉ còn Xuất Excel. Giá chung và giá offer đã là hai cột con sẵn trong ma trận nên không
  * còn bộ chọn "cột giá đang nhập".
  */
@@ -44,7 +47,7 @@ export function EditorToolbar(p: EditorToolbarProps) {
           size="sm"
           disabled={p.busy}
           onClick={p.onAddItem}
-          title={`Thêm ${p.addItemLabel.toLowerCase()} mới — hiện ngay thành hàng mới trong ma trận và trong hồ sơ NCC`}
+          title={`Thêm ${p.addItemLabel.toLowerCase()} mới — hiện ngay thành hàng mới trong ma trận và trong hồ sơ nhà cung cấp`}
         >
           <Plus aria-hidden />
           Thêm {p.addItemLabel.toLowerCase()}
@@ -83,6 +86,17 @@ export function EditorToolbar(p: EditorToolbarProps) {
         <FileDown aria-hidden />
         Xuất Excel
       </Button>
+      {p.onShowRules && (
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={p.onShowRules}
+          title="Xem quy tắc giá (phụ thu, giảm giá, FOC…) đang áp cho bảng giá này"
+        >
+          <Scale aria-hidden />
+          Quy tắc{p.rulesCount !== undefined && ` (${p.rulesCount})`}
+        </Button>
+      )}
     </div>
   );
 }

@@ -9,7 +9,8 @@ import { groupSlots, optionOf } from '../../utils/tour-options';
 import type { ItemCalc } from '../../utils/pricing.types';
 import type { ArtKey } from '@/lib/places';
 import { DayBand } from './DayBand';
-import { ITINERARY_COLUMNS, SERVICE_ICONS } from './item-meta';
+import { ITINERARY_COLUMNS } from './item-meta';
+import styles from './QuotationTable.module.css';
 import { ItineraryRow, type RowHandlers } from './ItineraryRow';
 
 interface ItineraryDayBlockProps extends RowHandlers {
@@ -97,17 +98,10 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
           {slots.map((members) => {
             const count = new Set(members.map(optionOf)).size;
             if (count < 2) return members.map((i) => row(i));
-            const Icon = SERVICE_ICONS[members[0].serviceType];
             return [
-              <tr
-                key={`slot-${members[0].id}`}
-                className="h-row-dense border-b border-rule bg-sheet text-caption text-ink-2"
-              >
-                <td className="pl-3 text-center">
-                  <Icon aria-hidden className="mx-auto size-4 text-ink-3" strokeWidth={1.5} />
-                </td>
-                <td colSpan={ITINERARY_COLUMNS - 1} className="py-1">
-                  <span className="font-semibold text-ink">
+              <tr key={`slot-${members[0].id}`} className={styles.optionHeading}>
+                <td colSpan={ITINERARY_COLUMNS}>
+                  <span>
                     {SERVICE_TYPE_LABELS[members[0].serviceType]} · {count} phương án
                   </span>{' '}
                   — phương án được chọn vào tổng
@@ -118,8 +112,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
           })}
           {props.lodging && hotels.length === 0 && editable && (
             <tr className="h-row border-b border-rule">
-              <td />
-              <td colSpan={ITINERARY_COLUMNS - 1} className="py-1.5 pr-3">
+              <td colSpan={ITINERARY_COLUMNS} className="py-1.5 pr-3">
                 <div className="flex items-center gap-3 rounded-sm border border-dashed border-rule-strong px-3 py-1.5 text-caption text-ink-2">
                   Chưa có khách sạn cho đêm {formatDayMonth(date)} — chọn từ 2 khách sạn để tạo phương án (A,
                   B…)
@@ -132,8 +125,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
           )}
           {items.length === 0 && !(props.lodging && editable) && (
             <tr className="h-row border-b border-rule">
-              <td />
-              <td colSpan={ITINERARY_COLUMNS - 1} className="py-2 text-caption text-ink-3">
+              <td colSpan={ITINERARY_COLUMNS} className="py-2 text-caption text-ink-3">
                 Chưa có dịch vụ cho ngày này.
                 {editable && (
                   <Button variant="link" size="xs" className="ml-2" onClick={() => props.onAdd()}>

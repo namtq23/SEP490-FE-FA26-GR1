@@ -11,6 +11,7 @@ import { NewQuoteView } from '../components/NewQuoteView';
 import { QuoteBuilder } from '../components/QuoteBuilder';
 import { useQuotation } from '../hooks/use-quotes';
 import { formatQuoteCode } from '../utils/revision';
+import { ApiQuotationView } from '../components/api-view/ApiQuotationView';
 
 function BuilderSkeleton() {
   return (
@@ -49,6 +50,7 @@ function ExistingQuote({ quoteId }: { quoteId: string }) {
   if (isLoading || !quote) return <BuilderSkeleton />;
   // Sale chỉ thấy báo giá của mình; Quản lý/Tổng quản xem tất cả (chỉ đọc).
   if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
+  if (quote.apiDetail) return <ApiQuotationView quote={quote} detail={quote.apiDetail} />;
   return <QuoteBuilder key={quote.id} quote={quote} />;
 }
 

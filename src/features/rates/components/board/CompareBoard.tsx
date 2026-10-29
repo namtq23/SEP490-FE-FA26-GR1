@@ -30,7 +30,8 @@ interface CompareBoardProps {
 /** Bảng so sánh Kho giá (CAP-20): ≤4 mục; cùng loại so theo dòng, khác loại hiện thẻ. */
 export function CompareBoard(p: CompareBoardProps) {
   const [picked, setPicked] = useState<Id | null>(null);
-  const segmentId = picked ?? p.defaultSegmentId ?? p.segments[0]?.id;
+  const segmentId =
+    picked ?? (p.defaultSegmentId === 'all' ? undefined : p.defaultSegmentId) ?? p.segments[0]?.id;
   const segment = p.segments.find((s) => s.id === segmentId);
   const board = useBoardColumns(p.items, p.useDate, segmentId);
   const [adding, setAdding] = useState<CompareItem | null>(null);

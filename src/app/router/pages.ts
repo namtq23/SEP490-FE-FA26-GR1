@@ -2,6 +2,8 @@ import { lazyPage } from './lazy-page';
 
 /** Trang theo feature — tải lười. Agent sau chỉ thay thân trang trong thư mục feature. */
 export const P = {
+  PartnerList: lazyPage(() => import('@/features/partners/pages/PartnerListPage'), 'PartnerListPage'),
+  PartnerDetail: lazyPage(() => import('@/features/partners/pages/PartnerDetailPage'), 'PartnerDetailPage'),
   SupplierList: lazyPage(() => import('@/features/suppliers/pages/SupplierListPage'), 'SupplierListPage'),
   SupplierProfile: lazyPage(
     () => import('@/features/suppliers/pages/SupplierProfilePage'),

@@ -33,7 +33,8 @@ export function PageHeader({
   return (
     <header className={cn('flex flex-col gap-3', className)}>
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
-        <div className="min-w-0 flex-1">
+        {/* Bề rộng tối thiểu: thiếu chỗ thì hàng nút xuống dòng thay vì ép tiêu đề thành cột hẹp. */}
+        <div className="min-w-64 flex-1">
           {(code || (status && !besideTitle)) && (
             <div className="mb-1 flex flex-wrap items-center gap-2">
               {code && <span className="font-mono text-mono text-ink-3">{code}</span>}

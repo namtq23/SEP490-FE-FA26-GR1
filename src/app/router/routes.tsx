@@ -57,6 +57,14 @@ export const routes: RouteObject[] = [
         children: [
           { index: true, handle: crumb('Việc của tôi'), element: <LandingRedirect /> },
           {
+            path: 'partners',
+            ...guarded(['quotes.view', 'rates.view', 'admin.view'], 'Đối tác đại lý'),
+            children: [
+              { index: true, element: <P.PartnerList /> },
+              { path: ':partnerId', handle: crumb('Chi tiết đối tác'), element: <P.PartnerDetail /> },
+            ],
+          },
+          {
             path: 'suppliers',
             ...guarded(['suppliers.view'], 'Nhà cung cấp'),
             children: [
@@ -128,7 +136,11 @@ export const routes: RouteObject[] = [
                 ...guarded(['rules.view']),
                 children: [
                   { index: true, element: <P.Rules /> },
-                  { path: 'exceptions', handle: crumb('Ngoại lệ NCC'), element: <P.RuleExceptions /> },
+                  {
+                    path: 'exceptions',
+                    handle: crumb('Ngoại lệ nhà cung cấp'),
+                    element: <P.RuleExceptions />,
+                  },
                   { path: 'markup', handle: crumb('Phân tích markup'), element: <P.MarkupAnalysis /> },
                 ],
               },

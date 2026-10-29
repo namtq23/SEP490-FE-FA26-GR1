@@ -10,18 +10,21 @@ interface ScopeFieldsProps {
   form: UseFormReturn<RuleFormValues>;
   lookup: RuleLookup;
   disabled?: boolean;
+  /** Nhóm phạm vi hiện ra; mặc định đủ 4 (ngoại lệ nhà cung cấp chỉ cần Phân khúc). */
+  attributes?: readonly ScopeAttribute[];
 }
 
 /** Phạm vi áp dụng dạng chip: hạng sao · phân khúc · mùa · khu vực (bỏ trống = Tất cả). */
-export function ScopeFields({ form, lookup, disabled }: ScopeFieldsProps) {
+export function ScopeFields({ form, lookup, disabled, attributes }: ScopeFieldsProps) {
   const scope = useWatch({ control: form.control, name: 'scope' });
   const errors = form.formState.errors.scope;
-  const groups: { attr: ScopeAttribute; label: string; options: ScopeOption[] }[] = [
+  const all: { attr: ScopeAttribute; label: string; options: ScopeOption[] }[] = [
     { attr: 'star_tier', label: 'Hạng sao', options: lookup.starTiers },
     { attr: 'segment', label: 'Phân khúc', options: pickable(lookup.segments, scope?.segment) },
     { attr: 'season', label: 'Mùa', options: pickable(lookup.seasons, scope?.season) },
     { attr: 'region', label: 'Khu vực', options: lookup.regions },
   ];
+  const groups = all.filter((g) => !attributes || attributes.includes(g.attr));
   const messages = groups.map((g) => errors?.[g.attr]?.message).filter(Boolean);
 
   return (

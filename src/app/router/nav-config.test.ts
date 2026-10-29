@@ -9,13 +9,21 @@ const labels = (role: Role) =>
   ).flatMap((g) => g.items.map((i) => i.label));
 
 describe('Sidebar theo vai trò (stitch-screens.md)', () => {
-  it('Sale', () => expect(labels('seller')).toEqual(['Việc của tôi', 'Nhà cung cấp', 'Kho giá', 'Báo giá']));
+  it('Sale', () =>
+    expect(labels('seller')).toEqual([
+      'Việc của tôi',
+      'Nhà cung cấp',
+      'Kho giá',
+      'Đối tác đại lý',
+      'Báo giá',
+    ]));
   it('Nhân viên giá', () =>
     expect(labels('staff')).toEqual([
       'Việc của tôi',
       'Nhà cung cấp',
       'Bảng giá',
       'Kho giá',
+      'Đối tác đại lý',
       'Quy tắc giá',
       'Cấu hình',
     ]));
@@ -26,6 +34,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Bảng giá',
       'Duyệt giá',
       'Kho giá',
+      'Đối tác đại lý',
       'Báo giá',
       'Quy tắc giá',
       'Báo cáo',
@@ -38,11 +47,12 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Bảng giá',
       'Duyệt giá',
       'Kho giá',
+      'Đối tác đại lý',
       'Báo giá',
       'Quy tắc giá',
       'Báo cáo',
       'Cấu hình',
       'Quản trị',
     ]));
-  it('Quản trị', () => expect(labels('admin')).toEqual(['Cấu hình', 'Quản trị']));
+  it('Quản trị', () => expect(labels('admin')).toEqual(['Đối tác đại lý', 'Cấu hình', 'Quản trị']));
 });

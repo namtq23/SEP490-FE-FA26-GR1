@@ -48,12 +48,12 @@ function offerPart(cell: PriceCell, type: ServiceType): { line: SubLine; detail:
   const signed = formatSignedPercent(pct, 1);
   if (pct > 0)
     return {
-      line: { text: `GC ${common} · ${signed}`, tone: 'warning' },
+      line: { text: `Giá chung ${common} · ${signed}`, tone: 'warning' },
       detail: `Offer cao hơn giá chung ${formatNumber(pct, 0)}% (giá chung ${common})`,
     };
   if (type === 'visa')
     return { line: { text: `Offer ${signed}` }, detail: `Offer ${signed} so với giá chung ${common}` };
-  return { line: { text: `GC ${common} · ${signed}` }, detail: `Giá chung ${common} · ${signed}` };
+  return { line: { text: `Giá chung ${common} · ${signed}` }, detail: `Giá chung ${common} · ${signed}` };
 }
 
 /** Dòng theo loại: [bản gọn, bản đầy đủ…]. */

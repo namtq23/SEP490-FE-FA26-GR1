@@ -1,20 +1,35 @@
 import { addDays } from '@/lib/dates';
 import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
-import { RULE_KINDS } from '../../services/rule.types';
+import {
+  EXCEPTION_RULE_KINDS,
+  RULE_KINDS,
+  SHARED_RULE_KINDS,
+  type ScopeAttribute,
+} from '../../services/rule.types';
 import { formValues, type RuleFormValues } from './rule-form';
 
 export type EditorMode = 'rule' | 'exception' | 'shared';
 export type EditableRule = PriceRule | PriceException | SharedRule;
 
-export const MODE_KINDS: Record<EditorMode, SharedRuleKind[]> = {
+/**
+ * Phạm vi của ngoại lệ nhà cung cấp: chỉ phân khúc — hạng sao, khu vực đã cố định theo khách sạn,
+ * mùa trùng với ngày hiệu lực của phụ lục.
+ */
+export const EXCEPTION_SCOPE: readonly ScopeAttribute[] = ['segment'];
+
+export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
   rule: RULE_KINDS,
-  exception: RULE_KINDS,
-  shared: [...RULE_KINDS, 'margin_floor'],
+  exception: EXCEPTION_RULE_KINDS,
+  shared: SHARED_RULE_KINDS,
 };
 
 export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; view: string }> = {
   rule: { create: 'Tạo quy tắc', edit: 'Sửa quy tắc', view: 'Quy tắc' },
-  exception: { create: 'Tạo ngoại lệ NCC', edit: 'Sửa ngoại lệ NCC', view: 'Ngoại lệ NCC' },
+  exception: {
+    create: 'Tạo ngoại lệ nhà cung cấp',
+    edit: 'Sửa ngoại lệ nhà cung cấp',
+    view: 'Ngoại lệ nhà cung cấp',
+  },
   shared: {
     create: 'Đề xuất quy tắc dùng chung',
     edit: 'Sửa nháp quy tắc dùng chung',
@@ -23,8 +38,8 @@ export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; vie
 };
 
 export const MODE_DESCRIPTIONS: Record<EditorMode, string> = {
-  rule: 'Lưu → Đang áp dụng; báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh.',
-  exception: 'Ngoại lệ của một NCC thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
+  rule: 'Báo giá có dòng khớp điều kiện sẽ tự sinh dòng điều chỉnh khi quy tắc đang áp dụng.',
+  exception: 'Ngoại lệ của một nhà cung cấp thắng quy tắc chung cùng loại trong thời gian hiệu lực.',
   shared: 'Lưu nháp rồi gửi Tổng quản duyệt; đã duyệt mới áp cho mọi báo giá.',
 };
 
@@ -37,6 +52,7 @@ export function initialValues(
 ): RuleFormValues {
   const defaults = { from: today, to: addDays(today, 364) };
   if (rule) return formValues(rule, defaults);
-  if (template) return { ...formValues(template, defaults), name: `${template.name} (bản sao)` };
+  if (template)
+    return { ...formValues(template, defaults), name: `${template.name} (bản sao)`, status: 'active' };
   return formValues({ kind: 'surcharge', serviceTypes: ['hotel'] }, defaults);
 }

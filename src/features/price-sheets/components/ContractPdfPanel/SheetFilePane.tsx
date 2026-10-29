@@ -26,9 +26,9 @@ export function SheetFilePane({ file, editable, saving, onSave }: SheetFilePaneP
           disabled={!editable}
           saving={saving}
           copy={{
-            label: 'Bảng giá NCC gửi về (Cloudinary)',
+            label: 'Bảng giá nhà cung cấp gửi về (Cloudinary)',
             dropHint: 'Kéo thả file bảng giá khách sạn gửi (PDF/ảnh) vào đây',
-            pickerLabel: 'bảng giá NCC gửi về',
+            pickerLabel: 'bảng giá nhà cung cấp gửi về',
           }}
         />
       </div>
@@ -38,7 +38,7 @@ export function SheetFilePane({ file, editable, saving, onSave }: SheetFilePaneP
           name={file?.name ?? 'bang-gia'}
           mimeType={file?.mimeType}
           emptyTitle="Chưa có file bảng giá"
-          emptyHint="Tải file NCC gửi về để xem song song với ma trận giá khi nhập."
+          emptyHint="Tải file nhà cung cấp gửi về để xem song song với ma trận giá khi nhập."
         />
       </div>
     </div>
