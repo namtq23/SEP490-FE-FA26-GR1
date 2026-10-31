@@ -10,10 +10,13 @@ import { NewSheetWizard } from '../components/NewSheetWizard';
 import { MatrixSkeleton } from '../components/PriceMatrix';
 import { SheetWorkbench } from '../components/SheetWorkbench';
 import { usePriceSheet } from '../hooks/use-price-sheets';
+import { AttractionPriceEditor } from '../components/AttractionPrices/AttractionPriceEditor';
 
 /** Trình nhập bảng giá (S11/S12): `/price-sheets/new` → chọn NCC › HĐ › Mùa; `/price-sheets/:id` → ma trận + PDF. */
 export function PriceSheetEditorPage() {
-  const { sheetId } = useParams();
+  const { sheetId, attractionSupplierId } = useParams();
+  if (attractionSupplierId)
+    return <AttractionPriceEditor key={attractionSupplierId} supplierId={attractionSupplierId} />;
   return sheetId ? <ExistingSheet sheetId={sheetId} /> : <NewSheet />;
 }
 
@@ -58,5 +61,7 @@ function ExistingSheet({ sheetId }: { sheetId: Id }) {
       />
     );
   if (isLoading || !data) return <EditorSkeleton />;
+  if (data.sheet.serviceType === 'attraction')
+    return <AttractionPriceEditor key={data.supplier.id} supplierId={data.supplier.id} />;
   return <SheetWorkbench key={data.sheet.id} detail={data} />;
 }

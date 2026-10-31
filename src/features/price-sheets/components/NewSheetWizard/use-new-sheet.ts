@@ -4,9 +4,15 @@ import { editableServiceTypes } from '@/lib/permissions';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSeasons, useSegments } from '@/features/settings/hooks/use-catalog';
-import { useAddenda, useContracts, useSupplier, useSuppliers } from '@/features/suppliers/hooks/use-suppliers';
+import {
+  useAddenda,
+  useContracts,
+  useSupplier,
+  useSuppliers,
+} from '@/features/suppliers/hooks/use-suppliers';
 import { PRINCIPLE_KIND } from '@/features/suppliers/services/contract.types';
 import { useCreatePriceSheet, usePriceSheets } from '../../hooks/use-price-sheets';
+import type { SheetFile } from '../../services/price-sheet.types';
 import {
   firstFreeSeason,
   wizardAddenda,
@@ -32,6 +38,11 @@ export function useNewSheet() {
   const sheets = usePriceSheets(supplierId ? { supplierId } : {});
   const create = useCreatePriceSheet();
   const autoCreated = useRef(false);
+  const [file, setFile] = useState<SheetFile | null>(null);
+  const [contractFile, setContractFile] = useState<SheetFile | null | undefined>(undefined);
+  const [uploadingSheet, setUploadingSheet] = useState(false);
+  const [uploadingContract, setUploadingContract] = useState(false);
+  const uploading = uploadingSheet || uploadingContract;
 
   const supplierOptions = useMemo(
     () => wizardSuppliers(suppliers.data ?? [], user ? editableServiceTypes(user) : []),
@@ -74,6 +85,8 @@ export function useNewSheet() {
   }, [addendumOptions, addendumId]);
 
   const ready =
+    !!supplier.data &&
+    supplier.data?.supplier.type !== 'attraction' &&
     !!supplierId &&
     !!contract &&
     (!isPrinciple || !!addendum) &&
@@ -81,17 +94,23 @@ export function useNewSheet() {
     !seasonOption.disabled &&
     !seasonOption.existingSheetId;
   const startCreate = () => {
-    if (!ready || create.isPending) return;
+    if (!ready || create.isPending || uploading) return;
     create.mutate(
       {
         supplierId: supplierId!,
         contractId: contract!.id,
         addendumId: addendum?.id,
         seasonId: seasonOption!.season.id,
+        file: file ?? undefined,
+        contractFile,
       },
       { onSuccess: (s) => navigate(`/price-sheets/${s.id}`, { replace: true }) },
     );
   };
+  useEffect(() => {
+    if (supplier.data?.supplier.type === 'attraction')
+      navigate(`/price-sheets/attractions/${supplier.data.supplier.id}`, { replace: true });
+  }, [supplier.data?.supplier.type, supplier.data?.supplier.id, navigate]);
 
   // Mở từ thẻ việc / hồ sơ với đủ 3 bước → tạo nháp và mở Trình nhập ngay (Flow 1).
   const prefilled = params.has('supplierId') && params.has('contractId') && params.has('seasonId');
@@ -114,21 +133,27 @@ export function useNewSheet() {
     addendumId,
     seasonId,
     selectSupplier: (id: Id) => {
+      setFile(null);
+      setContractFile(undefined);
       setSupplierId(id);
       setContractId(undefined);
       setAddendumId(undefined);
       setSeasonId(undefined);
     },
     selectContract: (id: Id) => {
+      setFile(null);
+      setContractFile(undefined);
       setContractId(id);
       setAddendumId(undefined);
       setSeasonId(undefined);
     },
     selectAddendum: (id: Id) => {
+      setFile(null);
       setAddendumId(id);
       setSeasonId(undefined);
     },
     selectSeason: (id: Id) => {
+      setFile(null);
       const option = seasonOptions.find((o) => o.season.id === id);
       if (option?.existingSheetId) navigate(`/price-sheets/${option.existingSheetId}`);
       else setSeasonId(id);
@@ -143,10 +168,17 @@ export function useNewSheet() {
     needsAddendum: isPrinciple,
     addendum,
     seasonOption,
-    segmentCount: segments.data?.length ?? 0,
+    segmentCount: segments.data?.filter((s) => !s.disabled).length ?? 0,
     loading: suppliers.isLoading,
     ready,
     creating: create.isPending,
     startCreate,
+    file,
+    setFile,
+    contractFile,
+    setContractFile,
+    uploading,
+    setUploadingSheet,
+    setUploadingContract,
   };
 }

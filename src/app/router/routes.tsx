@@ -95,6 +95,11 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <P.PriceSheetList /> },
               {
+                path: 'attractions/:attractionSupplierId',
+                handle: crumb('Giá vé cảnh điểm'),
+                element: <P.PriceSheetEditor />,
+              },
+              {
                 path: 'new',
                 ...guarded(['price_sheets.edit'], 'Tạo bảng giá'),
                 children: [{ index: true, element: <P.PriceSheetEditor /> }],

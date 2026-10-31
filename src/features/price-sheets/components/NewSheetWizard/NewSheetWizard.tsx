@@ -9,6 +9,7 @@ import { formatDateRange } from '@/lib/format';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { StepPicker } from './StepPicker';
 import { useNewSheet } from './use-new-sheet';
+import { SheetFilePane } from '../ContractPdfPanel/SheetFilePane';
 
 /** "Tạo bảng giá": bước 1–3 là Combobox tuần tự trên thanh tiến độ; đủ 3 bước → tạo nháp, mở Trình nhập. */
 export function NewSheetWizard() {
@@ -31,6 +32,7 @@ export function NewSheetWizard() {
         ) : (
           <StepPicker
             step={1}
+            disabled={w.uploading || w.creating}
             name="Nhà cung cấp"
             placeholder="Chọn nhà cung cấp"
             searchPlaceholder="Tìm nhà cung cấp theo tên hoặc mã"
@@ -52,7 +54,7 @@ export function NewSheetWizard() {
           placeholder="Chọn hợp đồng"
           searchPlaceholder="Tìm số HĐ"
           emptyText="Nhà cung cấp chưa có hợp đồng — thêm HĐ ở hồ sơ nhà cung cấp."
-          disabled={!w.supplierId}
+          disabled={!w.supplierId || w.uploading || w.creating}
           value={w.contract?.id}
           valueLabel={<span className="font-mono">{w.contract?.code}</span>}
           options={w.contractOptions.map((o) => ({
@@ -78,7 +80,7 @@ export function NewSheetWizard() {
               placeholder="Chọn đợt offer"
               searchPlaceholder="Tìm số phụ lục"
               emptyText="HĐ nguyên tắc chưa có phụ lục offer — thêm ở hồ sơ nhà cung cấp."
-              disabled={!w.contract}
+              disabled={!w.contract || w.uploading || w.creating}
               value={w.addendum?.id}
               valueLabel={
                 <span>
@@ -102,7 +104,7 @@ export function NewSheetWizard() {
           placeholder="Chọn mùa"
           searchPlaceholder="Tìm mùa"
           emptyText="Chưa có mùa nào trong khoảng hiệu lực."
-          disabled={!w.contract || (w.needsAddendum && !w.addendum)}
+          disabled={!w.contract || (w.needsAddendum && !w.addendum) || w.uploading || w.creating}
           value={w.seasonOption?.season.id}
           valueLabel={w.seasonOption?.season.name}
           options={w.seasonOptions.map((o) => ({
@@ -125,13 +127,38 @@ export function NewSheetWizard() {
           Gửi duyệt
         </span>
       </nav>
+      {w.ready && (
+        <div className="grid gap-4 rounded-md border border-rule bg-sheet pb-4 md:grid-cols-2">
+          <SheetFilePane
+            kind="contract"
+            file={w.contractFile === undefined ? w.contract?.file : (w.contractFile ?? undefined)}
+            editable={!w.creating}
+            saving={w.creating}
+            onSave={w.setContractFile}
+            onUploadingChange={w.setUploadingContract}
+            uploadOnly
+          />
+          <SheetFilePane
+            file={w.file ?? undefined}
+            editable={!w.creating}
+            saving={w.creating}
+            onSave={w.setFile}
+            onUploadingChange={w.setUploadingSheet}
+            uploadOnly
+          />
+          <p className="px-3 text-caption text-ink-3 md:col-span-2">
+            Hai tài liệu độc lập, có thể bổ sung sau trong màn nhập giá. File hợp đồng dùng chung cho các bảng
+            giá cùng hồ sơ.
+          </p>
+        </div>
+      )}
       {w.ready && w.supplier && w.contract && w.seasonOption ? (
         <EmptyState
           icon={FileSpreadsheet}
           title={`${w.supplier.supplier.name} · ${w.contract.code}${w.addendum ? ` · ${w.addendum.number} v${w.addendum.version}` : ''} · ${w.seasonOption.season.name}`}
           description={`${itemCount} mục dịch vụ × ${w.segmentCount} phân khúc = ${itemCount * w.segmentCount} ô. Có thể sao chép từ mùa khác hoặc nhập Excel sau khi tạo.`}
           action={
-            <Button onClick={w.startCreate} disabled={w.creating}>
+            <Button onClick={w.startCreate} disabled={w.creating || w.uploading}>
               Tạo bảng nháp và nhập giá
             </Button>
           }

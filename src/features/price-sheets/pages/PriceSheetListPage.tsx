@@ -37,14 +37,19 @@ export function PriceSheetListPage() {
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
   const sheets = usePriceSheets();
   const seasons = useSeasons();
+  // Cảnh điểm dùng giá vé trực tiếp; bảng HĐ/mùa thử cũ chỉ giữ trong DB.
+  const contractSheets = useMemo(
+    () => (sheets.data ?? []).filter((r) => r.sheet.serviceType !== 'attraction'),
+    [sheets.data],
+  );
   const base = useMemo(
     () =>
-      filterSheetRows(sheets.data ?? [], {
+      filterSheetRows(contractSheets, {
         q: values.q,
         season: values.season === ALL ? '' : values.season,
         type: values.type === ALL ? '' : (values.type as ServiceType),
       }),
-    [sheets.data, values.q, values.season, values.type],
+    [contractSheets, values.q, values.season, values.type],
   );
   const rows = values.status ? base.filter((r) => r.sheet.status === values.status) : base;
   const counts = countByStatus(base);
@@ -55,7 +60,7 @@ export function PriceSheetListPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Bảng giá"
-        description={`Bảng giá theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
+        description={`Giá vé cảnh điểm nhập trực tiếp; các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
         actions={
           canCreate && (
             <Button asChild>
@@ -100,7 +105,7 @@ export function PriceSheetListPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-              {SERVICE_TYPE_ORDER.map((t) => (
+              {SERVICE_TYPE_ORDER.filter((t) => t !== 'attraction').map((t) => (
                 <SelectItem key={t} value={t}>
                   Loại: {SERVICE_TYPE_LABELS[t]}
                 </SelectItem>
@@ -119,11 +124,11 @@ export function PriceSheetListPage() {
         getRowId={(r) => r.sheet.id}
         onRowClick={(r) => navigate(`/price-sheets/${r.sheet.id}`)}
         empty={
-          sheets.data?.length === 0 ? (
+          contractSheets.length === 0 && !isFiltered ? (
             <EmptyState
               icon={FileSpreadsheet}
               title="Chưa có bảng giá nào."
-              description="Tạo bảng giá đầu tiên từ một hợp đồng còn hiệu lực."
+              description="Chọn nhà cung cấp để nhập giá vé cảnh điểm trực tiếp hoặc tạo bảng giá dịch vụ từ hợp đồng."
               action={
                 canCreate && (
                   <Button asChild>
