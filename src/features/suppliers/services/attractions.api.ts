@@ -40,7 +40,8 @@ export function toTicketItem(
     sortOrder,
     venue,
     ticketType: t.name,
-    publishedPriceVnd: 0,
+    publishedPriceVnd:
+      t.currentPublishedPrice?.currencyCode === 'VND' ? t.currentPublishedPrice.netPrice : null,
     visitorCategory: t.visitorCategory ?? undefined,
     eligibilityConditions: t.eligibilityConditions ?? undefined,
     publishedPrice: t.currentPublishedPrice ?? undefined,

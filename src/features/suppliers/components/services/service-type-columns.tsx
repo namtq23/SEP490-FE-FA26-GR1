@@ -152,7 +152,7 @@ export function typeColumns(type: ServiceType): Col[] {
           },
           {
             id: 'published',
-            header: 'Giá công bố hiện hành',
+            header: 'Giá vé áp dụng hiện hành',
             meta: right,
             enableSorting: false,
             cell: ({ row }) => {

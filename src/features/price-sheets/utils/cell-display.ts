@@ -8,6 +8,10 @@ import {
   type ServiceItem,
 } from '@/features/suppliers/services/service-item.types';
 import type { PriceCell } from '../services/price-sheet.types';
+import {
+  ticketPublishedLabel,
+  ticketPublishedPrice,
+} from '@/features/suppliers/utils/ticket-published-price';
 import { offerVsCommonPct } from './cell-price';
 import { columnValue, fieldTitle, type MatrixField } from './matrix-columns';
 
@@ -29,6 +33,13 @@ export interface CellSummary {
 }
 
 const amount = (v: number, currency: Currency) => formatAmount(v, currency);
+const VISITOR_LABELS: Record<string, string> = {
+  ADULT: 'Người lớn',
+  CHILD: 'Trẻ em',
+  SENIOR: 'Người cao tuổi',
+  INFANT: 'Trẻ nhỏ',
+  STUDENT: 'Học sinh/sinh viên',
+};
 
 function offerPart(cell: PriceCell, type: ServiceType): { line: SubLine; detail: string } | null {
   const pct = offerVsCommonPct(cell);
@@ -79,13 +90,17 @@ function typePart(
       return { line: text, details: [text] };
     }
     case 'attraction': {
-      const pct = item.publishedPriceVnd
-        ? ((net - item.publishedPriceVnd) / item.publishedPriceVnd) * 100
-        : 0;
-      const published = `${amount(item.publishedPriceVnd, 'VND')}${pct ? ` · ${formatSignedPercent(pct, 0)}` : ''}`;
+      const price = ticketPublishedPrice(item);
+      const pct =
+        price && price.currencyCode === cell.currency && price.netPrice > 0
+          ? ((net - price.netPrice) / price.netPrice) * 100
+          : null;
+      const published = price
+        ? `Công bố ${ticketPublishedLabel(item)}${pct ? ` · ${formatSignedPercent(pct, 0)}` : ''}`
+        : 'Chưa có giá công bố';
       return {
-        line: [`Công bố ${published}`, foc].filter(Boolean).join(' · '),
-        details: [`Giá công bố ${published}`, foc].filter((x): x is string => !!x),
+        line: [published, foc].filter(Boolean).join(' · '),
+        details: [published, foc].filter((x): x is string => !!x),
       };
     }
     case 'restaurant':
@@ -145,7 +160,14 @@ export function itemDetail(item: ServiceItem): string {
         .filter(Boolean)
         .join(' · ');
     case 'attraction':
-      return `${item.venue} · công bố ${amount(item.publishedPriceVnd, 'VND')} ₫`;
+      return [
+        item.venue,
+        VISITOR_LABELS[item.visitorCategory ?? ''] ?? item.visitorCategory,
+        ticketPublishedLabel(item),
+        item.eligibilityConditions,
+      ]
+        .filter(Boolean)
+        .join(' · ');
     case 'visa':
       return `${VISA_KIND_LABELS[item.visaKind]} · ${item.countries.join(', ')} · ${item.processingDays} ngày xử lý`;
   }

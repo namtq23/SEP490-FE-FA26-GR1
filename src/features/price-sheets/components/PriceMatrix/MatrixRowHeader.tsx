@@ -33,7 +33,9 @@ export function MatrixRowHeader({
             </span>
           )}
         </div>
-        <span className="text-caption text-ink-3">{itemDetail(item)}</span>
+        <span className="text-caption text-ink-3" title={itemDetail(item)}>
+          {itemDetail(item)}
+        </span>
       </div>
       {onHide && (
         <button
@@ -42,7 +44,7 @@ export function MatrixRowHeader({
           title={`Bỏ hàng ${item.name}`}
           aria-label={`Bỏ hàng ${item.name}`}
           onClick={onHide}
-          className="inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-3 opacity-0 transition hover:bg-sheet-3 hover:text-ink focus-visible:opacity-100 group-hover/row:opacity-100"
+          className="hover:bg-sheet-3 inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-3 opacity-0 transition group-hover/row:opacity-100 hover:text-ink focus-visible:opacity-100"
         >
           <X aria-hidden strokeWidth={2} className="size-3" />
         </button>

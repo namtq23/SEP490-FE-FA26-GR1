@@ -63,7 +63,7 @@ export interface AttractionTicket extends ServiceItemBase {
   venue: string;
   ticketType: string;
   /** Giá công bố (VND). */
-  publishedPriceVnd: number;
+  publishedPriceVnd: number | null;
   /** API thật (ticket_type): đối tượng khách (ADULT, CHILD…), điều kiện áp dụng. */
   visitorCategory?: string;
   eligibilityConditions?: string;

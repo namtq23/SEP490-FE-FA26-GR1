@@ -92,7 +92,7 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         ...v,
         venue: item.venue,
         ticketType: item.ticketType,
-        publishedPrice: String(item.publishedPriceVnd),
+        publishedPrice: item.publishedPriceVnd == null ? '' : String(item.publishedPriceVnd),
         visitorCategory: item.visitorCategory ?? '',
         eligibilityConditions: item.eligibilityConditions ?? '',
       };

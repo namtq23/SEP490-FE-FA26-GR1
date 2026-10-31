@@ -106,6 +106,10 @@ export function parseSheetGrid(
     const nums = [4, 5, 6, 8].map((i) => parseNumberCell(r[i], ctx.currency));
     if (nums.some((n) => !n.ok)) return void rows.push(fail(`Dòng ${rowNumber}: giá không hợp lệ`));
     const [common, offer, single, km] = nums.map((n) => (n.ok ? n.value : null));
+    if (item.type === 'attraction' && (single !== null || km !== null))
+      return void rows.push(
+        fail(`Dòng ${rowNumber}: vé tham quan không có phụ thu phòng đơn hoặc km phát sinh`),
+      );
     const focText = (r[7] ?? '').trim();
     const foc = focText ? parseFocPolicy(focText) : null;
     if (focText && !foc) return void rows.push(fail(`Dòng ${rowNumber}: FOC không hợp lệ`));
