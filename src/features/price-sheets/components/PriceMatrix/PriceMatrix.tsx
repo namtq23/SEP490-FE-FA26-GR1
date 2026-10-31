@@ -9,13 +9,7 @@ import type { CellFlags } from '../../utils/cell-flags';
 import { ROW_HEADER_LABELS, unitLabel } from '../../utils/cell-display';
 import { cellKey } from '../../utils/draft-overlay';
 import { inRange, rangeSize } from '../../utils/grid-nav';
-import {
-  columnKey,
-  fieldLabel,
-  fieldTitle,
-  netFieldOf,
-  type MatrixColumn,
-} from '../../utils/matrix-columns';
+import { columnKey, fieldLabel, fieldTitle, netFieldOf, type MatrixColumn } from '../../utils/matrix-columns';
 import { MatrixCell } from './MatrixCell';
 import { MatrixRowHeader } from './MatrixRowHeader';
 
@@ -60,7 +54,7 @@ const HIDE_BTN =
  * Ma trận giá (ARIA grid): hàng = mục dịch vụ, cột = phân khúc tách sẵn hai cột con **GC | Offer**
  * (gõ trực tiếp vào từng cột, không phải chuyển "cột giá đang nhập"). Tiêu đề hàng/cột cố định khi cuộn;
  * nút bỏ ở tiêu đề để bớt cột con / cả phân khúc / hàng. Dùng chung ở Trình nhập, Màn duyệt, ngăn xem
- * bảng gốc của Kho giá. Cột tên hàng 160px, cột con tối thiểu 96px (utils/matrix-size.ts).
+ * bảng gốc của Kho giá. Cột tên hàng 192px, cột con tối thiểu 144px (utils/matrix-size.ts).
  */
 export function PriceMatrix(p: PriceMatrixProps) {
   const { ctrl, items, columns } = p;
@@ -79,10 +73,10 @@ export function PriceMatrix(p: PriceMatrixProps) {
       {...ctrl.gridHandlers}
     >
       {/* Tiêu đề cấp 1: tên phân khúc, đặt ở cột con cuối của phân khúc. */}
-      <div role="row" className="sticky top-0 z-20 flex w-full min-w-fit">
+      <div role="row" className="sticky top-0 z-20 flex h-12 w-full min-w-fit">
         <div
           role="columnheader"
-          className="sticky left-0 z-30 flex w-40 shrink-0 flex-col justify-end border-r border-rule-strong bg-sheet-2 px-3 pt-2"
+          className="sticky left-0 z-30 flex w-48 shrink-0 flex-col justify-center border-r border-rule-strong bg-sheet-2 px-3"
         >
           <span className="text-label text-ink-3 uppercase">{ROW_HEADER_LABELS[p.serviceType]}</span>
           <span className="text-caption text-ink-3">{unitLabel(p.serviceType, p.currency)}</span>
@@ -90,18 +84,17 @@ export function PriceMatrix(p: PriceMatrixProps) {
         {columns.map((col) => {
           // Một ô tiêu đề cho **mỗi** cột con, cùng lớp và cùng lề âm như ô dữ liệu bên dưới:
           // ô gộp `grow-2` trước đây lệch dần 1px mỗi phân khúc vì nuốt lề âm của hai cột con.
-          const span = col.groupStart
-            ? columns.filter((o) => o.segment.id === col.segment.id).length
-            : 0;
+          const span = col.groupStart ? columns.filter((o) => o.segment.id === col.segment.id).length : 0;
           return (
             <div
               key={columnKey(col.segment.id, col.field)}
               role="columnheader"
               aria-label={span ? col.segment.name : undefined}
+              title={col.segment.name}
               className={clsx(
                 // Cùng box model với ô dữ liệu (viền 1px hai bên + đệm 6px) thì chữ mới thẳng cột
                 // với con số bên dưới; viền trong nhóm để trong suốt nên nhóm vẫn đọc như một khối.
-                'group/col relative -ml-px flex min-w-24 flex-1 basis-0 items-center justify-end border-x border-transparent px-1.5 pt-2 text-right text-label uppercase',
+                'group/col relative -ml-px flex min-w-36 flex-1 basis-0 items-center justify-end border-x border-transparent px-2 text-right text-label',
                 col.groupStart && 'border-l-rule-strong',
                 col.segment.id === activeSegmentId ? 'bg-sheet text-ink-2' : 'bg-sheet-2 text-ink-3',
               )}
@@ -114,11 +107,11 @@ export function PriceMatrix(p: PriceMatrixProps) {
                 <span
                   title={col.segment.name}
                   className={clsx(
-                    'pointer-events-none absolute inset-y-0 left-0 flex items-center justify-center truncate px-1.5 pt-2',
+                    'pointer-events-none absolute inset-y-0 left-0 z-10 flex items-center justify-center px-6 text-center leading-snug',
                     span === 2 ? 'w-[200%]' : 'w-full',
                   )}
                 >
-                  {col.segment.name}
+                  <span className="line-clamp-2 break-words">{col.segment.name}</span>
                 </span>
               )}
               {p.hide && col.groupStart && (
@@ -138,10 +131,10 @@ export function PriceMatrix(p: PriceMatrixProps) {
         })}
       </div>
       {/* Tiêu đề cấp 2: cột con GC | Offer. */}
-      <div role="row" className="sticky top-[2.125rem] z-20 flex w-full min-w-fit">
+      <div role="row" className="sticky top-12 z-20 flex min-h-7 w-full min-w-fit">
         <div
           role="columnheader"
-          className="sticky left-0 z-30 w-40 shrink-0 border-r border-b border-rule-strong bg-sheet-2"
+          className="sticky left-0 z-30 w-48 shrink-0 border-r border-b border-rule-strong bg-sheet-2"
         />
         {columns.map((col, c) => (
           <div
@@ -150,7 +143,7 @@ export function PriceMatrix(p: PriceMatrixProps) {
             title={`${fieldTitle(col.field)} · ${col.segment.name}`}
             className={clsx(
               // Viền hai bên như ô dữ liệu: vừa khớp đệm, vừa nối liền đường kẻ GC|OFFER từ tiêu đề xuống lưới.
-              'group/col relative -ml-px flex min-w-24 flex-1 basis-0 items-center justify-end border-x border-b border-rule border-b-rule-strong px-1.5 pb-1 text-right text-label uppercase',
+              'group/col relative -ml-px flex min-w-36 flex-1 basis-0 items-center justify-end border-x border-b border-rule border-b-rule-strong px-2 pb-1 text-right text-label uppercase',
               col.groupStart && 'border-l-rule-strong',
               c === ctrl.grid.active.col ? 'bg-sheet text-ink-2' : 'bg-sheet-2 text-ink-3',
             )}

@@ -20,7 +20,7 @@ export function MatrixRowHeader({
     <div
       role="rowheader"
       className={clsx(
-        'group/row sticky left-0 z-10 -mt-px flex w-40 shrink-0 items-center gap-1 border border-rule px-3 py-2',
+        'group/row sticky left-0 z-10 -mt-px flex w-48 shrink-0 items-center gap-1 border border-rule px-3 py-2',
         active ? 'bg-sheet-2' : 'bg-sheet',
       )}
     >

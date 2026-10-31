@@ -10,13 +10,13 @@ export function MatrixSkeleton({ rows = 4, cols = 8 }: { rows?: number; cols?: n
     >
       {Array.from({ length: rows + 1 }, (_, r) => (
         <div key={r} className="flex gap-px">
-          <div className="flex h-matrix-cell w-40 shrink-0 items-center bg-sheet px-3">
+          <div className="flex h-matrix-cell w-48 shrink-0 items-center bg-sheet px-3">
             <Skeleton className="h-3.5 w-32" />
           </div>
           {Array.from({ length: cols }, (_c, c) => (
             <div
               key={c}
-              className="flex h-matrix-cell min-w-24 flex-1 items-center justify-end bg-sheet px-3"
+              className="flex h-matrix-cell min-w-36 flex-1 items-center justify-end bg-sheet px-3"
             >
               <Skeleton className="h-3.5 w-20" />
             </div>

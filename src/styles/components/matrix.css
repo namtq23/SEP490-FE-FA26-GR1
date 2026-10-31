@@ -3,11 +3,11 @@
   /* ---------- Ô ma trận giá (matrix-cell) ---------- */
   .matrix-cell {
     position: relative;
-    /* Dòng phụ không xuống hàng: container bỏ bề rộng nội tại của chữ để cột co theo lưới (tối thiểu min-w-24)
+    /* Container bỏ bề rộng nội tại của chữ để cột co theo lưới (tối thiểu min-w-36)
        thay vì tràn; đồng thời cho phép @container ẩn bớt chi tiết khi ô hẹp. */
     container-type: inline-size;
     min-height: var(--size-matrix-cell);
-    padding: 6px;
+    padding: 8px;
     background: var(--sheet);
     border: 1px solid var(--rule);
     border-radius: 0;
@@ -103,17 +103,25 @@
   }
   .matrix-cell .matrix-cell__net {
     flex-shrink: 0;
+    white-space: nowrap;
+    font-size: 14px;
+    line-height: 20px;
     font-weight: 600;
     color: var(--ink);
   }
   .matrix-cell[data-locked] .matrix-cell__net {
     color: var(--ink-2);
   }
-  /* Dòng phụ: một hàng, cắt "…" (đầy đủ ở tooltip/nhãn ARIA của ô). */
+  /* Dòng phụ xuống tối đa hai hàng; bản đầy đủ luôn có ở tooltip/nhãn ARIA. */
   .matrix-cell .matrix-cell__sub {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    margin-top: 4px;
+    line-height: 1.4;
     font-size: 12px;
     color: var(--ink-3);
   }

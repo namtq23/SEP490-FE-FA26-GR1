@@ -11,8 +11,8 @@ describe('Rộng mặc định khung PDF', () => {
   });
 
   it('ít phân khúc hoặc màn rộng hơn: giữ 40%', () => {
-    expect(defaultPanelWidth(ROW_AT_1440, matrixComfortWidth(2))).toBe(40);
-    expect(defaultPanelWidth(1920, matrixComfortWidth(4))).toBe(40);
+    expect(defaultPanelWidth(ROW_AT_1440, matrixComfortWidth(1))).toBe(40);
+    expect(defaultPanelWidth(2400, matrixComfortWidth(4))).toBe(40);
   });
 
   it('chưa đo được khung → 40%; kéo tay vẫn trong 25–60%, bước 5%', () => {

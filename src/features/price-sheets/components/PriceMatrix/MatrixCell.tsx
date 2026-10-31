@@ -40,7 +40,7 @@ export interface MatrixCellProps {
 
 /**
  * Ô ma trận giá gọn (DESIGN › matrix-cell, tối thiểu 56px): giá của đúng cột con (GC hoặc Offer) in đậm,
- * kèm cờ "▲ +37%" khi lệch, + tối đa 2 dòng phụ caption một hàng, cắt "…"; đầy đủ ở tooltip và nhãn ARIA.
+ * kèm cờ "▲ +37%" khi lệch; thông tin phụ xuống tối đa hai dòng, đầy đủ ở tooltip và nhãn ARIA.
  * Trạng thái qua data-* (matrix.css).
  */
 export function MatrixCell(p: MatrixCellProps) {
@@ -73,7 +73,7 @@ export function MatrixCell(p: MatrixCellProps) {
       aria-label={columnAriaLabel(item, segment.name, field, cell, [...states, ...summary.details])}
       title={isEditing ? undefined : tooltip}
       className={clsx(
-        'matrix-cell -mt-px -ml-px min-w-24 flex-1 basis-0',
+        'matrix-cell -mt-px -ml-px min-w-36 flex-1 basis-0',
         (p.active || deviation || flagged) && 'z-1',
       )}
       data-group-start={column.groupStart ? '' : undefined}
