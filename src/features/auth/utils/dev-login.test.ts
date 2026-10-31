@@ -21,4 +21,9 @@ describe('devLoginFor', () => {
   it('returns null for a manager or staff without a department', () => {
     expect(devLoginFor({ role: 'manager', department: null })).toBeNull();
   });
+  it('offers the restaurant-attraction employee as a primary quick-login card', () => {
+    const user = SEED_USERS.find((u) => u.id === 'u-mai')!;
+    expect(user.isDemoPrimary).toBe(true);
+    expect(devLoginFor(user)).toBe('NV-NH');
+  });
 });

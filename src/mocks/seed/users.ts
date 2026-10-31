@@ -101,7 +101,7 @@ export const SEED_USERS: User[] = [
     role: 'staff',
     department: 'restaurant_attraction',
     status: 'active',
-    isDemoPrimary: false,
+    isDemoPrimary: true,
     createdAt: '2025-03-15T08:00:00.000Z',
   },
   {

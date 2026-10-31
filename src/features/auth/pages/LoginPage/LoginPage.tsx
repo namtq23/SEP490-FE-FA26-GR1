@@ -37,9 +37,9 @@ export function LoginPage() {
   const [forgotError, setForgotError] = useState<string | null>(null);
 
   const primary = (accounts.data ?? [])
-    .filter((u) => u.isDemoPrimary)
+    .filter((u) => u.isDemoPrimary || u.id === 'u-mai')
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  const others = (accounts.data ?? []).filter((u) => !u.isDemoPrimary);
+  const others = (accounts.data ?? []).filter((u) => !u.isDemoPrimary && u.id !== 'u-mai');
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -86,9 +86,11 @@ export function LoginPage() {
   return (
     <SinglePageLayout>
       <h1 className="font-serif text-display">Đăng nhập</h1>
-      <p className="mt-1 mb-6 text-body text-ink-2">Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.</p>
+      <p className="mt-1 mb-6 text-body text-ink-2">
+        Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.
+      </p>
 
-      <form onSubmit={handleSubmit} className="mb-8 space-y-4 max-w-sm">
+      <form onSubmit={handleSubmit} className="mb-8 max-w-sm space-y-4">
         <div>
           <Label htmlFor="login-input">Mã nhân viên hoặc email</Label>
           <Input
@@ -191,7 +193,9 @@ export function LoginPage() {
 
         {showDemo && (
           <div className="mt-4">
-            <p className="mb-3 text-caption text-ink-3">Chọn tài khoản demo theo vai trò (mật khẩu: Dev@123456).</p>
+            <p className="mb-3 text-caption text-ink-3">
+              Chọn tài khoản demo theo vai trò (mật khẩu: Dev@123456).
+            </p>
             {accounts.isError && (
               <Banner variant="danger" title="Chưa tải được danh sách tài khoản — Thử lại" className="mb-4" />
             )}
