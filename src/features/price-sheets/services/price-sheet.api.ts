@@ -31,8 +31,17 @@ async function currencyOf(sheetId: Id): Promise<Currency> {
 }
 
 export const priceSheetApi: PriceSheetService = {
+  saveContractFile: async (sheetId, file) =>
+    toPriceSheet(
+      await httpClient.patch<ApiPriceSheet>(`/price-sheets/${sheetId}`, {
+        contractDocumentUrl: file?.url ?? '',
+      }),
+    ),
   list: async (filter) => {
-    const res = await httpClient.get<Paginated<ApiPriceSheetListItem>>('/price-sheets', toPriceSheetQuery(filter));
+    const res = await httpClient.get<Paginated<ApiPriceSheetListItem>>(
+      '/price-sheets',
+      toPriceSheetQuery(filter),
+    );
     return res.data.map(toPriceSheetRow);
   },
 
@@ -67,7 +76,7 @@ export const priceSheetApi: PriceSheetService = {
       addendum,
       season,
       items: profile.items,
-      segments,
+      segments: segments.filter((s) => !s.disabled),
       cells,
       previous,
       history,
@@ -75,7 +84,8 @@ export const priceSheetApi: PriceSheetService = {
     };
   },
 
-  create: async (input) => toPriceSheet(await httpClient.post<ApiPriceSheet>('/price-sheets', toCreatePriceSheetBody(input))),
+  create: async (input) =>
+    toPriceSheet(await httpClient.post<ApiPriceSheet>('/price-sheets', toCreatePriceSheetBody(input))),
 
   saveCells: async (sheetId, patches, meta) => {
     const [cells, currency] = await Promise.all([
@@ -94,7 +104,8 @@ export const priceSheetApi: PriceSheetService = {
       await httpClient.patch<ApiPriceSheet>(`/price-sheets/${sheetId}`, { documentUrl: file?.url ?? '' }),
     ),
 
-  submit: async (sheetId) => toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/submit`)),
+  submit: async (sheetId) =>
+    toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/submit`)),
 
   createNewVersion: async (sheetId) =>
     toPriceSheet(await httpClient.post<ApiPriceSheet>(`/price-sheets/${sheetId}/new-version`)),
@@ -103,9 +114,9 @@ export const priceSheetApi: PriceSheetService = {
     (await httpClient.get<ApiCopySource[]>(`/price-sheets/${sheetId}/copy-sources`)).map(toCopySource),
 
   listAddendumSheets: async (contractId) =>
-    (
-      await httpClient.get<ApiAddendumSheet[]>(`/price-sheets/contracts/${contractId}/addendum-sheets`)
-    ).map(toAddendumSheet),
+    (await httpClient.get<ApiAddendumSheet[]>(`/price-sheets/contracts/${contractId}/addendum-sheets`)).map(
+      toAddendumSheet,
+    ),
 
   getSourceCells: async (sheetId) => {
     const [cells, currency] = await Promise.all([

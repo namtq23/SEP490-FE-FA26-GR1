@@ -36,6 +36,7 @@ export function EditorHeader(p: EditorHeaderProps) {
   const resubmit = sheet.status === 'returned';
   return (
     <PageHeader
+      actionsClassName="max-w-full"
       title={supplier.name}
       code={
         <>

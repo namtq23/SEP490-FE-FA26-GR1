@@ -51,7 +51,11 @@ export function toContractView(c: ApiContract): ContractView {
           name: fileName ?? 'hop-dong.pdf',
           sizeBytes: 0,
           pages: 1,
-          mimeType: 'application/pdf',
+          mimeType: /\.png(?:\?|$)/i.test(c.documentUrl)
+            ? 'image/png'
+            : /\.jpe?g(?:\?|$)/i.test(c.documentUrl)
+              ? 'image/jpeg'
+              : 'application/pdf',
           url: c.documentUrl,
         }
       : undefined,

@@ -13,6 +13,8 @@ interface PageHeaderProps {
   description?: ReactNode;
   /** Bên phải: tối đa 1 nút chính + 2 nút phụ; còn lại vào menu ⋯. */
   actions?: ReactNode;
+  /** Giới hạn bố cục nhóm hành động cho các màn có nhiều công cụ, vd ma trận giá. */
+  actionsClassName?: string;
   /** Khối nằm ngay dưới (StatusBanner, dải thông tin). */
   children?: ReactNode;
   className?: string;
@@ -26,6 +28,7 @@ export function PageHeader({
   statusPlacement = 'code',
   description,
   actions,
+  actionsClassName,
   children,
   className,
 }: PageHeaderProps) {
@@ -51,7 +54,9 @@ export function PageHeader({
           )}
           {description && <p className="mt-1 text-caption text-ink-3">{description}</p>}
         </div>
-        {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
+        {actions && (
+          <div className={cn('flex shrink-0 flex-wrap items-center gap-2', actionsClassName)}>{actions}</div>
+        )}
       </div>
       {children}
     </header>

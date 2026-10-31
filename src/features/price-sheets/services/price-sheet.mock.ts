@@ -9,15 +9,20 @@ import type { PriceSheetService } from './price-sheet.service';
 import type { PriceSheet } from './price-sheet.types';
 import { addHistory, applyPatch, sheetLabel } from './price-sheet-cells.mock';
 import { logManualEdits } from './price-sheet-history.mock';
-import {
-  activeItemIds,
-  addendumLabel,
-  toDetail,
-  toRow,
-  withEffectiveStatus,
-} from './price-sheet-views.mock';
+import { activeItemIds, addendumLabel, toDetail, toRow, withEffectiveStatus } from './price-sheet-views.mock';
 
 export const priceSheetMock: PriceSheetService = {
+  saveContractFile: (sheetId, file) =>
+    respond(() =>
+      mockStore.write(['contracts'], (db) => {
+        const sheet = byId(db.priceSheets, sheetId, 'bảng giá');
+        if (!isSheetEditable(sheet.status)) throw new MockError('Bảng giá đang khoá', 'locked');
+        const contract = byId(db.contracts, sheet.contractId, 'hợp đồng');
+        contract.file = file ?? undefined;
+        contract.documentUrl = file?.url ?? null;
+        return sheet;
+      }),
+    ),
   list: (filter = {}) =>
     respond(() =>
       mockStore.read((db) => {
@@ -37,7 +42,7 @@ export const priceSheetMock: PriceSheetService = {
   get: (id) => respond(() => mockStore.read((db) => toDetail(db, byId(db.priceSheets, id, 'bảng giá')))),
   create: (input) =>
     respond(() =>
-      mockStore.write(['priceSheets', 'approvalHistory'], (db) => {
+      mockStore.write(['priceSheets', 'approvalHistory', 'contracts'], (db) => {
         const actor = requireActor(db);
         const supplier = byId(db.suppliers, input.supplierId, 'nhà cung cấp');
         const contract = byId(db.contracts, input.contractId, 'hợp đồng');
@@ -47,8 +52,7 @@ export const priceSheetMock: PriceSheetService = {
         // Phụ lục offer: bảng giá gắn vào phụ lục của chính HĐ nguyên tắc, không tạo HĐ mới (BE-PRC-29).
         if (input.addendumId) {
           const addendum = byId(db.contractAddenda, input.addendumId, 'phụ lục');
-          if (addendum.contractId !== contract.id)
-            throw new MockError('Phụ lục không thuộc hợp đồng này');
+          if (addendum.contractId !== contract.id) throw new MockError('Phụ lục không thuộc hợp đồng này');
           if (!db.contractKinds.find((k) => k.code === addendum.kind)?.isAddendum)
             throw new MockError(`Phụ lục ${addendum.number} không phải loại phụ lục`);
         }
@@ -67,6 +71,10 @@ export const priceSheetMock: PriceSheetService = {
             'exists',
           );
         const stamp = now();
+        if (input.contractFile !== undefined) {
+          contract.file = input.contractFile ?? undefined;
+          contract.documentUrl = input.contractFile?.url ?? null;
+        }
         const sheet: PriceSheet = {
           id: newId('sh'),
           ...input,
@@ -255,9 +263,7 @@ export const priceSheetMock: PriceSheetService = {
               cellCount: db.priceCells.filter((c) => c.sheetId === s.id).length,
             };
           })
-          .sort(
-            (x, y) => y.addendumVersion - x.addendumVersion || x.seasonName.localeCompare(y.seasonName),
-          );
+          .sort((x, y) => y.addendumVersion - x.addendumVersion || x.seasonName.localeCompare(y.seasonName));
       }),
     ),
   getSourceCells: (sheetId) =>

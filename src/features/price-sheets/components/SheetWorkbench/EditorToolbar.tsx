@@ -29,7 +29,7 @@ interface EditorToolbarProps {
 export function EditorToolbar(p: EditorToolbarProps) {
   const fileRef = useRef<HTMLInputElement>(null);
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex max-w-full flex-wrap items-center gap-2">
       {p.hiddenCount > 0 && (
         <Button
           variant="outline"

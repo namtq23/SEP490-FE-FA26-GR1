@@ -11,6 +11,7 @@ import {
   useCopySources,
   useCreateNewVersion,
   useSaveSheetFile,
+  useSaveContractFile,
   useSubmitPriceSheet,
 } from '../../hooks/use-price-sheets';
 import { useSheetDraft } from '../../hooks/use-sheet-draft';
@@ -70,6 +71,7 @@ export function useWorkbench(detail: PriceSheetDetail) {
   const submit = useSubmitPriceSheet();
   const newVersion = useCreateNewVersion();
   const sheetFile = useSaveSheetFile();
+  const contractFile = useSaveContractFile();
   const copySources = useCopySources(editable ? sheet.id : undefined);
   const excel = useSheetExcel(detail, draft.cells);
 
@@ -202,10 +204,8 @@ export function useWorkbench(detail: PriceSheetDetail) {
     newVersion: () => newVersion.mutate(sheet.id, { onSuccess: (s) => navigate(`/price-sheets/${s.id}`) }),
     /** Gắn/bỏ file bảng giá NCC gửi về; gắn xong thì mở khung xem ngay cạnh ma trận. */
     saveSheetFile: (file: SheetFile | null) =>
-      sheetFile.mutate(
-        { sheetId: sheet.id, file },
-        { onSuccess: () => file && pdf.setCollapsed(false) },
-      ),
+      sheetFile.mutate({ sheetId: sheet.id, file }, { onSuccess: () => file && pdf.setCollapsed(false) }),
+    saveContractFile: (file: SheetFile | null) => contractFile.mutate({ sheetId: sheet.id, file }),
   };
 
   return {
@@ -243,6 +243,7 @@ export function useWorkbench(detail: PriceSheetDetail) {
     submitting: submit.isPending,
     creatingVersion: newVersion.isPending,
     savingFile: sheetFile.isPending,
+    savingContractFile: contractFile.isPending,
     actions,
   };
 }

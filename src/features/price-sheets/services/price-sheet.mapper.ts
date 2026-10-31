@@ -125,6 +125,8 @@ export function toPriceSheet(s: ApiPriceSheet): PriceSheet {
 }
 
 export const toCreatePriceSheetBody = (input: CreatePriceSheetInput) => ({
+  ...(input.file?.url ? { documentUrl: input.file.url } : {}),
+  ...(input.contractFile !== undefined ? { contractDocumentUrl: input.contractFile?.url ?? null } : {}),
   supplierId: Number(input.supplierId),
   contractId: Number(input.contractId),
   addendumId: input.addendumId ? Number(input.addendumId) : undefined,

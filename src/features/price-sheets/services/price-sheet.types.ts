@@ -130,6 +130,8 @@ export interface PriceSheetFilter {
 }
 
 export interface CreatePriceSheetInput {
+  file?: SheetFile;
+  contractFile?: SheetFile | null;
   supplierId: Id;
   contractId: Id;
   /** Phụ lục offer của HĐ nguyên tắc (nếu bảng giá thuộc một đợt chào giá). */

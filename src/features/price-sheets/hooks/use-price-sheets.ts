@@ -51,6 +51,12 @@ export const useSourceCells = (sheetId: Id | undefined) =>
   });
 
 const invalidate = [priceSheetKeys.all, ['approvals'], ['rates'], ['suppliers'], ['dashboard']];
+export const useSaveContractFile = () =>
+  useServiceMutation(
+    ({ sheetId, file }: { sheetId: Id; file: SheetFile | null }) =>
+      priceSheetService.saveContractFile(sheetId, file),
+    { invalidate, successMessage: 'Đã cập nhật file hợp đồng' },
+  );
 
 export const useCreatePriceSheet = () =>
   useServiceMutation((input: CreatePriceSheetInput) => priceSheetService.create(input), {

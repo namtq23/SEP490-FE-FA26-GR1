@@ -30,6 +30,7 @@ export interface PriceSheetService {
   saveCells(sheetId: Id, patches: PriceCellPatch[], meta?: SaveCellsMeta): Promise<PriceCell[]>;
   /** Gắn/bỏ file bảng giá NCC gửi về (`null` = bỏ file). */
   saveFile(sheetId: Id, file: SheetFile | null): Promise<PriceSheet>;
+  saveContractFile(sheetId: Id, file: SheetFile | null): Promise<PriceSheet>;
   submit(sheetId: Id): Promise<PriceSheet>;
   createNewVersion(sheetId: Id): Promise<PriceSheet>;
   listCopySources(sheetId: Id): Promise<CopySource[]>;

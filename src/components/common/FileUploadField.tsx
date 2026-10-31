@@ -44,6 +44,7 @@ interface FileUploadFieldProps {
   disabled?: boolean;
   /** Bật khi đang lưu link lên server, để chặn bấm tiếp. */
   saving?: boolean;
+  onUploadingChange?: (uploading: boolean) => void;
 }
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -64,6 +65,7 @@ export function FileUploadField({
   showPreviewActive,
   disabled,
   saving,
+  onUploadingChange,
 }: FileUploadFieldProps) {
   const inputId = useId();
   const input = useRef<HTMLInputElement>(null);
@@ -88,6 +90,7 @@ export function FileUploadField({
 
     setLocalError(null);
     setUploading(true);
+    onUploadingChange?.(true);
 
     try {
       onChange(await uploadContractToCloudinary(file, folder));
@@ -97,6 +100,7 @@ export function FileUploadField({
       setLocalError(e.message || 'Lỗi khi tải file lên Cloudinary');
     } finally {
       setUploading(false);
+      onUploadingChange?.(false);
     }
   };
 

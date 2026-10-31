@@ -59,7 +59,9 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   // Tab "Quy tắc" (spec quy-tac-gia §7.2): nút trên thanh công cụ mở panel thẳng vào tab này.
   const canSeeRules = usePermissions().can('rules.view');
   const sheetRules = useSheetRules(sheet.id, canSeeRules);
-  const [panelTab, setPanelTab] = useState<PanelTab>(defaultPanelTab(!!sheet.file));
+  const [panelTab, setPanelTab] = useState<PanelTab>(
+    defaultPanelTab(!!sheet.file?.url, !!(contract.file?.url || contract.documentUrl)),
+  );
   const showRules = () => {
     setPanelTab('rules');
     wb.pdf.setCollapsed(false);
@@ -177,6 +179,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
               saving: wb.savingFile,
               onSave: wb.actions.saveSheetFile,
             }}
+            contractFile={{ saving: wb.savingContractFile, onSave: wb.actions.saveContractFile }}
             history={
               <ActivityLog
                 history={detail.history}
