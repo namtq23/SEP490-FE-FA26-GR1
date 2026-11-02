@@ -107,15 +107,12 @@ export function useNewSheet() {
       { onSuccess: (s) => navigate(`/price-sheets/${s.id}`, { replace: true }) },
     );
   };
-  useEffect(() => {
-    if (supplier.data?.supplier.type === 'attraction')
-      navigate(`/price-sheets/attractions/${supplier.data.supplier.id}`, { replace: true });
-  }, [supplier.data?.supplier.type, supplier.data?.supplier.id, navigate]);
 
   // Mở từ thẻ việc / hồ sơ với đủ 3 bước → tạo nháp và mở Trình nhập ngay (Flow 1).
   const prefilled = params.has('supplierId') && params.has('contractId') && params.has('seasonId');
   const existingId = prefilled ? seasonOption?.existingSheetId : undefined;
   useEffect(() => {
+    if (supplier.data?.supplier.type === 'attraction') return;
     if (autoCreated.current) return;
     if (existingId) {
       // Mùa này đã có bảng (vd vừa tạo xong rồi bấm Quay lại) → mở bảng đã có.

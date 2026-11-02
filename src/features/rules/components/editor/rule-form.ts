@@ -63,7 +63,7 @@ export const ruleFormSchema = z
       ctx.addIssue({ code: 'custom', path, message });
     if (!v.serviceTypes.length) issue(['serviceTypes'], 'Chọn ít nhất một loại dịch vụ');
     else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
-      issue(['serviceTypes'], 'Hiện chỉ áp dụng cho Khách sạn — bỏ chọn các loại dịch vụ khác');
+      issue(['serviceTypes'], 'Hiện hỗ trợ Khách sạn và Cảnh điểm — bỏ chọn các loại dịch vụ khác');
     for (const attr of SCOPE_ATTRIBUTES) {
       if (v.scope[attr] && !v.scope[attr]?.length) {
         issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');

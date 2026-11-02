@@ -10,12 +10,23 @@ import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { StepPicker } from './StepPicker';
 import { useNewSheet } from './use-new-sheet';
 import { SheetFilePane } from '../ContractPdfPanel/SheetFilePane';
+import { AttractionPriceSetup } from '../AttractionPrices/AttractionPriceSetup';
 
 /** "Tạo bảng giá": bước 1–3 là Combobox tuần tự trên thanh tiến độ; đủ 3 bước → tạo nháp, mở Trình nhập. */
 export function NewSheetWizard() {
   const w = useNewSheet();
   const supplierRow = w.supplierOptions.find((s) => s.supplier.id === w.supplierId);
   const itemCount = w.supplier?.items.filter((i) => i.active).length ?? 0;
+  if (w.supplier?.supplier.type === 'attraction')
+    return (
+      <AttractionPriceSetup
+        key={w.supplier.supplier.id}
+        supplierId={w.supplier.supplier.id}
+        supplierName={w.supplier.supplier.name}
+        suppliers={w.supplierOptions.map((s) => ({ id: s.supplier.id, name: s.supplier.name }))}
+        onSupplierChange={w.selectSupplier}
+      />
+    );
 
   return (
     <div className="flex flex-col gap-4">

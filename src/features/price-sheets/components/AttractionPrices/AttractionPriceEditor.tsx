@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Link } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { Plus } from 'lucide-react';
 import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -15,15 +15,21 @@ import { useServiceMutation } from '@/lib/query';
 import { attractionPricesApi, type DirectTicketPrice } from '../../services/attraction-prices.api';
 import { splitPriceSource } from '../../utils/attraction-price-source';
 import { AttractionPriceForm } from './AttractionPriceForm';
+import { ANNUAL, NO_CONTRACT, selectionForPrice } from '../../utils/attraction-entry-context';
+import { useSeasons } from '@/features/settings/hooks/use-catalog';
 
 export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
+  const [params] = useSearchParams();
+  const seasons = useSeasons();
   const profile = useSupplier(supplierId);
   const prices = useQuery({
     queryKey: ['attraction-prices', supplierId],
     queryFn: () => attractionPricesApi.list(supplierId),
     enabled: !USE_MOCK,
   });
-  const [editing, setEditing] = useState<DirectTicketPrice | 'new' | null>(null);
+  const [editing, setEditing] = useState<DirectTicketPrice | 'new' | null>(
+    params.get('entry') === '1' ? 'new' : null,
+  );
   const { can } = usePermissions();
   const editable =
     can('price_sheets.edit', { serviceType: 'attraction' }) && profile.data?.supplier.status === 'active';
@@ -69,7 +75,7 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
       <table className="w-full min-w-[760px] text-left text-table">
         <thead className="bg-sheet-2 text-caption text-ink-3">
           <tr>
-            {['Điểm tham quan / loại vé', 'Giá áp dụng', 'Hiệu lực', 'Điều kiện / nguồn giá', ''].map(
+            {['Điểm tham quan / loại vé', 'Giá áp dụng', 'Mùa / hiệu lực', 'Điều kiện / nguồn giá', ''].map(
               (label, i) => (
                 <th className="p-3" key={i}>
                   {label}
@@ -100,7 +106,21 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
                   {row.netPrice === 0 && <p className="text-caption">Miễn phí</p>}
                 </td>
                 <td className="p-3">
+                  <p className="font-medium">
+                    {row.seasonId
+                      ? (seasons.data?.find((s) => +s.id === row.seasonId)?.name ?? `Mùa #${row.seasonId}`)
+                      : selectionForPrice(row).seasonId === ANNUAL
+                        ? `Quanh năm ${row.validFrom.slice(0, 4)}`
+                        : 'Hiệu lực đã lưu'}
+                  </p>
                   {formatDateRange(row.validFrom, row.validTo)}
+                  {row.priceContractId && (
+                    <p className="text-caption text-ink-3">
+                      HĐ:{' '}
+                      {profile.data.contracts.find((c) => +c.id === row.priceContractId)?.code ??
+                        row.priceContractId}
+                    </p>
+                  )}
                   <p className="text-caption text-ink-3">{status}</p>
                 </td>
                 <td className="max-w-96 p-3 text-caption break-words whitespace-pre-wrap">
@@ -150,7 +170,7 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <PageHeader
         title={`Giá vé · ${profile.data.supplier.name}`}
-        description="Giá công khai / mua trực tiếp · áp dụng mọi thị trường · lưu là dùng trong Kho giá."
+        description="Giá vé theo mùa · áp dụng mọi thị trường."
         actions={
           editable && (
             <Button disabled={!tickets.length || editing !== null} onClick={() => setEditing('new')}>
@@ -176,6 +196,11 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
           tickets={tickets}
           previous={editing === 'new' ? undefined : editing}
           saving={save.isPending}
+          initialSelection={{
+            contractId: params.get('contractId') ?? NO_CONTRACT,
+            seasonId: params.get('seasonId') ?? ANNUAL,
+            year: params.get('year') ?? today().slice(0, 4),
+          }}
           onSave={(input) => save.mutate(input)}
           onClose={() => setEditing(null)}
         />

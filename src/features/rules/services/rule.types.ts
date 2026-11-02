@@ -19,10 +19,10 @@ export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
 export const EXCEPTION_RULE_KINDS: readonly RuleKind[] = RULE_KINDS.filter((k) => k !== 'markup');
 
 /**
- * Loại dịch vụ được chọn khi tạo/sửa quy tắc. Hiện chỉ Lưu trú — nghiệp vụ quy tắc cho xe, nhà hàng,
- * vé, visa chưa chốt (spec quy-tac-gia §1). Thêm loại vào đây khi đã chốt.
+ * Loại dịch vụ đã có luồng đối chiếu quy tắc: Lưu trú và Cảnh điểm.
+ * Xe, Nhà hàng, Visa chưa mở rộng nghiệp vụ.
  */
-export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel'];
+export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'attraction'];
 export type SharedRuleKind = (typeof SHARED_RULE_KINDS)[number];
 
 /** Đang áp dụng ⇄ Tạm tắt. Ngoại lệ quá ngày hiệu lực hiển thị "Hết hạn" (tính từ ngày). */
