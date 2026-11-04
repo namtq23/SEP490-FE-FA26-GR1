@@ -40,10 +40,7 @@ export function KindPicker({
   );
 }
 
-/**
- * Áp lên loại dịch vụ (chọn nhiều, ít nhất một). Loại ngoài `RULE_SERVICE_TYPES` bị khoá — vẫn cho bỏ chọn
- * nếu quy tắc cũ đang có, để sửa được về Khách sạn.
- */
+/** Mỗi quy tắc chọn một dịch vụ; bản ghi cũ nhiều dịch vụ phải được chọn lại trước khi lưu. */
 export function ServiceTypePicker({
   id,
   value,
@@ -57,17 +54,19 @@ export function ServiceTypePicker({
   disabled?: boolean;
   invalid?: boolean;
 }) {
+  if (disabled && value.length > 1)
+    return <p className="text-table">{value.map((type) => SERVICE_TYPE_LABELS[type]).join(' · ')}</p>;
   return (
     <ToggleGroup
       id={id}
-      type="multiple"
+      type="single"
       variant="outline"
-      value={value}
-      onValueChange={(v) => onChange(SERVICE_TYPE_ORDER.filter((t) => v.includes(t)))}
+      value={value.length === 1 ? value[0] : ''}
+      onValueChange={(v) => v && onChange([v as ServiceType])}
       className="flex-wrap"
       spacing={1}
       disabled={disabled}
-      aria-label="Áp lên loại dịch vụ"
+      aria-label="Loại dịch vụ"
       aria-invalid={invalid}
     >
       {SERVICE_TYPE_ORDER.map((t) => {
@@ -76,7 +75,7 @@ export function ServiceTypePicker({
           <ToggleGroupItem
             key={t}
             value={t}
-            disabled={!supported && !value.includes(t)}
+            disabled={!supported}
             title={supported ? undefined : 'Chưa hỗ trợ — nghiệp vụ quy tắc cho loại dịch vụ này chưa chốt'}
             className={`h-7 text-table ${ON}`}
           >

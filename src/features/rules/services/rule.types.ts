@@ -23,6 +23,14 @@ export const EXCEPTION_RULE_KINDS: readonly RuleKind[] = RULE_KINDS.filter((k) =
  * Xe, Nhà hàng, Visa chưa mở rộng nghiệp vụ.
  */
 export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'attraction'];
+/** Min-stay là số đêm lưu trú, không áp dụng cho vé tham quan. */
+export const RULE_KINDS_BY_SERVICE: Record<ServiceType, readonly SharedRuleKind[]> = {
+  hotel: SHARED_RULE_KINDS,
+  attraction: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
+  vehicle: [],
+  restaurant: [],
+  visa: [],
+};
 export type SharedRuleKind = (typeof SHARED_RULE_KINDS)[number];
 
 /** Đang áp dụng ⇄ Tạm tắt. Ngoại lệ quá ngày hiệu lực hiển thị "Hết hạn" (tính từ ngày). */

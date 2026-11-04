@@ -5,6 +5,7 @@ import {
   BUILDER_ATTRIBUTES,
   SCOPE_ATTRIBUTES,
   RULE_SERVICE_TYPES,
+  RULE_KINDS_BY_SERVICE,
   SHARED_RULE_KINDS,
   type BuilderAttribute,
   type RuleCondition,
@@ -61,9 +62,12 @@ export const ruleFormSchema = z
   .superRefine((v, ctx) => {
     const issue = (path: (string | number)[], message: string) =>
       ctx.addIssue({ code: 'custom', path, message });
-    if (!v.serviceTypes.length) issue(['serviceTypes'], 'Chọn ít nhất một loại dịch vụ');
+    if (v.serviceTypes.length !== 1) issue(['serviceTypes'], 'Chọn đúng một loại dịch vụ');
     else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
       issue(['serviceTypes'], 'Hiện hỗ trợ Khách sạn và Cảnh điểm — bỏ chọn các loại dịch vụ khác');
+    const service = v.serviceTypes[0];
+    if (service && !RULE_KINDS_BY_SERVICE[service].includes(v.kind))
+      issue(['kind'], 'Loại quy tắc không áp dụng cho dịch vụ đã chọn');
     for (const attr of SCOPE_ATTRIBUTES) {
       if (v.scope[attr] && !v.scope[attr]?.length) {
         issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');
@@ -142,6 +146,7 @@ export function formValues(
   const scope = { star_tier: null, segment: null, season: null, region: null } as RuleFormValues['scope'];
   const conditions: ConditionRowValues[] = [];
   for (const c of rule.conditions ?? []) {
+    if (c.attribute === 'star_tier' && !(rule.serviceTypes ?? ['hotel']).includes('hotel')) continue;
     if ((SCOPE_ATTRIBUTES as readonly string[]).includes(c.attribute))
       scope[c.attribute as ScopeAttribute] = c.values ?? [];
     else
@@ -178,7 +183,9 @@ export function formValues(
 /** Form → quy tắc (dùng cho lưu và cho ô Ví dụ). */
 export function toRuleLike(v: RuleFormValues): RuleLike {
   const scopeConditions: RuleCondition[] = SCOPE_ATTRIBUTES.flatMap((attr) =>
-    v.scope[attr] ? [{ attribute: attr, operator: 'in' as const, values: v.scope[attr] ?? [] }] : [],
+    v.scope[attr] && (attr !== 'star_tier' || v.serviceTypes.includes('hotel'))
+      ? [{ attribute: attr, operator: 'in' as const, values: v.scope[attr] ?? [] }]
+      : [],
   );
   const percentOnly = v.kind === 'markup' || v.kind === 'margin_floor';
   const usesAmount = ['surcharge', 'discount', 'markup', 'margin_floor'].includes(v.kind);

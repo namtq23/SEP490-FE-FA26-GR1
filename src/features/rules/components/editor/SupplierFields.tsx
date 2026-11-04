@@ -1,4 +1,4 @@
-import { Controller, type UseFormReturn } from 'react-hook-form';
+import { Controller, useWatch, type UseFormReturn } from 'react-hook-form';
 import { fieldA11y, FormField } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import {
@@ -21,7 +21,7 @@ export interface SupplierOption {
   type: ServiceType;
 }
 
-/** Ngoại lệ NCC: chọn NCC (đặt loại dịch vụ theo NCC) + căn cứ (phụ lục HĐ). */
+/** Ngoại lệ NCC: chỉ chọn nhà cung cấp thuộc dịch vụ đang chọn. */
 export function SupplierFields({
   form,
   suppliers,
@@ -30,6 +30,7 @@ export function SupplierFields({
   suppliers: SupplierOption[];
 }) {
   const { errors } = form.formState;
+  const serviceTypes = useWatch({ control: form.control, name: 'serviceTypes' });
   const supplierError = errors.supplierId?.message;
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -40,18 +41,16 @@ export function SupplierFields({
           render={({ field }) => (
             <Select
               value={field.value || undefined}
-              onValueChange={(id) => {
-                field.onChange(id);
-                const type = suppliers.find((s) => s.id === id)?.type;
-                if (type) form.setValue('serviceTypes', [type], { shouldDirty: true });
-              }}
+              onValueChange={field.onChange}
+              disabled={serviceTypes.length !== 1}
             >
               <SelectTrigger className="w-full" {...fieldA11y('rule-supplier', supplierError)}>
                 <SelectValue placeholder="Chọn nhà cung cấp" />
               </SelectTrigger>
               <SelectContent>
-                {/* Chỉ nhà cung cấp thuộc loại dịch vụ đã hỗ trợ quy tắc (hiện: Lưu trú). */}
-                {SERVICE_TYPE_ORDER.filter((t) => RULE_SERVICE_TYPES.includes(t)).map((t) => {
+                {SERVICE_TYPE_ORDER.filter(
+                  (t) => RULE_SERVICE_TYPES.includes(t) && serviceTypes.includes(t),
+                ).map((t) => {
                   const rows = suppliers.filter((s) => s.type === t);
                   return rows.length ? (
                     <SelectGroup key={t}>

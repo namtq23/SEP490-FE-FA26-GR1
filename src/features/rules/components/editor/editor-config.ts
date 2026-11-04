@@ -1,8 +1,10 @@
 import { addDays } from '@/lib/dates';
+import type { ServiceType } from '@/types/common';
 import type { PriceException, PriceRule, SharedRule, SharedRuleKind } from '../../services/rule.types';
 import {
   EXCEPTION_RULE_KINDS,
   RULE_KINDS,
+  RULE_KINDS_BY_SERVICE,
   SHARED_RULE_KINDS,
   type ScopeAttribute,
 } from '../../services/rule.types';
@@ -22,6 +24,25 @@ export const MODE_KINDS: Record<EditorMode, readonly SharedRuleKind[]> = {
   exception: EXCEPTION_RULE_KINDS,
   shared: SHARED_RULE_KINDS,
 };
+
+export function kindsForService(mode: EditorMode, service?: ServiceType) {
+  return MODE_KINDS[mode].filter((kind) => service && RULE_KINDS_BY_SERVICE[service].includes(kind));
+}
+
+export function changeRuleService(
+  values: RuleFormValues,
+  mode: EditorMode,
+  service: ServiceType,
+): RuleFormValues {
+  const kinds = kindsForService(mode, service);
+  return {
+    ...values,
+    serviceTypes: [service],
+    scope: { ...values.scope, star_tier: service === 'hotel' ? values.scope.star_tier : null },
+    kind: kinds.includes(values.kind) ? values.kind : (kinds[0] ?? 'surcharge'),
+    supplierId: '',
+  };
+}
 
 export const MODE_TITLES: Record<EditorMode, { create: string; edit: string; view: string }> = {
   rule: { create: 'Tạo quy tắc', edit: 'Sửa quy tắc', view: 'Quy tắc' },

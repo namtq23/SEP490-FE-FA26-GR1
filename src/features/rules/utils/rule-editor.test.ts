@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { buildSeed } from '@/mocks/seed';
 import { SEED_RULES } from '@/mocks/seed/rules';
 import { formValues, ruleFormSchema, toRuleLike } from '../components/editor/rule-form';
+import { changeRuleService, kindsForService } from '../components/editor/editor-config';
 import { ruleSamples } from '../services/rule-samples.mock';
 import { catalogNames, ruleValueText, describeConditions } from './rule-format';
 import { evaluateExample, exampleTable, pickExample, type ExampleLookup } from './rule-example';
@@ -19,6 +20,45 @@ const issues = (values: unknown) => {
 };
 
 describe('Trình sửa quy tắc: form ↔ quy tắc', () => {
+  it('cảnh điểm không giữ hoặc gửi điều kiện hạng sao của khách sạn', () => {
+    const hotel = formValues(weekend, defaults);
+    const attraction = changeRuleService(hotel, 'rule', 'attraction');
+    expect(attraction.scope.star_tier).toBeNull();
+    expect(toRuleLike(attraction).conditions.some((c) => c.attribute === 'star_tier')).toBe(false);
+    expect(formValues({ ...weekend, serviceTypes: ['attraction'] }, defaults).scope.star_tier).toBeNull();
+    expect(
+      toRuleLike({ ...hotel, serviceTypes: ['attraction'] }).conditions.some(
+        (c) => c.attribute === 'star_tier',
+      ),
+    ).toBe(false);
+    expect(toRuleLike(hotel).conditions.some((c) => c.attribute === 'star_tier')).toBe(true);
+  });
+  it('chỉ lưu một dịch vụ; bản ghi nhiều dịch vụ không bị âm thầm cắt khi mở', () => {
+    const values = formValues({ ...weekend, serviceTypes: ['hotel', 'attraction'] }, defaults);
+    expect(values.serviceTypes).toEqual(['hotel', 'attraction']);
+    expect(issues(values)).toContain('serviceTypes: Chọn đúng một loại dịch vụ');
+    expect(issues({ ...values, serviceTypes: [] })).toContain('serviceTypes: Chọn đúng một loại dịch vụ');
+  });
+
+  it('loại quy tắc thay đổi theo dịch vụ và chế độ; Min-stay chỉ dành cho khách sạn', () => {
+    expect(kindsForService('rule', 'hotel')).toEqual(['surcharge', 'discount', 'foc', 'markup', 'min_stay']);
+    expect(kindsForService('rule', 'attraction')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
+    expect(kindsForService('exception', 'attraction')).toEqual(['surcharge', 'discount', 'foc']);
+    expect(kindsForService('shared', 'attraction')).toContain('margin_floor');
+    expect(kindsForService('rule', 'vehicle')).toEqual([]);
+    const values = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['attraction'] }, defaults);
+    expect(issues(values)).toContain('kind: Loại quy tắc không áp dụng cho dịch vụ đã chọn');
+  });
+
+  it('đổi dịch vụ thay thế lựa chọn cũ, đặt lại loại không phù hợp và bỏ NCC cũ', () => {
+    const values = formValues({ ...weekend, kind: 'min_stay', supplierId: 'hotel-1' }, defaults);
+    const next = changeRuleService(values, 'rule', 'attraction');
+    expect(next).toMatchObject({ serviceTypes: ['attraction'], kind: 'surcharge', supplierId: '' });
+    expect(next.name).toBe(values.name);
+    expect(changeRuleService({ ...values, kind: 'foc' }, 'rule', 'attraction').kind).toBe('foc');
+    expect(changeRuleService(next, 'rule', 'hotel').serviceTypes).toEqual(['hotel']);
+  });
+
   it('quy tắc → form → quy tắc giữ nguyên (phạm vi thành chip, điều kiện thành dòng)', () => {
     const v = formValues(weekend, defaults);
     expect(v.scope.star_tier).toEqual(['st-4', 'st-5i', 'st-5l', 'st-5n']);

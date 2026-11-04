@@ -3,9 +3,16 @@ import { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from 'react-router';
 import { today } from '@/lib/clock';
+import type { ServiceType } from '@/types/common';
 import { useSaveException, useSaveRule, useSaveSharedDraft, useProposeShared } from '../../hooks/use-rules';
 import { SCOPE_ATTRIBUTES, type RuleKind } from '../../services/rule.types';
-import { EXCEPTION_SCOPE, initialValues, type EditableRule, type EditorMode } from './editor-config';
+import {
+  changeRuleService,
+  EXCEPTION_SCOPE,
+  initialValues,
+  type EditableRule,
+  type EditorMode,
+} from './editor-config';
 import { ruleFormSchema, toRuleLike, type RuleFormValues } from './rule-form';
 
 /** Logic trình sửa quy tắc: form zod, lưu theo chế độ (quy tắc · ngoại lệ · dùng chung), đề xuất dùng chung. */
@@ -120,5 +127,14 @@ export function useRuleEditor(opts: {
   });
 
   const pending = saveRule.isPending || saveException.isPending || saveShared.isPending || propose.isPending;
-  return { form, submit, proposeShared, saveAndPropose, pending };
+  const changeService = (service: ServiceType) => {
+    const next = changeRuleService(form.getValues(), opts.mode, service);
+    const options = { shouldDirty: true, shouldValidate: form.formState.isSubmitted };
+    form.setValue('serviceTypes', next.serviceTypes, options);
+    form.setValue('kind', next.kind, options);
+    form.setValue('scope.star_tier', next.scope.star_tier, options);
+    form.setValue('supplierId', next.supplierId, options);
+    form.clearErrors(['serviceTypes', 'kind', 'supplierId', 'scope.star_tier']);
+  };
+  return { form, submit, proposeShared, saveAndPropose, pending, changeService };
 }

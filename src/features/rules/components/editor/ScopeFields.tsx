@@ -17,6 +17,7 @@ interface ScopeFieldsProps {
 /** Phạm vi áp dụng dạng chip: hạng sao · phân khúc · mùa · khu vực (bỏ trống = Tất cả). */
 export function ScopeFields({ form, lookup, disabled, attributes }: ScopeFieldsProps) {
   const scope = useWatch({ control: form.control, name: 'scope' });
+  const serviceTypes = useWatch({ control: form.control, name: 'serviceTypes' });
   const errors = form.formState.errors.scope;
   const all: { attr: ScopeAttribute; label: string; options: ScopeOption[] }[] = [
     { attr: 'star_tier', label: 'Hạng sao', options: lookup.starTiers },
@@ -24,7 +25,11 @@ export function ScopeFields({ form, lookup, disabled, attributes }: ScopeFieldsP
     { attr: 'season', label: 'Mùa', options: pickable(lookup.seasons, scope?.season) },
     { attr: 'region', label: 'Khu vực', options: lookup.regions },
   ];
-  const groups = all.filter((g) => !attributes || attributes.includes(g.attr));
+  const groups = all.filter(
+    (g) =>
+      (!attributes || attributes.includes(g.attr)) &&
+      (g.attr !== 'star_tier' || serviceTypes.includes('hotel')),
+  );
   const messages = groups.map((g) => errors?.[g.attr]?.message).filter(Boolean);
 
   return (

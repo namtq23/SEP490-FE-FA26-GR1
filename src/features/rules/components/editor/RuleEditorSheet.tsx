@@ -13,7 +13,7 @@ import { ConditionBuilder } from './ConditionBuilder';
 import {
   MODE_DESCRIPTIONS,
   EXCEPTION_SCOPE,
-  MODE_KINDS,
+  kindsForService,
   MODE_TITLES,
   type EditableRule,
   type EditorMode,
@@ -54,7 +54,7 @@ export function RuleEditorSheet({
   onSaved,
 }: RuleEditorSheetProps) {
   const { can } = usePermissions();
-  const { form, submit, proposeShared, saveAndPropose, pending } = useRuleEditor({
+  const { form, submit, proposeShared, saveAndPropose, pending, changeService } = useRuleEditor({
     mode,
     open,
     rule,
@@ -93,7 +93,32 @@ export function RuleEditorSheet({
       footerStart={footerStart}
     >
       <fieldset disabled={readOnly} className="grid gap-5">
-        {/* Ngoại lệ gắn với đúng một nhà cung cấp: chọn nhà cung cấp trước, loại dịch vụ đi theo nhà cung cấp. */}
+        <FormField
+          labelStyle="caps"
+          id="rule-types"
+          label="Loại dịch vụ"
+          required
+          error={errors.serviceTypes?.message}
+          hint={
+            !readOnly && values.serviceTypes.length > 1
+              ? 'Quy tắc cũ áp dụng nhiều dịch vụ. Chọn một dịch vụ để lưu lại.'
+              : undefined
+          }
+        >
+          <Controller
+            control={form.control}
+            name="serviceTypes"
+            render={({ field }) => (
+              <ServiceTypePicker
+                id="rule-types"
+                value={field.value}
+                onChange={(types) => types[0] && changeService(types[0])}
+                disabled={readOnly}
+                invalid={!!errors.serviceTypes}
+              />
+            )}
+          />
+        </FormField>
         {exception && <SupplierFields form={form} suppliers={suppliers} />}
         <FormField labelStyle="caps" id="rule-name" label="Tên quy tắc" required error={errors.name?.message}>
           <Input
@@ -102,14 +127,27 @@ export function RuleEditorSheet({
             placeholder={exception ? 'Vd: Ưu đãi đoàn từ 20 khách' : 'Vd: Phụ thu cuối tuần +15% 4–5★'}
           />
         </FormField>
-        <FormField labelStyle="caps" id="rule-kind" label="Loại quy tắc" required>
+        <FormField
+          labelStyle="caps"
+          id="rule-kind"
+          label="Loại quy tắc"
+          required
+          error={errors.kind?.message}
+        >
           <Controller
             control={form.control}
             name="kind"
             render={({ field }) => (
               <KindPicker
                 id="rule-kind"
-                kinds={MODE_KINDS[mode]}
+                kinds={
+                  readOnly && values.serviceTypes.length > 1
+                    ? [field.value]
+                    : kindsForService(
+                        mode,
+                        values.serviceTypes.length === 1 ? values.serviceTypes[0] : undefined,
+                      )
+                }
                 value={field.value}
                 onChange={field.onChange}
                 disabled={readOnly}
@@ -118,29 +156,6 @@ export function RuleEditorSheet({
           />
         </FormField>
         {mode !== 'shared' && <StatusField form={form} disabled={readOnly} />}
-        {!exception && (
-          <FormField
-            labelStyle="caps"
-            id="rule-types"
-            label="Áp lên loại dịch vụ"
-            required
-            error={errors.serviceTypes?.message}
-          >
-            <Controller
-              control={form.control}
-              name="serviceTypes"
-              render={({ field }) => (
-                <ServiceTypePicker
-                  id="rule-types"
-                  value={field.value}
-                  onChange={field.onChange}
-                  disabled={readOnly}
-                  invalid={!!errors.serviceTypes}
-                />
-              )}
-            />
-          </FormField>
-        )}
         <div className="grid gap-1.5">
           {/* Ngoại lệ: hạng sao, khu vực đã cố định theo khách sạn, mùa trùng với ngày hiệu lực → chỉ còn phân khúc. */}
           <span className={SECTION}>{exception ? 'Phân khúc áp dụng' : 'Phạm vi áp dụng'}</span>
