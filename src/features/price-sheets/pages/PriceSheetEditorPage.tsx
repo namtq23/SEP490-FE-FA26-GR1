@@ -11,12 +11,14 @@ import { MatrixSkeleton } from '../components/PriceMatrix';
 import { SheetWorkbench } from '../components/SheetWorkbench';
 import { usePriceSheet } from '../hooks/use-price-sheets';
 import { AttractionPriceEditor } from '../components/AttractionPrices/AttractionPriceEditor';
+import { VisaPriceEditor } from '../components/VisaPrices/VisaPriceEditor';
 
 /** Trình nhập bảng giá (S11/S12): `/price-sheets/new` → chọn NCC › HĐ › Mùa; `/price-sheets/:id` → ma trận + PDF. */
 export function PriceSheetEditorPage() {
-  const { sheetId, attractionSupplierId } = useParams();
+  const { sheetId, attractionSupplierId, visaSupplierId } = useParams();
   if (attractionSupplierId)
     return <AttractionPriceEditor key={attractionSupplierId} supplierId={attractionSupplierId} />;
+  if (visaSupplierId) return <VisaPriceEditor key={visaSupplierId} supplierId={visaSupplierId} />;
   return sheetId ? <ExistingSheet sheetId={sheetId} /> : <NewSheet />;
 }
 
