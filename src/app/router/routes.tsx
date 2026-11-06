@@ -174,6 +174,7 @@ export const routes: RouteObject[] = [
                 handle: crumb('Loại hợp đồng'),
                 element: <P.ContractKinds />,
               },
+              { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
             ],
           },
           {
