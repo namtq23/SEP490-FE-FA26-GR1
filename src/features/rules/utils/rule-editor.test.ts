@@ -43,11 +43,76 @@ describe('Trình sửa quy tắc: form ↔ quy tắc', () => {
   it('loại quy tắc thay đổi theo dịch vụ và chế độ; Min-stay chỉ dành cho khách sạn', () => {
     expect(kindsForService('rule', 'hotel')).toEqual(['surcharge', 'discount', 'foc', 'markup', 'min_stay']);
     expect(kindsForService('rule', 'attraction')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
+    expect(kindsForService('rule', 'vehicle')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
     expect(kindsForService('exception', 'attraction')).toEqual(['surcharge', 'discount', 'foc']);
+    expect(kindsForService('exception', 'vehicle')).toEqual(['surcharge', 'discount', 'foc']);
     expect(kindsForService('shared', 'attraction')).toContain('margin_floor');
-    expect(kindsForService('rule', 'vehicle')).toEqual([]);
+    expect(kindsForService('shared', 'vehicle')).toContain('margin_floor');
+    expect(kindsForService('rule', 'restaurant')).toEqual([]);
     const values = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['attraction'] }, defaults);
     expect(issues(values)).toContain('kind: Loại quy tắc không áp dụng cho dịch vụ đã chọn');
+    const vehicleMinStay = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['vehicle'] }, defaults);
+    expect(issues(vehicleMinStay)).toContain('kind: Loại quy tắc không áp dụng cho dịch vụ đã chọn');
+  });
+
+  it('quy tắc xe bắt buộc chọn đúng một vùng miền (Miền Bắc/Trung/Nam)', () => {
+    const allRegions = formValues({ ...weekend, kind: 'surcharge', serviceTypes: ['vehicle'] }, defaults);
+    expect(issues(allRegions)).toContain(
+      'scope.region: Chọn đúng một vùng miền: Miền Bắc, Miền Trung hoặc Miền Nam',
+    );
+
+    const twoRegions = {
+      ...allRegions,
+      scope: { ...allRegions.scope, region: ['101', '102'] },
+    };
+    expect(issues(twoRegions)).toContain(
+      'scope.region: Chọn đúng một vùng miền: Miền Bắc, Miền Trung hoặc Miền Nam',
+    );
+
+    const north = { ...allRegions, scope: { ...allRegions.scope, region: ['101'] } };
+    expect(issues(north)).toEqual([]);
+    expect(toRuleLike(north).conditions).toContainEqual({
+      attribute: 'region',
+      operator: 'in',
+      values: ['101'],
+    });
+
+    expect(
+      validateRule({
+        name: 'Xe test',
+        serviceTypes: ['vehicle'],
+        value: { mode: 'percent', amount: 10 },
+        conditions: [],
+        validFrom: '2026-10-01',
+        validTo: '2026-12-31',
+      }).region,
+    ).toBe('Chọn đúng một vùng miền: Miền Bắc, Miền Trung hoặc Miền Nam');
+    expect(
+      validateRule({
+        name: 'Xe test',
+        serviceTypes: ['vehicle'],
+        value: { mode: 'percent', amount: 10 },
+        conditions: [{ attribute: 'region', operator: 'in', values: ['101'] }],
+        validFrom: '2026-10-01',
+        validTo: '2026-12-31',
+      }).region,
+    ).toBeUndefined();
+  });
+
+  it('giữ nguyên vùng miền của quy tắc xe và khu vực của quy tắc khách sạn khi mở', () => {
+    const vehicleConditions = [
+      { attribute: 'region' as const, operator: 'in' as const, values: ['101'] },
+    ];
+    const vehicle = formValues(
+      { ...weekend, serviceTypes: ['vehicle'], conditions: vehicleConditions },
+      defaults,
+    );
+    expect(vehicle.scope.region).toEqual(['101']);
+    const hotelConditions = [
+      { attribute: 'region' as const, operator: 'in' as const, values: ['rg-hn', 'rg-hl'] },
+    ];
+    const hotel = formValues({ ...weekend, conditions: hotelConditions }, defaults);
+    expect(hotel.scope.region).toEqual(['rg-hn', 'rg-hl']);
   });
 
   it('đổi dịch vụ thay thế lựa chọn cũ, đặt lại loại không phù hợp và bỏ NCC cũ', () => {

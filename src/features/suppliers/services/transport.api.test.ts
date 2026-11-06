@@ -45,4 +45,21 @@ describe('transport mapping', () => {
       }),
     ).toEqual({ name: 'A – B', origin: 'A', destination: 'B', distanceKm: 35.5, standardHours: 1.5 });
   });
+
+  it('toRouteItem sets default seats to 29 without altering route semantics', () => {
+    const item = toRouteItem(
+      {
+        id: 10,
+        supplierId: 4,
+        name: 'Hà Nội – Hải Phòng',
+        origin: 'Hà Nội',
+        destination: 'Hải Phòng',
+        distanceKm: 120,
+        standardHours: 2,
+      },
+      2,
+    );
+    expect(item.seats).toBe(29);
+    expect(item.sortOrder).toBe(2);
+  });
 });

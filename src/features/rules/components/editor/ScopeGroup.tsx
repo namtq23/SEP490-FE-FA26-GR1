@@ -14,6 +14,10 @@ interface ScopeGroupProps {
   /** null = Tất cả; [] = chưa chọn (lỗi). */
   value: string[] | null;
   onChange: (value: string[] | null) => void;
+  /** Chọn đúng một giá trị: chọn mục mới thay mục cũ; bỏ chọn → []. */
+  single?: boolean;
+  /** Có mục "Tất cả" (null) hay không — quy tắc xe bắt buộc chọn một vùng miền. */
+  allowAll?: boolean;
   invalid?: boolean;
   disabled?: boolean;
 }
@@ -21,9 +25,22 @@ interface ScopeGroupProps {
 const CHIP = 'inline-flex h-7 items-center gap-1 rounded-sm border px-2 text-table';
 
 /** Một nhóm phạm vi dạng chip: "Hạng sao: 4★ ×" … hoặc "Phân khúc: Tất cả"; bấm để chọn trong danh sách. */
-export function ScopeGroup({ label, options, value, onChange, invalid, disabled }: ScopeGroupProps) {
+export function ScopeGroup({
+  label,
+  options,
+  value,
+  onChange,
+  single,
+  allowAll = true,
+  invalid,
+  disabled,
+}: ScopeGroupProps) {
   const nameOf = (id: string) => options.find((o) => o.id === id)?.name ?? id;
   const toggle = (id: string, on: boolean) => {
+    if (single) {
+      onChange(on ? [id] : []);
+      return;
+    }
     const current = value ?? [];
     onChange(
       on
@@ -32,7 +49,7 @@ export function ScopeGroup({ label, options, value, onChange, invalid, disabled 
     );
   };
   const trigger =
-    value === null ? (
+    allowAll && value === null ? (
       <button
         type="button"
         disabled={disabled}
@@ -51,7 +68,7 @@ export function ScopeGroup({ label, options, value, onChange, invalid, disabled 
           invalid && 'border-danger text-danger',
         )}
       >
-        {value.length === 0 ? `${label}: chưa chọn` : <Plus aria-hidden className="size-3.5" />}
+        {!value || value.length === 0 ? `${label}: chưa chọn` : <Plus aria-hidden className="size-3.5" />}
       </button>
     );
 
@@ -78,11 +95,18 @@ export function ScopeGroup({ label, options, value, onChange, invalid, disabled 
         <PopoverContent align="start" className="w-64 p-2">
           <fieldset className="grid gap-1">
             <legend className="sr-only">{label}</legend>
-            <label className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-table hover:bg-sheet-2">
-              <Checkbox checked={value === null} onCheckedChange={(c) => onChange(c === true ? null : [])} />
-              Tất cả
-            </label>
-            <div className="my-1 border-t border-rule" />
+            {allowAll && (
+              <>
+                <label className="flex items-center gap-2 rounded-sm px-2 py-1.5 text-table hover:bg-sheet-2">
+                  <Checkbox
+                    checked={value === null}
+                    onCheckedChange={(c) => onChange(c === true ? null : [])}
+                  />
+                  Tất cả
+                </label>
+                <div className="my-1 border-t border-rule" />
+              </>
+            )}
             {options.map((o) => (
               <label
                 key={o.id}

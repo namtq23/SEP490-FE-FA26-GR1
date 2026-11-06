@@ -4,6 +4,7 @@ import type {
   Region,
   Season,
   StarTier,
+  VehicleRegion,
 } from '@/features/settings/services/catalog.types';
 import type { SurveyCriterion } from '@/features/surveys/services/survey.types';
 
@@ -18,6 +19,13 @@ export const SEED_REGIONS: Region[] = [
   { id: 'rg-nt', code: 'NT', name: 'Nha Trang' },
   { id: 'rg-pq', code: 'PQ', name: 'Phú Quốc' },
   { id: 'rg-hcm', code: 'HCM', name: 'TP.HCM' },
+];
+
+/** Vùng miền vận chuyển — cùng id với danh mục BE (101–103) để quy tắc lưu/khớp giống nhau. */
+export const SEED_VEHICLE_REGIONS: VehicleRegion[] = [
+  { id: '101', code: 'NORTH', name: 'Miền Bắc' },
+  { id: '102', code: 'CENTRAL', name: 'Miền Trung' },
+  { id: '103', code: 'SOUTH', name: 'Miền Nam' },
 ];
 
 export const SEED_SEGMENTS: MarketSegment[] = [

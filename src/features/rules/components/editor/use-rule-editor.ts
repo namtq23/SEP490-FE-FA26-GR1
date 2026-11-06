@@ -13,7 +13,7 @@ import {
   type EditableRule,
   type EditorMode,
 } from './editor-config';
-import { ruleFormSchema, toRuleLike, type RuleFormValues } from './rule-form';
+import { createRuleFormSchema, toRuleLike, type RuleFormValues } from './rule-form';
 
 /** Logic trình sửa quy tắc: form zod, lưu theo chế độ (quy tắc · ngoại lệ · dùng chung), đề xuất dùng chung. */
 export function useRuleEditor(opts: {
@@ -28,7 +28,7 @@ export function useRuleEditor(opts: {
 }) {
   const navigate = useNavigate();
   const form = useForm<RuleFormValues>({
-    resolver: zodResolver(ruleFormSchema),
+    resolver: zodResolver(createRuleFormSchema(opts.mode)),
     defaultValues: initialValues(opts.mode, today(), opts.rule, opts.template),
     mode: 'onTouched',
   });
@@ -133,8 +133,9 @@ export function useRuleEditor(opts: {
     form.setValue('serviceTypes', next.serviceTypes, options);
     form.setValue('kind', next.kind, options);
     form.setValue('scope.star_tier', next.scope.star_tier, options);
+    form.setValue('scope.region', next.scope.region, options);
     form.setValue('supplierId', next.supplierId, options);
-    form.clearErrors(['serviceTypes', 'kind', 'supplierId', 'scope.star_tier']);
+    form.clearErrors(['serviceTypes', 'kind', 'supplierId', 'scope.star_tier', 'scope.region']);
   };
   return { form, submit, proposeShared, saveAndPropose, pending, changeService };
 }

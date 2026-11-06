@@ -28,6 +28,7 @@ export function ruleSamples(db: Readonly<MockDb>): RuleSample[] {
         serviceType: item.serviceType,
         starTierId: item.starTierId ?? supplier?.hotel?.starTierId,
         regionId: item.regionId ?? supplier?.regionId,
+        vehicleRegionId: item.vehicleRegionId ?? supplier?.vehicleRegionId,
         unitUsd: round2(toUsd(item.snapshot.net, item.snapshot.currency, q.exchangeRate)),
         useDate: addDays(q.departureDate, item.dayNo - 1),
         quoteId: q.id,

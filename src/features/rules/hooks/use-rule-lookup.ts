@@ -1,6 +1,12 @@
 import { useMemo } from 'react';
 import { today } from '@/lib/clock';
-import { useRegions, useSeasons, useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
+import {
+  useRegions,
+  useSeasons,
+  useSegments,
+  useStarTiers,
+  useVehicleRegions,
+} from '@/features/settings/hooks/use-catalog';
 import type { ExampleLookup } from '../utils/rule-example';
 import { catalogNames } from '../utils/rule-format';
 import { useRuleSamples } from './use-rules';
@@ -11,6 +17,7 @@ export function useRuleLookup() {
   const segments = useSegments();
   const seasons = useSeasons();
   const regions = useRegions();
+  const vehicleRegions = useVehicleRegions();
   const samples = useRuleSamples();
 
   const name = useMemo(
@@ -20,8 +27,9 @@ export function useRuleLookup() {
         segments: segments.data,
         seasons: seasons.data,
         regions: regions.data,
+        vehicleRegions: vehicleRegions.data,
       }),
-    [starTiers.data, segments.data, seasons.data, regions.data],
+    [starTiers.data, segments.data, seasons.data, regions.data, vehicleRegions.data],
   );
   const lookup = useMemo<ExampleLookup>(
     () => ({
@@ -45,8 +53,14 @@ export function useRuleLookup() {
     segments: segments.data ?? [],
     seasons: seasons.data ?? [],
     regions: regions.data ?? [],
+    vehicleRegions: vehicleRegions.data ?? [],
     samples: samples.data ?? [],
-    isLoading: starTiers.isLoading || segments.isLoading || seasons.isLoading || regions.isLoading,
+    isLoading:
+      starTiers.isLoading ||
+      segments.isLoading ||
+      seasons.isLoading ||
+      regions.isLoading ||
+      vehicleRegions.isLoading,
   };
 }
 

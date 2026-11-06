@@ -131,6 +131,7 @@ export const VEHICLE_SEEDS: SupplierSeed[] = [
       name: 'Việt Trans',
       type: 'vehicle',
       regionId: 'rg-hn',
+      vehicleRegionId: '101',
       address: '68 Trần Duy Hưng, Cầu Giấy, Hà Nội',
       createdBy: 'u-duc',
       contacts: [
@@ -218,6 +219,7 @@ export const VEHICLE_SEEDS: SupplierSeed[] = [
       name: 'Sơn Trà Transport',
       type: 'vehicle',
       regionId: 'rg-dn',
+      vehicleRegionId: '102',
       address: '15 Ngô Quyền, Sơn Trà, Đà Nẵng',
       createdBy: 'u-duc',
       contacts: [

@@ -16,6 +16,8 @@ export interface RateEntry {
   serviceName: string;
   serviceType: ServiceType;
   regionId: Id;
+  /** Vùng miền NCC xe (Miền Bắc / Trung / Nam) — quy tắc giá xe khớp theo giá trị này. */
+  vehicleRegionId?: Id;
   starTierId?: Id;
   segmentId: Id;
   seasonId: Id;

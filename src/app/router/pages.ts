@@ -40,6 +40,10 @@ export const P = {
     () => import('@/features/settings/pages/ContractKindsPage'),
     'ContractKindsPage',
   ),
+  VehicleTypes: lazyPage(
+    () => import('@/features/settings/pages/VehicleTypesPage'),
+    'VehicleTypesPage',
+  ),
   Users: lazyPage(() => import('@/features/admin/pages/UsersPage'), 'UsersPage'),
   RolesPermissions: lazyPage(
     () => import('@/features/admin/pages/RolesPermissionsPage'),

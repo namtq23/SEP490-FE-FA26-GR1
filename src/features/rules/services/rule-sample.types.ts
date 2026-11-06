@@ -12,6 +12,8 @@ export interface RuleSample {
   serviceType: ServiceType;
   starTierId?: Id;
   regionId?: Id;
+  /** Vùng miền NCC vận chuyển (dòng xe) — quy tắc xe khớp theo vùng này. */
+  vehicleRegionId?: Id;
   /** Giá vốn/đv quy USD. */
   unitUsd: number;
   /** Ngày dùng của dòng mẫu (nếu lấy từ báo giá). */

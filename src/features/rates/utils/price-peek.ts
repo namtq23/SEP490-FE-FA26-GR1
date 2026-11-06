@@ -107,6 +107,8 @@ interface PeekRuleSubject {
   supplierId: Id;
   starTierId?: Id;
   regionId?: Id;
+  /** Vùng miền NCC vận chuyển — quy tắc xe khớp theo vùng này. */
+  vehicleRegionId?: Id;
 }
 
 const SOURCE_ORDER: Record<PricingRule['source'], number> = { exception: 0, shared: 1, rule: 2 };

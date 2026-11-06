@@ -14,6 +14,7 @@ export { catalogUsage };
 
 export const catalogMock: CatalogService = {
   listRegions: () => respond(() => mockStore.read((db) => db.regions)),
+  listVehicleRegions: () => respond(() => mockStore.read((db) => db.vehicleRegions)),
   listSeasons: () =>
     respond(() =>
       mockStore.read((db) => [...db.seasons].sort((a, b) => a.startDate.localeCompare(b.startDate))),

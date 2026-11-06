@@ -35,10 +35,24 @@ export function changeRuleService(
   service: ServiceType,
 ): RuleFormValues {
   const kinds = kindsForService(mode, service);
+  // Vùng miền chỉ dành cho xe: chuyển sang xe thì bắt đầu chưa chọn; chuyển đi nơi khác thì bỏ chọn.
+  const wasVehicle = values.serviceTypes[0] === 'vehicle';
+  const regionForService =
+    service === 'vehicle'
+      ? wasVehicle
+        ? values.scope.region
+        : []
+      : wasVehicle
+        ? null
+        : values.scope.region;
   return {
     ...values,
     serviceTypes: [service],
-    scope: { ...values.scope, star_tier: service === 'hotel' ? values.scope.star_tier : null },
+    scope: {
+      ...values.scope,
+      star_tier: service === 'hotel' ? values.scope.star_tier : null,
+      region: regionForService,
+    },
     kind: kinds.includes(values.kind) ? values.kind : (kinds[0] ?? 'surcharge'),
     supplierId: '',
   };

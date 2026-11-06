@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSessionUserId } from '@/lib/session';
 import type { ServiceType } from '@/types/common';
 import { buildSeed } from '@/mocks/seed';
@@ -19,9 +19,16 @@ describe('Báo cáo tính từ kho mock dùng chung', () => {
     setSessionUserId('u-thuha');
   });
 
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it('xác nhận BG-2026-0138 làm KPI tháng 10, biểu đồ tháng và tỷ lệ chốt đổi theo', async () => {
     const before = await reportService.dashboard(OCT);
     const id = (await quotationService.list({})).find((r) => r.quote.code === 'BG-2026-0138')!.quote.id;
+    // `confirm` ghi confirmedAt bằng đồng hồ thật → cố định ngày trong kỳ 10/2026 để test không phụ thuộc ngày chạy.
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date('2026-10-06T03:00:00.000Z'));
     await quotationService.confirm(id);
     const after = await reportService.dashboard(OCT);
 

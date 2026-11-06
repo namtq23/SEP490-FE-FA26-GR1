@@ -5,24 +5,34 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
 import { countryService } from '@/features/admin/services/country.service';
-import type { Region, StarTier } from '@/features/settings/services/catalog.types';
+import type { Region, StarTier, VehicleRegion } from '@/features/settings/services/catalog.types';
 import type { SupplierFormValues } from '../../utils/supplier-schemas';
 
 interface Props {
   form: UseFormReturn<SupplierFormValues>;
   allowedTypes: ServiceType[] | null;
   regions: Region[];
+  vehicleRegions: VehicleRegion[];
   starTiers: StarTier[];
   /** Sửa NCC: không đổi loại (dịch vụ và bảng giá đã theo loại). */
   lockType: boolean;
 }
 
-/** Loại · khu vực · hạng sao (chỉ khách sạn). Loại chỉ gồm loại thuộc bộ phận người dùng. */
-export function SupplierSelectFields({ form, allowedTypes, regions, starTiers, lockType }: Props) {
+/** Loại · khu vực · vùng miền (xe) · hạng sao (khách sạn). Loại chỉ gồm loại thuộc bộ phận người dùng. */
+export function SupplierSelectFields({
+  form,
+  allowedTypes,
+  regions,
+  vehicleRegions,
+  starTiers,
+  lockType,
+}: Props) {
   const { control, formState, watch } = form;
   const err = (path: string) => errorAt(formState.errors, path);
   const types = SERVICE_TYPE_ORDER.filter((t) => !allowedTypes || allowedTypes.includes(t));
-  const isHotel = watch('type') === 'hotel';
+  const serviceType = watch('type');
+  const isHotel = serviceType === 'hotel';
+  const isVehicle = serviceType === 'vehicle';
   return (
     <>
       <FormField
@@ -88,6 +98,39 @@ export function SupplierSelectFields({ form, allowedTypes, regions, starTiers, l
           )}
         />
       </FormField>
+      {isVehicle && (
+        <FormField
+          id="sup-vehicle-region"
+          label="Vùng miền"
+          required
+          error={err('vehicleRegionId')}
+          hint="Quy tắc giá xe áp theo vùng miền của nhà cung cấp"
+        >
+          <Controller
+            control={control}
+            name="vehicleRegionId"
+            render={({ field }) => (
+              <Select value={field.value} onValueChange={field.onChange}>
+                <SelectTrigger
+                  ref={field.ref}
+                  onBlur={field.onBlur}
+                  className="w-full"
+                  {...fieldA11y('sup-vehicle-region', err('vehicleRegionId'), true)}
+                >
+                  <SelectValue placeholder="Chọn vùng miền" />
+                </SelectTrigger>
+                <SelectContent>
+                  {vehicleRegions.map((r) => (
+                    <SelectItem key={r.id} value={r.id}>
+                      {r.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            )}
+          />
+        </FormField>
+      )}
       {isHotel && (
         <FormField
           id="sup-star"

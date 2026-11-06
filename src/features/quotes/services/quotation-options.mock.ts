@@ -41,6 +41,7 @@ function toChoice(db: Readonly<MockDb>, entry: RateEntry): RateChoice {
     serviceNameZh: item?.nameZh,
     serviceType: entry.serviceType,
     regionId: entry.regionId,
+    vehicleRegionId: entry.vehicleRegionId,
     starTierId: entry.starTierId,
     segmentId: entry.segmentId,
     seasonId: entry.seasonId,

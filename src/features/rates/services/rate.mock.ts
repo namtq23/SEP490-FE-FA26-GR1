@@ -45,6 +45,7 @@ export function buildRateEntries(db: Readonly<MockDb>, useDate: string): RateEnt
         serviceName: item.name,
         serviceType: item.type,
         regionId: supplier.regionId,
+        vehicleRegionId: supplier.vehicleRegionId,
         starTierId: supplier.hotel?.starTierId,
         segmentId: cell.segmentId,
         seasonId: sheet.seasonId,

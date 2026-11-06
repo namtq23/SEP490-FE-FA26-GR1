@@ -73,6 +73,8 @@ export interface QuotationItem {
   serviceNameZh?: string;
   starTierId?: Id;
   regionId?: Id;
+  /** Vùng miền NCC xe — quy tắc giá xe khớp theo giá trị này. */
+  vehicleRegionId?: Id;
   snapshot: CostSnapshot;
   /** Tổng đơn vị tính (gồm phần FOC): phòng × đêm, suất, vé, chuyến, khách. */
   quantity: number;
@@ -223,6 +225,7 @@ export interface RateChoice {
   serviceNameZh?: string;
   serviceType: ServiceType;
   regionId: Id;
+  vehicleRegionId?: Id;
   starTierId?: Id;
   segmentId: Id;
   seasonId: Id;

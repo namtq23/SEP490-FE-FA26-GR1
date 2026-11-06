@@ -16,6 +16,9 @@ export interface ApiSupplier {
   countryId: number | null;
   countryCode?: string | null;
   countryName?: string | null;
+  /** Vùng miền (NCC vận chuyển) — null với NCC chưa chọn. */
+  vehicleRegionId?: number | null;
+  vehicleRegionName?: string | null;
 }
 
 export interface ApiSupplierContact {
@@ -61,6 +64,7 @@ export function toSupplier(s: ApiSupplier, contacts: ApiSupplierContact[] = []):
     nameZh: opt(s.chineseName),
     type: toServiceType(s.serviceCategory),
     regionId: s.countryId ? String(s.countryId) : '',
+    vehicleRegionId: s.vehicleRegionId ? String(s.vehicleRegionId) : undefined,
     address: s.address ?? '',
     taxCode: opt(s.taxCode),
     status: s.status === 'ACTIVE' ? 'active' : 'inactive',
@@ -120,6 +124,9 @@ export function toSupplierBody(input: SupplierInput) {
     taxCode: input.taxCode || null,
     address: input.address || null,
     countryId: input.regionId ? Number(input.regionId) : undefined,
+    // Chỉ NCC vận chuyển có vùng miền; bỏ chọn thì gửi null để xoá.
+    vehicleRegionId:
+      input.type === 'vehicle' ? (input.vehicleRegionId ? Number(input.vehicleRegionId) : null) : undefined,
   };
 }
 

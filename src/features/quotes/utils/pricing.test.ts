@@ -320,6 +320,133 @@ describe('Quy tắc áp vào báo giá', () => {
       computeQuotation(baseQuote(), ctxWith([minStay])).warnings.some((w) => w.code === 'min_stay'),
     ).toBe(false);
   });
+
+  it('áp dụng quy tắc phụ thu, giảm giá, FOC và markup cho dịch vụ xe (vehicle)', () => {
+    const vehicleSurcharge: PricingRule = {
+      ...WEEKEND_RULE,
+      id: 'rule-veh-sur',
+      name: 'Phụ thu xe cao điểm +10%',
+      kind: 'surcharge',
+      serviceTypes: ['vehicle'],
+      value: { mode: 'percent', amount: 10 },
+      conditions: [{ attribute: 'segment', operator: 'in', values: ['seg-east-asia'] }],
+    };
+    const vehicleFoc: PricingRule = {
+      ...WEEKEND_RULE,
+      id: 'rule-veh-foc',
+      name: 'FOC xe 10+1',
+      kind: 'foc',
+      serviceTypes: ['vehicle'],
+      focPolicy: { paid: 10, free: 1 },
+      conditions: [],
+    };
+    const vehicleMarkup: PricingRule = {
+      ...WEEKEND_RULE,
+      id: 'rule-veh-mk',
+      name: 'Markup xe 20%',
+      kind: 'markup',
+      serviceTypes: ['vehicle'],
+      value: { mode: 'percent', amount: 20 },
+      conditions: [],
+    };
+
+    const quote = baseQuote();
+    // bus: quantity 11, net 1_950_000 VND / 26000 = 75 USD/xe
+    quote.items = quote.items.map((i) =>
+      i.id === 'bus' ? { ...i, quantity: 11, quotedUnitUsd: null } : i,
+    );
+    const calc = computeQuotation(quote, ctxWith([vehicleSurcharge, vehicleFoc, vehicleMarkup]));
+    const bus = calc.items.find((c) => c.itemId === 'bus')!;
+
+    // FOC 10+1: 11 xe => 1 xe free, 10 xe tính tiền
+    expect(bus.focQty).toBe(1);
+    expect(bus.chargeableQty).toBe(10);
+
+    // Surcharge 10%: 75 -> 82.5 USD
+    expect(bus.adjustments).toHaveLength(1);
+    expect(bus.adjustments[0].ruleId).toBe('rule-veh-sur');
+    expect(bus.adjustments[0].unitBeforeUsd).toBe(75);
+    expect(bus.adjustments[0].unitAfterUsd).toBe(82.5);
+    expect(bus.adjustments[0].totalUsd).toBe(75); // 10 chargeable * 7.5
+
+    // Markup 20% trên adjusted cost 82.5 => 99 USD
+    expect(bus.adjustedCostUnitUsd).toBe(82.5);
+    expect(bus.quotedUnitUsd).toBe(99);
+  });
+
+  it('áp dụng quy tắc xe theo đúng vùng miền (quy tắc chọn Miền Bắc/Trung/Nam)', () => {
+    const northVehicleRule: PricingRule = {
+      ...WEEKEND_RULE,
+      id: 'rule-veh-north',
+      name: 'Phụ thu xe miền Bắc +15%',
+      kind: 'surcharge',
+      serviceTypes: ['vehicle'],
+      value: { mode: 'percent', amount: 15 },
+      conditions: [{ attribute: 'region', operator: 'in', values: ['101'] }],
+    };
+    const centralVehicleRule: PricingRule = {
+      ...WEEKEND_RULE,
+      id: 'rule-veh-central',
+      name: 'Phụ thu xe miền Trung +5%',
+      kind: 'surcharge',
+      serviceTypes: ['vehicle'],
+      value: { mode: 'percent', amount: 5 },
+      conditions: [{ attribute: 'region', operator: 'in', values: ['102'] }],
+    };
+
+    const quote = baseQuote();
+    // bus 1 ở Hà Nội (rg-hn), bus 2 ở Đà Nẵng (rg-dn)
+    quote.items = [
+      makeItem({
+        id: 'bus-hn',
+        serviceType: 'vehicle',
+        regionId: 'rg-hn',
+        vehicleRegionId: '101',
+        quantity: 1,
+        quotedUnitUsd: null,
+        snapshot: {
+          currency: 'VND',
+          net: 2_600_000, // 100 USD
+          focPolicy: null,
+          singleSupplement: null,
+          extraKmPrice: null,
+          capturedAt: '',
+        },
+      }),
+      makeItem({
+        id: 'bus-dn',
+        serviceType: 'vehicle',
+        regionId: 'rg-dn',
+        vehicleRegionId: '102',
+        quantity: 1,
+        quotedUnitUsd: null,
+        snapshot: {
+          currency: 'VND',
+          net: 2_600_000, // 100 USD
+          focPolicy: null,
+          singleSupplement: null,
+          extraKmPrice: null,
+          capturedAt: '',
+        },
+      }),
+    ];
+
+    const calc = computeQuotation(quote, ctxWith([northVehicleRule, centralVehicleRule]));
+    const busHn = calc.items.find((c) => c.itemId === 'bus-hn')!;
+    const busDn = calc.items.find((c) => c.itemId === 'bus-dn')!;
+
+    // bus-hn chỉ ăn quy tắc miền Bắc (+15%)
+    expect(busHn.adjustments).toHaveLength(1);
+    expect(busHn.adjustments[0].ruleId).toBe('rule-veh-north');
+    expect(busHn.adjustments[0].unitBeforeUsd).toBe(100);
+    expect(busHn.adjustments[0].unitAfterUsd).toBe(115);
+
+    // bus-dn chỉ ăn quy tắc miền Trung (+5%)
+    expect(busDn.adjustments).toHaveLength(1);
+    expect(busDn.adjustments[0].ruleId).toBe('rule-veh-central');
+    expect(busDn.adjustments[0].unitBeforeUsd).toBe(100);
+    expect(busDn.adjustments[0].unitAfterUsd).toBe(105);
+  });
 });
 
 describe('Phương án khách sạn', () => {

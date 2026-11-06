@@ -16,7 +16,10 @@ export interface RuleEvalContext {
   nights?: number;
 }
 
-type RuleSubject = Pick<QuotationItem, 'serviceType' | 'supplierId' | 'starTierId' | 'regionId'>;
+type RuleSubject = Pick<
+  QuotationItem,
+  'serviceType' | 'supplierId' | 'starTierId' | 'regionId' | 'vehicleRegionId'
+>;
 
 /** Mùa của một ngày: mùa chứa ngày đó có ưu tiên cao nhất. */
 export function seasonForDate(seasons: PricingSeason[], date: ISODate): PricingSeason | undefined {
@@ -62,7 +65,11 @@ export function conditionMatches(
     case 'days_before':
       return compareNumber(cond, diffDays(ctx.bookingDate, date));
     case 'region':
-      return !!item.regionId && values.includes(item.regionId);
+      // Dòng xe khớp theo vùng miền của NCC (Miền Bắc/Trung/Nam); dòng khác theo khu vực.
+      return (
+        (!!item.regionId && values.includes(item.regionId)) ||
+        (!!item.vehicleRegionId && values.includes(item.vehicleRegionId))
+      );
     case 'nights':
       return compareNumber(cond, ctx.nights ?? 0);
     case 'event':

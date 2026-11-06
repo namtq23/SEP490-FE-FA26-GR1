@@ -55,6 +55,7 @@ export function dbCatalogNames(db: Readonly<MockDb>): CatalogName {
     segments: db.segments,
     seasons: db.seasons,
     regions: db.regions,
+    vehicleRegions: db.vehicleRegions,
   });
 }
 

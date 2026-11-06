@@ -57,6 +57,7 @@ export function usePricePeekData(supplierId: Id | undefined, useDate: ISODate, s
               supplierId: supplier.id,
               starTierId: supplier.hotel?.starTierId,
               regionId: supplier.regionId,
+              vehicleRegionId: supplier.vehicleRegionId,
             },
             useDate,
             pricing.data.seasons,

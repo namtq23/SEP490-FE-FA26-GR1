@@ -33,6 +33,8 @@ export interface Supplier extends Timestamps {
   nameZh?: string;
   type: ServiceType;
   regionId: Id;
+  /** Vùng miền — chỉ NCC vận chuyển (Miền Bắc / Trung / Nam). */
+  vehicleRegionId?: Id;
   address: string;
   /** Mã số thuế (10 số, hoặc 10 số-3 số với chi nhánh). */
   taxCode?: string;

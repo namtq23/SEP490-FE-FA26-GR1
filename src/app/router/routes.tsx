@@ -174,6 +174,11 @@ export const routes: RouteObject[] = [
                 handle: crumb('Loại hợp đồng'),
                 element: <P.ContractKinds />,
               },
+              {
+                path: 'vehicle-types',
+                handle: crumb('Loại xe'),
+                element: <P.VehicleTypes />,
+              },
             ],
           },
           {

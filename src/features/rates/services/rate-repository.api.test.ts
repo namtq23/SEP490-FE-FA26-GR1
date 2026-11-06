@@ -17,6 +17,7 @@ const price: RepositoryPrice = {
   seasonId: null,
   marketSegmentId: null,
   countryId: 1,
+  vehicleRegionId: null,
   contractNumber: 'HD5',
   contractValidTo: '2026-12-31',
   currencyCode: 'USD',

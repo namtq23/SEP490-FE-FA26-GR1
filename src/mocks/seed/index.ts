@@ -11,6 +11,7 @@ import {
   SEED_SEGMENTS,
   SEED_STAR_TIERS,
   SEED_SURVEY_CRITERIA,
+  SEED_VEHICLE_REGIONS,
 } from './catalog';
 import { SEED_ADDENDA, SEED_CONTRACTS } from './contracts';
 import { HOTEL_SEEDS } from './hotels';
@@ -28,7 +29,7 @@ import { SEED_SURVEYS } from './surveys';
 import { SEED_USERS } from './users';
 
 /** Tăng khi đổi cấu trúc/nội dung seed → kho localStorage cũ tự khôi phục lại. */
-export const SEED_VERSION = 3;
+export const SEED_VERSION = 4;
 
 export const SUPPLIER_SEEDS = [
   ...HOTEL_SEEDS,
@@ -81,6 +82,7 @@ export function buildSeed(): MockDb {
     users: SEED_USERS,
     permissionMatrix: DEFAULT_PERMISSION_MATRIX,
     regions: SEED_REGIONS,
+    vehicleRegions: SEED_VEHICLE_REGIONS,
     seasons: SEED_SEASONS,
     segments: SEED_SEGMENTS,
     starTiers: SEED_STAR_TIERS,

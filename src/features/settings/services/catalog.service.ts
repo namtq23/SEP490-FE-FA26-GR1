@@ -10,6 +10,7 @@ import type {
   SeasonInput,
   StarTier,
   StarTierInput,
+  VehicleRegion,
 } from './catalog.types';
 import { catalogApi } from './catalog.api';
 import { catalogMock } from './catalog.mock';
@@ -28,6 +29,8 @@ export interface CatalogUsage {
 
 export interface CatalogService {
   listRegions(): Promise<Region[]>;
+  /** Vùng miền cho quy tắc giá và NCC vận chuyển (Miền Bắc / Trung / Nam). */
+  listVehicleRegions(): Promise<VehicleRegion[]>;
   listSeasons(): Promise<Season[]>;
   createSeason(input: SeasonInput): Promise<Season>;
   updateSeason(id: Id, input: SeasonInput): Promise<Season>;

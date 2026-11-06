@@ -1,5 +1,5 @@
 import { isWithin } from '@/lib/dates';
-import type { FocPolicy, ISODate, ServiceType } from '@/types/common';
+import type { FocPolicy, Id, ISODate, ServiceType } from '@/types/common';
 import type {
   ConditionAttribute,
   PriceException,
@@ -8,6 +8,7 @@ import type {
   RuleValue,
   SharedRuleKind,
 } from '../services/rule.types';
+import { singleVehicleRegion, VEHICLE_REGION_MESSAGE } from './vehicle-regions';
 
 /** % hợp lệ cho quy tắc (EXPERIENCE › Trình sửa quy tắc nhập sai). */
 export const RULE_PERCENT_MIN = -99;
@@ -24,6 +25,8 @@ export interface RuleDraft {
   validTo: ISODate;
   focPolicy?: FocPolicy;
   minNights?: number;
+  /** Có = ngoại lệ nhà cung cấp: khu vực cố định theo NCC nên không bắt buộc vùng miền cho quy tắc xe. */
+  supplierId?: Id;
 }
 
 const EMPTY_IN_MESSAGE: Partial<Record<ConditionAttribute, string>> = {
@@ -67,6 +70,13 @@ export function validateRule(draft: RuleDraft): Record<string, string> {
     errors.minNights = 'Nhập số đêm tối thiểu (≥ 1)';
   }
   if (draft.serviceTypes && !draft.serviceTypes.length) errors.serviceTypes = 'Chọn ít nhất một loại dịch vụ';
+  // Quy tắc xe (không phải ngoại lệ NCC) phải chọn đúng một vùng miền để áp đúng dòng báo giá.
+  const vehicle = draft.serviceTypes?.length === 1 && draft.serviceTypes[0] === 'vehicle';
+  if (vehicle && draft.supplierId === undefined) {
+    const regions = draft.conditions.filter((c) => c.attribute === 'region');
+    const values = regions.length === 1 ? (regions[0].values ?? []) : [];
+    if (!singleVehicleRegion(values)) errors.region = VEHICLE_REGION_MESSAGE;
+  }
   if (!draft.validFrom) errors.validFrom = 'Chọn ngày bắt đầu';
   if (!draft.validTo) errors.validTo = 'Chọn ngày kết thúc';
   else if (draft.validFrom && draft.validTo < draft.validFrom) {

@@ -10,7 +10,13 @@ import {
   type RuleValue,
   type SharedRuleKind,
 } from '../services/rule.types';
-import { SEED_REGIONS, SEED_SEASONS, SEED_SEGMENTS, SEED_STAR_TIERS } from '@/mocks/seed/catalog';
+import {
+  SEED_REGIONS,
+  SEED_SEASONS,
+  SEED_SEGMENTS,
+  SEED_STAR_TIERS,
+  SEED_VEHICLE_REGIONS,
+} from '@/mocks/seed/catalog';
 import { eventName } from './rule-events';
 
 /** Tra tên danh mục theo id (hạng sao, phân khúc, mùa, khu vực). */
@@ -21,6 +27,8 @@ export function catalogNames(input: {
   segments?: MarketSegment[];
   seasons?: Season[];
   regions?: Region[];
+  /** Vùng miền xe (BE): id 101–103, gộp vào bản đồ tên Khu vực. */
+  vehicleRegions?: Region[];
 }): CatalogName {
   const named = (rows: { id: Id; name: string }[] | undefined) =>
     new Map((rows ?? []).map((s) => [s.id, s.name]));
@@ -28,7 +36,7 @@ export function catalogNames(input: {
     star_tier: named(input.starTiers),
     segment: named(input.segments),
     season: named(input.seasons),
-    region: named(input.regions),
+    region: named([...(input.regions ?? []), ...(input.vehicleRegions ?? [])]),
   };
   // Quy tắc dùng chung còn chạy mock (id kiểu "st-4", "ss-tet27") trong khi danh mục lấy từ BE (id số):
   // không có trong danh mục thật thì tra danh mục mock, vẫn không có mới hiện id.
@@ -36,14 +44,13 @@ export function catalogNames(input: {
     star_tier: named(SEED_STAR_TIERS),
     segment: named(SEED_SEGMENTS),
     season: named(SEED_SEASONS),
-    region: named(SEED_REGIONS),
+    region: named([...SEED_REGIONS, ...SEED_VEHICLE_REGIONS]),
   };
-  return (attribute, id) =>
-    attribute === 'event'
-      ? eventName(id)
-      : attribute === 'weekday'
-        ? weekdayShort(id)
-        : (maps[attribute]?.get(id) ?? seeds[attribute]?.get(id) ?? id);
+  return (attribute, id) => {
+    if (attribute === 'event') return eventName(id);
+    if (attribute === 'weekday') return weekdayShort(id);
+    return maps[attribute]?.get(id) ?? seeds[attribute]?.get(id) ?? id;
+  };
 }
 
 /** "0" → "chủ nhật", "6" → "thứ 7" (đêm của ngày đó với khách sạn). */

@@ -13,6 +13,7 @@ import {
   type SharedRuleKind,
 } from '../../services/rule.types';
 import { conditionError, PERCENT_RANGE_MESSAGE } from '../../utils/rule-validation';
+import { singleVehicleRegion, VEHICLE_REGION_MESSAGE } from '../../utils/vehicle-regions';
 
 const decimal = (t: string) =>
   Number(
@@ -32,71 +33,87 @@ const conditionRow = z.object({
   max: z.string(),
 });
 
+/** Chế độ trình sửa ảnh hưởng tới kiểm tra: ngoại lệ NCC cố định khu vực theo nhà cung cấp. */
+export type RuleFormMode = 'rule' | 'exception' | 'shared';
+
 /** Giá trị form trình sửa quy tắc (ô số là chuỗi người dùng gõ). Phạm vi null = Tất cả. */
-export const ruleFormSchema = z
-  .object({
-    name: z.string().trim().min(1, 'Nhập tên quy tắc').max(120, 'Tên tối đa 120 ký tự'),
-    kind: z.enum(SHARED_RULE_KINDS),
-    serviceTypes: z.array(z.enum(['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'])),
-    scope: z.object({
-      star_tier: z.array(z.string()).nullable(),
-      segment: z.array(z.string()).nullable(),
-      season: z.array(z.string()).nullable(),
-      region: z.array(z.string()).nullable(),
-    }),
-    conditions: z.array(conditionRow),
-    valueMode: z.enum(['percent', 'amount']),
-    amount: z.string(),
-    currency: z.enum(['VND', 'USD']),
-    focPaid: z.string(),
-    focFree: z.string(),
-    minNights: z.string(),
-    validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày bắt đầu'),
-    validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày kết thúc'),
-    supplierId: z.string(),
-    /** Quy tắc / ngoại lệ: Đang áp dụng ⇄ Tạm tắt (dùng chung có luồng duyệt riêng, không dùng trường này). */
-    status: z.enum(['active', 'paused']),
-    documentRef: z.string().trim().max(120, 'Tối đa 120 ký tự'),
-    note: z.string().trim().max(200, 'Tối đa 200 ký tự'),
-  })
-  .superRefine((v, ctx) => {
-    const issue = (path: (string | number)[], message: string) =>
-      ctx.addIssue({ code: 'custom', path, message });
-    if (v.serviceTypes.length !== 1) issue(['serviceTypes'], 'Chọn đúng một loại dịch vụ');
-    else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
-      issue(['serviceTypes'], 'Hiện hỗ trợ Khách sạn và Cảnh điểm — bỏ chọn các loại dịch vụ khác');
-    const service = v.serviceTypes[0];
-    if (service && !RULE_KINDS_BY_SERVICE[service].includes(v.kind))
-      issue(['kind'], 'Loại quy tắc không áp dụng cho dịch vụ đã chọn');
-    for (const attr of SCOPE_ATTRIBUTES) {
-      if (v.scope[attr] && !v.scope[attr]?.length) {
-        issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');
+export function buildRuleFormSchema(mode: RuleFormMode = 'rule') {
+  return z
+    .object({
+      name: z.string().trim().min(1, 'Nhập tên quy tắc').max(120, 'Tên tối đa 120 ký tự'),
+      kind: z.enum(SHARED_RULE_KINDS),
+      serviceTypes: z.array(z.enum(['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'])),
+      scope: z.object({
+        star_tier: z.array(z.string()).nullable(),
+        segment: z.array(z.string()).nullable(),
+        season: z.array(z.string()).nullable(),
+        region: z.array(z.string()).nullable(),
+      }),
+      conditions: z.array(conditionRow),
+      valueMode: z.enum(['percent', 'amount']),
+      amount: z.string(),
+      currency: z.enum(['VND', 'USD']),
+      focPaid: z.string(),
+      focFree: z.string(),
+      minNights: z.string(),
+      validFrom: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày bắt đầu'),
+      validTo: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Chọn ngày kết thúc'),
+      supplierId: z.string(),
+      /** Quy tắc / ngoại lệ: Đang áp dụng ⇄ Tạm tắt (dùng chung có luồng duyệt riêng, không dùng trường này). */
+      status: z.enum(['active', 'paused']),
+      documentRef: z.string().trim().max(120, 'Tối đa 120 ký tự'),
+      note: z.string().trim().max(200, 'Tối đa 200 ký tự'),
+    })
+    .superRefine((v, ctx) => {
+      const issue = (path: (string | number)[], message: string) =>
+        ctx.addIssue({ code: 'custom', path, message });
+      if (v.serviceTypes.length !== 1) issue(['serviceTypes'], 'Chọn đúng một loại dịch vụ');
+      else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
+        issue(['serviceTypes'], 'Hiện hỗ trợ Khách sạn, Cảnh điểm và Xe — bỏ chọn các loại dịch vụ khác');
+      const service = v.serviceTypes[0];
+      if (service && !RULE_KINDS_BY_SERVICE[service].includes(v.kind))
+        issue(['kind'], 'Loại quy tắc không áp dụng cho dịch vụ đã chọn');
+      // Quy tắc xe (trừ ngoại lệ NCC — khu vực đã cố định theo nhà cung cấp) phải chọn đúng một vùng miền.
+      const requiresVehicleRegion = service === 'vehicle' && mode !== 'exception';
+      for (const attr of SCOPE_ATTRIBUTES) {
+        if (attr === 'region' && requiresVehicleRegion) continue;
+        if (v.scope[attr] && !v.scope[attr]?.length) {
+          issue(['scope', attr], conditionError({ attribute: attr, operator: 'in', values: [] }) ?? '');
+        }
       }
-    }
-    v.conditions.forEach((c, i) => {
-      const error = conditionError(toCondition(c));
-      if (error) issue(['conditions', i, c.operator === 'in' ? 'values' : 'value'], error);
+      if (requiresVehicleRegion) {
+        const region = v.scope.region;
+        if (!singleVehicleRegion(region)) issue(['scope', 'region'], VEHICLE_REGION_MESSAGE);
+      }
+      v.conditions.forEach((c, i) => {
+        const error = conditionError(toCondition(c));
+        if (error) issue(['conditions', i, c.operator === 'in' ? 'values' : 'value'], error);
+      });
+      if (v.validFrom && v.validTo && v.validTo < v.validFrom)
+        issue(['validTo'], 'Ngày kết thúc phải sau ngày bắt đầu');
+      if (v.kind === 'foc') {
+        if (!/^\d+$/.test(v.focPaid.trim()) || Number(v.focPaid) < 1)
+          issue(['focPaid'], 'Nhập số trả tiền, vd 15');
+        if (!/^\d+$/.test(v.focFree.trim()) || Number(v.focFree) < 1)
+          issue(['focFree'], 'Nhập số miễn phí, vd 1');
+      } else if (v.kind === 'min_stay') {
+        if (!/^\d+$/.test(v.minNights.trim()) || Number(v.minNights) < 1 || Number(v.minNights) > 30)
+          issue(['minNights'], 'Nhập số đêm từ 1 đến 30');
+      } else if (!isNum(v.amount)) {
+        issue(['amount'], 'Nhập giá trị điều chỉnh');
+      } else {
+        const n = Math.abs(decimal(v.amount));
+        const percent = v.valueMode === 'percent' || v.kind === 'markup' || v.kind === 'margin_floor';
+        const max = v.kind === 'discount' ? 99 : 100;
+        if (percent && (n > max || n === 0)) issue(['amount'], PERCENT_RANGE_MESSAGE);
+        if (!percent && n === 0) issue(['amount'], 'Số tiền phải lớn hơn 0');
+      }
     });
-    if (v.validFrom && v.validTo && v.validTo < v.validFrom)
-      issue(['validTo'], 'Ngày kết thúc phải sau ngày bắt đầu');
-    if (v.kind === 'foc') {
-      if (!/^\d+$/.test(v.focPaid.trim()) || Number(v.focPaid) < 1)
-        issue(['focPaid'], 'Nhập số trả tiền, vd 15');
-      if (!/^\d+$/.test(v.focFree.trim()) || Number(v.focFree) < 1)
-        issue(['focFree'], 'Nhập số miễn phí, vd 1');
-    } else if (v.kind === 'min_stay') {
-      if (!/^\d+$/.test(v.minNights.trim()) || Number(v.minNights) < 1 || Number(v.minNights) > 30)
-        issue(['minNights'], 'Nhập số đêm từ 1 đến 30');
-    } else if (!isNum(v.amount)) {
-      issue(['amount'], 'Nhập giá trị điều chỉnh');
-    } else {
-      const n = Math.abs(decimal(v.amount));
-      const percent = v.valueMode === 'percent' || v.kind === 'markup' || v.kind === 'margin_floor';
-      const max = v.kind === 'discount' ? 99 : 100;
-      if (percent && (n > max || n === 0)) issue(['amount'], PERCENT_RANGE_MESSAGE);
-      if (!percent && n === 0) issue(['amount'], 'Số tiền phải lớn hơn 0');
-    }
-  });
+}
+
+/** Schema mặc định (quy tắc chung) — dùng cho ô Ví dụ và test. */
+export const ruleFormSchema = buildRuleFormSchema('rule');
+export const createRuleFormSchema = buildRuleFormSchema;
 
 export type RuleFormValues = z.input<typeof ruleFormSchema>;
 export type ConditionRowValues = RuleFormValues['conditions'][number];

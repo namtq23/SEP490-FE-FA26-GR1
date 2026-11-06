@@ -78,6 +78,9 @@ export interface Region {
   name: string;
 }
 
+/** Vùng miền cho dịch vụ vận chuyển (Miền Bắc / Trung / Nam) — danh mục ở BE. */
+export type VehicleRegion = Region;
+
 export type SeasonInput = Omit<Season, 'id'>;
 export type MarketSegmentInput = Omit<MarketSegment, 'id'>;
 export type StarTierInput = Omit<StarTier, 'id'>;

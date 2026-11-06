@@ -17,6 +17,7 @@ export interface ApiRepositoryPrice {
   validFrom: string;
   validTo: string;
   countryId: number | null;
+  vehicleRegionId: number | null;
   marketSegmentId: number | null;
   seasonId: number | null;
   priceContractId: number | null;
@@ -67,6 +68,7 @@ export async function quotationRepositoryPrices(
       serviceName: r.serviceName ?? '',
       serviceType: type,
       regionId: r.countryId ? String(r.countryId) : '',
+      vehicleRegionId: r.vehicleRegionId ? String(r.vehicleRegionId) : undefined,
       segmentId: r.marketSegmentId ? String(r.marketSegmentId) : 'all',
       seasonId: r.seasonId ? String(r.seasonId) : '',
       contractId: r.priceContractId ? String(r.priceContractId) : '',

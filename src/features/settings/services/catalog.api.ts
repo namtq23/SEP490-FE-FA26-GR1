@@ -201,6 +201,8 @@ function toStarTierBody(input: StarTierInput) {
 
 export const catalogApi: CatalogService = {
   listRegions: async () => (await httpClient.get<BeRegion[]>('/catalog/regions')).map(mapRegion),
+  listVehicleRegions: async () =>
+    (await httpClient.get<BeRegion[]>('/catalog/vehicle-regions')).map(mapRegion),
   listSeasons: async () => (await httpClient.get<BeSeason[]>('/catalog/seasons')).map(mapSeason),
   createSeason: async (input) =>
     mapSeason(await httpClient.post<BeSeason>('/catalog/seasons', toSeasonBody(input))),

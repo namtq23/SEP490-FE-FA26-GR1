@@ -87,8 +87,10 @@ function mismatchReason(c: RuleCondition, sample: RuleSample, lookup: ExampleLoo
   switch (c.attribute) {
     case 'star_tier':
       return sample.starTierId ? lookup.name('star_tier', sample.starTierId) : 'chưa xếp hạng';
-    case 'region':
-      return sample.regionId ? `khu vực ${lookup.name('region', sample.regionId)}` : 'khu vực khác';
+    case 'region': {
+      const regionId = sample.vehicleRegionId ?? sample.regionId;
+      return regionId ? `khu vực ${lookup.name('region', regionId)}` : 'khu vực khác';
+    }
     case 'segment':
       return `phân khúc ${lookup.name('segment', sample.segmentId)}`;
     case 'group_size':

@@ -12,6 +12,7 @@ import type {
 export const catalogKeys = {
   all: ['catalog'] as const,
   regions: () => [...catalogKeys.all, 'regions'] as const,
+  vehicleRegions: () => [...catalogKeys.all, 'vehicle-regions'] as const,
   seasons: () => [...catalogKeys.all, 'seasons'] as const,
   segments: () => [...catalogKeys.all, 'segments'] as const,
   starTiers: () => [...catalogKeys.all, 'star-tiers'] as const,
@@ -24,6 +25,13 @@ const STALE = 5 * 60_000;
 
 export const useRegions = () =>
   useQuery({ queryKey: catalogKeys.regions(), queryFn: catalogService.listRegions, staleTime: STALE });
+/** Vùng miền cho quy tắc giá và NCC vận chuyển. */
+export const useVehicleRegions = () =>
+  useQuery({
+    queryKey: catalogKeys.vehicleRegions(),
+    queryFn: catalogService.listVehicleRegions,
+    staleTime: STALE,
+  });
 export const useSeasons = () =>
   useQuery({ queryKey: catalogKeys.seasons(), queryFn: catalogService.listSeasons, staleTime: STALE });
 export const useSegments = () =>

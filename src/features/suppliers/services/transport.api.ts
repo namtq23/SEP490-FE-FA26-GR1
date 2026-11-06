@@ -59,6 +59,60 @@ export async function getRoute(id: Id): Promise<VehicleRoute> {
   return toRouteItem(await httpClient.get<ApiVehicleRoute>(`/vehicle-routes/${id}`));
 }
 
+/** Chi tiết đầy đủ tuyến xe từ GET /vehicle-routes/:id */
+export interface VehicleRouteDetail extends ApiVehicleRoute {
+  supplier: {
+    id: number;
+    code: string;
+    name: string;
+    status: 'ACTIVE' | 'INACTIVE';
+  };
+  pricedVehicleTypes: Array<{
+    id: number;
+    name: string;
+    seatCapacity: number | null;
+    activePriceCount: number;
+  }>;
+  usage: {
+    servicePriceCount: number;
+    tourItemCount: number;
+    tourGroupServiceCount: number;
+  };
+}
+
+export async function getRouteDetail(id: Id): Promise<VehicleRouteDetail> {
+  return httpClient.get<VehicleRouteDetail>(`/vehicle-routes/${id}`);
+}
+
+/** Loại xe (Vehicle Type) */
+export interface VehicleType {
+  id: number;
+  name: string;
+  seatCapacity: number;
+}
+
+export interface CreateVehicleTypeInput {
+  name: string;
+  seatCapacity: number;
+}
+
+export interface UpdateVehicleTypeInput {
+  name?: string;
+  seatCapacity?: number;
+}
+
+export async function fetchVehicleTypes(): Promise<VehicleType[]> {
+  return httpClient.get<VehicleType[]>('/vehicle-types');
+}
+
+export async function createVehicleType(input: CreateVehicleTypeInput): Promise<VehicleType> {
+  return httpClient.post<VehicleType>('/vehicle-types', input);
+}
+
+export async function updateVehicleType(id: number | string, input: UpdateVehicleTypeInput): Promise<VehicleType> {
+  return httpClient.patch<VehicleType>(`/vehicle-types/${id}`, input);
+}
+
 export async function saveRoute(input: Omit<VehicleRoute, 'id'>, id?: Id): Promise<VehicleRoute> {
   const row = id
     ? await httpClient.patch<ApiVehicleRoute>(`/vehicle-routes/${id}`, toRouteBody(input))

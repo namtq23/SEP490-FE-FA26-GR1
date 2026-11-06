@@ -19,15 +19,15 @@ export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
 export const EXCEPTION_RULE_KINDS: readonly RuleKind[] = RULE_KINDS.filter((k) => k !== 'markup');
 
 /**
- * Loại dịch vụ đã có luồng đối chiếu quy tắc: Lưu trú và Cảnh điểm.
- * Xe, Nhà hàng, Visa chưa mở rộng nghiệp vụ.
+ * Loại dịch vụ đã có luồng đối chiếu quy tắc: Lưu trú, Cảnh điểm và Xe.
+ * Nhà hàng, Visa chưa mở rộng nghiệp vụ.
  */
-export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'attraction'];
-/** Min-stay là số đêm lưu trú, không áp dụng cho vé tham quan. */
+export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'attraction', 'vehicle'];
+/** Min-stay là số đêm lưu trú, không áp dụng cho vé tham quan và xe. */
 export const RULE_KINDS_BY_SERVICE: Record<ServiceType, readonly SharedRuleKind[]> = {
   hotel: SHARED_RULE_KINDS,
   attraction: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
-  vehicle: [],
+  vehicle: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
   restaurant: [],
   visa: [],
 };

@@ -20,6 +20,8 @@ export interface RepositoryPrice {
   seasonId: number | null;
   marketSegmentId: number | null;
   countryId: number | null;
+  /** Vùng miền NCC (chỉ dịch vụ vận chuyển). */
+  vehicleRegionId: number | null;
   contractNumber: string | null;
   contractValidTo: string | null;
   currencyCode: string;
@@ -57,6 +59,7 @@ export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: s
     serviceName: row.serviceName ?? 'Dịch vụ #' + itemId,
     serviceType,
     regionId: row.countryId == null ? '' : String(row.countryId),
+    vehicleRegionId: row.vehicleRegionId == null ? undefined : String(row.vehicleRegionId),
     segmentId: row.marketSegmentId == null ? (segmentId ?? 'all') : String(row.marketSegmentId),
     seasonId: row.seasonId == null ? '' : String(row.seasonId),
     contractId: row.priceContractId == null ? '' : String(row.priceContractId),

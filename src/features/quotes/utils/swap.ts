@@ -53,6 +53,7 @@ export function replaceWithChoice(
     serviceNameZh: choice.serviceNameZh,
     starTierId: choice.starTierId,
     regionId: choice.regionId,
+    vehicleRegionId: choice.vehicleRegionId,
     snapshot: snapshotOf(choice, capturedAt),
     extraKm: choice.serviceType === 'vehicle' ? item.extraKm : undefined,
     focQty: null,

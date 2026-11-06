@@ -90,6 +90,7 @@ export function itemFromRate(
     serviceNameZh: item?.nameZh,
     starTierId: entry.starTierId,
     regionId: entry.regionId,
+    vehicleRegionId: entry.vehicleRegionId,
     snapshot: {
       currency: entry.currency,
       net: entry.net,

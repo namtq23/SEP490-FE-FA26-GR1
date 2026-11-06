@@ -15,6 +15,7 @@ import type {
   Region,
   Season,
   StarTier,
+  VehicleRegion,
 } from '@/features/settings/services/catalog.types';
 import type { ContractAddendum, PriceContract } from '@/features/suppliers/services/contract.types';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
@@ -26,6 +27,7 @@ export interface MockDb {
   users: User[];
   permissionMatrix: PermissionMatrix;
   regions: Region[];
+  vehicleRegions: VehicleRegion[];
   seasons: Season[];
   segments: MarketSegment[];
   starTiers: StarTier[];

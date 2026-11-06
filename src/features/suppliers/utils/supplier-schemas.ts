@@ -66,6 +66,8 @@ export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
         ),
       type: z.enum(SERVICE_TYPES, 'Chọn loại dịch vụ'),
       regionId: z.string().min(1, 'Chọn khu vực'),
+      /** Vùng miền — bắt buộc với NCC vận chuyển (quy tắc giá xe khớp theo vùng). */
+      vehicleRegionId: z.string(),
       starTierId: z.string(),
       taxCode: z
         .string()
@@ -81,6 +83,8 @@ export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
         ctx.addIssue({ code: 'custom', path: ['type'], message: 'Chỉ chọn được loại thuộc bộ phận của bạn' });
       if (v.type === 'hotel' && !v.starTierId)
         ctx.addIssue({ code: 'custom', path: ['starTierId'], message: 'Chọn hạng sao' });
+      if (v.type === 'vehicle' && !v.vehicleRegionId)
+        ctx.addIssue({ code: 'custom', path: ['vehicleRegionId'], message: 'Chọn vùng miền' });
       if (contactTouched(v.contact)) {
         if (!v.contact.name)
           ctx.addIssue({ code: 'custom', path: ['contact', 'name'], message: 'Nhập tên người liên hệ' });
@@ -146,6 +150,7 @@ export function toSupplierInput(v: SupplierFormValues, existing?: Supplier): Sup
     nameZh: blankToUndef(v.nameZh),
     type: v.type,
     regionId: v.regionId,
+    vehicleRegionId: v.type === 'vehicle' ? blankToUndef(v.vehicleRegionId) : undefined,
     address: v.address.trim(),
     taxCode: blankToUndef(v.taxCode),
     note: blankToUndef(v.note),
@@ -165,6 +170,7 @@ export function toSupplierValues(
     code: s?.code ?? '',
     type: s?.type ?? defaults.type ?? 'hotel',
     regionId: s?.regionId ?? defaults.regionId ?? '',
+    vehicleRegionId: s?.vehicleRegionId ?? '',
     starTierId: s?.hotel?.starTierId ?? '',
     taxCode: s?.taxCode ?? '',
     address: s?.address ?? '',

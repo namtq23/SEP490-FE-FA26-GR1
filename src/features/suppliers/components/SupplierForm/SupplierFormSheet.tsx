@@ -11,7 +11,7 @@ import { applyServerErrors } from '@/lib/form-errors';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { Id, ServiceType } from '@/types/common';
 import { countryService } from '@/features/admin/services/country.service';
-import { useRegions, useStarTiers } from '@/features/settings/hooks/use-catalog';
+import { useRegions, useStarTiers, useVehicleRegions } from '@/features/settings/hooks/use-catalog';
 import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppliers';
 import type { Supplier } from '../../services/supplier.types';
 import {
@@ -63,6 +63,7 @@ export function SupplierFormSheet({
 }: SupplierFormSheetProps) {
   const navigate = useNavigate();
   const regions = useRegions();
+  const vehicleRegions = useVehicleRegions();
   const tiers = useStarTiers();
   const save = useSaveSupplier();
   const codeTouched = useRef(!!supplier);
@@ -169,6 +170,7 @@ export function SupplierFormSheet({
           form={form}
           allowedTypes={allowedTypes}
           regions={regions.data ?? []}
+          vehicleRegions={vehicleRegions.data ?? []}
           starTiers={tiers.data ?? []}
           lockType={!!supplier}
         />

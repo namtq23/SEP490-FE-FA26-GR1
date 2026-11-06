@@ -96,6 +96,7 @@ export function buildQuote(spec: QuoteSpec, ctx: QuoteBuildContext): Quotation {
       serviceNameZh: item.nameZh,
       starTierId: seed.supplier.hotel?.starTierId,
       regionId: seed.supplier.regionId,
+      vehicleRegionId: item.type === 'vehicle' ? seed.supplier.vehicleRegionId : undefined,
       snapshot: {
         currency: seed.currency,
         net: cell ? (netPrice(cell) ?? 0) : (line.manual?.net ?? 0),

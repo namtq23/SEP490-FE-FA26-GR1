@@ -107,4 +107,36 @@ describe('Quy tắc giá nối vào bộ tính báo giá (kho mock dùng chung)'
       ruleService.saveRule(weekendRule({ value: { mode: 'percent', amount: 150 } })),
     ).rejects.toThrow('Nhập % từ −99 đến 100');
   });
+
+  it('tạo, sửa và lưu quy tắc xe (vehicle) với đúng một vùng miền', async () => {
+    const vehicleRule = await ruleService.saveRule({
+      name: 'Phụ thu xe miền Bắc +10%',
+      kind: 'surcharge',
+      status: 'active',
+      value: { mode: 'percent', amount: 10 },
+      serviceTypes: ['vehicle'],
+      conditions: [
+        { attribute: 'region', operator: 'in', values: ['101'] },
+        { attribute: 'weekday', operator: 'in', values: ['5', '6'] },
+      ],
+      validFrom: '2026-06-01',
+      validTo: '2026-08-31',
+    });
+    expect(vehicleRule.code).toMatch(/^QT-\d{3}$/);
+    expect(vehicleRule.serviceTypes).toEqual(['vehicle']);
+    expect(vehicleRule.kind).toBe('surcharge');
+    expect(vehicleRule.conditions).toEqual([
+      { attribute: 'region', operator: 'in', values: ['101'] },
+      { attribute: 'weekday', operator: 'in', values: ['5', '6'] },
+    ]);
+
+    const updated = await ruleService.saveRule(
+      {
+        ...vehicleRule,
+        value: { mode: 'percent', amount: 12 },
+      },
+      vehicleRule.id,
+    );
+    expect(updated.value.amount).toBe(12);
+  });
 });

@@ -9,12 +9,16 @@ import type { SupplierProfile } from '../../services/supplier-view.types';
 import { SERVICE_SECTION } from './service-labels';
 import { serviceColumns } from './service-columns';
 import { ServiceItemSheet } from './ServiceItemSheet';
+import { RouteDetailSheet } from './RouteDetailSheet';
 
 /** Tab Dịch vụ (S08): bảng theo loại + "Thêm …" mở Sheet; menu ⋯ Sửa / Ngưng dịch vụ. */
 export function ServicesTab({ profile, canEdit }: { profile: SupplierProfile; canEdit: boolean }) {
   const { supplier, items } = profile;
   const labels = SERVICE_SECTION[supplier.type];
   const [editing, setEditing] = useState<{ open: boolean; item?: ServiceItem }>({ open: false });
+  const [viewingRoute, setViewingRoute] = useState<{ open: boolean; routeId?: string; routeName?: string }>({
+    open: false,
+  });
   const { mutate: save } = useSaveServiceItem();
   const columns = useMemo(
     () =>
@@ -29,8 +33,19 @@ export function ServicesTab({ profile, canEdit }: { profile: SupplierProfile; ca
                 const { id, ...input }: { id: string } & ServiceItemInput = item;
                 save({ id, input: { ...input, active: !item.active } });
               },
+              onViewDetail:
+                supplier.type === 'vehicle'
+                  ? (item) => setViewingRoute({ open: true, routeId: item.id, routeName: item.name })
+                  : undefined,
             }
-          : null,
+          : supplier.type === 'vehicle'
+            ? {
+                onEdit: () => {},
+                onToggleActive: () => {},
+                onViewDetail: (item) =>
+                  setViewingRoute({ open: true, routeId: item.id, routeName: item.name }),
+              }
+            : null,
       ),
     [supplier.type, labels.title, profile.itemSeasons, canEdit, save],
   );
@@ -62,7 +77,13 @@ export function ServicesTab({ profile, canEdit }: { profile: SupplierProfile; ca
         columns={columns}
         data={items}
         getRowId={(i) => i.id}
-        onRowClick={canEdit ? (item) => setEditing({ open: true, item }) : undefined}
+        onRowClick={
+          supplier.type === 'vehicle'
+            ? (item) => setViewingRoute({ open: true, routeId: item.id, routeName: item.name })
+            : canEdit
+              ? (item) => setEditing({ open: true, item })
+              : undefined
+        }
         empty={
           <EmptyState
             title={labels.empty}
@@ -82,6 +103,12 @@ export function ServicesTab({ profile, canEdit }: { profile: SupplierProfile; ca
           nextSortOrder={Math.max(0, ...items.map((i) => i.sortOrder)) + 1}
         />
       )}
+      <RouteDetailSheet
+        open={viewingRoute.open}
+        onOpenChange={(open) => setViewingRoute((prev) => ({ ...prev, open }))}
+        routeId={viewingRoute.routeId}
+        routeName={viewingRoute.routeName}
+      />
     </section>
   );
 }

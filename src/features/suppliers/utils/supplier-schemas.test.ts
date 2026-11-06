@@ -17,6 +17,7 @@ const valid: SupplierFormValues = {
   code: 'STT2',
   type: 'vehicle',
   regionId: 'rg-dn',
+  vehicleRegionId: '101',
   address: '12 Ngô Quyền, Sơn Trà, Đà Nẵng',
   contact: {
     ...EMPTY_CONTACT,
