@@ -4,7 +4,11 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
+import {
+  MEAL_TYPE_LABELS,
+  VISA_KIND_LABELS,
+  VISA_SERVICE_TIER_LABELS,
+} from '../../services/service-item.types';
 import { fetchVisaTypeOptions } from '../../services/visa.api';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
@@ -241,7 +245,27 @@ function VisaApiFields({ form }: { form: ServiceForm }) {
       </FormField>
       <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
       <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
+      <TextInput form={form} name="airportCode" label="Sân bay" hint="Mã sân bay, vd SGN, HAN" />
+      <SelectField
+        form={form}
+        name="serviceTier"
+        label="Gói dịch vụ"
+        options={Object.entries(VISA_SERVICE_TIER_LABELS).map(([value, label]) => ({ value, label }))}
+      />
       <TextInput form={form} name="serviceLocation" label="Nơi làm dịch vụ" hint="vd Sân bay Nội Bài" />
+      <FormField
+        id="svc-processNotes"
+        label="Quy trình"
+        error={errorAt(form.formState.errors, 'processNotes')}
+        hint="Các bước đón khách, in/bàn giao visa, hướng dẫn thông quan"
+        className="sm:col-span-2"
+      >
+        <Textarea
+          {...fieldA11y('svc-processNotes', errorAt(form.formState.errors, 'processNotes'))}
+          {...form.register('processNotes')}
+          rows={4}
+        />
+      </FormField>
     </>
   );
 }

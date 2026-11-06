@@ -1,7 +1,7 @@
 import type { SelectOption } from '@/components/common/SearchableSelect';
 import { httpClient } from '@/lib/http-client';
 import type { Id } from '@/types/common';
-import type { VisaService } from './service-item.types';
+import type { VisaService, VisaServiceTier } from './service-item.types';
 import type { SupplierProfile } from './supplier-view.types';
 
 /** `VisaService` / `VisaType` của BE (`/suppliers/:id/visa-services`, `/visa-services/:id`, `/visa-types`). */
@@ -16,6 +16,9 @@ export interface ApiVisaService {
   serviceLevel: string | null;
   serviceLocation: string | null;
   processingDays: number | null;
+  airportCode?: string | null;
+  serviceTier?: VisaServiceTier | null;
+  processNotes?: string | null;
 }
 
 interface ApiVisaType {
@@ -43,6 +46,9 @@ export function toVisaItem(v: ApiVisaService, sortOrder = 0): VisaService {
     visaTypeId: String(v.visaTypeId),
     visaTypeName: `${v.visaTypeCode} — ${v.visaTypeName}`,
     serviceLocation: v.serviceLocation ?? undefined,
+    airportCode: v.airportCode ?? undefined,
+    serviceTier: v.serviceTier ?? undefined,
+    processNotes: v.processNotes ?? undefined,
   };
 }
 
@@ -52,6 +58,9 @@ export const toVisaBody = (item: Omit<VisaService, 'id'>) => ({
   country: item.countries.join(', ') || null,
   serviceLocation: item.serviceLocation ?? null,
   processingDays: item.processingDays || null,
+  airportCode: item.airportCode ?? null,
+  serviceTier: item.serviceTier ?? null,
+  processNotes: item.processNotes ?? null,
 });
 
 /** Danh mục loại visa cho dropdown gõ để tìm (danh mục nhỏ → lọc phía FE). */

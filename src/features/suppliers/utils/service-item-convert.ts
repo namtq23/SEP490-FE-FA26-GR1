@@ -5,6 +5,7 @@ import type {
   ServiceItemInput,
   VehicleSeats,
   VisaKind,
+  VisaServiceTier,
 } from '../services/service-item.types';
 import { SUPPLIERS_API } from './api-mode';
 import { parseCountries, type ServiceItemFormValues } from './service-item-schema';
@@ -48,6 +49,9 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     visaTypeId: '',
     visaTypeName: '',
     serviceLocation: '',
+    airportCode: '',
+    serviceTier: '',
+    processNotes: '',
   };
 }
 
@@ -105,6 +109,9 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         visaTypeId: item.visaTypeId ?? '',
         visaTypeName: item.visaTypeName ?? '',
         serviceLocation: item.serviceLocation ?? '',
+        airportCode: item.airportCode ?? '',
+        serviceTier: item.serviceTier ?? '',
+        processNotes: item.processNotes ?? '',
       };
   }
 }
@@ -173,6 +180,9 @@ export function toServiceItemInput(
         visaTypeId: opt(v.visaTypeId),
         visaTypeName: opt(v.visaTypeName),
         serviceLocation: opt(v.serviceLocation),
+        airportCode: opt(v.airportCode)?.toUpperCase(),
+        serviceTier: opt(v.serviceTier) as VisaServiceTier | undefined,
+        processNotes: opt(v.processNotes),
       };
   }
 }
