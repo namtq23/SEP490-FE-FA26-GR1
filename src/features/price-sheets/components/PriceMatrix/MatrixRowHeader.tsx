@@ -1,7 +1,7 @@
 import { clsx } from 'clsx';
 import { X } from 'lucide-react';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
-import { itemDetail } from '../../utils/cell-display';
+import { itemDetail, menuItemsTooltip } from '../../utils/cell-display';
 
 /**
  * Nhãn hàng (cột cố định): tên mục dịch vụ + chi tiết theo loại (EXPERIENCE › biến thể ma trận).
@@ -33,7 +33,11 @@ export function MatrixRowHeader({
             </span>
           )}
         </div>
-        <span className="text-caption text-ink-3" title={itemDetail(item)}>
+        {/* Suất ăn: tooltip liệt kê món để người nhập giá/pax xem được mà không rời ma trận. */}
+        <span
+          className="text-caption text-ink-3"
+          title={[itemDetail(item), menuItemsTooltip(item)].filter(Boolean).join('\n')}
+        >
           {itemDetail(item)}
         </span>
       </div>

@@ -46,4 +46,9 @@ export interface SupplierProfile extends SupplierSummary {
   netPrices: ProfileNetPrices | null;
   /** Ngoại lệ giá NCC đang áp dụng hôm nay (tên). */
   activeExceptions: string[];
+  /**
+   * NCC ăn uống: nhà hàng (bản ghi `restaurant` của BE) — tên và địa chỉ của chính nhà hàng, có thể
+   * khác địa chỉ pháp lý của NCC. FE coi một NCC ăn uống = nhà hàng đầu tiên (xem dining.api.ts).
+   */
+  restaurant?: { name: string; address: string | null; cuisineType: string | null };
 }

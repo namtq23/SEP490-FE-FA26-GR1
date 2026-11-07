@@ -42,6 +42,23 @@ export interface VehicleRoute extends ServiceItemBase {
 
 export type MealType = 'breakfast' | 'lunch' | 'dinner' | 'set';
 
+/** Một món trong suất ăn: tên bắt buộc, ghi chú tuỳ chọn (vd "ít cay", "2 cuốn/khách"). */
+export interface MenuItem {
+  name: string;
+  note?: string;
+}
+
+/**
+ * Danh sách món của suất ăn — BE lưu JSON trong MỘT cột `menu_package.menu_items`.
+ * KHÔNG có giá ở đây: giá/pax theo phân khúc nhập ở ô bảng giá rồi đi qua luồng duyệt.
+ */
+export interface MenuItems {
+  /** Số khách tối thiểu/tối đa của suất; để trống = không giới hạn. */
+  minPax?: number | null;
+  maxPax?: number | null;
+  items: MenuItem[];
+}
+
 /** Suất ăn. */
 export interface RestaurantMeal extends ServiceItemBase {
   type: 'restaurant';
@@ -51,9 +68,11 @@ export interface RestaurantMeal extends ServiceItemBase {
   cuisine: string;
   /** Hỗ trợ ăn kiêng, vd "Chay", "Halal". */
   dietarySupport: string[];
-  /** API thật (menu_package): số khách tối thiểu, nội dung menu. */
+  /** API thật (menu_package): số khách tối thiểu, ghi chú tự do của suất. */
   minimumGuests?: number;
   menuContent?: string;
+  /** Danh sách món (JSON một cột ở BE). Giá/pax xem ở bảng giá. */
+  menuItems?: MenuItems | null;
 }
 
 /** Vé tham quan. */

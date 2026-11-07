@@ -8,6 +8,7 @@ import type {
   VisaServiceTier,
 } from '../services/service-item.types';
 import { SUPPLIERS_API } from './api-mode';
+import { emptyMenuItems, toMenuItemsInput, toMenuItemsValues } from './menu-items-schema';
 import { parseCountries, type ServiceItemFormValues } from './service-item-schema';
 import { parseViNumber, toViInput } from './vi-number';
 
@@ -38,6 +39,7 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     dietary: [],
     minimumGuests: '',
     menuContent: '',
+    menuItems: emptyMenuItems(),
     venue: '',
     ticketType: '',
     publishedPrice: '',
@@ -92,6 +94,7 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         dietary: item.dietarySupport,
         minimumGuests: item.minimumGuests ? String(item.minimumGuests) : '',
         menuContent: item.menuContent ?? '',
+        menuItems: toMenuItemsValues(item.menuItems),
       };
     case 'attraction':
       return {
@@ -162,6 +165,7 @@ export function toServiceItemInput(
         dietarySupport: v.dietary,
         minimumGuests: v.minimumGuests.trim() ? n(v.minimumGuests) : undefined,
         menuContent: opt(v.menuContent),
+        menuItems: toMenuItemsInput(v.menuItems),
       };
     case 'attraction':
       return {

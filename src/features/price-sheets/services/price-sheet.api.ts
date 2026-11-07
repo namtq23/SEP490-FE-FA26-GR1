@@ -24,6 +24,7 @@ import {
   type ApiPriceSheetListItem,
 } from './price-sheet.mapper';
 import type { PriceSheetService } from './price-sheet.service';
+import { segmentsOfSheet } from '../utils/all-markets';
 
 async function currencyOf(sheetId: Id): Promise<Currency> {
   const detail = await httpClient.get<ApiPriceSheetDetail>(`/price-sheets/${sheetId}`);
@@ -76,7 +77,12 @@ export const priceSheetApi: PriceSheetService = {
       addendum,
       season,
       items: profile.items,
-      segments: segments.filter((s) => !s.disabled),
+      restaurantAddress: profile.restaurant?.address ?? undefined,
+      // Nhà hàng: một cột giả "áp mọi thị trường" thay cho danh mục phân khúc (utils/all-markets.ts).
+      segments: segmentsOfSheet(
+        sheet.serviceType,
+        segments.filter((s) => !s.disabled),
+      ),
       cells,
       previous,
       history,

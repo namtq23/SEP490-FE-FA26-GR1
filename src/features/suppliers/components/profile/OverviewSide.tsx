@@ -18,6 +18,18 @@ export function InfoCard({ profile }: { profile: SupplierProfile }) {
     <ProfileCard id="ov-info" title="Thông tin">
       <dl>
         <InfoRow label="Địa chỉ">{supplier.address}</InfoRow>
+        {/* NCC ăn uống: địa chỉ nhà hàng (nơi phục vụ suất ăn) có thể khác địa chỉ trên hợp đồng. */}
+        {profile.restaurant?.address && profile.restaurant.address !== supplier.address && (
+          <InfoRow label="Địa chỉ nhà hàng">
+            {profile.restaurant.address}
+            {profile.restaurant.name !== supplier.name && (
+              <span className="text-caption text-ink-3"> · {profile.restaurant.name}</span>
+            )}
+          </InfoRow>
+        )}
+        {profile.restaurant?.cuisineType && (
+          <InfoRow label="Ẩm thực">{profile.restaurant.cuisineType}</InfoRow>
+        )}
         {profile.starTierName && <InfoRow label="Hạng sao">{profile.starTierName}</InfoRow>}
         {supplier.hotel?.totalRooms && (
           <InfoRow label="Số phòng">{formatNumber(supplier.hotel.totalRooms)}</InfoRow>

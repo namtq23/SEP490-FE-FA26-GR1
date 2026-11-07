@@ -14,6 +14,7 @@ import type {
   SheetFile,
 } from './price-sheet.types';
 import type { SaveCellsMeta } from './price-sheet.service';
+import { ALL_MARKETS_SEGMENT_ID } from '../utils/all-markets';
 
 export type ApiPriceSheetStatus = 'DRAFT' | 'PENDING' | 'APPROVED' | 'RETURNED' | 'EXPIRED';
 type ApiContractStatus = 'UPCOMING' | 'ACTIVE' | 'EXPIRING' | 'EXPIRED';
@@ -172,7 +173,8 @@ export function toPriceSheetRow(r: ApiPriceSheetListItem): PriceSheetRow {
 export interface ApiPriceCell {
   id: number;
   priceSheetId: number;
-  marketSegmentId: number;
+  /** NULL = áp mọi thị trường (bảng giá nhà hàng) — FE đổi thành cột giả ALL_MARKETS_SEGMENT_ID. */
+  marketSegmentId: number | null;
   serviceItemId: number | null;
   commonPrice: number | null;
   offerPrice: number | null;
@@ -189,7 +191,7 @@ export function toPriceCell(c: ApiPriceCell, currency: Currency): PriceCell {
     id: String(c.id),
     sheetId: String(c.priceSheetId),
     serviceItemId: String(c.serviceItemId),
-    segmentId: String(c.marketSegmentId),
+    segmentId: c.marketSegmentId == null ? ALL_MARKETS_SEGMENT_ID : String(c.marketSegmentId),
     currency,
     commonPrice: c.commonPrice,
     offerPrice: c.offerPrice,
@@ -220,7 +222,8 @@ export function toSaveCellsMetaBody(meta?: SaveCellsMeta) {
 /** Body lưu 1 ô giá — chỉ gửi trường người dùng thực sự đã sửa (patch từng phần). */
 export function toPriceCellPatchBody(p: PriceCellPatch) {
   const body: Record<string, unknown> = {
-    marketSegmentId: Number(p.segmentId),
+    // Cột giả "áp mọi thị trường" → NULL; BE chặn nếu bảng giá nhà hàng còn gửi phân khúc thật.
+    marketSegmentId: p.segmentId === ALL_MARKETS_SEGMENT_ID ? null : Number(p.segmentId),
     serviceItemId: Number(p.serviceItemId),
   };
   if ('commonPrice' in p) body.commonPrice = p.commonPrice;

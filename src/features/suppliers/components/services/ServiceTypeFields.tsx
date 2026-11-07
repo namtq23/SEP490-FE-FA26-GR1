@@ -10,6 +10,7 @@ import {
   VISA_SERVICE_TIER_LABELS,
 } from '../../services/service-item.types';
 import { fetchCountryOptions, fetchVisaTypeOptions } from '../../services/visa.api';
+import { MenuItemsEditor } from './MenuItemsEditor';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
@@ -96,16 +97,18 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
             <>
               {/* API thật: gói menu (menu_package). Giá suất nhập ở bảng giá, ẩm thực thuộc nhà hàng. */}
               <TextInput form={form} name="minimumGuests" label="Khách tối thiểu" unit="khách" numeric />
+              <MenuItemsEditor form={form} />
               <FormField
                 id="svc-menu"
-                label="Nội dung menu"
+                label="Ghi chú suất ăn"
                 error={errorAt(form.formState.errors, 'menuContent')}
+                hint="Ghi chú tự do, vd đồ uống tính riêng. Món ăn nhập ở danh sách trên."
                 className="sm:col-span-2"
               >
                 <Textarea
                   {...fieldA11y('svc-menu', errorAt(form.formState.errors, 'menuContent'))}
                   {...form.register('menuContent')}
-                  rows={3}
+                  rows={2}
                 />
               </FormField>
             </>
@@ -273,7 +276,12 @@ function VisaApiFields({ form }: { form: ServiceForm }) {
         />
       </FormField>
       <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
-      <TextInput form={form} name="airportCode" label="Sân bay / Cửa khẩu" hint="Mã sân bay hoặc cửa khẩu, vd SGN, HAN, MONG-CAI" />
+      <TextInput
+        form={form}
+        name="airportCode"
+        label="Sân bay / Cửa khẩu"
+        hint="Mã sân bay hoặc cửa khẩu, vd SGN, HAN, MONG-CAI"
+      />
       <SelectField
         form={form}
         name="serviceTier"

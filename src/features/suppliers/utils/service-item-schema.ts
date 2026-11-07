@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { MealType, VehicleSeats, VisaKind } from '../services/service-item.types';
 import { SUPPLIERS_API } from './api-mode';
+import { menuItemsSchema, validateMenuItems } from './menu-items-schema';
 import { SERVICE_TYPES } from './supplier-schemas';
 import { hasMaxDecimals, parseViNumber, toViInput } from './vi-number';
 
@@ -42,6 +43,7 @@ export const serviceItemSchema = z
     dietary: z.array(z.string()),
     minimumGuests: z.string(),
     menuContent: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
+    menuItems: menuItemsSchema,
     venue: z.string().trim().max(255, 'Tối đa 255 ký tự'),
     ticketType: z.string().trim(),
     publishedPrice: z.string(),
@@ -104,6 +106,9 @@ export const serviceItemSchema = z
         if (SUPPLIERS_API) {
           // API thật: giá suất nhập ở bảng giá; ẩm thực thuộc nhà hàng; gói menu có số khách tối thiểu.
           num('minimumGuests', 'số khách tối thiểu', 1, 1000, 0, false);
+          // Danh sách món lưu JSON một cột; luật trùng với zod + CHECK của BE (menu-items-schema.ts).
+          for (const issue of validateMenuItems(v.menuItems))
+            ctx.addIssue({ code: 'custom', path: ['menuItems', ...issue.path], message: issue.message });
         } else {
           num('standardUsd', 'tiêu chuẩn suất (US$)', 1, 500, 2);
           if (!v.cuisine) fail('cuisine', 'Nhập ẩm thực, vd "Việt", "Hoa"');
@@ -123,7 +128,8 @@ export const serviceItemSchema = z
           if (!v.visaTypeId) fail('visaTypeId', 'Chọn loại visa');
           if (v.countries.trim().length > 100) fail('countries', 'Tối đa 100 ký tự');
           num('processingDays', 'số ngày xử lý', 0, 365, 0, false);
-          if (!['STANDARD', 'FAST_TRACK', 'VIP'].includes(v.serviceTier)) fail('serviceTier', 'Chọn gói dịch vụ');
+          if (!['STANDARD', 'FAST_TRACK', 'VIP'].includes(v.serviceTier))
+            fail('serviceTier', 'Chọn gói dịch vụ');
           break;
         }
         if (!(VISA_KINDS as readonly string[]).includes(v.visaKind)) fail('visaKind', 'Chọn loại visa');

@@ -5,6 +5,7 @@ import { formatFocPolicy } from '@/features/quotes/utils/foc';
 import {
   MEAL_TYPE_LABELS,
   VISA_KIND_LABELS,
+  type MenuItems,
   type ServiceItem,
 } from '@/features/suppliers/services/service-item.types';
 import type { PriceCell } from '../services/price-sheet.types';
@@ -153,7 +154,10 @@ export function itemDetail(item: ServiceItem): string {
       return `${formatNumber(item.standardKm)} km · ${formatNumber(item.standardHours, item.standardHours % 1 ? 1 : 0)} giờ · ${item.seats} chỗ`;
     case 'restaurant':
       return [
-        `${MEAL_TYPE_LABELS[item.mealType]} · chuẩn ${formatNumber(item.standardUsd)} US$`,
+        MEAL_TYPE_LABELS[item.mealType],
+        // API thật chưa có cột tiêu chuẩn suất (bằng 0) — khỏi hiện "chuẩn 0 US$".
+        item.standardUsd > 0 ? `chuẩn ${formatNumber(item.standardUsd)} US$` : null,
+        menuSummary(item.menuItems),
         item.cuisine,
         item.dietarySupport.filter((d) => d !== item.cuisine).join(', ') || null,
       ]
@@ -171,6 +175,25 @@ export function itemDetail(item: ServiceItem): string {
     case 'visa':
       return `${VISA_KIND_LABELS[item.visaKind]} · ${item.countries.join(', ')} · ${item.processingDays} ngày xử lý`;
   }
+}
+
+/** "3 món · 10–40 khách" dưới tên suất ăn. Giá/pax nằm trong ô ma trận, không ở nhãn hàng. */
+function menuSummary(menu: MenuItems | null | undefined): string | null {
+  if (!menu) return null;
+  const parts = [`${menu.items.length} món`];
+  if (menu.minPax != null && menu.maxPax != null) parts.push(`${menu.minPax}–${menu.maxPax} khách`);
+  else if (menu.minPax != null) parts.push(`từ ${menu.minPax} khách`);
+  else if (menu.maxPax != null) parts.push(`đến ${menu.maxPax} khách`);
+  return parts.join(' · ');
+}
+
+/**
+ * Danh sách món đầy đủ cho tooltip nhãn hàng — nhãn hàng chỉ rộng một dòng nên tên món hiện ở
+ * `title`, người nhập giá xem được suất gồm gì mà không rời ma trận.
+ */
+export function menuItemsTooltip(item: ServiceItem): string | null {
+  if (item.type !== 'restaurant' || !item.menuItems?.items.length) return null;
+  return item.menuItems.items.map((m, i) => `${i + 1}. ${m.name}${m.note ? ` (${m.note})` : ''}`).join('\n');
 }
 
 /** Tiêu đề cột hàng theo loại. */

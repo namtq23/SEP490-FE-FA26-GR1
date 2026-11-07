@@ -11,6 +11,7 @@ describe('dining mapping', () => {
         mealType: 'LUNCH',
         menuContent: '6 món',
         minimumGuests: 10,
+        menuItems: { minPax: 10, maxPax: null, items: [{ name: 'Gỏi cuốn', note: '' }] },
       },
       '3',
       'Việt',
@@ -25,16 +26,26 @@ describe('dining mapping', () => {
       cuisine: 'Việt',
       minimumGuests: 10,
       menuContent: '6 món',
+      menuItems: { minPax: 10, maxPax: null, items: [{ name: 'Gỏi cuốn', note: '' }] },
     });
   });
 
   it('defaults a missing meal type to set menu', () => {
     const item = toMealItem(
-      { id: 1, restaurantId: 1, name: 'X', mealType: null, menuContent: null, minimumGuests: null },
+      {
+        id: 1,
+        restaurantId: 1,
+        name: 'X',
+        mealType: null,
+        menuContent: null,
+        minimumGuests: null,
+        menuItems: null,
+      },
       '3',
     );
     expect(item.mealType).toBe('set');
     expect(item.minimumGuests).toBeUndefined();
+    expect(item.menuItems).toBeNull();
   });
 
   it('sends only the columns the BE stores', () => {
@@ -51,7 +62,14 @@ describe('dining mapping', () => {
         cuisine: 'Hoa',
         dietarySupport: ['Chay'],
         minimumGuests: 8,
+        menuItems: { minPax: null, maxPax: null, items: [{ name: 'Cá hấp' }] },
       }),
-    ).toEqual({ name: 'Set tối', mealType: 'DINNER', menuContent: null, minimumGuests: 8 });
+    ).toEqual({
+      name: 'Set tối',
+      mealType: 'DINNER',
+      menuContent: null,
+      minimumGuests: 8,
+      menuItems: { minPax: null, maxPax: null, items: [{ name: 'Cá hấp' }] },
+    });
   });
 });

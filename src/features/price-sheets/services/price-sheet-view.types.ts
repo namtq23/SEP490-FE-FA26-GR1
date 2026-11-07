@@ -29,7 +29,10 @@ export interface PriceSheetDetail {
   addendum?: ContractAddendum;
   season: Season;
   items: ServiceItem[];
+  /** Nhà hàng: đúng một cột giả "áp mọi thị trường" (utils/all-markets.ts). */
   segments: MarketSegment[];
+  /** NCC ăn uống: địa chỉ nhà hàng, in dưới bảng "suất ăn gồm gì" như đầu tờ menu. */
+  restaurantAddress?: string;
   cells: PriceCell[];
   /** Cùng NCC, mùa liền trước (Đã duyệt / Hết hiệu lực) — cờ lệch >20%. */
   previous: { sheet: PriceSheet; season: Season; cells: PriceCell[] } | null;

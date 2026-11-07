@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSheetRules } from '@/features/rules/hooks/use-sheet-rules';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
@@ -7,9 +8,11 @@ import { moneyLabel, ROW_HEADER_LABELS } from '../../utils/cell-display';
 import { rangeSize } from '../../utils/grid-nav';
 import { columnValue, fieldTitle } from '../../utils/matrix-columns';
 import { rangeSigma } from '../../utils/sheet-progress';
+import { usesMarketSegments } from '../../utils/all-markets';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
 import { ActivityLog } from '../ActivityLog';
 import { ContractPdfPanel, defaultPanelTab, SheetRulesPane, type PanelTab } from '../ContractPdfPanel';
+import { MenuSetsPanel } from '../MenuSets';
 import { PriceMatrix } from '../PriceMatrix';
 import { SheetProgressBar } from '../SheetProgressBar';
 import { SheetStatusBanner } from '../SheetStatusBanner';
@@ -35,6 +38,8 @@ const VIEW_HINTS: KeyHint[] = [
 export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   const wb = useWorkbench(detail);
   const seasons = useSeasons();
+  // Nhà hàng: không có chiều phân khúc, nên bỏ nút "bỏ phân khúc" và nhãn "× {phân khúc}" ở thanh Σ.
+  const bySegment = usesMarketSegments(detail.sheet.serviceType);
   const { sheet, supplier, contract, season, items, segments, previous } = detail;
   const { ctrl, draft, columns, visibleItems } = wb;
   const multi = rangeSize(ctrl.range) > 1;
@@ -68,7 +73,15 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   };
 
   return (
-    <div className="flex h-[calc(100dvh-var(--size-topbar)-3rem)] min-h-[560px] flex-col gap-3">
+    <div
+      className={
+        // Nhà hàng có thêm bảng "suất ăn gồm gì" bên dưới nên trang cuộn theo nội dung thay vì
+        // khoá chiều cao khung nhìn; ma trận vẫn được chừa tối thiểu 480px.
+        bySegment
+          ? 'flex h-[calc(100dvh-var(--size-topbar)-3rem)] min-h-[560px] flex-col gap-3'
+          : 'flex min-h-[560px] flex-col gap-3'
+      }
+    >
       <EditorHeader
         detail={detail}
         editable={wb.editable}
@@ -120,7 +133,12 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
         onOpenContract={() => wb.pdf.setCollapsed(false)}
         busy={wb.creatingVersion}
       />
-      <section className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-md border border-rule bg-sheet">
+      <section
+        className={cn(
+          'flex min-h-0 flex-col overflow-hidden rounded-md border border-rule bg-sheet',
+          bySegment ? 'flex-1' : 'h-[clamp(480px,60dvh,720px)]',
+        )}
+      >
         <div ref={wb.pdf.containerRef} className="flex min-h-0 flex-1">
           <PriceMatrix
             label={`Ma trận giá ${supplier.name} — ${season.name}`}
@@ -136,8 +154,8 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             ctrl={ctrl}
             locked={!wb.editable}
             hide={{
-              onHideColumn: wb.actions.hideColumn,
-              onHideSegment: wb.actions.hideSegment,
+              onHideColumn: bySegment ? wb.actions.hideColumn : undefined,
+              onHideSegment: bySegment ? wb.actions.hideSegment : undefined,
               onHideRow: wb.actions.hideRow,
             }}
           />
@@ -208,7 +226,8 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             activeItem &&
             activeCol && (
               <>
-                Ô đang chọn: {activeItem.name} × {activeSeg?.name} ·{' '}
+                Ô đang chọn: {activeItem.name}
+                {bySegment && ` × ${activeSeg?.name ?? ''}`} ·{' '}
                 <span className="font-semibold text-ink-2">{fieldTitle(activeCol.field)}</span> ·{' '}
                 <span className="font-semibold text-primary-ink">
                   {activeValue === null
@@ -221,6 +240,16 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
           hints={wb.editable ? EDIT_HINTS : VIEW_HINTS}
         />
       </section>
+      {/* Nhà hàng: "suất ăn gồm gì" đặt dưới ma trận — giá ở trên, món ở dưới như tờ menu của NCC. */}
+      {!bySegment && (
+        <MenuSetsPanel
+          items={items}
+          currency={sheet.currency}
+          cellAt={draft.cellAt}
+          restaurantName={detail.supplier.name}
+          restaurantAddress={detail.restaurantAddress}
+        />
+      )}
       <WorkbenchOverlays wb={wb} />
     </div>
   );

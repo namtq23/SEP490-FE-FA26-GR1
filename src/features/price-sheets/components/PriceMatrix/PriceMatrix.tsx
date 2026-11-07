@@ -15,8 +15,9 @@ import { MatrixRowHeader } from './MatrixRowHeader';
 
 /** Bỏ (ẩn) cột/hàng cho đỡ rối — chỉ đổi cách xem, giá đã nhập vẫn còn. */
 export interface MatrixHideHandlers {
-  onHideColumn: (col: MatrixColumn) => void;
-  onHideSegment: (segmentId: Id) => void;
+  /** Bỏ trống với bảng giá không chia phân khúc (nhà hàng): chỉ còn một cột nên không bỏ được. */
+  onHideColumn?: (col: MatrixColumn) => void;
+  onHideSegment?: (segmentId: Id) => void;
   onHideRow: (itemId: Id) => void;
 }
 
@@ -114,13 +115,13 @@ export function PriceMatrix(p: PriceMatrixProps) {
                   <span className="line-clamp-2 break-words">{col.segment.name}</span>
                 </span>
               )}
-              {p.hide && col.groupStart && (
+              {p.hide?.onHideSegment && col.groupStart && (
                 <button
                   type="button"
                   tabIndex={-1}
                   title={`Bỏ phân khúc ${col.segment.name}`}
                   aria-label={`Bỏ phân khúc ${col.segment.name}`}
-                  onClick={() => p.hide?.onHideSegment(col.segment.id)}
+                  onClick={() => p.hide?.onHideSegment?.(col.segment.id)}
                   className={HIDE_BTN}
                 >
                   <X aria-hidden strokeWidth={2} className="size-3" />
@@ -149,13 +150,13 @@ export function PriceMatrix(p: PriceMatrixProps) {
             )}
           >
             <span className="truncate">{fieldLabel(col.field)}</span>
-            {p.hide && (
+            {p.hide?.onHideColumn && (
               <button
                 type="button"
                 tabIndex={-1}
                 title={`Bỏ cột ${fieldTitle(col.field)} của ${col.segment.name}`}
                 aria-label={`Bỏ cột ${fieldTitle(col.field)} của ${col.segment.name}`}
-                onClick={() => p.hide?.onHideColumn(col)}
+                onClick={() => p.hide?.onHideColumn?.(col)}
                 className={HIDE_BTN}
               >
                 <X aria-hidden strokeWidth={2} className="size-3" />

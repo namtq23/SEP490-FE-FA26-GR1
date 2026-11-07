@@ -1,6 +1,6 @@
 import { httpClient } from '@/lib/http-client';
 import type { Id } from '@/types/common';
-import type { MealType, RestaurantMeal } from './service-item.types';
+import type { MealType, MenuItems, RestaurantMeal } from './service-item.types';
 import type { SupplierProfile } from './supplier-view.types';
 
 /** `Restaurant` / `MenuPackage` của BE (`/suppliers/:id/restaurants`, `/restaurants/:id`, `/menu-packages/:id`). */
@@ -19,6 +19,8 @@ export interface ApiMenuPackage {
   mealType: Uppercase<MealType> | null;
   menuContent: string | null;
   minimumGuests: number | null;
+  /** Danh sách món, JSON một cột ở BE; sai hình thì BE trả null. */
+  menuItems: MenuItems | null;
 }
 
 /**
@@ -41,6 +43,7 @@ export function toMealItem(m: ApiMenuPackage, supplierId: Id, cuisine = '', sort
     dietarySupport: [],
     minimumGuests: m.minimumGuests ?? undefined,
     menuContent: m.menuContent ?? undefined,
+    menuItems: m.menuItems ?? null,
   };
 }
 
@@ -49,6 +52,7 @@ export const toMenuBody = (item: Omit<RestaurantMeal, 'id'>) => ({
   mealType: item.mealType.toUpperCase() as Uppercase<MealType>,
   menuContent: item.menuContent ?? null,
   minimumGuests: item.minimumGuests ?? null,
+  menuItems: item.menuItems ?? null,
 });
 
 const firstRestaurant = async (supplierId: Id) =>
@@ -62,6 +66,13 @@ export async function withMenus(profile: SupplierProfile): Promise<SupplierProfi
   return {
     ...profile,
     serviceCount: menus.length,
+    // Địa chỉ nhà hàng hiện ở thẻ Thông tin của NCC: suất ăn phục vụ tại đây, không phải tại địa chỉ
+    // pháp lý trên hợp đồng, nên điều hành cần thấy cả hai.
+    restaurant: {
+      name: restaurant.name,
+      address: restaurant.address,
+      cuisineType: restaurant.cuisineType,
+    },
     items: menus.map((m, i) => toMealItem(m, profile.supplier.id, restaurant.cuisineType ?? '', i + 1)),
   };
 }
