@@ -1,4 +1,5 @@
 import { httpClient } from '@/lib/http-client';
+import { toSheetRules, type ApiSheetRules } from '@/features/rules/services/sheet-rules.api';
 
 export type VisaPricingUnit = 'PERSON' | 'GROUP';
 
@@ -31,6 +32,14 @@ export interface DirectVisaPriceItem {
 
 /** `/prices/visa-prices` của BE: giá visa USD áp mọi thị trường, lưu thẳng vào Kho giá. */
 export const visaPricesApi = {
+  /** Quy tắc đang áp dụng phù hợp với NCC visa và mùa/hợp đồng đang nhập. */
+  rules: async (input: {
+    supplierId: number;
+    priceContractId?: number;
+    seasonId?: number;
+    validFrom: string;
+    validTo: string;
+  }) => toSheetRules(await httpClient.get<ApiSheetRules>('/prices/visa-prices/rules', input)),
   list: (supplierId: string) =>
     httpClient.get<DirectVisaPrice[]>('/prices/visa-prices', { supplierId: Number(supplierId) }),
   /** Nhập cả bảng một lần: tất cả hoặc không dòng nào. */

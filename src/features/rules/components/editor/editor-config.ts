@@ -41,6 +41,8 @@ export function changeRuleService(
     scope: { ...values.scope, star_tier: service === 'hotel' ? values.scope.star_tier : null },
     kind: kinds.includes(values.kind) ? values.kind : (kinds[0] ?? 'surcharge'),
     supplierId: '',
+    // Visa báo giá bằng USD nên số tiền của quy tắc mặc định USD; đổi sang loại khác trả về VND.
+    currency: service === 'visa' ? 'USD' : values.serviceTypes.includes('visa') ? 'VND' : values.currency,
   };
 }
 

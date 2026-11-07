@@ -9,7 +9,8 @@ interface AdjustmentFieldsProps {
   disabled?: boolean;
 }
 
-const BASIS_UNIT = (types: string[]) => (types.length === 1 && types[0] === 'hotel' ? 'phòng' : 'đơn vị');
+const BASIS_UNIT = (types: string[]) =>
+  types.length === 1 && types[0] === 'hotel' ? 'phòng' : types.length === 1 && types[0] === 'visa' ? 'khách' : 'đơn vị';
 
 /** Giá trị điều chỉnh theo loại: % / số tiền (Phụ thu, Giảm giá) · FOC n+1 · markup % · min-stay · sàn lãi gộp. */
 export function AdjustmentFields({ form, disabled }: AdjustmentFieldsProps) {

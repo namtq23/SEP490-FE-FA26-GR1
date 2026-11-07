@@ -29,6 +29,7 @@ import {
   type AttractionEntrySelection,
 } from '../../utils/attraction-entry-context';
 import { AttractionContextFields } from '../AttractionPrices/AttractionContextFields';
+import { AttractionRulesPane } from '../AttractionPrices/AttractionRulesPane';
 
 const UNIT_LABELS: Record<VisaPricingUnit, string> = { PERSON: 'USD/người', GROUP: 'USD/đoàn' };
 interface Draft {
@@ -273,6 +274,16 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
             {contextError}
           </p>
         )}
+      </section>
+      <section className="rounded-md border border-rule bg-sheet p-4" aria-label="Quy tắc giá liên quan">
+        <AttractionRulesPane
+          service="visa"
+          supplierId={supplierId}
+          contractId={selection.contractId === NO_CONTRACT ? undefined : selection.contractId}
+          seasonId={selection.seasonId === ANNUAL ? undefined : selection.seasonId}
+          period={period}
+          valid={!contextError}
+        />
       </section>
       {error && (
         <p role="alert" className="text-caption text-danger">
