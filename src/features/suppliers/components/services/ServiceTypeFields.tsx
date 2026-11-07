@@ -4,8 +4,12 @@ import { SearchableSelect } from '@/components/common/SearchableSelect';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { MEAL_TYPE_LABELS, VISA_KIND_LABELS } from '../../services/service-item.types';
-import { fetchVisaTypeOptions } from '../../services/visa.api';
+import {
+  MEAL_TYPE_LABELS,
+  VISA_KIND_LABELS,
+  VISA_SERVICE_TIER_LABELS,
+} from '../../services/service-item.types';
+import { fetchCountryOptions, fetchVisaTypeOptions } from '../../services/visa.api';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
@@ -239,9 +243,57 @@ function VisaApiFields({ form }: { form: ServiceForm }) {
           )}
         />
       </FormField>
-      <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
+      <FormField
+        id="svc-countryId"
+        label="Quốc gia"
+        error={errorAt(form.formState.errors, 'countryId')}
+        hint="Chọn từ quốc gia đã cấu hình ở Quản trị › Khu vực"
+      >
+        <Controller
+          control={form.control}
+          name="countryId"
+          render={({ field }) => (
+            <SearchableSelect
+              {...fieldA11y('svc-countryId', errorAt(form.formState.errors, 'countryId'))}
+              value={field.value || null}
+              selectedLabel={form.watch('countryName') || form.watch('countries') || undefined}
+              queryKey={['country-options']}
+              fetchOptions={fetchCountryOptions}
+              placeholder="Chọn quốc gia"
+              searchPlaceholder="Gõ tên quốc gia…"
+              clearable
+              onChange={(value, option) => {
+                field.onChange(value ?? '');
+                form.setValue('countryName', option?.label ?? '', { shouldDirty: true });
+                // Bỏ chọn thì bỏ luôn chữ quốc gia cũ (dữ liệu nhập tay trước đây).
+                if (!value) form.setValue('countries', '', { shouldDirty: true });
+              }}
+            />
+          )}
+        />
+      </FormField>
       <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
+      <TextInput form={form} name="airportCode" label="Sân bay / Cửa khẩu" hint="Mã sân bay hoặc cửa khẩu, vd SGN, HAN, MONG-CAI" />
+      <SelectField
+        form={form}
+        name="serviceTier"
+        label="Gói dịch vụ"
+        options={Object.entries(VISA_SERVICE_TIER_LABELS).map(([value, label]) => ({ value, label }))}
+      />
       <TextInput form={form} name="serviceLocation" label="Nơi làm dịch vụ" hint="vd Sân bay Nội Bài" />
+      <FormField
+        id="svc-processNotes"
+        label="Quy trình"
+        error={errorAt(form.formState.errors, 'processNotes')}
+        hint="Các bước đón khách, in/bàn giao visa, hướng dẫn thông quan"
+        className="sm:col-span-2"
+      >
+        <Textarea
+          {...fieldA11y('svc-processNotes', errorAt(form.formState.errors, 'processNotes'))}
+          {...form.register('processNotes')}
+          rows={4}
+        />
+      </FormField>
     </>
   );
 }

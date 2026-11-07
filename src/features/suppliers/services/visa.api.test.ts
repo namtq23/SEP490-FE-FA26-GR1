@@ -45,6 +45,16 @@ describe('visa mapping', () => {
         processingDays: 0,
         visaTypeId: '1',
       }),
-    ).toEqual({ visaTypeId: 1, name: 'E-visa', country: null, serviceLocation: null, processingDays: null });
+    ).toEqual({
+      visaTypeId: 1,
+      name: 'E-visa',
+      countryId: null,
+      country: null,
+      serviceLocation: null,
+      processingDays: null,
+      airportCode: null,
+      serviceTier: null,
+      processNotes: null,
+    });
   });
 });

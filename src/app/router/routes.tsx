@@ -100,6 +100,11 @@ export const routes: RouteObject[] = [
                 element: <P.PriceSheetEditor />,
               },
               {
+                path: 'visa/:visaSupplierId',
+                handle: crumb('Giá visa'),
+                element: <P.PriceSheetEditor />,
+              },
+              {
                 path: 'new',
                 ...guarded(['price_sheets.edit'], 'Tạo bảng giá'),
                 children: [{ index: true, element: <P.PriceSheetEditor /> }],
@@ -179,6 +184,8 @@ export const routes: RouteObject[] = [
                 handle: crumb('Loại xe'),
                 element: <P.VehicleTypes />,
               },
+              { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
+              { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
             ],
           },
           {

@@ -49,10 +49,15 @@ export const serviceItemSchema = z
     eligibilityConditions: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
     visaKind: z.string(),
     countries: z.string(),
+    countryId: z.string(),
+    countryName: z.string(),
     processingDays: z.string(),
     visaTypeId: z.string(),
     visaTypeName: z.string(),
     serviceLocation: z.string().trim().max(200, 'Tối đa 200 ký tự'),
+    airportCode: z.string().trim().max(10, 'Tối đa 10 ký tự'),
+    serviceTier: z.string(),
+    processNotes: z.string().trim().max(5000, 'Tối đa 5000 ký tự'),
   })
   .superRefine((v, ctx) => {
     const fail = (path: string, message: string) => ctx.addIssue({ code: 'custom', path: [path], message });
@@ -118,6 +123,7 @@ export const serviceItemSchema = z
           if (!v.visaTypeId) fail('visaTypeId', 'Chọn loại visa');
           if (v.countries.trim().length > 100) fail('countries', 'Tối đa 100 ký tự');
           num('processingDays', 'số ngày xử lý', 0, 365, 0, false);
+          if (!['STANDARD', 'FAST_TRACK', 'VIP'].includes(v.serviceTier)) fail('serviceTier', 'Chọn gói dịch vụ');
           break;
         }
         if (!(VISA_KINDS as readonly string[]).includes(v.visaKind)) fail('visaKind', 'Chọn loại visa');

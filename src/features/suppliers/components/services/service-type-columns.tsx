@@ -2,7 +2,12 @@ import type { ColumnDef } from '@tanstack/react-table';
 import { MoneyText } from '@/components/common/MoneyText';
 import { formatNumber } from '@/lib/format';
 import type { ServiceType } from '@/types/common';
-import { MEAL_TYPE_LABELS, VISA_KIND_LABELS, type ServiceItem } from '../../services/service-item.types';
+import {
+  MEAL_TYPE_LABELS,
+  VISA_KIND_LABELS,
+  VISA_SERVICE_TIER_LABELS,
+  type ServiceItem,
+} from '../../services/service-item.types';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 
 type Col = ColumnDef<ServiceItem, unknown>;
@@ -191,6 +196,20 @@ export function typeColumns(type: ServiceType): Col[] {
           // API thật: loại visa theo danh mục visa_type; mock: 3 loại cố định.
           accessorFn: (i) =>
             i.type === 'visa' ? (SUPPLIERS_API ? (i.visaTypeName ?? '—') : VISA_KIND_LABELS[i.visaKind]) : '',
+        },
+        {
+          id: 'airport',
+          header: 'Sân bay / Cửa khẩu',
+          accessorFn: (i) => (i.type === 'visa' ? (i.airportCode ?? '') : ''),
+          cell: ({ getValue }) => (
+            <span className="font-mono text-mono">{getValue<string>() || '—'}</span>
+          ),
+        },
+        {
+          id: 'tier',
+          header: 'Gói dịch vụ',
+          accessorFn: (i) => (i.type === 'visa' && i.serviceTier ? VISA_SERVICE_TIER_LABELS[i.serviceTier] : ''),
+          cell: ({ getValue }) => getValue<string>() || <span className="text-ink-3">—</span>,
         },
         {
           id: 'countries',

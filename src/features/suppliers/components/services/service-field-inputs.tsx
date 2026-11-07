@@ -21,7 +21,8 @@ type TextKey =
   | 'ticketType'
   | 'publishedPrice'
   | 'countries'
-  | 'processingDays';
+  | 'processingDays'
+  | 'airportCode';
 
 /** Ô nhập chữ/số có đơn vị (km, giờ, US$…) của form dịch vụ. */
 export function TextInput({
@@ -70,7 +71,7 @@ export function SelectField({
   options,
 }: {
   form: ServiceForm;
-  name: 'seats' | 'mealType' | 'visaKind';
+  name: 'seats' | 'mealType' | 'visaKind' | 'serviceTier';
   label: string;
   options: { value: string; label: string }[];
 }) {
@@ -84,7 +85,7 @@ export function SelectField({
         render={({ field }) => (
           <Select value={field.value} onValueChange={field.onChange}>
             <SelectTrigger ref={field.ref} onBlur={field.onBlur} className="w-full" {...fieldA11y(id, error)}>
-              <SelectValue />
+              <SelectValue placeholder="Chọn…" />
             </SelectTrigger>
             <SelectContent>
               {options.map((o) => (

@@ -10,6 +10,7 @@ import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { StepPicker } from './StepPicker';
 import { useNewSheet } from './use-new-sheet';
 import { SheetFilePane } from '../ContractPdfPanel/SheetFilePane';
+import { Navigate } from 'react-router';
 import { AttractionPriceSetup } from '../AttractionPrices/AttractionPriceSetup';
 
 /** "Tạo bảng giá": bước 1–3 là Combobox tuần tự trên thanh tiến độ; đủ 3 bước → tạo nháp, mở Trình nhập. */
@@ -17,6 +18,9 @@ export function NewSheetWizard() {
   const w = useNewSheet();
   const supplierRow = w.supplierOptions.find((s) => s.supplier.id === w.supplierId);
   const itemCount = w.supplier?.items.filter((i) => i.active).length ?? 0;
+  // NCC visa nhập giá trực tiếp (USD), không qua bảng nháp theo hợp đồng/mùa.
+  if (w.supplier?.supplier.type === 'visa')
+    return <Navigate to={`/price-sheets/visa/${w.supplier.supplier.id}`} replace />;
   if (w.supplier?.supplier.type === 'attraction')
     return (
       <AttractionPriceSetup

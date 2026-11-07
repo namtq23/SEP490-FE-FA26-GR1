@@ -6,6 +6,7 @@ import { ConditionsText } from '@/features/rules/components/shared/ConditionsTex
 import { RULE_KIND_LABELS } from '@/features/rules/services/rule.types';
 import { catalogNames, ruleValueText, validityText } from '@/features/rules/utils/rule-format';
 import { attractionPricesApi } from '../../services/attraction-prices.api';
+import { visaPricesApi } from '../../services/visa-prices.api';
 import type { AttractionEntryPeriod } from '../../utils/attraction-entry-context';
 
 export function AttractionRulesPane(p: {
@@ -14,7 +15,10 @@ export function AttractionRulesPane(p: {
   seasonId?: string;
   period: AttractionEntryPeriod | null;
   valid: boolean;
+  /** Loại NCC; mặc định cảnh điểm. Visa dùng chung khung hiển thị này. */
+  service?: 'attraction' | 'visa';
 }) {
+  const service = p.service ?? 'attraction';
   const { can, user } = usePermissions();
   const allowed = can('rules.view');
   const seasons = useSeasons(),
@@ -24,7 +28,7 @@ export function AttractionRulesPane(p: {
   const query = useQuery({
     queryKey: [
       'rules',
-      'attraction-context',
+      `${service}-context`,
       user?.id,
       p.supplierId,
       p.contractId,
@@ -34,7 +38,7 @@ export function AttractionRulesPane(p: {
     ],
     enabled: allowed && !!p.period && p.valid,
     queryFn: () =>
-      attractionPricesApi.rules({
+      (service === 'visa' ? visaPricesApi : attractionPricesApi).rules({
         supplierId: +p.supplierId,
         priceContractId: p.contractId ? +p.contractId : undefined,
         seasonId: p.seasonId ? +p.seasonId : undefined,

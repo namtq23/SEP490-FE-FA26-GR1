@@ -49,6 +49,9 @@ describe('Trình sửa quy tắc: form ↔ quy tắc', () => {
     expect(kindsForService('shared', 'attraction')).toContain('margin_floor');
     expect(kindsForService('shared', 'vehicle')).toContain('margin_floor');
     expect(kindsForService('rule', 'restaurant')).toEqual([]);
+    expect(kindsForService('rule', 'visa')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
+    expect(kindsForService('shared', 'visa')).toContain('margin_floor');
+    expect(kindsForService('rule', 'visa')).not.toContain('min_stay');
     const values = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['attraction'] }, defaults);
     expect(issues(values)).toContain('kind: Loại quy tắc không áp dụng cho dịch vụ đã chọn');
     const vehicleMinStay = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['vehicle'] }, defaults);
@@ -194,5 +197,14 @@ describe('Ô Ví dụ trước/sau (cùng bộ xét điều kiện với báo gi
     expect(rows).toHaveLength(4);
     expect(rows.filter((r) => r.applies).every((r) => r.date && r.date >= '2026-12-20')).toBe(true);
     expect(rows.some((r) => r.reason === 'Không áp — 3★')).toBe(true);
+  });
+
+  it('đổi sang visa thì số tiền mặc định USD, đổi đi thì về VND', () => {
+    const base = formValues({ kind: 'surcharge', serviceTypes: ['hotel'] }, defaults);
+    const visa = changeRuleService(base, 'rule', 'visa');
+    expect(visa).toMatchObject({ serviceTypes: ['visa'], currency: 'USD' });
+    expect(visa.scope.star_tier).toBeNull();
+    expect(changeRuleService(visa, 'rule', 'hotel').currency).toBe('VND');
+    expect(changeRuleService(base, 'rule', 'attraction').currency).toBe(base.currency);
   });
 });

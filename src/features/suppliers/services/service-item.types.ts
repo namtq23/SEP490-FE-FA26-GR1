@@ -84,7 +84,21 @@ export interface VisaService extends ServiceItemBase {
   visaTypeId?: string;
   visaTypeName?: string;
   serviceLocation?: string;
+  /** Sân bay hoặc cửa khẩu làm dịch vụ (SGN, HAN, MONG-CAI…), gói dịch vụ và nội dung quy trình (API thật). */
+  airportCode?: string;
+  /** Quốc gia chọn từ danh mục khu vực đã cấu hình (country_id). */
+  countryId?: string;
+  countryName?: string;
+  serviceTier?: VisaServiceTier;
+  processNotes?: string;
 }
+
+export type VisaServiceTier = 'STANDARD' | 'FAST_TRACK' | 'VIP';
+export const VISA_SERVICE_TIER_LABELS: Record<VisaServiceTier, string> = {
+  STANDARD: 'Thông thường',
+  FAST_TRACK: 'Fast Track',
+  VIP: 'VIP',
+};
 
 export type ServiceItem = HotelRoomType | VehicleRoute | RestaurantMeal | AttractionTicket | VisaService;
 
