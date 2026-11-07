@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { checkAreaName, normalizeAreaName } from './area-name';
 import { useAreas, useCountryOptions, useCreateArea, useSaveVisaExemption } from '../../hooks/use-visa-exemptions';
 import {
   DOCUMENT_TYPE_LABELS,
@@ -43,6 +44,7 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
   const [newArea, setNewArea] = useState({ countryId: '', name: '' });
   const { errors, isDirty } = form.formState;
   const editing = !!exemption;
+  const areaCheck = checkAreaName(newArea.name, newArea.countryId, areas.data ?? []);
 
   useEffect(() => {
     if (open) {
@@ -59,12 +61,15 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
   );
 
   const addArea = () =>
-    createArea.mutate(newArea, {
+    createArea.mutate(
+      { countryId: newArea.countryId, name: normalizeAreaName(newArea.name) },
+      {
       onSuccess: (area) => {
         form.setValue('administrativeAreaId', area.id, { shouldDirty: true, shouldValidate: true });
         setNewArea((a) => ({ ...a, name: '' }));
       },
-    });
+    },
+    );
 
   return (
     <EditSheet
@@ -184,12 +189,40 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
               <Button
                 type="button"
                 variant="outline"
-                disabled={!newArea.countryId || !newArea.name.trim() || createArea.isPending}
+                disabled={
+                  !newArea.countryId || !normalizeAreaName(newArea.name) || !!areaCheck.error || createArea.isPending
+                }
                 onClick={addArea}
               >
                 <Plus aria-hidden /> Thêm khu vực
               </Button>
             </div>
+            {areaCheck.error && (
+              <p role="alert" className="text-caption text-danger">
+                {areaCheck.error}
+                {areaCheck.duplicate && (
+                  <>
+                    {' '}
+                    <button
+                      type="button"
+                      className="text-primary underline"
+                      onClick={() => {
+                        form.setValue('administrativeAreaId', areaCheck.duplicate!.id, {
+                          shouldDirty: true,
+                          shouldValidate: true,
+                        });
+                        setNewArea((a) => ({ ...a, name: '' }));
+                      }}
+                    >
+                      Chọn khu vực này
+                    </button>
+                  </>
+                )}
+              </p>
+            )}
+            {!areaCheck.error && areaCheck.warning && (
+              <p className="text-caption text-ink-3">{areaCheck.warning}</p>
+            )}
           </fieldset>
         )}
         <FormField

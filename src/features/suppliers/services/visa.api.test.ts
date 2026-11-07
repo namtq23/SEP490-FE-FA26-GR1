@@ -48,6 +48,7 @@ describe('visa mapping', () => {
     ).toEqual({
       visaTypeId: 1,
       name: 'E-visa',
+      countryId: null,
       country: null,
       serviceLocation: null,
       processingDays: null,

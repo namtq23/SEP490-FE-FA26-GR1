@@ -107,6 +107,8 @@ export const visaExemptionsApi = {
         name: input.name,
       }),
     ),
+  renameArea: async (input: { id: Id; name: string }) =>
+    toArea(await httpClient.patch<BeArea>(`/catalog/administrative-areas/${input.id}`, { name: input.name })),
   removeArea: (id: Id) => httpClient.delete<void>(`/catalog/administrative-areas/${id}`),
 
   /** Quốc gia đã thêm ở Quản trị › Khu vực (≤100 nên lấy một trang). */

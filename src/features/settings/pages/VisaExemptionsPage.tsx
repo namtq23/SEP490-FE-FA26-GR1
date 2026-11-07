@@ -1,5 +1,5 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { CircleOff, Pencil, Plus, Power, Trash2 } from 'lucide-react';
+import { CircleOff, MapPinned, Pencil, Plus, Power, Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { Banner } from '@/components/common/Banner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -11,6 +11,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { SettingsTabs } from '../components/SettingsTabs';
+import { AreaManagerDialog } from '../components/visa-exemptions/AreaManagerDialog';
 import { VisaExemptionSheet } from '../components/visa-exemptions/VisaExemptionSheet';
 import { VisaRequirementsChecker } from '../components/visa-exemptions/VisaRequirementsChecker';
 import {
@@ -32,6 +33,7 @@ export function VisaExemptionsPage() {
   const remove = useDeleteVisaExemption();
   const [sheet, setSheet] = useState<{ open: boolean; exemption?: VisaExemptionItem }>({ open: false });
   const [deleting, setDeleting] = useState<VisaExemptionItem | null>(null);
+  const [managingAreas, setManagingAreas] = useState(false);
 
   const columns = useMemo<ColumnDef<VisaExemptionItem, unknown>[]>(
     () => [
@@ -127,7 +129,16 @@ export function VisaExemptionsPage() {
       <PageHeader
         title="Cấu hình"
         description={`Khu vực khách được vào không cần visa, vd sổ thông hành từ Trung Quốc${canEdit ? '' : ' · chỉ xem'}`}
-        actions={addButton}
+        actions={
+          canEdit && (
+            <div className="flex gap-2">
+              <Button variant="outline" onClick={() => setManagingAreas(true)}>
+                <MapPinned aria-hidden /> Quản lý khu vực
+              </Button>
+              {addButton}
+            </div>
+          )
+        }
       />
       <SettingsTabs />
       {exemptions.error ? (
@@ -160,6 +171,7 @@ export function VisaExemptionsPage() {
           onOpenChange={(open) => setSheet((s) => ({ ...s, open }))}
         />
       )}
+      {canEdit && <AreaManagerDialog open={managingAreas} onOpenChange={setManagingAreas} />}
       <ConfirmDialog
         open={!!deleting}
         onOpenChange={(open) => !open && setDeleting(null)}

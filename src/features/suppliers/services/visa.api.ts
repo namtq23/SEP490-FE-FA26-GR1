@@ -13,6 +13,8 @@ export interface ApiVisaService {
   visaTypeName: string;
   name: string;
   country: string | null;
+  countryId?: number | null;
+  countryName?: string | null;
   serviceLevel: string | null;
   serviceLocation: string | null;
   processingDays: number | null;
@@ -41,7 +43,9 @@ export function toVisaItem(v: ApiVisaService, sortOrder = 0): VisaService {
     active: true,
     sortOrder,
     visaKind: 'evisa',
-    countries: v.country ? [v.country] : [],
+    countries: [v.countryName ?? v.country].filter((c): c is string => !!c),
+    countryId: v.countryId ? String(v.countryId) : undefined,
+    countryName: v.countryName ?? undefined,
     processingDays: v.processingDays ?? 0,
     visaTypeId: String(v.visaTypeId),
     visaTypeName: `${v.visaTypeCode} — ${v.visaTypeName}`,
@@ -55,7 +59,8 @@ export function toVisaItem(v: ApiVisaService, sortOrder = 0): VisaService {
 export const toVisaBody = (item: Omit<VisaService, 'id'>) => ({
   visaTypeId: Number(item.visaTypeId),
   name: item.name,
-  country: item.countries.join(', ') || null,
+  countryId: item.countryId ? Number(item.countryId) : null,
+  country: item.countryName || item.countries.join(', ') || null,
   serviceLocation: item.serviceLocation ?? null,
   processingDays: item.processingDays || null,
   airportCode: item.airportCode ?? null,
@@ -70,6 +75,15 @@ export async function fetchVisaTypeOptions(search: string): Promise<SelectOption
   return types
     .filter((t) => !q || `${t.code} ${t.name}`.toLowerCase().includes(q))
     .map((t) => ({ value: String(t.id), label: `${t.code} — ${t.name}` }));
+}
+
+/** Quốc gia đã cấu hình ở Quản trị › Khu vực, dropdown gõ để tìm. */
+export async function fetchCountryOptions(search: string): Promise<SelectOption[]> {
+  const res = await httpClient.get<{ data: { id: number; code: string; name: string }[] }>('/catalog/countries', {
+    search: search.trim() || undefined,
+    pageSize: 50,
+  });
+  return res.data.map((c) => ({ value: String(c.id), label: c.name, hint: c.code }));
 }
 
 /** Hồ sơ NCC visa: dịch vụ visa làm tab Dịch vụ. */

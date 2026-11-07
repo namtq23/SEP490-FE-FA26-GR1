@@ -9,7 +9,7 @@ import {
   VISA_KIND_LABELS,
   VISA_SERVICE_TIER_LABELS,
 } from '../../services/service-item.types';
-import { fetchVisaTypeOptions } from '../../services/visa.api';
+import { fetchCountryOptions, fetchVisaTypeOptions } from '../../services/visa.api';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { DIETARY_OPTIONS, MEAL_TYPES, VEHICLE_SEATS, VISA_KINDS } from '../../utils/service-item-schema';
 import { SelectField, TextInput, type ServiceForm } from './service-field-inputs';
@@ -243,7 +243,35 @@ function VisaApiFields({ form }: { form: ServiceForm }) {
           )}
         />
       </FormField>
-      <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
+      <FormField
+        id="svc-countryId"
+        label="Quốc gia"
+        error={errorAt(form.formState.errors, 'countryId')}
+        hint="Chọn từ quốc gia đã cấu hình ở Quản trị › Khu vực"
+      >
+        <Controller
+          control={form.control}
+          name="countryId"
+          render={({ field }) => (
+            <SearchableSelect
+              {...fieldA11y('svc-countryId', errorAt(form.formState.errors, 'countryId'))}
+              value={field.value || null}
+              selectedLabel={form.watch('countryName') || form.watch('countries') || undefined}
+              queryKey={['country-options']}
+              fetchOptions={fetchCountryOptions}
+              placeholder="Chọn quốc gia"
+              searchPlaceholder="Gõ tên quốc gia…"
+              clearable
+              onChange={(value, option) => {
+                field.onChange(value ?? '');
+                form.setValue('countryName', option?.label ?? '', { shouldDirty: true });
+                // Bỏ chọn thì bỏ luôn chữ quốc gia cũ (dữ liệu nhập tay trước đây).
+                if (!value) form.setValue('countries', '', { shouldDirty: true });
+              }}
+            />
+          )}
+        />
+      </FormField>
       <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
       <TextInput form={form} name="airportCode" label="Sân bay / Cửa khẩu" hint="Mã sân bay hoặc cửa khẩu, vd SGN, HAN, MONG-CAI" />
       <SelectField

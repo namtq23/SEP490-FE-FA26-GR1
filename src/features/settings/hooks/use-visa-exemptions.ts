@@ -41,6 +41,11 @@ export const useCreateArea = () =>
     invalidate: invalidateAreas,
     successMessage: (a) => `Đã thêm khu vực ${a.name}`,
   });
+export const useRenameArea = () =>
+  useServiceMutation(visaExemptionsApi.renameArea, {
+    invalidate: invalidateAreas,
+    successMessage: (a) => `Đã đổi tên khu vực thành ${a.name}`,
+  });
 export const useDeleteArea = () =>
   useServiceMutation(visaExemptionsApi.removeArea, { invalidate: invalidateAreas, successMessage: 'Đã xoá khu vực' });
 

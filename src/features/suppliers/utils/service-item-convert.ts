@@ -45,6 +45,8 @@ export function emptyServiceItemValues(type: ServiceType): ServiceItemFormValues
     eligibilityConditions: '',
     visaKind: 'group',
     countries: '',
+    countryId: '',
+    countryName: '',
     processingDays: '',
     visaTypeId: '',
     visaTypeName: '',
@@ -105,6 +107,8 @@ export function toServiceItemValues(item: ServiceItem): ServiceItemFormValues {
         ...v,
         visaKind: item.visaKind,
         countries: item.countries.join(', '),
+        countryId: item.countryId ?? '',
+        countryName: item.countryName ?? '',
         processingDays: String(item.processingDays),
         visaTypeId: item.visaTypeId ?? '',
         visaTypeName: item.visaTypeName ?? '',
@@ -175,7 +179,11 @@ export function toServiceItemInput(
         type: 'visa',
         visaKind: v.visaKind as VisaKind,
         // API thật: quốc gia là chữ tự do (1 giá trị); mock: danh sách mã ISO.
-        countries: SUPPLIERS_API ? [v.countries.trim()].filter(Boolean) : parseCountries(v.countries),
+        countries: SUPPLIERS_API
+          ? [v.countryName.trim() || v.countries.trim()].filter(Boolean)
+          : parseCountries(v.countries),
+        countryId: opt(v.countryId),
+        countryName: opt(v.countryName),
         processingDays: n(v.processingDays),
         visaTypeId: opt(v.visaTypeId),
         visaTypeName: opt(v.visaTypeName),

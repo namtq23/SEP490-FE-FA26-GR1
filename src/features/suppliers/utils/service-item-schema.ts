@@ -49,6 +49,8 @@ export const serviceItemSchema = z
     eligibilityConditions: z.string().trim().max(2000, 'Tối đa 2000 ký tự'),
     visaKind: z.string(),
     countries: z.string(),
+    countryId: z.string(),
+    countryName: z.string(),
     processingDays: z.string(),
     visaTypeId: z.string(),
     visaTypeName: z.string(),
