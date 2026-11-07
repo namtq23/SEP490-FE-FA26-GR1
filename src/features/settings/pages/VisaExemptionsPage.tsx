@@ -40,7 +40,11 @@ export function VisaExemptionsPage() {
         header: 'Khu vực được miễn',
         cell: ({ row }) => <span className="font-semibold text-ink">{row.original.administrativeAreaName}</span>,
       },
-      { accessorKey: 'nationalityCountryName', header: 'Quốc tịch khách' },
+      {
+        id: 'nationality',
+        header: 'Quốc tịch khách',
+        accessorFn: (e) => e.nationalityCountryName ?? 'Mọi quốc tịch',
+      },
       {
         id: 'document',
         header: 'Giấy tờ',

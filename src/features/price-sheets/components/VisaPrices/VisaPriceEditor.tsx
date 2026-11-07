@@ -93,6 +93,9 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
         )
       : undefined;
 
+  /** Chưa có giá đang dùng nào (kể cả bối cảnh khác) → coi là báo giá riêng theo từng yêu cầu. */
+  const hasAnyPrice = (serviceId: string) => all.some((p) => p.isActive && p.visaServiceId === +serviceId);
+
   const save = useServiceMutation(visaPricesApi.saveMany, {
     invalidate: [['visa-prices'], ['rates'], ['suppliers'], ['dashboard']],
     successMessage: (rows) => `Đã lưu ${rows.length} giá visa vào Kho giá`,
@@ -280,7 +283,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
         <table className="w-full min-w-[820px] text-left text-table">
           <thead className="bg-sheet-2 text-caption text-ink-3">
             <tr>
-              {['Sân bay', 'Gói dịch vụ', 'Dịch vụ / loại visa', 'Giá hiện tại', 'Giá mới', 'Đơn vị'].map((label) => (
+              {['Sân bay / Cửa khẩu', 'Gói dịch vụ', 'Dịch vụ / loại visa', 'Giá hiện tại', 'Giá mới', 'Đơn vị'].map((label) => (
                 <th className="p-3" key={label}>
                   {label}
                 </th>
@@ -306,7 +309,13 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
                     )}
                   </td>
                   <td className="p-3 whitespace-nowrap">
-                    {current ? `${formatNumber(current.netPrice, 2)} ${UNIT_LABELS[draft.unit]}` : '—'}
+                    {current ? (
+                      `${formatNumber(current.netPrice, 2)} ${UNIT_LABELS[draft.unit]}`
+                    ) : hasAnyPrice(s.id) ? (
+                      '—'
+                    ) : (
+                      <span className="text-ink-2">Báo giá riêng</span>
+                    )}
                   </td>
                   <td className="p-3">
                     <input

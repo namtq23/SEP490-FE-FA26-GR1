@@ -245,7 +245,7 @@ function VisaApiFields({ form }: { form: ServiceForm }) {
       </FormField>
       <TextInput form={form} name="countries" label="Quốc gia" hint="vd Trung Quốc, Đài Loan" />
       <TextInput form={form} name="processingDays" label="Số ngày xử lý" unit="ngày" numeric />
-      <TextInput form={form} name="airportCode" label="Sân bay" hint="Mã sân bay, vd SGN, HAN" />
+      <TextInput form={form} name="airportCode" label="Sân bay / Cửa khẩu" hint="Mã sân bay hoặc cửa khẩu, vd SGN, HAN, MONG-CAI" />
       <SelectField
         form={form}
         name="serviceTier"

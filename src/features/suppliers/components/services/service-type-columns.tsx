@@ -199,7 +199,7 @@ export function typeColumns(type: ServiceType): Col[] {
         },
         {
           id: 'airport',
-          header: 'Sân bay',
+          header: 'Sân bay / Cửa khẩu',
           accessorFn: (i) => (i.type === 'visa' ? (i.airportCode ?? '') : ''),
           cell: ({ getValue }) => (
             <span className="font-mono text-mono">{getValue<string>() || '—'}</span>

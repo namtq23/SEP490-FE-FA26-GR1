@@ -1,8 +1,11 @@
 import { z } from 'zod';
 import type { VisaExemptionInput, VisaExemptionItem } from '../../services/visa-exemptions.api';
 
+export const ALL_NATIONALITIES = 'ALL';
+
 export const visaExemptionSchema = z.object({
   administrativeAreaId: z.string().min(1, 'Chọn khu vực'),
+  /** `ALL` = mọi quốc tịch. */
   nationalityCountryId: z.string().min(1, 'Chọn quốc tịch khách'),
   documentType: z.enum(['BORDER_PASS', 'OTHER']),
   maxStayDays: z
@@ -17,7 +20,7 @@ export type VisaExemptionFormOutput = z.output<typeof visaExemptionSchema>;
 
 export const visaExemptionFormValues = (e?: VisaExemptionItem): VisaExemptionFormValues => ({
   administrativeAreaId: e?.administrativeAreaId ?? '',
-  nationalityCountryId: e?.nationalityCountryId ?? '',
+  nationalityCountryId: e ? (e.nationalityCountryId ?? ALL_NATIONALITIES) : '',
   documentType: e?.documentType ?? 'BORDER_PASS',
   maxStayDays: e?.maxStayDays ? String(e.maxStayDays) : '',
   note: e?.note ?? '',
@@ -25,7 +28,7 @@ export const visaExemptionFormValues = (e?: VisaExemptionItem): VisaExemptionFor
 
 export const toVisaExemptionInput = (v: VisaExemptionFormOutput): VisaExemptionInput => ({
   administrativeAreaId: v.administrativeAreaId,
-  nationalityCountryId: v.nationalityCountryId,
+  nationalityCountryId: v.nationalityCountryId === ALL_NATIONALITIES ? undefined : v.nationalityCountryId,
   documentType: v.documentType,
   maxStayDays: v.maxStayDays ? Number(v.maxStayDays) : undefined,
   note: v.note || undefined,

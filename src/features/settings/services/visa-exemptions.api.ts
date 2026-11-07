@@ -12,8 +12,9 @@ export interface VisaExemptionItem {
   id: Id;
   administrativeAreaId: Id;
   administrativeAreaName: string;
-  nationalityCountryId: Id;
-  nationalityCountryName: string;
+  /** null = áp dụng cho mọi quốc tịch. */
+  nationalityCountryId: Id | null;
+  nationalityCountryName: string | null;
   documentType: VisaDocumentType;
   maxStayDays: number | null;
   note: string | null;
@@ -48,8 +49,8 @@ interface BeExemption {
   id: number;
   administrativeAreaId: number;
   administrativeAreaName: string;
-  nationalityCountryId: number;
-  nationalityCountryName: string;
+  nationalityCountryId: number | null;
+  nationalityCountryName: string | null;
   documentType: VisaDocumentType;
   maxStayDays: number | null;
   note: string | null;
@@ -66,7 +67,7 @@ const toExemption = (e: BeExemption): VisaExemptionItem => ({
   ...e,
   id: String(e.id),
   administrativeAreaId: String(e.administrativeAreaId),
-  nationalityCountryId: String(e.nationalityCountryId),
+  nationalityCountryId: e.nationalityCountryId === null ? null : String(e.nationalityCountryId),
 });
 const toArea = (a: BeArea): AreaItem => ({ ...a, id: String(a.id), countryId: String(a.countryId) });
 const toBody = (i: VisaExemptionInput) => ({

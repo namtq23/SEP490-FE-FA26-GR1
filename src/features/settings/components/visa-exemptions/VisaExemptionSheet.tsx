@@ -15,6 +15,7 @@ import {
   type VisaExemptionItem,
 } from '../../services/visa-exemptions.api';
 import {
+  ALL_NATIONALITIES,
   toVisaExemptionInput,
   visaExemptionFormValues,
   visaExemptionSchema,
@@ -83,7 +84,7 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
           label="Quốc tịch khách"
           required
           error={errors.nationalityCountryId?.message}
-          hint="Quốc gia lấy từ Quản trị › Khu vực."
+          hint="Chọn Mọi quốc tịch nếu khu vực miễn visa cho mọi khách (vd Phú Quốc)."
         >
           <Controller
             control={form.control}
@@ -94,6 +95,7 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
                   <SelectValue placeholder="Chọn quốc tịch" />
                 </SelectTrigger>
                 <SelectContent>
+                  <SelectItem value={ALL_NATIONALITIES}>Mọi quốc tịch</SelectItem>
                   {(countries.data ?? []).map((c) => (
                     <SelectItem key={c.id} value={c.id}>
                       {c.name}

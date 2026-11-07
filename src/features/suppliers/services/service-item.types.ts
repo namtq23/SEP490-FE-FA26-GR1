@@ -84,7 +84,7 @@ export interface VisaService extends ServiceItemBase {
   visaTypeId?: string;
   visaTypeName?: string;
   serviceLocation?: string;
-  /** Sân bay làm dịch vụ (SGN, HAN…), gói dịch vụ và nội dung quy trình (API thật). */
+  /** Sân bay hoặc cửa khẩu làm dịch vụ (SGN, HAN, MONG-CAI…), gói dịch vụ và nội dung quy trình (API thật). */
   airportCode?: string;
   serviceTier?: VisaServiceTier;
   processNotes?: string;
