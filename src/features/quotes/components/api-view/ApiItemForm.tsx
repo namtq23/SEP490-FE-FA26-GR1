@@ -3,6 +3,8 @@ import { diffDays } from '@/lib/dates';
 import type { BackendQuotationDetail, BackendQuotationItem } from '../../services/quotation-detail.api';
 import type { ApiQuotationItemInput } from '../../services/quotation-workspace.api';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
+import { ApiPendingPricePicker } from './ApiPendingPricePicker';
+import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 
 export function ApiItemForm({
   detail,
@@ -29,7 +31,13 @@ export function ApiItemForm({
   const [quantity, setQuantity] = useState(item?.quantity ?? detail.payingGuestCount + detail.focGuestCount);
   const [foc, setFoc] = useState(item?.supplierFocQuantity ?? 0);
   const [validation, setValidation] = useState<Error | null>(null);
-  const manual = !item || item.priceSource === 'ESTIMATE';
+  const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
+  const [manualOverride, setManualOverride] = useState(false);
+  const [name, setName] = useState(item?.name ?? '');
+  const [unit, setUnit] = useState(item?.unit ?? 'PAX');
+  const awaitingPrice = !!item && !!detail.unpricedItemIds?.includes(item.id);
+  const manual =
+    !repositoryPrice && (!item || item.priceSource === 'ESTIMATE' || awaitingPrice || manualOverride);
   return (
     <WorkspaceForm
       title={item ? 'Sửa dịch vụ' : 'Thêm dịch vụ thủ công'}
@@ -57,7 +65,7 @@ export function ApiItemForm({
             : {}),
           name: String(data.get('name')).trim(),
           description: String(data.get('description')).trim() || null,
-          unit: String(data.get('unit')).trim(),
+          unit: repositoryPrice?.pricingUnit ?? String(data.get('unit')).trim(),
           quantity,
           supplierFocQuantity: foc,
           occurrenceCount: Number(data.get('occurrenceCount')),
@@ -65,21 +73,57 @@ export function ApiItemForm({
           saleQuantity: Number(data.get('saleQuantity')),
           unitPrice: price,
           isApplied: data.has('isApplied'),
-          ...(manual && (!item || cost !== item.costUnitPrice)
+          ...(manual && (!item || awaitingPrice || manualOverride || cost !== item.costUnitPrice)
             ? {
                 priceSource: 'ESTIMATE' as const,
+                servicePriceId: null,
                 sourceUnitPrice: cost,
                 sourceCurrencyCode: detail.currencyCode,
                 conversionRate: 1,
                 costUnitPrice: cost,
               }
             : {}),
+          ...(repositoryPrice
+            ? {
+                servicePriceId: repositoryPrice.id,
+                priceSource: 'REPOSITORY' as const,
+                sourceUnitPrice: repositoryPrice.netPrice,
+                sourceCurrencyCode: repositoryPrice.currencyCode,
+                conversionRate:
+                  repositoryPrice.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate,
+                costUnitPrice: cost,
+                dayNumber: item?.dayNumber ?? undefined,
+                serviceCategory: item?.serviceCategory ?? undefined,
+              }
+            : {}),
         };
         save(input, optionIds);
       }}
     >
+      {item && (awaitingPrice || item.priceSource === 'REPOSITORY') && (
+        <ApiPendingPricePicker
+          detail={detail}
+          item={item}
+          choose={(p, override) => {
+            setRepositoryPrice(p);
+            setManualOverride(override);
+            if (p) {
+              if (p.serviceName) setName(p.serviceName.slice(0, 200));
+              setUnit(p.pricingUnit);
+              const net = p.netPrice * (p.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate);
+              setCost(net);
+              setPrice(Number((net * (1 + markup / 100)).toFixed(6)));
+            } else if (!override) {
+              setCost(item.costUnitPrice);
+              setPrice(item.unitPrice);
+              setName(item.name);
+              setUnit(item.unit);
+            }
+          }}
+        />
+      )}
       <FormField label="Tên dịch vụ">
-        <input name="name" defaultValue={item?.name ?? ''} maxLength={200} required />
+        <input name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required />
       </FormField>
       <FormField label="Ngày lịch trình">
         <select name="dayNumber" defaultValue={item?.dayNumber ?? initialDay ?? 1} required>
@@ -103,7 +147,7 @@ export function ApiItemForm({
         </select>
       </FormField>
       <FormField label="Đơn vị tính">
-        <input name="unit" defaultValue={item?.unit ?? 'PAX'} maxLength={50} required />
+        <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={50} required />
       </FormField>
       <FormField label="Số lượng">
         <input
@@ -207,7 +251,7 @@ export function ApiItemForm({
         <textarea name="description" aria-label="Ghi chú" defaultValue={item?.description ?? ''} />
       </FormField>
       <FormField label="Cộng vào báo giá">
-        <input name="isApplied" type="checkbox" defaultChecked={item?.isApplied ?? true} />
+        <input name="isApplied" type="checkbox" defaultChecked={awaitingPrice || (item?.isApplied ?? true)} />
       </FormField>
       {!item &&
         detail.options.map((option) => (

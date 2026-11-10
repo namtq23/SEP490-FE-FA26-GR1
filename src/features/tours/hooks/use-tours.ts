@@ -1,0 +1,43 @@
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { toursService } from '../services/tours.api';
+import type { CreateTourInput, TourDayInput, TourQuery } from '../services/tours.types';
+
+export function useTours(query: TourQuery) {
+  const { user } = usePermissions();
+  return useQuery({
+    queryKey: ['tours', user?.id, query],
+    queryFn: () => toursService.list(query),
+    enabled: !!user,
+  });
+}
+export function useTour(id: string) {
+  const { user } = usePermissions();
+  return useQuery({
+    queryKey: ['tour', user?.id, id],
+    queryFn: () => toursService.get(id),
+    enabled: !!user && !!id,
+  });
+}
+export function useTourMutation(id?: string) {
+  const cache = useQueryClient();
+  const { user } = usePermissions();
+  return useMutation({
+    mutationFn: (
+      command:
+        | { kind: 'create'; input: CreateTourInput }
+        | { kind: 'header'; input: Pick<CreateTourInput, 'name' | 'durationDays'> }
+        | { kind: 'day'; dayNumber: number; input: TourDayInput },
+    ) => {
+      if (command.kind === 'create') return toursService.create(command.input);
+      if (!id) throw new Error('Chưa xác định tour.');
+      return command.kind === 'header'
+        ? toursService.update(id, command.input)
+        : toursService.saveDay(id, command.dayNumber, command.input);
+    },
+    onSuccess: (tour) => {
+      cache.setQueryData(['tour', user?.id, String(tour.id)], tour);
+      void cache.invalidateQueries({ queryKey: ['tours'] });
+    },
+  });
+}

@@ -1,0 +1,40 @@
+.wrapper {
+  overflow-x: auto;
+}
+.table {
+  width: 100%;
+  min-width: 760px;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+.table th {
+  background: var(--c-sheet-2);
+  font-weight: 500;
+  text-align: left;
+}
+.table td,
+.table th {
+  border: 1px solid var(--c-rule-strong);
+  padding: 10px;
+}
+.table td:nth-child(2) {
+  width: 40%;
+}
+.table td:nth-child(3) {
+  width: 90px;
+}
+.table td:nth-child(4) {
+  width: 140px;
+}
+.table select {
+  width: 100%;
+  min-height: 32px;
+  background: var(--c-sheet);
+  border: 1px solid var(--c-rule-strong);
+  padding: 5px;
+  color: var(--c-ink);
+}
+.actions {
+  display: flex;
+  gap: 2px;
+}

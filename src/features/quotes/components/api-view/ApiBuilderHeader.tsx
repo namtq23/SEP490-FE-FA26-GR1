@@ -1,4 +1,5 @@
 import { toast } from 'sonner';
+import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SaveIndicator } from '@/components/common/SaveIndicator';
@@ -30,6 +31,9 @@ export function ApiBuilderHeader({
       title={quote.tourName}
       status={
         <>
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/program`}>← Chương trình đoàn</Link>
+          </Button>
           <StatusStamp entity="quotation" status={quote.status} />
           {editable && (
             <SaveIndicator
@@ -69,6 +73,13 @@ export function ApiBuilderHeader({
     >
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
+      )}
+      {!!detail.invalidPriceItemIds?.length && (
+        <Banner
+          variant="warning"
+          title="Cần chọn lại giá theo ngày sử dụng"
+          detail={`${detail.invalidPriceItemIds.length} dòng có giá không còn hiệu lực. Mở Sửa dịch vụ để chọn giá Kho giá mới hoặc nhập giá đã xác nhận.`}
+        />
       )}
       {!editable && (
         <Banner

@@ -15,6 +15,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Nhà cung cấp',
       'Kho giá',
       'Đối tác đại lý',
+      'Tour',
       'Báo giá',
     ]));
   it('Nhân viên giá', () =>
@@ -35,6 +36,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Duyệt giá',
       'Kho giá',
       'Đối tác đại lý',
+      'Tour',
       'Báo giá',
       'Quy tắc giá',
       'Báo cáo',
@@ -48,6 +50,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Duyệt giá',
       'Kho giá',
       'Đối tác đại lý',
+      'Tour',
       'Báo giá',
       'Quy tắc giá',
       'Báo cáo',
