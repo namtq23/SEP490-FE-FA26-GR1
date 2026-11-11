@@ -16,6 +16,7 @@ import { USE_MOCK } from '@/lib/config';
 import { formatNumber } from '@/lib/format';
 import { useServiceMutation } from '@/lib/query';
 import { supplierPriceKeys } from '../../hooks/use-supplier-prices';
+import { priceSheetKeys } from '../../hooks/use-price-sheets';
 import { useUnsavedGuard } from '../../hooks/use-unsaved-guard';
 import {
   visaPricesApi,
@@ -89,7 +90,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
   const dirtyCount = Object.values(drafts).filter((d) => d.price.trim() !== '').length;
 
   const save = useServiceMutation(visaPricesApi.saveMany, {
-    invalidate: [['visa-prices'], supplierPriceKeys.all, ['rates'], ['suppliers'], ['dashboard']],
+    invalidate: [['visa-prices'], supplierPriceKeys.all, priceSheetKeys.all, ['rates'], ['suppliers'], ['dashboard']],
     successMessage: (rows) => `Đã lưu ${rows.length} giá visa vào Kho giá`,
     onSuccess: () => {
       setDrafts({});

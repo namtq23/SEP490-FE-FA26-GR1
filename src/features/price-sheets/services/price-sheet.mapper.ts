@@ -140,6 +140,8 @@ export const toPriceSheetQuery = (filter?: PriceSheetFilter) => ({
   seasonId: filter?.seasonId ? Number(filter.seasonId) : undefined,
   supplierId: filter?.supplierId ? Number(filter.supplierId) : undefined,
   search: filter?.search,
+  // Danh sách và tab trạng thái đếm phía FE nên lấy tối đa một trang lớn thay vì 20 dòng mặc định.
+  pageSize: 100,
 });
 
 /** Dòng danh sách bảng giá / hàng đợi duyệt (`PriceSheetListItem` của BE). */

@@ -1,6 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id } from '@/types/common';
+import { USE_MOCK } from '@/lib/config';
+import { directSheetsApi } from '../services/direct-sheets.api';
 import { priceSheetService, type SaveCellsMeta } from '../services/price-sheet.service';
 import type {
   CreatePriceSheetInput,
@@ -20,6 +22,14 @@ export const priceSheetKeys = {
 
 export const usePriceSheets = (filter: PriceSheetFilter = {}) =>
   useQuery({ queryKey: priceSheetKeys.list(filter), queryFn: () => priceSheetService.list(filter) });
+
+/** Giá visa/cảnh điểm nhập trực tiếp, hiện trong danh sách Bảng giá như dòng đã duyệt. Chỉ có ở API thật. */
+export const useDirectPriceSheets = () =>
+  useQuery({
+    queryKey: [...priceSheetKeys.all, 'direct'] as const,
+    queryFn: directSheetsApi.list,
+    enabled: !USE_MOCK,
+  });
 
 export const usePriceSheet = (id: Id | undefined) =>
   useQuery({

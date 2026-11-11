@@ -22,7 +22,10 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
     id: 'contract',
     header: 'HĐ',
     accessorFn: (r) => `${r.contractCode} ${r.addendumLabel ?? ''} v${r.sheet.version}`,
-    cell: ({ row }) => (
+    cell: ({ row }) =>
+      row.original.origin === 'direct' ? (
+        <span className="text-ink-3">Nhập trực tiếp</span>
+      ) : (
       <span className="grid gap-0.5">
         <span className="font-mono text-mono text-ink-2">
           {row.original.contractCode}
@@ -36,7 +39,7 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
           <span className="text-caption text-ink-3">{row.original.addendumLabel}</span>
         )}
       </span>
-    ),
+      ),
   },
   {
     id: 'season',
@@ -56,13 +59,16 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
     id: 'progress',
     header: 'Tiến độ',
     accessorFn: (r) => (r.progress.total ? r.progress.filled / r.progress.total : 0),
-    cell: ({ row }) => (
-      <ProgressMeter
-        filled={row.original.progress.filled}
-        total={row.original.progress.total}
-        muted={row.original.sheet.status === 'returned' || row.original.sheet.status === 'expired'}
-      />
-    ),
+    cell: ({ row }) =>
+      row.original.origin === 'direct' ? (
+        <span className="text-ink-2 tabular-nums">{row.original.priceCount} giá</span>
+      ) : (
+        <ProgressMeter
+          filled={row.original.progress.filled}
+          total={row.original.progress.total}
+          muted={row.original.sheet.status === 'returned' || row.original.sheet.status === 'expired'}
+        />
+      ),
   },
   {
     id: 'status',

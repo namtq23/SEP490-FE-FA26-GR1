@@ -18,6 +18,12 @@ export interface PriceSheetRow {
   contractStatus: ContractView['status'];
   seasonName: string;
   progress: { filled: number; total: number };
+  /** `direct` = giá visa/cảnh điểm nhập trực tiếp vào Kho giá (luôn Đã duyệt), không phải bảng giá theo HĐ/mùa. */
+  origin?: 'direct';
+  /** Trang nhập giá của dòng trực tiếp. */
+  href?: string;
+  /** Số giá gom trong dòng trực tiếp. */
+  priceCount?: number;
 }
 
 /** Dữ liệu Trình nhập / Màn duyệt: ma trận + HĐ + mùa trước để gắn cờ lệch. */

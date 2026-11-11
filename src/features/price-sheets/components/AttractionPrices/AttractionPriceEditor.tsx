@@ -11,6 +11,7 @@ import type { AttractionTicket } from '@/features/suppliers/services/service-ite
 import { today } from '@/lib/clock';
 import { USE_MOCK } from '@/lib/config';
 import { useServiceMutation } from '@/lib/query';
+import { priceSheetKeys } from '../../hooks/use-price-sheets';
 import { supplierPriceKeys } from '../../hooks/use-supplier-prices';
 import { attractionPricesApi, type DirectTicketPrice } from '../../services/attraction-prices.api';
 import { splitPriceSource } from '../../utils/attraction-price-source';
@@ -39,7 +40,7 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
   const editable =
     can('price_sheets.edit', { serviceType: 'attraction' }) && profile.data?.supplier.status === 'active';
   const save = useServiceMutation(attractionPricesApi.save, {
-    invalidate: [['attraction-prices'], supplierPriceKeys.all, ['rates'], ['suppliers'], ['dashboard']],
+    invalidate: [['attraction-prices'], supplierPriceKeys.all, priceSheetKeys.all, ['rates'], ['suppliers'], ['dashboard']],
     successMessage: 'Đã lưu giá vé vào Kho giá',
     onSuccess: () => setEditing(null),
   });
