@@ -2,10 +2,10 @@ import { PanelLeftClose, PanelLeftOpen } from 'lucide-react';
 import { Link } from 'react-router';
 import { BrandMark } from '@/components/common/BrandMark';
 import { Button } from '@/components/ui/button';
-import { DEPARTMENT_LABELS, ROLE_LABELS } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { visibleNav } from '../../router/nav-config';
+import { SidebarAccount } from './SidebarAccount';
 import { SidebarNavItem } from './SidebarNavItem';
 
 interface SidebarProps {
@@ -13,16 +13,16 @@ interface SidebarProps {
   onToggle: () => void;
 }
 
-/** Sidebar (DESIGN › sidebar): nhóm theo công việc, chỉ hiện mục có quyền; thu gọn thành icon ở < 1280px. */
+/** Sidebar: bề mặt trắng tách khỏi nền trang; chỉ hiện mục có quyền; chân là khối tài khoản; thu gọn thành icon ở < 1280px. */
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const { can, user, landing } = usePermissions();
+  const { can, landing } = usePermissions();
   const groups = visibleNav((p) => can(p));
 
   return (
     <aside
       aria-label="Điều hướng chính"
       className={cn(
-        'sticky top-0 flex h-screen shrink-0 flex-col border-r border-rule bg-sheet transition-[width]',
+        'sticky top-0 z-20 flex h-screen shrink-0 flex-col border-r border-rule bg-sheet transition-[width]',
         collapsed ? 'w-sidebar-collapsed' : 'w-sidebar',
       )}
     >
@@ -35,16 +35,19 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         <Link
           to={landing}
           aria-label="BBK Travel — về trang chính"
-          className="rounded-sm focus-visible:outline-2 focus-visible:outline-ring"
+          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <BrandMark compact={collapsed} />
         </Link>
       </div>
-      <nav className="flex-1 overflow-y-auto py-2">
-        {groups.map((group) => (
-          <div key={group.label} className="mb-2">
-            {!collapsed && <p className="px-4 pt-3 pb-1.5 text-label text-ink-3">{group.label}</p>}
-            <ul>
+      <nav className={cn('flex-1 overflow-y-auto pt-3 pb-2', collapsed ? 'px-2' : 'px-3')}>
+        {groups.map((group, i) => (
+          <div key={group.label} className={cn(i > 0 && 'mt-5')}>
+            {/* Nhóm 1 mục không cần nhãn: khoảng trống đã đủ tách nhóm. */}
+            {!collapsed && group.items.length > 1 && (
+              <p className="px-2.5 pb-1.5 text-caption font-medium text-ink-3">{group.label}</p>
+            )}
+            <ul className="flex flex-col gap-0.5">
               {group.items.map((item) => (
                 <li key={item.key}>
                   <SidebarNavItem item={item} to={item.to((p) => can(p))} collapsed={collapsed} />
@@ -54,21 +57,10 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
           </div>
         ))}
       </nav>
-      <div
-        className={cn(
-          'flex items-center gap-2 border-t border-rule p-2',
-          collapsed ? 'flex-col' : 'justify-between',
-        )}
-      >
-        {!collapsed && user && (
-          <span className="min-w-0 px-2 text-caption text-ink-3">
-            <span className="block truncate font-semibold text-ink-2">{user.name}</span>
-            <span className="block truncate">
-              {ROLE_LABELS[user.role]}
-              {user.department ? ` · ${DEPARTMENT_LABELS[user.department]}` : ''}
-            </span>
-          </span>
-        )}
+      <div className={cn('flex items-center gap-1 border-t border-rule p-2', collapsed && 'flex-col')}>
+        <div className={cn('min-w-0', !collapsed && 'flex-1')}>
+          <SidebarAccount collapsed={collapsed} />
+        </div>
         <Button
           variant="ghost"
           size="icon-sm"

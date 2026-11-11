@@ -1,3 +1,4 @@
+import logoUrl from '@/assets/bbk-logo.png';
 import { cn } from '@/lib/utils';
 
 interface BrandMarkProps {
@@ -6,17 +7,15 @@ interface BrandMarkProps {
   className?: string;
 }
 
-/** Logo "BBK Travel": chữ serif trong khung nhũ vàng mảnh. */
+/** Logo "BBK Travel": huy hiệu tròn BBK + tên đậm. */
 export function BrandMark({ compact, className }: BrandMarkProps) {
   return (
     <span className={cn('flex items-center gap-2.5', className)}>
-      <span className="brand-mark" aria-hidden>
-        BBK
-      </span>
+      <img src={logoUrl} alt="" aria-hidden className="size-9 shrink-0 select-none" draggable={false} />
       {!compact && (
         <span className="leading-tight">
-          <span className="block font-serif text-section text-ink">BBK Travel</span>
-          <span className="block text-label text-ink-3">Báo giá tour</span>
+          <span className="block text-body font-bold tracking-[-0.01em] text-ink">BBK Travel</span>
+          <span className="block text-caption text-ink-3">Báo giá tour</span>
         </span>
       )}
     </span>

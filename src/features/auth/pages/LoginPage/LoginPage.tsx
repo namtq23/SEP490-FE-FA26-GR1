@@ -22,9 +22,7 @@ import { DemoAccountCard } from '../../components/DemoAccountCard';
 import { OtherAccountsList } from '../../components/OtherAccountsList';
 import { useAuth } from '../../hooks/use-auth';
 import { useDemoAccounts } from '../../hooks/use-demo-accounts';
-
-/** Hiện thêm ở "Tài khoản demo nhanh" ngoài isDemoPrimary: NV Nhà hàng–Cảnh điểm, QL + NV Xe–Visa. */
-const EXTRA_QUICK_DEMO_IDS = ['u-mai', 'u-hung', 'u-duc'];
+import { isQuickDemo } from '../../utils/quick-demo';
 
 export function LoginPage() {
   const { login, loginAs, forgotPassword } = useAuth();
@@ -39,8 +37,6 @@ export function LoginPage() {
   const [forgotPending, setForgotPending] = useState(false);
   const [forgotError, setForgotError] = useState<string | null>(null);
 
-  const isQuickDemo = (u: { id: string; isDemoPrimary?: boolean }) =>
-    u.isDemoPrimary || EXTRA_QUICK_DEMO_IDS.includes(u.id);
   const primary = (accounts.data ?? [])
     .filter(isQuickDemo)
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
