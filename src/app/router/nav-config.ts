@@ -1,16 +1,17 @@
 import {
+  type LucideIcon,
   BarChart3,
   Building2,
+  CircleHelp,
   ClipboardCheck,
   Database,
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
-  UsersRound,
   Scale,
   Settings,
   ShieldCheck,
-  type LucideIcon,
+  UsersRound,
 } from 'lucide-react';
 import type { Permission } from '@/lib/permissions';
 
@@ -156,6 +157,14 @@ export const NAV_GROUPS: NavGroup[] = [
         to: (c) => (c('admin.view') ? '/admin/users' : '/admin/audit-log'),
         visible: (c) => c('admin.view') || c('audit.view'),
         match: ['/admin'],
+      },
+      {
+        key: 'help',
+        label: 'Trợ giúp',
+        icon: CircleHelp,
+        to: () => '/help',
+        visible: () => true,
+        match: ['/help'],
       },
     ],
   },
