@@ -7,7 +7,26 @@
     white-space: nowrap;
   }
 
-  /* ---------- Logo "BBK Travel": ô vuông bo tròn màu thương hiệu ---------- */
+  /* ---------- Logo BBK nguyên khối: bản nền sáng / nền tối đổi theo theme ---------- */
+  .brand-logo-dark {
+    display: none;
+  }
+  .dark .brand-logo-light {
+    display: none;
+  }
+  .dark .brand-logo-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .brand-logo-light {
+      display: none;
+    }
+    :root:not(.light) .brand-logo-dark {
+      display: block;
+    }
+  }
+
+  /* ---------- Huy hiệu chữ "BBK" (dự phòng, không còn dùng ở sidebar) ---------- */
   .brand-mark {
     position: relative;
     display: grid;

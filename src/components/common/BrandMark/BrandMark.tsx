@@ -1,23 +1,53 @@
-import logoUrl from '@/assets/bbk-logo.png';
+import badgeUrl from '@/assets/bbk-logo.png';
+import enDarkUrl from '@/assets/logo/en-dark.png';
+import enLightUrl from '@/assets/logo/en-light.png';
+import viDarkUrl from '@/assets/logo/vi-dark.png';
+import viLightUrl from '@/assets/logo/vi-light.png';
+import { useDocumentLang } from '@/lib/use-document-lang';
 import { cn } from '@/lib/utils';
 
+const LOGOS = {
+  vi: { light: viLightUrl, dark: viDarkUrl, alt: 'BBK – Hệ thống báo giá tour' },
+  en: { light: enLightUrl, dark: enDarkUrl, alt: 'BBK – Tour Quotation System' },
+} as const;
+
 interface BrandMarkProps {
-  /** Ẩn chữ "BBK Travel" (sidebar thu gọn). */
+  /** Chỉ hiện huy hiệu tròn (sidebar thu gọn). */
   compact?: boolean;
   className?: string;
 }
 
-/** Logo "BBK Travel": huy hiệu tròn BBK + tên đậm. */
+/**
+ * Logo BBK nguyên khối (assets/BBK-logo): huy hiệu + "BBK" + dòng tên hệ thống.
+ * Đổi ảnh theo ngôn ngữ (`<html lang>`: vi/en) và theme (CSS .brand-logo-light/-dark);
+ * thu gọn chỉ còn huy hiệu.
+ */
 export function BrandMark({ compact, className }: BrandMarkProps) {
+  const logo = LOGOS[useDocumentLang()];
+  if (compact) {
+    return (
+      <img
+        src={badgeUrl}
+        alt="BBK"
+        draggable={false}
+        className={cn('size-9 shrink-0 select-none', className)}
+      />
+    );
+  }
   return (
-    <span className={cn('flex items-center gap-2.5', className)}>
-      <img src={logoUrl} alt="" aria-hidden className="size-9 shrink-0 select-none" draggable={false} />
-      {!compact && (
-        <span className="leading-tight">
-          <span className="block text-body font-bold tracking-[-0.01em] text-ink">BBK Travel</span>
-          <span className="block text-caption text-ink-3">Báo giá tour</span>
-        </span>
-      )}
+    <span className={cn('block w-52 max-w-full', className)}>
+      <img
+        src={logo.light}
+        alt={logo.alt}
+        draggable={false}
+        className="brand-logo-light h-auto w-full select-none"
+      />
+      <img
+        src={logo.dark}
+        alt={logo.alt}
+        draggable={false}
+        className="brand-logo-dark h-auto w-full select-none"
+      />
     </span>
   );
 }

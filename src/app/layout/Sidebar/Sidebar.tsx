@@ -28,14 +28,14 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
     >
       <div
         className={cn(
-          'flex h-topbar items-center border-b border-rule',
-          collapsed ? 'justify-center' : 'px-4',
+          'flex min-h-topbar items-center border-b border-rule',
+          collapsed ? 'justify-center' : 'px-4 py-3',
         )}
       >
         <Link
           to={landing}
-          aria-label="BBK Travel — về trang chính"
-          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+          aria-label="BBK – Hệ thống báo giá tour: về trang chính"
+          className="block rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         >
           <BrandMark compact={collapsed} />
         </Link>
