@@ -31,6 +31,8 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** Khoá dịch tên nhóm (t.nav.groups). */
+  key: 'work' | 'data' | 'sales' | 'system';
   label: string;
   items: NavItem[];
 }
@@ -41,6 +43,7 @@ export interface NavGroup {
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
+    key: 'work',
     label: 'Công việc',
     items: [
       {
@@ -55,6 +58,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'data',
     label: 'Dữ liệu giá',
     items: [
       {
@@ -95,6 +99,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'sales',
     label: 'Bán hàng',
     items: [
       {
@@ -133,6 +138,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'system',
     label: 'Hệ thống',
     items: [
       {

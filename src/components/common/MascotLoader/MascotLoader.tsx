@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 
 /** URL các khung hình mascot (chỉ URL, ảnh chỉ tải khi hiển thị). */
@@ -14,14 +15,6 @@ const ACTIONS = Object.keys(FRAME_URLS).reduce<Record<string, string[]>>((acc, p
   return acc;
 }, {});
 for (const frames of Object.values(ACTIONS)) frames.sort();
-
-const CAPTIONS: Record<string, string> = {
-  backpack_walk: 'Đang lên đường…',
-  coffee: 'Pha ly cà phê, đợi chút nhé…',
-  map_reading: 'Đang dò bản đồ…',
-  paper_plane: 'Đang bay tới nơi…',
-  phone_call: 'Đang gọi nhà cung cấp…',
-};
 
 const FRAME_MS = 140;
 
@@ -40,6 +33,7 @@ export function MascotLoader({ delayMs = 0, size = 'lg', className }: MascotLoad
   }, []);
   const frames = useMemo(() => ACTIONS[action] ?? [], [action]);
   const [frame, setFrame] = useState(0);
+  const { t } = useLanguage();
   const [visible, setVisible] = useState(delayMs === 0);
 
   useEffect(() => {
@@ -78,7 +72,7 @@ export function MascotLoader({ delayMs = 0, size = 'lg', className }: MascotLoad
           className={cn('select-none [image-rendering:pixelated]', size === 'lg' ? 'size-36' : 'size-24')}
         />
       )}
-      <span className="text-caption text-ink-3">{CAPTIONS[action] ?? 'Đang tải…'}</span>
+      <span className="text-caption text-ink-3">{t.loader[action] ?? t.loader.generic}</span>
     </div>
   );
 }

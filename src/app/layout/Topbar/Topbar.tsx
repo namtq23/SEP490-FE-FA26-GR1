@@ -1,3 +1,4 @@
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { AppBreadcrumb } from './AppBreadcrumb';
 import { CommandPalette } from './CommandPalette';
@@ -21,6 +22,7 @@ export function Topbar({
         <CommandPalette compact={compactQuotation} />
       </div>
       <div className="flex items-center justify-end gap-1">
+        <LanguageSwitch />
         <NotificationBell />
         <ThemeToggle />
         <UserMenu onShowShortcuts={onShowShortcuts} />

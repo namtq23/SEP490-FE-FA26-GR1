@@ -1,6 +1,6 @@
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { DEPARTMENT_LABELS, ROLE_LABELS } from '@/lib/labels';
+import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { User } from '@/features/admin/services/user.types';
 import { initials } from '../../utils/initials';
@@ -22,6 +22,7 @@ const STATUS_NOTE: Record<User['status'], string> = {
 /** Thẻ tài khoản demo (demo-account-card): bấm hoặc Enter → vào trang đích của vai trò. Bị khoá/ngưng hiện mờ. */
 export function DemoAccountCard({ user, destination, onSelect, pending }: DemoAccountCardProps) {
   const disabled = user.status !== 'active';
+  const { t } = useLanguage();
   const card = (
     <button
       type="button"
@@ -42,14 +43,10 @@ export function DemoAccountCard({ user, destination, onSelect, pending }: DemoAc
       <span className="min-w-0">
         <span className="block text-body font-semibold text-ink">{user.name}</span>
         <span className="block text-caption text-ink-2">
-          {ROLE_LABELS[user.role]}
-          {user.department
-            ? ` · ${DEPARTMENT_LABELS[user.department]}`
-            : user.title
-              ? ` · ${user.title}`
-              : ''}
+          {t.roles[user.role]}
+          {user.department ? ` · ${t.departments[user.department]}` : user.title ? ` · ${user.title}` : ''}
         </span>
-        <span className="mt-1 block text-caption text-ink-3">Vào: {destination}</span>
+        <span className="mt-1 block text-caption text-ink-3">{t.login.goTo(destination)}</span>
         {disabled && (
           <span id={`status-${user.id}`} className="sr-only">
             {STATUS_NOTE[user.status]}

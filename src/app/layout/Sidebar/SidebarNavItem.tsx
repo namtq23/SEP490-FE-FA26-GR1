@@ -1,5 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useApprovalQueue } from '@/features/approvals/hooks/use-approvals';
 import { isNavActive, type NavItem } from '../../router/nav-config';
@@ -13,9 +14,10 @@ interface SidebarNavItemProps {
 /** Số bảng giá chờ duyệt. Chỉ mount trong mục Duyệt giá, mục này chỉ hiện với người có quyền xem hàng đợi. */
 function PendingApprovals({ collapsed }: { collapsed: boolean }) {
   const { data } = useApprovalQueue();
+  const { t } = useLanguage();
   const n = data?.length ?? 0;
   if (!n) return null;
-  const label = `${n} bảng giá chờ duyệt`;
+  const label = t.nav.pending(n);
   if (collapsed) {
     return (
       <span
@@ -41,12 +43,14 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
   const { pathname } = useLocation();
   const active = isNavActive(item, pathname);
   const Icon = item.icon;
+  const { t } = useLanguage();
+  const label = t.nav.items[item.key] ?? item.label;
   const showBadge = item.key === 'approvals';
   const link = (
     <Link
       to={to}
       aria-current={active ? 'page' : undefined}
-      aria-label={collapsed ? item.label : undefined}
+      aria-label={collapsed ? label : undefined}
       aria-keyshortcuts={item.shortcut ? `g ${item.shortcut}` : undefined}
       className={cn(
         'group/nav relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-body font-medium text-ink-2 transition-colors hover:bg-sheet-2 hover:text-ink',
@@ -63,7 +67,7 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
         )}
         strokeWidth={active ? 2 : 1.75}
       />
-      {!collapsed && <span className="truncate">{item.label}</span>}
+      {!collapsed && <span className="truncate">{label}</span>}
       {showBadge && <PendingApprovals collapsed={collapsed} />}
     </Link>
   );
@@ -71,7 +75,7 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{link}</TooltipTrigger>
-      <TooltipContent side="right">{item.label}</TooltipContent>
+      <TooltipContent side="right">{label}</TooltipContent>
     </Tooltip>
   );
 }

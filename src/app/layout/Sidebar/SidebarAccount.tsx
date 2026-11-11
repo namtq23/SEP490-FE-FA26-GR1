@@ -13,7 +13,8 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { DEPARTMENT_LABELS, ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
+import { useLanguage, type Messages } from '@/lib/i18n';
+import { ROLE_ORDER } from '@/lib/labels';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useDemoAccounts } from '@/features/auth/hooks/use-demo-accounts';
@@ -21,8 +22,10 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { initials } from '@/features/auth/utils/initials';
 import { isQuickDemo } from '@/features/auth/utils/quick-demo';
 
-const roleLine = (u: { role: keyof typeof ROLE_LABELS; department: keyof typeof DEPARTMENT_LABELS | null }) =>
-  `${ROLE_LABELS[u.role]}${u.department ? ` · ${DEPARTMENT_LABELS[u.department]}` : ''}`;
+const roleLine = (
+  t: Messages,
+  u: { role: keyof Messages['roles']; department: keyof Messages['departments'] | null },
+) => `${t.roles[u.role]}${u.department ? ` · ${t.departments[u.department]}` : ''}`;
 
 /** Khối tài khoản ở chân sidebar: bấm mở menu Cài đặt · Đổi tài khoản demo · Đăng xuất. */
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
@@ -30,6 +33,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { can } = usePermissions();
   const navigate = useNavigate();
   const accounts = useDemoAccounts();
+  const { t } = useLanguage();
   if (!user) return null;
 
   const demo = (accounts.data ?? [])
@@ -41,9 +45,9 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
     try {
       await loginAs(id);
       navigate('/');
-      toast.success(`Đã chuyển sang ${name}`);
+      toast.success(t.account.switched(name));
     } catch {
-      toast.error('Không đổi được tài khoản demo. Thử đăng nhập lại từ trang đăng nhập.');
+      toast.error(t.account.switchFailed);
     }
   };
 
@@ -52,7 +56,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label={`Tài khoản ${user.name}: mở menu`}
+          aria-label={t.account.open(user.name)}
           className={cn(
             'flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-colors hover:bg-sheet-2 data-[state=open]:bg-sheet-2',
             'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
@@ -68,7 +72,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
             <>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block truncate text-table font-semibold text-ink">{user.name}</span>
-                <span className="block truncate text-caption text-ink-3">{roleLine(user)}</span>
+                <span className="block truncate text-caption text-ink-3">{roleLine(t, user)}</span>
               </span>
               <ChevronsUpDown aria-hidden className="size-4 shrink-0 text-ink-3" />
             </>
@@ -78,18 +82,18 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
       <DropdownMenuContent side={collapsed ? 'right' : 'top'} align="start" className="w-64">
         <DropdownMenuLabel className="font-normal">
           <span className="block text-body font-semibold">{user.name}</span>
-          <span className="block text-caption text-ink-3">{roleLine(user)}</span>
+          <span className="block text-caption text-ink-3">{roleLine(t, user)}</span>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {can('catalog.view') && (
           <DropdownMenuItem onSelect={() => navigate('/settings/seasons')}>
-            <Settings aria-hidden /> Cài đặt
+            <Settings aria-hidden /> {t.account.settings}
           </DropdownMenuItem>
         )}
         {demo.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <UsersRound aria-hidden className="size-4 text-ink-3" /> Đổi tài khoản demo
+              <UsersRound aria-hidden className="size-4 text-ink-3" /> {t.account.switchDemo}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="w-72">
               {demo.map((u) => (
@@ -101,9 +105,9 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
                   </Avatar>
                   <span className="min-w-0 flex-1 leading-tight">
                     <span className="block truncate">{u.name}</span>
-                    <span className="block truncate text-caption text-ink-3">{roleLine(u)}</span>
+                    <span className="block truncate text-caption text-ink-3">{roleLine(t, u)}</span>
                   </span>
-                  {u.id === user.id && <Check aria-label="Đang dùng" className="text-primary" />}
+                  {u.id === user.id && <Check aria-label={t.account.current} className="text-primary" />}
                 </DropdownMenuItem>
               ))}
             </DropdownMenuSubContent>
@@ -111,7 +115,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
         )}
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => void logout()}>
-          <LogOut aria-hidden /> Đăng xuất
+          <LogOut aria-hidden /> {t.account.logout}
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
