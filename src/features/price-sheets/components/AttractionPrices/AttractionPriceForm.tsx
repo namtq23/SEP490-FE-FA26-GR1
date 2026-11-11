@@ -89,7 +89,7 @@ export function AttractionPriceForm(p: Props) {
     if (!dirty || window.confirm('Bỏ các thông tin giá chưa lưu?')) p.onClose();
   };
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-md border border-rule bg-sheet p-4 xl:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-rule bg-sheet p-4 shadow-card xl:grid-cols-2">
       <ConfirmDialog
         open={blocker.state === 'blocked'}
         onOpenChange={(open) =>

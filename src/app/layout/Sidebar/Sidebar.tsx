@@ -43,7 +43,7 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
       <nav className="flex-1 overflow-y-auto py-2">
         {groups.map((group) => (
           <div key={group.label} className="mb-2">
-            {!collapsed && <p className="px-4 pt-3 pb-1.5 text-label text-ink-3 uppercase">{group.label}</p>}
+            {!collapsed && <p className="px-4 pt-3 pb-1.5 text-label text-ink-3">{group.label}</p>}
             <ul>
               {group.items.map((item) => (
                 <li key={item.key}>

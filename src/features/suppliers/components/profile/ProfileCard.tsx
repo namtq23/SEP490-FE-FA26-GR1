@@ -16,7 +16,7 @@ export function ProfileCard({ id, title, aside, children, flush, className }: Pr
   return (
     <section
       aria-labelledby={id}
-      className={cn('overflow-hidden rounded-md border border-rule bg-sheet', className)}
+      className={cn('overflow-hidden rounded-xl border border-rule bg-sheet shadow-card', className)}
     >
       <header className="flex flex-wrap items-baseline justify-between gap-3 border-b border-rule px-5 py-3.5">
         <h2 id={id} className="font-serif text-section text-ink">

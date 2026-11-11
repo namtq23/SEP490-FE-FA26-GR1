@@ -37,7 +37,7 @@ export function ExportFields({ value, onChange, options, idPrefix }: ExportField
           value={value.lang}
           onValueChange={(v) => v && onChange({ lang: v as PrintLanguage })}
           aria-label="Ngôn ngữ"
-          className="rounded-md border border-rule-strong bg-sheet"
+          className="rounded-xl border border-rule-strong bg-sheet shadow-card"
         >
           {PRINT_LANGUAGES.map((l) => (
             <ToggleGroupItem

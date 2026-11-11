@@ -70,7 +70,7 @@ export function RulesPage() {
             : 'Quy tắc phụ thu, giảm giá, FOC, markup, min-stay áp tự động vào báo giá · chỉ xem'
         }
       />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <RuleFilters values={values} onChange={setFilter} isFiltered={isFiltered} onClear={clear} />
       </div>
       {rules.error ? (

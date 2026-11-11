@@ -27,8 +27,8 @@ export function OtherAccountsList({ users, onSelect, pending }: OtherAccountsLis
         if (!members.length) return null;
         return (
           <section key={group.key}>
-            <h2 className="mb-1 font-sans text-label text-ink-3 uppercase">{group.label}</h2>
-            <ul className="divide-y divide-rule rounded-md border border-rule bg-sheet">
+            <h2 className="mb-1 font-sans text-label text-ink-3">{group.label}</h2>
+            <ul className="divide-y divide-rule rounded-xl border border-rule bg-sheet shadow-card">
               {members.map((u) => (
                 <li key={u.id}>
                   <button

@@ -29,7 +29,7 @@ export function OptionCompare({
 
   return (
     <section aria-labelledby="compare-title" className="flex flex-col gap-2">
-      <h3 id="compare-title" className="font-sans text-label tracking-[0.06em] text-ink-3 uppercase">
+      <h3 id="compare-title" className="font-sans text-label tracking-[0.06em] text-ink-3">
         So sánh phương án
       </h3>
       <table className="w-full border-collapse overflow-hidden rounded-md border border-rule text-table">

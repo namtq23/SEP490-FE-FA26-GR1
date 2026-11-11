@@ -69,7 +69,7 @@ export function AttractionPriceSetup(p: {
         </span>
         <span>› Nhập giá vé</span>
       </nav>
-      <section className="grid gap-4 rounded-md border border-rule bg-sheet p-4">
+      <section className="grid gap-4 rounded-xl border border-rule bg-sheet p-4 shadow-card">
         <AttractionContextFields
           selection={selection}
           onChange={setSelection}
@@ -117,7 +117,7 @@ export function AttractionPriceSetup(p: {
         </div>
       </section>
       {ready && (
-        <section className="rounded-md border border-rule bg-sheet p-4">
+        <section className="rounded-xl border border-rule bg-sheet p-4 shadow-card">
           <AttractionRulesPane
             supplierId={p.supplierId}
             contractId={selection.contractId === NO_CONTRACT ? undefined : selection.contractId}

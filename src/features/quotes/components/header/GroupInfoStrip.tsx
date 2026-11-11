@@ -57,7 +57,7 @@ export function GroupInfoStrip({
           className="text-ink-2"
         >
           {open ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-          <span id="group-info-title" className="text-label tracking-[0.06em] uppercase">
+          <span id="group-info-title" className="text-label tracking-[0.06em]">
             Thông tin đoàn
           </span>
         </Button>

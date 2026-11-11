@@ -34,7 +34,7 @@ function ResultBadge({ log }: { log: AuditLog }) {
 /** Nhật ký nhóm theo ngày (S28): lúc · người · khu vực · hành động · thay đổi (cũ → mới) · kết quả. */
 export function AuditTable({ logs, users }: AuditTableProps) {
   return (
-    <div className="overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="data-table w-full border-collapse">
         <caption className="sr-only">Nhật ký thay đổi dữ liệu và quyền</caption>
         <thead>

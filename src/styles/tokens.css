@@ -23,77 +23,83 @@
   --quote-table-head: 42px;
   --quote-button: 30px;
   --quote-summary-width: 350px;
-  /* ---- Bảng màu gốc · LIGHT ---- */
-  --c-paper: #f7f4ef;
-  --c-sheet: #fcfaf6;
-  --c-sheet-2: #f2ede4;
-  --c-rule: #e3dbcd;
-  --c-rule-strong: #c9bca6;
-  --c-ink: #21303a;
-  --c-ink-2: #4b5761;
-  --c-ink-3: #616b74;
-  --c-primary: #0f6e6b;
-  --c-primary-ink: #0c5a57;
-  --c-primary-wash: #e5efed;
+  /* ---- Bảng màu gốc · LIGHT (xanh biển tươi + nhấn san hô; tên `gold` giữ lại cho tương thích) ---- */
+  --c-paper: #f4f6f9;
+  --c-sheet: #ffffff;
+  --c-sheet-2: #eff3f7;
+  --c-rule: #e2e7ee;
+  --c-rule-strong: #8d99a8;
+  --c-ink: #152230;
+  --c-ink-2: #3f4c5b;
+  --c-ink-3: #5c6878;
+  --c-primary: #0a7c84;
+  --c-primary-ink: #075f66;
+  --c-primary-wash: #e2f4f4;
   --c-on-primary: #ffffff;
-  --c-gold: #b87a22;
-  --c-gold-ink: #8a5a14;
-  --c-gold-wash: #f7ecd9;
-  --c-gold-line: #dfc293;
-  --c-success: #356b44;
-  --c-success-wash: #e4efe6;
-  --c-danger: #a63d2f;
-  --c-danger-wash: #f6e3df;
-  --c-hatch: #efe9de;
-  --c-hatch-stripe: #ddd3c1;
-  --c-chart-1: #0f6e6b;
-  --c-chart-2: #b87a22;
-  --c-chart-3: #4b5761;
-  --c-chart-4: #356b44;
-  --c-chart-5: #a63d2f;
-  --c-chart-grid: #e3dbcd;
-  --c-chart-target: #b87a22;
+  --c-gold: #e0643a;
+  --c-gold-ink: #a8421c;
+  --c-gold-wash: #fdeee7;
+  --c-gold-line: #f5c2ac;
+  --c-success: #18794e;
+  --c-success-wash: #e2f5ea;
+  --c-danger: #c2372d;
+  --c-danger-wash: #fde8e6;
+  --c-hatch: #f1f4f8;
+  --c-hatch-stripe: #dfe5ec;
+  --c-chart-1: #0a7c84;
+  --c-chart-2: #e0643a;
+  --c-chart-3: #3f4c5b;
+  --c-chart-4: #18794e;
+  --c-chart-5: #c2372d;
+  --c-chart-grid: #e2e7ee;
+  --c-chart-target: #e0643a;
 
   /* ---- Bảng màu gốc · DARK ---- */
-  --c-paper-dark: #11191c;
-  --c-sheet-dark: #162126;
-  --c-sheet-2-dark: #1c2a30;
-  --c-rule-dark: #293840;
-  --c-rule-strong-dark: #3a4d55;
-  --c-ink-dark: #ece6db;
-  --c-ink-2-dark: #bcc2c2;
-  --c-ink-3-dark: #8d989c;
-  --c-primary-dark: #5bbdb4;
-  --c-primary-ink-dark: #84d2ca;
-  --c-primary-wash-dark: #15312f;
-  --c-on-primary-dark: #0b1a1a;
-  --c-gold-dark: #d2a052;
-  --c-gold-ink-dark: #e3b76d;
-  --c-gold-wash-dark: #2f2619;
-  --c-gold-line-dark: #6b5328;
-  --c-success-dark: #7cc59a;
-  --c-success-wash-dark: #183024;
-  --c-danger-dark: #ee8f7f;
-  --c-danger-wash-dark: #36211f;
-  --c-hatch-dark: #1a262b;
-  --c-hatch-stripe-dark: #2a3a42;
-  --c-chart-1-dark: #5bbdb4;
-  --c-chart-2-dark: #d2a052;
-  --c-chart-3-dark: #bcc2c2;
-  --c-chart-4-dark: #7cc59a;
-  --c-chart-5-dark: #ee8f7f;
-  --c-chart-grid-dark: #293840;
-  --c-chart-target-dark: #d2a052;
+  --c-paper-dark: #0d1318;
+  --c-sheet-dark: #141c23;
+  --c-sheet-2-dark: #1a242d;
+  --c-rule-dark: #25313c;
+  --c-rule-strong-dark: #53616f;
+  --c-ink-dark: #e7edf3;
+  --c-ink-2-dark: #b4bfca;
+  --c-ink-3-dark: #8794a1;
+  --c-primary-dark: #38c2c2;
+  --c-primary-ink-dark: #79dad8;
+  --c-primary-wash-dark: #0e3236;
+  --c-on-primary-dark: #03191a;
+  --c-gold-dark: #f28b62;
+  --c-gold-ink-dark: #f7aa8b;
+  --c-gold-wash-dark: #3a2017;
+  --c-gold-line-dark: #7b3f27;
+  --c-success-dark: #5ccf98;
+  --c-success-wash-dark: #11301f;
+  --c-danger-dark: #f28b82;
+  --c-danger-wash-dark: #3a1b19;
+  --c-hatch-dark: #17212a;
+  --c-hatch-stripe-dark: #23303b;
+  --c-chart-1-dark: #38c2c2;
+  --c-chart-2-dark: #f28b62;
+  --c-chart-3-dark: #b4bfca;
+  --c-chart-4-dark: #5ccf98;
+  --c-chart-5-dark: #f28b82;
+  --c-chart-grid-dark: #25313c;
+  --c-chart-target-dark: #f28b62;
 
   /* Nền tờ in (A4) — luôn trắng, độc lập theme */
   --c-print-paper: #ffffff;
 
   /* ---- Bo góc (DESIGN › rounded) ---- */
   --radius-none: 0px;
-  --radius-sm-token: 2px;
-  --radius-md-token: 4px;
-  --radius-lg-token: 6px;
-  --radius: 4px; /* shadcn gốc = rounded.md */
+  --radius-xs-token: 4px;
+  --radius-sm-token: 6px;
+  --radius-md-token: 8px;
+  --radius-lg-token: 12px;
+  --radius-xl-token: 16px;
+  --radius: 8px; /* shadcn gốc = rounded.md */
+
+  /* ---- Đổ bóng: thẻ nổi nhẹ trên nền xám ---- */
+  --shadow-card-token: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
+  --shadow-pop-token: 0 8px 24px rgb(16 24 40 / 0.12), 0 2px 6px rgb(16 24 40 / 0.06);
 
   /* ---- Kích thước có tên (DESIGN › spacing) ---- */
   --size-row-dense: 28px;

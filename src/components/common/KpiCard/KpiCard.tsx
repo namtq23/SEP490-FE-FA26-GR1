@@ -47,7 +47,7 @@ export function KpiCard({
   const body = (
     <>
       <span className="flex items-start justify-between gap-2">
-        <span className="text-label text-ink-3 uppercase">{label}</span>
+        <span className="text-label text-ink-3">{label}</span>
         {to && (
           <ChevronRight
             aria-hidden

@@ -7,10 +7,7 @@ import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import { useContracts, useSupplier } from '@/features/suppliers/hooks/use-suppliers';
-import {
-  VISA_SERVICE_TIER_LABELS,
-  type VisaService,
-} from '@/features/suppliers/services/service-item.types';
+import { VISA_SERVICE_TIER_LABELS, type VisaService } from '@/features/suppliers/services/service-item.types';
 import { today } from '@/lib/clock';
 import { USE_MOCK } from '@/lib/config';
 import { formatDateRange, formatNumber } from '@/lib/format';
@@ -175,7 +172,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
     }));
 
   const historyTable = (rows: DirectVisaPrice[]) => (
-    <div className="min-w-0 overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="w-full min-w-[640px] text-left text-table">
         <thead className="bg-sheet-2 text-caption text-ink-3">
           <tr>
@@ -201,7 +198,10 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
                 <td className="p-3">
                   <p className="font-medium">{service?.name ?? `Dịch vụ #${row.visaServiceId}`}</p>
                   <p className="text-caption text-ink-3">
-                    {[service?.airportCode, service?.serviceTier && VISA_SERVICE_TIER_LABELS[service.serviceTier]]
+                    {[
+                      service?.airportCode,
+                      service?.serviceTier && VISA_SERVICE_TIER_LABELS[service.serviceTier],
+                    ]
                       .filter(Boolean)
                       .join(' · ')}
                   </p>
@@ -221,7 +221,9 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
                   {formatDateRange(row.validFrom, row.validTo)}
                   {row.priceContractId && (
                     <p className="text-caption text-ink-3">
-                      HĐ: {supplierContracts.find((c) => +c.id === row.priceContractId)?.code ?? row.priceContractId}
+                      HĐ:{' '}
+                      {supplierContracts.find((c) => +c.id === row.priceContractId)?.code ??
+                        row.priceContractId}
                     </p>
                   )}
                 </td>
@@ -257,7 +259,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
           .
         </p>
       )}
-      <section className="grid gap-3 rounded-md border border-rule bg-sheet p-4">
+      <section className="grid gap-3 rounded-xl border border-rule bg-sheet p-4 shadow-card">
         <AttractionContextFields
           selection={selection}
           onChange={(value) => {
@@ -275,7 +277,10 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
           </p>
         )}
       </section>
-      <section className="rounded-md border border-rule bg-sheet p-4" aria-label="Quy tắc giá liên quan">
+      <section
+        className="rounded-xl border border-rule bg-sheet p-4 shadow-card"
+        aria-label="Quy tắc giá liên quan"
+      >
         <AttractionRulesPane
           service="visa"
           supplierId={supplierId}
@@ -290,11 +295,18 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
           {error}
         </p>
       )}
-      <div className="min-w-0 overflow-x-auto rounded-md border border-rule bg-sheet">
+      <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
         <table className="w-full min-w-[820px] text-left text-table">
           <thead className="bg-sheet-2 text-caption text-ink-3">
             <tr>
-              {['Sân bay / Cửa khẩu', 'Gói dịch vụ', 'Dịch vụ / loại visa', 'Giá hiện tại', 'Giá mới', 'Đơn vị'].map((label) => (
+              {[
+                'Sân bay / Cửa khẩu',
+                'Gói dịch vụ',
+                'Dịch vụ / loại visa',
+                'Giá hiện tại',
+                'Giá mới',
+                'Đơn vị',
+              ].map((label) => (
                 <th className="p-3" key={label}>
                   {label}
                 </th>

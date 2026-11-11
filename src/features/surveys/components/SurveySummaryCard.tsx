@@ -31,8 +31,11 @@ const THRESHOLDS = [
 export function SurveySummaryCard({ summary, actions, children }: SurveySummaryCardProps) {
   return (
     <aside aria-label="Tóm tắt phiếu" className="flex flex-col gap-4 xl:sticky xl:top-4">
-      <section className="flex flex-col gap-3 rounded-md border border-rule bg-sheet p-5" aria-live="polite">
-        <span className="text-label text-ink-3 uppercase">Điểm có trọng số</span>
+      <section
+        className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 shadow-card"
+        aria-live="polite"
+      >
+        <span className="text-label text-ink-3">Điểm có trọng số</span>
         <span className="font-serif text-figure text-ink tabular-nums">
           {summary.score === null ? '—' : formatNumber(summary.score, 2)}
           <span className="ml-1 font-sans text-caption text-ink-3">/5</span>
@@ -63,7 +66,7 @@ export function SurveySummaryCard({ summary, actions, children }: SurveySummaryC
           />
         </div>
         <div className="flex flex-col gap-2 border-t border-rule pt-3">
-          <span className="text-label text-ink-3 uppercase">Ngưỡng kết luận</span>
+          <span className="text-label text-ink-3">Ngưỡng kết luận</span>
           {THRESHOLDS.map((t) => (
             <div key={t.verdict} className="flex items-center justify-between gap-2">
               <StatusBadge entity="surveyVerdict" status={t.verdict} />

@@ -69,7 +69,7 @@ export function RuleExampleBox({ values, samples, lookup }: RuleExampleBoxProps)
       aria-label="Ví dụ"
       className="grid gap-1.5 rounded-md border border-rule-strong bg-sheet-2 px-4 py-3"
     >
-      <h3 className="text-label text-ink-3 uppercase">Ví dụ</h3>
+      <h3 className="text-label text-ink-3">Ví dụ</h3>
       {result.state === 'invalid' && <p className="text-table text-ink-3">Chưa đủ điều kiện để tính ví dụ</p>}
       {result.state === 'none' && (
         <p className="text-table text-ink-3">Chưa có dòng mẫu cùng loại dịch vụ để tính</p>

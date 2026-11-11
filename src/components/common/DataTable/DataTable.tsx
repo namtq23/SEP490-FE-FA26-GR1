@@ -163,7 +163,7 @@ export function DataTable<T>({
   const showEmpty = !isLoading && rows.length === 0;
 
   return (
-    <div className={cn('overflow-hidden rounded-md border border-rule bg-sheet', className)}>
+    <div className={cn('overflow-hidden rounded-xl border border-rule bg-sheet shadow-card', className)}>
       <div className="overflow-x-auto">
         <table className="data-table w-full border-collapse" data-density={density}>
           {caption && <caption className="sr-only">{caption}</caption>}

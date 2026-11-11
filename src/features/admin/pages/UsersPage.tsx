@@ -90,7 +90,7 @@ export function UsersPage() {
         actions={addButton}
       />
       <AdminTabs />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <UserFilters values={values} onChange={setFilter} isFiltered={isFiltered} onClear={clear} />
       </div>
       {users.error ? (

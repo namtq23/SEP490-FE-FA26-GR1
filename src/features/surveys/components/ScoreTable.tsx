@@ -28,7 +28,10 @@ export function ScoreTable({
   onNote,
 }: ScoreTableProps) {
   return (
-    <section aria-labelledby="score-title" className="overflow-hidden rounded-md border border-rule bg-sheet">
+    <section
+      aria-labelledby="score-title"
+      className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card"
+    >
       <header className="flex flex-wrap items-center justify-between gap-3 px-5 py-3.5">
         <h2 id="score-title" className="font-serif text-section text-ink">
           Chấm điểm {criteria.length} tiêu chí
@@ -45,7 +48,7 @@ export function ScoreTable({
         <table className="w-full border-collapse">
           <caption className="sr-only">Điểm từng tiêu chí, thang 1–5</caption>
           <thead className="border-y border-rule-strong bg-sheet-2">
-            <tr className="text-label text-ink-3 uppercase">
+            <tr className="text-label text-ink-3">
               <th scope="col" className="px-5 py-2 text-left font-semibold">
                 Tiêu chí
               </th>

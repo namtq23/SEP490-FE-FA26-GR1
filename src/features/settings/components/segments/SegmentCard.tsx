@@ -37,7 +37,7 @@ export function SegmentCard({
         : undefined;
   return (
     <article
-      className="flex flex-col gap-3 rounded-md border border-rule bg-sheet p-5 data-[disabled]:bg-paper"
+      className="flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 shadow-card data-[disabled]:bg-paper"
       data-disabled={s.disabled ? '' : undefined}
       aria-label={`Phân khúc ${s.name}`}
     >

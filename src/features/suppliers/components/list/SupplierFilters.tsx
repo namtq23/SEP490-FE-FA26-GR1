@@ -34,7 +34,7 @@ export function SupplierFilters({
       searchPlaceholder={advanced ? 'Tìm theo tên NCC, mã, mã HĐ' : 'Tìm theo tên NCC, mã, tên tiếng Trung'}
       isFiltered={isFiltered}
       onClear={onClear}
-      className="rounded-md border border-rule bg-sheet p-3"
+      className="rounded-xl border border-rule bg-sheet p-3 shadow-card"
     >
       <ToggleGroup
         type="single"

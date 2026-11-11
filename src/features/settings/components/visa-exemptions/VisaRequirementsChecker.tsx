@@ -17,11 +17,15 @@ export function VisaRequirementsChecker() {
   const areaName = (id: string) => areas.data?.find((a) => a.id === id)?.name ?? `#${id}`;
 
   return (
-    <section className="grid gap-3 rounded-md border border-rule bg-sheet p-4" aria-label="Kiểm tra thử">
+    <section
+      className="grid gap-3 rounded-xl border border-rule bg-sheet p-4 shadow-card"
+      aria-label="Kiểm tra thử"
+    >
       <div>
         <h2 className="text-h3 font-serif">Kiểm tra thử</h2>
         <p className="text-caption text-ink-3">
-          Chọn quốc tịch khách và các khu vực của lịch trình. Cần visa nếu có ít nhất một khu vực chưa được miễn.
+          Chọn quốc tịch khách và các khu vực của lịch trình. Cần visa nếu có ít nhất một khu vực chưa được
+          miễn.
         </p>
       </div>
       <Select

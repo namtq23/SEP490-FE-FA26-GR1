@@ -206,7 +206,7 @@ export function FileUploadField({
           </div>
         </div>
       ) : disabled ? (
-        <p className="rounded-md border border-dashed border-rule-strong bg-sheet px-4 py-6 text-center text-caption text-ink-3">
+        <p className="rounded-xl border border-dashed border-rule-strong bg-sheet px-4 py-6 text-center text-caption text-ink-3 shadow-card">
           Chưa có file — tài liệu đang khoá nên không gắn thêm được.
         </p>
       ) : (

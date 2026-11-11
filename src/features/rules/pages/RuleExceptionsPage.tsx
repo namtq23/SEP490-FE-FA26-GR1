@@ -75,7 +75,7 @@ export function RuleExceptionsPage() {
         action={createButton}
         description="Ngoại lệ theo nhà cung cấp (căn cứ phụ lục HĐ) thắng quy tắc chung cùng loại trong thời gian hiệu lực"
       />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <RuleFilters
           values={values}
           onChange={setFilter}

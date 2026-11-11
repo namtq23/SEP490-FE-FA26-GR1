@@ -16,7 +16,7 @@ export function SortableHeader<T>({ header }: { header: Header<T, unknown> }) {
       type="button"
       onClick={header.column.getToggleSortingHandler()}
       className={cn(
-        'inline-flex items-center gap-1 uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-ring',
+        'inline-flex items-center gap-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring',
         right && 'flex-row-reverse',
       )}
     >

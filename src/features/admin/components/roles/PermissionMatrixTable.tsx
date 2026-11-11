@@ -19,7 +19,7 @@ interface PermissionMatrixTableProps {
 /** Ma trận khu vực × 5 vai trò (PermissionMatrix). Hàng theo roles-permissions.md. */
 export function PermissionMatrixTable({ saved, draft, onChange }: PermissionMatrixTableProps) {
   return (
-    <div className="overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="data-table w-full border-collapse">
         <caption className="sr-only">Ma trận phân quyền: khu vực theo hàng, vai trò theo cột</caption>
         <thead>

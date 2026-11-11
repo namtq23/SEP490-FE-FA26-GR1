@@ -50,7 +50,7 @@ export function ConditionBuilder({ form, disabled }: ConditionBuilderProps) {
         return (
           <div key={field.id} className="grid gap-1">
             <div className="flex flex-wrap items-center gap-2 rounded-md border border-rule-strong bg-sheet-2 px-2 py-1.5">
-              {i > 0 && <span className="text-label text-ink-3 uppercase">và</span>}
+              {i > 0 && <span className="text-label text-ink-3">và</span>}
               <Select
                 value={row.attribute}
                 disabled={disabled}

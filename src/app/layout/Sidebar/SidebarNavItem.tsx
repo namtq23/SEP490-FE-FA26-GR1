@@ -20,11 +20,11 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
       aria-current={active ? 'page' : undefined}
       aria-label={collapsed ? item.label : undefined}
       className={cn(
-        'flex h-row items-center gap-2.5 border-l-2 border-transparent px-3 text-body text-ink-2 transition-colors hover:bg-sheet-2 hover:text-ink',
+        'mx-2 flex h-9 items-center gap-2.5 rounded-lg px-3 text-body text-ink-2 transition-colors hover:bg-sheet-2 hover:text-ink',
         'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
         collapsed && 'justify-center px-0',
         active &&
-          'border-primary bg-primary-wash font-semibold text-primary-ink hover:bg-primary-wash hover:text-primary-ink',
+          'bg-primary-wash font-semibold text-primary-ink hover:bg-primary-wash hover:text-primary-ink',
       )}
     >
       <Icon

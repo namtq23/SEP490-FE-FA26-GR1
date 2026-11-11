@@ -36,7 +36,10 @@ export function NewQuoteView() {
         title="Tạo báo giá"
         description="Nhập thông tin đoàn; sau đó thêm dịch vụ theo từng ngày từ Kho giá."
       />
-      <section className="max-w-form rounded-md border border-rule bg-sheet p-5" aria-label="Thông tin đoàn">
+      <section
+        className="max-w-form rounded-xl border border-rule bg-sheet p-5 shadow-card"
+        aria-label="Thông tin đoàn"
+      >
         {segments.isLoading ? (
           <Skeleton className="h-72 w-full" />
         ) : (

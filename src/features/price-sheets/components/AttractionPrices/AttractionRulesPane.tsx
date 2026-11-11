@@ -66,7 +66,10 @@ export function AttractionRulesPane(p: {
         <p className="text-caption text-ink-3">Chưa có quy tắc đang áp dụng phù hợp với NCC và mùa này.</p>
       )}
       {query.data.rules.map((m) => (
-        <article key={m.rule.id} className="grid gap-1 rounded-md border border-rule bg-sheet p-3">
+        <article
+          key={m.rule.id}
+          className="grid gap-1 rounded-xl border border-rule bg-sheet p-3 shadow-card"
+        >
           <p className="text-caption text-ink-3">
             {m.source === 'supplier' ? 'Riêng NCC này' : 'Áp chung'} · {RULE_KIND_LABELS[m.rule.kind]}
           </p>

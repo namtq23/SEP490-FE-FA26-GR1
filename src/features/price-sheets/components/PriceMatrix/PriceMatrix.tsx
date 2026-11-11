@@ -79,7 +79,7 @@ export function PriceMatrix(p: PriceMatrixProps) {
           role="columnheader"
           className="sticky left-0 z-30 flex w-48 shrink-0 flex-col justify-center border-r border-rule-strong bg-sheet-2 px-3"
         >
-          <span className="text-label text-ink-3 uppercase">{ROW_HEADER_LABELS[p.serviceType]}</span>
+          <span className="text-label text-ink-3">{ROW_HEADER_LABELS[p.serviceType]}</span>
           <span className="text-caption text-ink-3">{unitLabel(p.serviceType, p.currency)}</span>
         </div>
         {columns.map((col) => {

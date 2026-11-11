@@ -71,7 +71,7 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
     return <Banner variant="danger" title="Màn này chỉ dùng cho NCC cảnh điểm" />;
   const data = prices.data ?? [];
   const table = (rows: DirectTicketPrice[]) => (
-    <div className="min-w-0 overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="w-full min-w-[760px] text-left text-table">
         <thead className="bg-sheet-2 text-caption text-ink-3">
           <tr>

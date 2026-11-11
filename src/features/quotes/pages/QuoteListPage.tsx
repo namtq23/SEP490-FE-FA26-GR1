@@ -94,7 +94,7 @@ export function QuoteListPage() {
         }
       />
       <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
-        <div className="rounded-md border border-rule bg-sheet p-3">
+        <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
           <QuoteListFilters
             values={filter}
             partners={partners}

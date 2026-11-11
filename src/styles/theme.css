@@ -61,14 +61,18 @@
   --color-ring: var(--ring);
 
   /* Bo góc (DESIGN › Shapes): ô ma trận none · nhãn/chip sm · nút/input/thẻ md · dialog/sheet lg */
-  --radius-xs: var(--radius-sm-token);
+  --radius-xs: var(--radius-xs-token);
   --radius-sm: var(--radius-sm-token);
   --radius-md: var(--radius-md-token);
   --radius-lg: var(--radius-lg-token);
-  --radius-xl: var(--radius-lg-token);
-  --radius-2xl: var(--radius-lg-token);
-  --radius-3xl: var(--radius-lg-token);
-  --radius-4xl: var(--radius-lg-token);
+  --radius-xl: var(--radius-xl-token);
+  --radius-2xl: 20px;
+  --radius-3xl: 24px;
+  --radius-4xl: 32px;
+
+  /* Đổ bóng → shadow-card, shadow-pop */
+  --shadow-card: var(--shadow-card-token);
+  --shadow-pop: var(--shadow-pop-token);
 
   /* Kích thước có tên → h-row, w-sidebar, w-drawer, px-page-x… */
   --spacing-row-dense: var(--size-row-dense);
@@ -88,7 +92,9 @@
 
   /* Chữ */
   --font-sans: var(--font-family-sans);
-  --font-serif: var(--font-family-serif);
+  /* App không dùng serif nữa: font-serif = sans đậm; bản in báo giá dùng font-print-serif. */
+  --font-serif: var(--font-family-sans);
+  --font-print-serif: var(--font-family-serif);
   --font-mono: var(--font-family-mono);
   --font-print-zh-serif: var(--font-family-print-zh-serif);
   --font-print-zh-sans: var(--font-family-print-zh-sans);
@@ -119,9 +125,9 @@
   --text-table--line-height: 1.35;
   --text-table-dense: 12.5px;
   --text-table-dense--line-height: 1.3;
-  --text-label: 11px;
+  --text-label: 12px;
   --text-label--line-height: 1.3;
-  --text-label--letter-spacing: 0.06em;
+  --text-label--letter-spacing: 0.01em;
   --text-label--font-weight: 600;
   --text-caption: 12px;
   --text-caption--line-height: 1.4;

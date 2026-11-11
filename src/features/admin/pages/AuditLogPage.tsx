@@ -31,10 +31,7 @@ export function AuditLogPage() {
   );
   const logs = useAuditLogs(filter);
   const users = useUsers();
-  const userMap = useMemo(
-    () => new Map((users.data?.data ?? []).map((u) => [u.id, u])),
-    [users.data?.data],
-  );
+  const userMap = useMemo(() => new Map((users.data?.data ?? []).map((u) => [u.id, u])), [users.data?.data]);
   const [page, setPage] = useState(0);
   const [lastFilter, setLastFilter] = useState(filter);
   if (lastFilter !== filter) {
@@ -51,7 +48,7 @@ export function AuditLogPage() {
     <div className="flex flex-col gap-section-gap">
       <PageHeader title="Quản trị" description="Nhật ký · chỉ đọc · ghi mọi thay đổi dữ liệu và quyền" />
       <AdminTabs />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <AuditFilters
           values={values}
           users={users.data?.data ?? []}
