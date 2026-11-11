@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { PriceTabs } from '../shared/PriceTabs';
 import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSheetRules } from '@/features/rules/hooks/use-sheet-rules';
@@ -67,73 +68,14 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   const [panelTab, setPanelTab] = useState<PanelTab>(
     defaultPanelTab(!!sheet.file?.url, !!(contract.file?.url || contract.documentUrl)),
   );
+  const [restaurantTab, setRestaurantTab] = useState('matrix');
   const showRules = () => {
     setPanelTab('rules');
     wb.pdf.setCollapsed(false);
   };
 
-  return (
-    <div
-      className={
-        // Nhà hàng có thêm bảng "suất ăn gồm gì" bên dưới nên trang cuộn theo nội dung thay vì
-        // khoá chiều cao khung nhìn; ma trận vẫn được chừa tối thiểu 480px.
-        bySegment
-          ? 'flex h-[calc(100dvh-var(--size-topbar)-3rem)] min-h-[560px] flex-col gap-3'
-          : 'flex min-h-[560px] flex-col gap-3'
-      }
-    >
-      <EditorHeader
-        detail={detail}
-        editable={wb.editable}
-        canEdit={wb.canEditType}
-        save={{ state: draft.state, savedAt: draft.savedAt, onRetry: draft.retry }}
-        submitCheck={wb.submitCheck}
-        submitting={wb.submitting}
-        creatingVersion={wb.creatingVersion}
-        onSaveDraft={() => void wb.actions.saveDraft()}
-        onSubmit={() => void wb.actions.submit()}
-        onNewVersion={wb.actions.newVersion}
-        onVersions={() => wb.setPanel('versions')}
-        tools={
-          <EditorToolbar
-            editable={wb.editable}
-            hasCopySource={wb.hasCopySource}
-            busy={wb.bulk.busy}
-            hiddenCount={wb.hiddenCount}
-            onResetHidden={wb.actions.resetHidden}
-            addItemLabel={wb.canAddItem ? ROW_HEADER_LABELS[sheet.serviceType] : null}
-            onAddItem={() => wb.setPanel('new-item')}
-            onCopy={() => wb.setDialog({ kind: 'copy' })}
-            onImport={(f) => void wb.actions.importFile(f)}
-            onExport={wb.excel.exportExcel}
-            onShowRules={canSeeRules ? showRules : undefined}
-            rulesCount={sheetRules.data?.rules.length}
-          />
-        }
-      />
-      <div className="border-y border-rule bg-sheet-2 px-3 py-2">
-        <SheetProgressBar
-          supplierName={supplier.name}
-          contract={contract}
-          seasonName={season.name}
-          progress={wb.progress}
-          submitted={!wb.editable && sheet.status !== 'draft' && sheet.status !== 'returned'}
-          submitCheck={wb.submitCheck}
-          onJumpNext={wb.actions.jumpNext}
-        />
-      </div>
-      <SheetStatusBanner
-        detail={detail}
-        canEdit={wb.canEditType}
-        canApprove={wb.canApprove}
-        outOfDepartment={wb.outOfDepartment}
-        flaggedLabels={flaggedLabels}
-        onJumpFlagged={wb.actions.jumpFlagged}
-        onNewVersion={wb.actions.newVersion}
-        onOpenContract={() => wb.pdf.setCollapsed(false)}
-        busy={wb.creatingVersion}
-      />
-      <section
+  const matrixSection = (
+    <section
         className={cn(
           'flex min-h-0 flex-col overflow-hidden rounded-md border border-rule bg-sheet',
           bySegment ? 'flex-1' : 'h-[clamp(480px,60dvh,720px)]',
@@ -240,14 +182,94 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
           hints={wb.editable ? EDIT_HINTS : VIEW_HINTS}
         />
       </section>
-      {/* Nhà hàng: "suất ăn gồm gì" đặt dưới ma trận — giá ở trên, món ở dưới như tờ menu của NCC. */}
-      {!bySegment && (
-        <MenuSetsPanel
-          items={items}
-          currency={sheet.currency}
-          cellAt={draft.cellAt}
-          restaurantName={detail.supplier.name}
-          restaurantAddress={detail.restaurantAddress}
+  );
+
+  return (
+    <div
+      className={
+        // Nhà hàng có thêm bảng "suất ăn gồm gì" bên dưới nên trang cuộn theo nội dung thay vì
+        // khoá chiều cao khung nhìn; ma trận vẫn được chừa tối thiểu 480px.
+        bySegment
+          ? 'flex h-[calc(100dvh-var(--size-topbar)-3rem)] min-h-[560px] flex-col gap-3'
+          : 'flex min-h-[560px] flex-col gap-3'
+      }
+    >
+      <EditorHeader
+        detail={detail}
+        editable={wb.editable}
+        canEdit={wb.canEditType}
+        save={{ state: draft.state, savedAt: draft.savedAt, onRetry: draft.retry }}
+        submitCheck={wb.submitCheck}
+        submitting={wb.submitting}
+        creatingVersion={wb.creatingVersion}
+        onSaveDraft={() => void wb.actions.saveDraft()}
+        onSubmit={() => void wb.actions.submit()}
+        onNewVersion={wb.actions.newVersion}
+        onVersions={() => wb.setPanel('versions')}
+        tools={
+          <EditorToolbar
+            editable={wb.editable}
+            hasCopySource={wb.hasCopySource}
+            busy={wb.bulk.busy}
+            hiddenCount={wb.hiddenCount}
+            onResetHidden={wb.actions.resetHidden}
+            addItemLabel={wb.canAddItem ? ROW_HEADER_LABELS[sheet.serviceType] : null}
+            onAddItem={() => wb.setPanel('new-item')}
+            onCopy={() => wb.setDialog({ kind: 'copy' })}
+            onImport={(f) => void wb.actions.importFile(f)}
+            onExport={wb.excel.exportExcel}
+            onShowRules={canSeeRules ? showRules : undefined}
+            rulesCount={sheetRules.data?.rules.length}
+          />
+        }
+      />
+      <div className="border-y border-rule bg-sheet-2 px-3 py-2">
+        <SheetProgressBar
+          supplierName={supplier.name}
+          contract={contract}
+          seasonName={season.name}
+          progress={wb.progress}
+          submitted={!wb.editable && sheet.status !== 'draft' && sheet.status !== 'returned'}
+          submitCheck={wb.submitCheck}
+          onJumpNext={wb.actions.jumpNext}
+        />
+      </div>
+      <SheetStatusBanner
+        detail={detail}
+        canEdit={wb.canEditType}
+        canApprove={wb.canApprove}
+        outOfDepartment={wb.outOfDepartment}
+        flaggedLabels={flaggedLabels}
+        onJumpFlagged={wb.actions.jumpFlagged}
+        onNewVersion={wb.actions.newVersion}
+        onOpenContract={() => wb.pdf.setCollapsed(false)}
+        busy={wb.creatingVersion}
+      />
+      {/* Nhà hàng: "suất ăn gồm gì" là tab riêng cạnh bảng giá để trang không phải cuộn; ma trận giữ nguyên
+          trạng thái (ô đang chọn) khi chuyển tab. */}
+      {bySegment ? (
+        matrixSection
+      ) : (
+        <PriceTabs
+          label="Bảng giá nhà hàng"
+          value={restaurantTab}
+          onValueChange={setRestaurantTab}
+          tabs={[
+            { value: 'matrix', label: 'Bảng giá', keepMounted: true, content: matrixSection },
+            {
+              value: 'menu',
+              label: 'Suất ăn gồm gì',
+              content: (
+                <MenuSetsPanel
+                  items={items}
+                  currency={sheet.currency}
+                  cellAt={draft.cellAt}
+                  restaurantName={detail.supplier.name}
+                  restaurantAddress={detail.restaurantAddress}
+                />
+              ),
+            },
+          ]}
         />
       )}
       <WorkbenchOverlays wb={wb} />

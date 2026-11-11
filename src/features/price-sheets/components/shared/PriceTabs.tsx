@@ -8,6 +8,8 @@ export interface PriceTabDef {
   /** Số đếm nhỏ cạnh nhãn (vd số quy tắc, số giá). */
   count?: number;
   content: ReactNode;
+  /** Giữ nội dung đã dựng (chỉ ẩn) khi chuyển tab, để không mất trạng thái bên trong như ô đang chọn trong ma trận. */
+  keepMounted?: boolean;
 }
 
 interface PriceTabsProps {
@@ -45,7 +47,7 @@ export function PriceTabs({ tabs, value, onValueChange, label, listClassName }: 
         ))}
       </TabsList>
       {tabs.map((t) => (
-        <TabsContent key={t.value} value={t.value}>
+        <TabsContent key={t.value} value={t.value} forceMount={t.keepMounted ? true : undefined}>
           {t.content}
         </TabsContent>
       ))}
