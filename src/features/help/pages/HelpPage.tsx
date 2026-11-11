@@ -6,14 +6,11 @@ import { modKeyLabel } from '@/components/common/KeyboardHint/mod-key';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { DEPARTMENT_LABELS, ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
+import { DEPARTMENT_LABELS, ROLE_LABELS } from '@/lib/labels';
 import type { Permission } from '@/lib/permissions';
 import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { FAQ, FLOW, ROLE_GUIDES, SHORTCUT_TIPS, type RoleGuide } from '../help-content';
-
-const GUIDES = [...ROLE_GUIDES].sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
 
 function Kbd({ children }: { children: string }) {
   return (
@@ -59,8 +56,12 @@ function GuideSteps({ guide, can }: { guide: RoleGuide; can: (p: Permission) => 
 export function HelpPage() {
   const { user, can } = usePermissions();
   const role = user?.role ?? 'staff';
-  const hasOwnGuide = GUIDES.some((g) => g.role === role);
-  const shortcuts = SHORTCUT_TIPS.map((s) => (s.keys[0] === '⌘' ? { ...s, keys: [modKeyLabel(), 'K'] } : s));
+  // Chỉ nội dung của đúng vai trò đang đăng nhập: không lộ nghiệp vụ của vai trò khác.
+  const guide = ROLE_GUIDES.find((g) => g.role === role);
+  const faq = FAQ.filter((f) => !f.roles || f.roles.includes(role));
+  const shortcuts = SHORTCUT_TIPS.filter((s) => !s.perm || can(s.perm)).map((s) =>
+    s.keys[0] === '⌘' ? { ...s, keys: [modKeyLabel(), 'K'] } : s,
+  );
 
   return (
     <div className="flex flex-col gap-section-gap">
@@ -83,8 +84,7 @@ export function HelpPage() {
           </h2>
           <p className="mt-1 text-body text-ink-2">
             Bạn đang dùng hệ thống với vai trò <strong className="text-ink">{ROLE_LABELS[role]}</strong>
-            {user?.department ? ` · ${DEPARTMENT_LABELS[user.department]}` : ''}.{' '}
-            {GUIDES.find((g) => g.role === role)?.summary}
+            {user?.department ? ` · ${DEPARTMENT_LABELS[user.department]}` : ''}. {guide?.summary}
           </p>
         </div>
       </section>
@@ -125,36 +125,20 @@ export function HelpPage() {
         </ol>
       </section>
 
-      <section
-        aria-labelledby="help-guide"
-        className="flex flex-col gap-4 rounded-xl border border-rule bg-sheet p-5 shadow-card"
-      >
-        <div>
-          <h2 id="help-guide" className="text-section text-ink">
-            Bắt đầu với vai trò của bạn
-          </h2>
-          <p className="mt-1 text-table text-ink-3">
-            Làm lần lượt các bước dưới đây. Nút mở màn chỉ hiện với màn bạn có quyền.
-          </p>
-        </div>
-        <Tabs defaultValue={hasOwnGuide ? role : GUIDES[0].role}>
-          {/* Màn hẹp: cuộn ngang thay vì xuống dòng (TabsList có chiều cao cố định). */}
-          <TabsList className="max-w-full justify-start overflow-x-auto">
-            {GUIDES.map((g) => (
-              <TabsTrigger key={g.role} value={g.role}>
-                {ROLE_LABELS[g.role]}
-                {g.role === role && <span className="sr-only"> (vai trò của bạn)</span>}
-              </TabsTrigger>
-            ))}
-          </TabsList>
-          {GUIDES.map((g) => (
-            <TabsContent key={g.role} value={g.role} className="pt-4">
-              <p className="mb-5 text-body text-ink-2">{g.summary}</p>
-              <GuideSteps guide={g} can={can} />
-            </TabsContent>
-          ))}
-        </Tabs>
-      </section>
+      {guide && (
+        <section
+          aria-labelledby="help-guide"
+          className="flex flex-col gap-5 rounded-xl border border-rule bg-sheet p-5 shadow-card"
+        >
+          <div>
+            <h2 id="help-guide" className="text-section text-ink">
+              Bắt đầu với vai trò {ROLE_LABELS[role]}
+            </h2>
+            <p className="mt-1 text-table text-ink-3">Làm lần lượt các bước dưới đây.</p>
+          </div>
+          <GuideSteps guide={guide} can={can} />
+        </section>
+      )}
 
       <div className="grid gap-section-gap lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] lg:items-start">
         <section
@@ -165,7 +149,7 @@ export function HelpPage() {
             Câu hỏi thường gặp
           </h2>
           <div className="divide-y divide-rule">
-            {FAQ.map((item) => (
+            {faq.map((item) => (
               <details key={item.q} className="group py-1">
                 <summary className="flex cursor-pointer list-none items-center justify-between gap-3 rounded-md py-2.5 text-body font-medium text-ink focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
                   {item.q}

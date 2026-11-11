@@ -187,17 +187,21 @@ export const ROLE_GUIDES: RoleGuide[] = [
   },
 ];
 
-export const FAQ: { q: string; a: string }[] = [
+/** Câu hỏi thường gặp. Chỉ hiện cho `roles` (bỏ trống = mọi vai trò) để không lộ nghiệp vụ của vai trò khác. */
+export const FAQ: { q: string; a: string; roles?: Role[] }[] = [
   {
     q: 'Vì sao giá tôi vừa nhập chưa thấy trong Kho giá?',
+    roles: ['staff', 'manager'],
     a: 'Kho giá chỉ hiện giá đã duyệt và còn hiệu lực. Kiểm tra bảng giá đã được gửi và duyệt chưa, ngày tra có nằm trong mùa của bảng giá không, và giá có đang bị ẩn không.',
   },
   {
     q: 'Bảng giá bị trả lại thì làm gì?',
+    roles: ['staff', 'manager'],
     a: 'Mở bảng giá, đọc lý do Quản lý ghi kèm, sửa các ô liên quan rồi gửi duyệt lại. Lịch sử các lần gửi và trả lại được giữ trong bảng giá.',
   },
   {
     q: 'Phụ thu, Giảm giá và Markup khác nhau thế nào?',
+    roles: ['manager', 'seller', 'department_head'],
     a: 'Phụ thu cộng thêm vào giá dịch vụ khi đủ điều kiện (ví dụ đêm thứ 7). Giảm giá trừ bớt (ví dụ đặt sớm). Markup là phần lợi nhuận BBK cộng lên giá vốn khi báo cho khách, thường khác nhau theo phân khúc thị trường.',
   },
   {
@@ -206,18 +210,21 @@ export const FAQ: { q: string; a: string }[] = [
   },
   {
     q: 'Quy tắc giá có tự áp vào báo giá không?',
+    roles: ['manager', 'seller', 'department_head'],
     a: 'Có. Khi thêm dịch vụ vào báo giá, các quy tắc đang bật và đủ điều kiện (ngày, phân khúc, hạng sao, số khách…) được tự áp và hiện thành dòng điều chỉnh riêng để bạn kiểm tra.',
   },
   {
     q: 'Đổi mùa hoặc phân khúc thị trường ở đâu?',
+    roles: ['admin', 'manager'],
     a: 'Trong Cấu hình (Mùa, Phân khúc thị trường). Mục này chỉ người có quyền danh mục mới mở được.',
   },
 ];
 
-export const SHORTCUT_TIPS: { keys: string[]; label: string }[] = [
-  { keys: ['⌘', 'K'], label: 'Tìm nhà cung cấp, bảng giá, báo giá' },
-  { keys: ['g', 'h'], label: 'Về Việc của tôi' },
-  { keys: ['g', 'b'], label: 'Mở Bảng giá' },
-  { keys: ['g', 'q'], label: 'Mở Báo giá' },
+/** Phím tắt gợi ý; mục có `perm` chỉ hiện khi người xem mở được màn đó. */
+export const SHORTCUT_TIPS: { keys: string[]; label: string; perm?: Permission }[] = [
+  { keys: ['⌘', 'K'], label: 'Tìm kiếm nhanh' },
+  { keys: ['g', 'h'], label: 'Về Việc của tôi', perm: 'my_work.view' },
+  { keys: ['g', 'b'], label: 'Mở Bảng giá', perm: 'price_sheets.view' },
+  { keys: ['g', 'q'], label: 'Mở Báo giá', perm: 'quotes.view' },
   { keys: ['?'], label: 'Xem toàn bộ phím tắt' },
 ];
