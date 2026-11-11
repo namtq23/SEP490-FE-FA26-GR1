@@ -1,6 +1,6 @@
 import type { ServiceType } from '@/types/common';
 import type { PriceException, PriceRule } from '../../services/rule.types';
-import { exceptionDisplayStatus } from '../../utils/rule-validation';
+import { ruleDisplayStatus } from '../../utils/rule-validation';
 
 /** Mặc định lọc Khách sạn: đợt này quy tắc giá chỉ làm cho lưu trú (spec quy-tac-gia §1). */
 export const RULE_FILTER_DEFAULTS = { q: '', type: 'hotel', kind: 'all', status: 'all' };
@@ -15,7 +15,7 @@ export function filterRules<T extends PriceRule | PriceException>(
   const q = f.q.trim().toLowerCase();
   return rows
     ?.filter((r) => {
-      const status = 'supplierId' in r ? exceptionDisplayStatus(r, today) : r.status;
+      const status = ruleDisplayStatus(r, today);
       return (
         (!q || r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q)) &&
         (f.type === 'all' || r.serviceTypes.includes(f.type as ServiceType)) &&

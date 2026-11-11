@@ -5,7 +5,7 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { RULE_KIND_LABELS, type PriceException, type PriceRule } from '../../services/rule.types';
 import { ruleValueText, serviceTypesText, validityText, type CatalogName } from '../../utils/rule-format';
 import { ConditionsText } from '../shared/ConditionsText';
-import { exceptionDisplayStatus } from '../../utils/rule-validation';
+import { ruleDisplayStatus } from '../../utils/rule-validation';
 import { RuleSwitch } from './RuleSwitch';
 
 type Row = PriceRule | PriceException;
@@ -23,8 +23,7 @@ export interface RuleColumnOptions {
   onPropose: (row: Row) => void;
 }
 
-const statusOf = (row: Row, today: string) =>
-  'supplierId' in row ? exceptionDisplayStatus(row, today) : row.status;
+const statusOf = (row: Row, today: string) => ruleDisplayStatus(row, today);
 
 /** Cột bảng Quy tắc / Ngoại lệ NCC (S21 bản gọn): Bật · Tên + tóm tắt · Loại · Giá trị · Hiệu lực · Trạng thái · ⋯. */
 export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
