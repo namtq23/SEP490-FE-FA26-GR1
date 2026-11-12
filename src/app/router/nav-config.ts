@@ -6,6 +6,7 @@ import {
   FileSpreadsheet,
   FileText,
   LayoutDashboard,
+  Map,
   UsersRound,
   Scale,
   Settings,
@@ -104,6 +105,14 @@ export const NAV_GROUPS: NavGroup[] = [
         to: () => '/partners',
         visible: (c) => c('quotes.view') || c('rates.view') || c('admin.view'),
         match: ['/partners'],
+      },
+      {
+        key: 'tours',
+        label: 'Tour',
+        icon: Map,
+        to: () => '/tours',
+        visible: (c) => c('quotes.view'),
+        match: ['/tours'],
       },
       {
         key: 'quotes',

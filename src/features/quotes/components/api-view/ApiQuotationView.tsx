@@ -97,6 +97,30 @@ function StoredQuoteBuilder({
         onLiveChange={() => {}}
         onRequestEdit={() => controls.open({ kind: 'header' })}
       />
+      {!!detail.unpricedItemIds?.length && (
+        <>
+          <Banner
+            variant="warning"
+            title={`${detail.unpricedItemIds.length} dịch vụ chờ giá · chưa cộng vào tổng`}
+            detail="Nhập giá đã xác nhận cho từng dịch vụ trước khi gửi báo giá."
+          />
+          <div className="flex flex-wrap gap-2">
+            {detail.items
+              .filter((i) => detail.unpricedItemIds?.includes(i.id))
+              .map((item) => (
+                <Button
+                  key={item.id}
+                  variant="outline"
+                  size="sm"
+                  disabled={!editable}
+                  onClick={() => controls.open({ kind: 'item', item })}
+                >
+                  Nhập giá · {item.name}
+                </Button>
+              ))}
+          </div>
+        </>
+      )}
       {comparing ? (
         <ApiOptionComparison
           quote={quote}

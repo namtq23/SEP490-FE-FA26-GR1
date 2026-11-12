@@ -126,6 +126,34 @@ export const routes: RouteObject[] = [
             children: [{ index: true, element: <P.RateSearch /> }],
           },
           {
+            path: 'tours',
+            ...guarded(['quotes.view'], 'Tour'),
+            children: [
+              { index: true, element: <P.TourList /> },
+              {
+                path: 'new',
+                ...guarded(['quotes.edit'], 'Tạo tour'),
+                children: [{ index: true, element: <P.TourForm /> }],
+              },
+              { path: ':tourId', handle: crumb('Chi tiết tour'), element: <P.TourDetail /> },
+              {
+                path: ':tourId/edit',
+                ...guarded(['quotes.edit'], 'Sửa tour'),
+                children: [{ index: true, element: <P.TourForm /> }],
+              },
+              {
+                path: ':tourId/days/:dayNumber/edit',
+                ...guarded(['quotes.edit'], 'Sửa lịch trình'),
+                children: [{ index: true, element: <P.TourDayEdit /> }],
+              },
+              {
+                path: ':tourId/quotation/new',
+                ...guarded(['quotes.edit'], 'Tạo báo giá từ tour'),
+                children: [{ index: true, element: <P.TourQuote /> }],
+              },
+            ],
+          },
+          {
             path: 'quotes',
             ...guarded(['quotes.view'], 'Báo giá'),
             children: [
@@ -136,6 +164,7 @@ export const routes: RouteObject[] = [
                 children: [{ index: true, element: <P.QuoteBuilder /> }],
               },
               { path: ':quoteId', handle: crumb('Trình tạo báo giá'), element: <P.QuoteBuilder /> },
+              { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
             ],
           },
           {

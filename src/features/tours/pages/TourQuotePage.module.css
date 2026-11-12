@@ -1,0 +1,28 @@
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border: 0;
+  min-width: 0;
+}
+.scroll {
+  overflow-x: auto;
+}
+.scroll table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+  min-width: 650px;
+}
+.scroll th,
+.scroll td {
+  border: 1px solid var(--c-rule);
+  padding: 12px;
+  text-align: left;
+}
+.scroll th {
+  background: var(--c-sheet-2);
+}
+.scroll td:first-child {
+  width: 50%;
+}

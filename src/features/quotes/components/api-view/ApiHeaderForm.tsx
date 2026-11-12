@@ -47,6 +47,9 @@ export function ApiHeaderForm({
         });
       }}
     >
+      {!!d.sourceTourId && (
+        <p>Đổi ngày đi cần kiểm tra lại hiệu lực giá của từng dịch vụ. Giá đã lưu không tự cập nhật.</p>
+      )}
       <FormField label="Ngày khởi hành">
         <input name="startDate" type="date" defaultValue={d.startDate} required />
       </FormField>

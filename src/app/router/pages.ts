@@ -2,6 +2,12 @@ import { lazyPage } from './lazy-page';
 
 /** Trang theo feature — tải lười. Agent sau chỉ thay thân trang trong thư mục feature. */
 export const P = {
+  TourList: lazyPage(() => import('@/features/tours/pages/TourListPage'), 'TourListPage'),
+  TourForm: lazyPage(() => import('@/features/tours/pages/TourFormPage'), 'TourFormPage'),
+  TourDetail: lazyPage(() => import('@/features/tours/pages/TourDetailPage'), 'TourDetailPage'),
+  TourDayEdit: lazyPage(() => import('@/features/tours/pages/TourDayEditPage'), 'TourDayEditPage'),
+  TourQuote: lazyPage(() => import('@/features/tours/pages/TourQuotePage'), 'TourQuotePage'),
+  GroupProgram: lazyPage(() => import('@/features/tours/pages/GroupProgramPage'), 'GroupProgramPage'),
   PartnerList: lazyPage(() => import('@/features/partners/pages/PartnerListPage'), 'PartnerListPage'),
   PartnerDetail: lazyPage(() => import('@/features/partners/pages/PartnerDetailPage'), 'PartnerDetailPage'),
   SupplierList: lazyPage(() => import('@/features/suppliers/pages/SupplierListPage'), 'SupplierListPage'),

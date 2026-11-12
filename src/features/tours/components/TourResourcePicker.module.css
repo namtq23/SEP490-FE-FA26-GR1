@@ -1,0 +1,46 @@
+.dialog {
+  width: min(1000px, calc(100vw - 32px));
+  max-width: min(1000px, calc(100vw - 32px));
+  max-height: 88dvh;
+  overflow-y: auto;
+}
+.filters {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 12px;
+}
+.dialog select {
+  min-height: 40px;
+  width: 100%;
+  padding: 8px;
+  border: 1px solid var(--c-rule-strong);
+  color: var(--c-ink);
+  background: var(--c-sheet);
+}
+.resources {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-height: 350px;
+  overflow-y: auto;
+}
+.resources label {
+  display: flex;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--c-rule);
+}
+.resources label:has(input:checked) {
+  background: var(--c-primary-wash);
+  border-color: var(--c-primary);
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+}
+@media (max-width: 600px) {
+  .filters {
+    grid-template-columns: 1fr;
+  }
+}
