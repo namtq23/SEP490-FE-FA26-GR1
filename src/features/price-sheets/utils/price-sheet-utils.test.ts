@@ -8,7 +8,7 @@ import { copySeasonCells, isValidCopyPercent } from './copy-season';
 import { countDiff, sortDiffRows } from './sheet-diff';
 import { buildSheetGrid, parseSheetGrid } from './sheet-excel';
 import { sheetProgress, sigmaOf } from './sheet-progress';
-import { canSubmitSheet } from './sheet-status';
+import { autoApprovesOnSubmit, canSubmitSheet, submitLabel } from './sheet-status';
 
 function cell(
   id: string,
@@ -125,6 +125,19 @@ describe('Gửi duyệt', () => {
       reason: 'HĐ STT-2026-02 đang đàm phán — chưa gửi duyệt được',
     });
     expect(canSubmitSheet({ status: 'pending' }, full, 'active', 'X').ok).toBe(false);
+  });
+  it('nhà hàng gửi là duyệt luôn nên nút đọc là "Gửi & duyệt"', () => {
+    expect(autoApprovesOnSubmit('restaurant')).toBe(true);
+    expect(submitLabel('restaurant', false)).toBe('Gửi & duyệt');
+    // Nhà hàng không có bước trả về → gửi lại cũng vẫn là gửi & duyệt.
+    expect(submitLabel('restaurant', true)).toBe('Gửi & duyệt');
+  });
+  it('các loại khác vẫn qua hàng đợi duyệt', () => {
+    for (const type of ['hotel', 'vehicle', 'attraction', 'visa'] as const) {
+      expect(autoApprovesOnSubmit(type)).toBe(false);
+      expect(submitLabel(type, false)).toBe('Gửi duyệt');
+      expect(submitLabel(type, true)).toBe('Gửi duyệt lại');
+    }
   });
 });
 

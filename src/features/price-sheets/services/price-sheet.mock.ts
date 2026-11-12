@@ -1,9 +1,10 @@
 import { now, today } from '@/lib/clock';
+import { intersectRange } from '@/lib/dates';
 import { approverIds, logAudit, notify, userName } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import { contractStatus } from '@/features/suppliers/utils/contract-status';
-import { canSubmitSheet, isSheetEditable } from '../utils/sheet-status';
+import { autoApprovesOnSubmit, canSubmitSheet, isSheetEditable } from '../utils/sheet-status';
 import { sheetProgress } from '../utils/sheet-progress';
 import type { PriceSheetService } from './price-sheet.service';
 import type { PriceSheet } from './price-sheet.types';
@@ -151,11 +152,12 @@ export const priceSheetMock: PriceSheetService = {
         const check = canSubmitSheet(sheet, progress, contractStatus(contract, today()), contract.code);
         if (!check.ok) throw new MockError(check.reason, 'cannot_submit');
         const resubmit = sheet.status === 'returned';
+        const stamp = now();
         Object.assign(sheet, {
           status: 'pending',
           submittedBy: actor.id,
-          submittedAt: now(),
-          updatedAt: now(),
+          submittedAt: stamp,
+          updatedAt: stamp,
         });
         addHistory(db, {
           sheetId,
@@ -163,6 +165,44 @@ export const priceSheetMock: PriceSheetService = {
           actorId: actor.id,
           cellCount: progress.filled,
         });
+        // Nhà hàng: duyệt luôn, hiệu lực lấy trọn giao HĐ x mùa — không ai phải mở hàng đợi duyệt.
+        if (autoApprovesOnSubmit(sheet.serviceType)) {
+          const season = byId(db.seasons, sheet.seasonId, 'mùa');
+          const range = intersectRange(
+            contract.validFrom,
+            contract.validTo,
+            season.startDate,
+            season.endDate,
+          );
+          if (!range) throw new MockError('HĐ và mùa không giao nhau — không duyệt được');
+          db.priceSheets
+            .filter(
+              (s) =>
+                s.id !== sheet.id &&
+                s.contractId === sheet.contractId &&
+                s.seasonId === sheet.seasonId &&
+                s.status === 'approved',
+            )
+            .forEach((old) => Object.assign(old, { status: 'expired', updatedAt: stamp }));
+          Object.assign(sheet, {
+            status: 'approved',
+            approvedBy: actor.id,
+            approvedAt: stamp,
+            effectiveFrom: range.from,
+            effectiveTo: range.to,
+            approvalNote: 'Bảng giá nhà hàng được duyệt ngay khi gửi',
+            returnInfo: undefined,
+          });
+          addHistory(db, {
+            sheetId,
+            action: 'approved',
+            actorId: actor.id,
+            note: 'Bảng giá nhà hàng được duyệt ngay khi gửi',
+            effectiveFrom: range.from,
+            effectiveTo: range.to,
+          });
+          return sheet;
+        }
         notify(db, approverIds(db, sheet.serviceType), {
           kind: 'sheet_submitted',
           title: `${userName(db, actor.id)} gửi duyệt bảng giá ${sheetLabel(db, sheet)}`,

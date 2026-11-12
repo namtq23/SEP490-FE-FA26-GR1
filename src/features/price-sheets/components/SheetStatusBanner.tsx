@@ -7,6 +7,7 @@ import { formatDate, formatDateRange, formatDateTime } from '@/lib/format';
 import { DEPARTMENT_LABELS, departmentOfServiceType } from '@/lib/labels';
 import type { PriceSheetDetail } from '../services/price-sheet-view.types';
 import { RETURN_REASON_LABELS } from '../services/price-sheet.types';
+import { autoApprovesOnSubmit } from '../utils/sheet-status';
 
 interface SheetStatusBannerProps {
   detail: PriceSheetDetail;
@@ -89,6 +90,14 @@ export function SheetStatusBanner(p: SheetStatusBannerProps) {
             Mở hợp đồng
           </Button>
         }
+      />
+    );
+  if (editable && autoApprovesOnSubmit(sheet.serviceType))
+    return (
+      <Banner
+        variant="info"
+        title="Gửi là duyệt luôn — bảng giá nhà hàng không qua hàng đợi duyệt"
+        detail="Giá/pax đã chốt với nhà hàng. Bấm “Gửi & duyệt” để bảng giá có hiệu lực ngay; muốn sửa sau thì tạo phiên bản mới."
       />
     );
   if (sheet.status === 'expired')

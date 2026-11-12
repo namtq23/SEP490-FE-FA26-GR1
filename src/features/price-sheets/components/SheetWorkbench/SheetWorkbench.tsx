@@ -229,6 +229,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
           contract={contract}
           seasonName={season.name}
           progress={wb.progress}
+          serviceType={sheet.serviceType}
           submitted={!wb.editable && sheet.status !== 'draft' && sheet.status !== 'returned'}
           submitCheck={wb.submitCheck}
           onJumpNext={wb.actions.jumpNext}

@@ -93,7 +93,11 @@ export const useSaveSheetFile = () =>
   );
 
 export const useSubmitPriceSheet = () =>
-  useServiceMutation(priceSheetService.submit, { invalidate, successMessage: 'Đã gửi duyệt' });
+  useServiceMutation(priceSheetService.submit, {
+    invalidate,
+    // Bảng giá nhà hàng về luôn trạng thái Đã duyệt (xem autoApprovesOnSubmit).
+    successMessage: (sheet) => (sheet.status === 'approved' ? 'Đã gửi và duyệt luôn' : 'Đã gửi duyệt'),
+  });
 
 export const useCreateNewVersion = () =>
   useServiceMutation(priceSheetService.createNewVersion, {
