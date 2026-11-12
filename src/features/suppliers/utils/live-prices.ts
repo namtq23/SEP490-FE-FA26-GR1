@@ -14,6 +14,17 @@ export function priceItemId(price: SupplierPrice, type: ServiceType): string | n
   return id === null ? null : String(id);
 }
 
+/**
+ * BE ghép tên dịch vụ `"<nhà cung cấp> – <mục dịch vụ>"` (`"Hoa Sen — Chi nhánh Mỹ Khê – Set 10 USD"`,
+ * `"Biển Xanh Resort – Deluxe Twin"`). Bảng giá của hồ sơ NCC đã nằm trong hồ sơ của chính NCC đó, nên
+ * cột Dịch vụ hiển thị tên mục (suất ăn / hạng phòng), đẩy tên NCC xuống dòng phụ.
+ */
+export function splitServiceName(serviceName: string | null): { name: string; sub: string | null } {
+  const parts = (serviceName ?? '').split(' – ');
+  if (parts.length < 2) return { name: serviceName || 'Dịch vụ', sub: null };
+  return { name: parts.slice(1).join(' – '), sub: parts[0] };
+}
+
 export interface LiveNet {
   net: number;
   currency: Currency;

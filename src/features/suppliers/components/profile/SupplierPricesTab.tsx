@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
+import { HttpError } from '@/lib/http-client';
+import { DEPARTMENT_LABELS, departmentOfServiceType } from '@/lib/labels';
+import { errorMessage } from '@/lib/query';
 import { Button } from '@/components/ui/button';
 import { PriceListTable, type PriceRowView } from '@/features/price-sheets/components/shared/PriceListTable';
 import { PriceTabs } from '@/features/price-sheets/components/shared/PriceTabs';
@@ -8,6 +11,7 @@ import { useSupplierPrices } from '@/features/price-sheets/hooks/use-supplier-pr
 import type { SupplierPrice } from '@/features/price-sheets/services/supplier-prices.api';
 import { priceStatus } from '@/features/price-sheets/utils/price-status';
 import { USE_MOCK } from '@/lib/config';
+import { splitServiceName } from '../../utils/live-prices';
 import type { SupplierProfile } from '../../services/supplier-view.types';
 
 const UNIT_LABELS: Record<string, string> = {
@@ -34,7 +38,7 @@ function entryLink(profile: SupplierProfile): { to: string; label: string } {
 
 const toRow = (p: SupplierPrice): PriceRowView => ({
   id: p.id,
-  name: p.serviceName ?? 'Dịch vụ',
+  ...splitServiceName(p.serviceName),
   net: p.netPrice ?? p.unitPrice,
   currency: p.currencyCode,
   unitLabel: UNIT_LABELS[p.pricingUnit] ?? null,
@@ -47,7 +51,7 @@ const toRow = (p: SupplierPrice): PriceRowView => ({
     p.conditions || p.focPaidQuantity ? (
       <>
         {p.conditions}
-        {p.focPaidQuantity && (
+        {!!p.focPaidQuantity && (
           <p>
             FOC {p.focPaidQuantity}+{p.focFreeQuantity}
           </p>
@@ -69,13 +73,28 @@ export function SupplierPricesTab({ profile, canEnter }: SupplierPricesTabProps)
   const link = entryLink(profile);
 
   if (USE_MOCK)
-    return <Banner variant="warning" title="Giá và lịch sử lấy từ API thật" detail="Mở chế độ dữ liệu API để xem." />;
+    return (
+      <Banner
+        variant="warning"
+        title="Giá và lịch sử lấy từ API thật"
+        detail="Mở chế độ dữ liệu API để xem."
+      />
+    );
+  // 403 không phải lỗi: NCC ngoài bộ phận vẫn mở được hồ sơ, chỉ là không xem được giá.
+  if (prices.error instanceof HttpError && prices.error.status === 403)
+    return (
+      <Banner
+        variant="info"
+        title="Giá của nhà cung cấp này thuộc bộ phận khác"
+        detail={`Chỉ bộ phận ${DEPARTMENT_LABELS[departmentOfServiceType(profile.supplier.type)]} mới xem được giá và lịch sử giá của nhà cung cấp này.`}
+      />
+    );
   if (prices.isError)
     return (
       <Banner
         variant="danger"
         title="Chưa tải được giá của nhà cung cấp"
-        detail="Kiểm tra quyền truy cập và kết nối API."
+        detail={errorMessage(prices.error)}
         action={
           <Button variant="outline" size="sm" onClick={() => void prices.refetch()}>
             Thử lại

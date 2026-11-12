@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { SupplierPrice } from '@/features/price-sheets/services/supplier-prices.api';
-import { liveNetByItem, priceItemId } from './live-prices';
+import { liveNetByItem, priceItemId, splitServiceName } from './live-prices';
 
 const price = (over: Partial<SupplierPrice> = {}): SupplierPrice => ({
   id: 1,
@@ -58,5 +58,39 @@ describe('live prices of a supplier', () => {
     ];
     expect(liveNetByItem(prices, 'visa', '2026-06-01')).toEqual({ '9': { net: 55, currency: 'USD' } });
     expect(liveNetByItem(undefined, 'visa')).toEqual({});
+  });
+});
+describe('splitServiceName', () => {
+  it('tách tên nhà hàng khỏi tên suất ăn', () => {
+    expect(splitServiceName('Nhà hàng Hoa Sen — Chi nhánh Mỹ Khê – Set 10 USD')).toEqual({
+      name: 'Set 10 USD',
+      sub: 'Nhà hàng Hoa Sen — Chi nhánh Mỹ Khê',
+    });
+  });
+
+  it('tách tên khách sạn khỏi hạng phòng', () => {
+    expect(splitServiceName('Biển Xanh Resort – Deluxe Twin')).toEqual({
+      name: 'Deluxe Twin',
+      sub: 'Biển Xanh Resort',
+    });
+  });
+
+  it('giữ nguyên tên không có dấu phân cách (tuyến xe, dịch vụ visa)', () => {
+    expect(splitServiceName('Công văn + Fast Track')).toEqual({
+      name: 'Công văn + Fast Track',
+      sub: null,
+    });
+  });
+
+  it('ghép lại phần đuôi khi tên mục dịch vụ cũng chứa dấu phân cách', () => {
+    expect(splitServiceName('NCC – Set A – Bữa trưa')).toEqual({
+      name: 'Set A – Bữa trưa',
+      sub: 'NCC',
+    });
+  });
+
+  it('thiếu tên thì có nhãn thay thế, không để ô trống', () => {
+    expect(splitServiceName(null)).toEqual({ name: 'Dịch vụ', sub: null });
+    expect(splitServiceName('')).toEqual({ name: 'Dịch vụ', sub: null });
   });
 });
