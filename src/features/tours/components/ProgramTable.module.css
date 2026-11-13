@@ -6,17 +6,17 @@
   width: 100%;
   min-width: 850px;
   font-size: 13px;
-  background: var(--c-sheet);
+  background: var(--sheet);
 }
 .scroll th,
 .scroll td {
-  border: 1px solid var(--c-rule-strong);
+  border: 1px solid var(--rule-strong);
   padding: 14px 12px;
   text-align: left;
   vertical-align: top;
 }
 .scroll th {
-  background: var(--c-sheet-2);
+  background: var(--sheet-2);
   font-weight: 500;
 }
 .scroll td:nth-child(3) {
@@ -33,7 +33,7 @@
   overflow-wrap: anywhere;
 }
 .service small {
-  color: var(--c-ink-3);
+  color: var(--ink-3);
 }
 .description {
   white-space: pre-wrap;

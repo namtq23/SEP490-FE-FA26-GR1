@@ -1,11 +1,14 @@
-import { useEffect, useState } from 'react';
-import { useNavigate, useParams, useSearchParams } from 'react-router';
+import { useEffect, useMemo, useState } from 'react';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import { TourItemEditor } from '../components/TourItemEditor';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { isTourOwner } from '../utils/ownership';
 import { useTour, useTourMutation } from '../hooks/use-tours';
+import { defaultUnit, hasItemErrors, validateTourItems } from '../utils/tour-items';
 import type { TourDay, TourDayInput, TourDetail } from '../services/tours.types';
 import s from './TourDayEditPage.module.css';
 import { TourResourcePicker } from '../components/TourResourcePicker';
@@ -13,6 +16,7 @@ import { TourResourcePicker } from '../components/TourResourcePicker';
 export function TourDayEditPage() {
   const { tourId = '', dayNumber = '' } = useParams();
   const query = useTour(tourId);
+  const { user } = usePermissions();
   if (query.isPending)
     return (
       <TourPage>
@@ -32,8 +36,22 @@ export function TourDayEditPage() {
         <p>Ngày không tồn tại hoặc tour đã lưu trữ.</p>
       </TourPage>
     );
+  if (!isTourOwner(query.data, user?.id)) return <NotOwnerNotice tour={query.data} />;
   return <DayForm key={day.id} tour={query.data} day={day} />;
 }
+function NotOwnerNotice({ tour }: { tour: TourDetail }) {
+  return (
+    <TourPage>
+      <TourNotice>
+        Tour mẫu này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ tour.
+      </TourNotice>
+      <Button variant="outline" asChild>
+        <Link to={`/tours/${tour.id}`}>← Chi tiết tour</Link>
+      </Button>
+    </TourPage>
+  );
+}
+
 function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   const navigate = useNavigate();
   const mutation = useTourMutation(String(tour.id));
@@ -49,6 +67,28 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
     })),
   }));
   const [dirty, setDirty] = useState(false);
+  const [showErrors, setShowErrors] = useState(false);
+  const itemErrors = showErrors ? validateTourItems(input.items) : [];
+  const invalid = hasItemErrors(itemErrors);
+  const lockedIds = useMemo(
+    () =>
+      new Set(
+        day.items
+          .filter((i) =>
+            [
+              i.roomTypeId,
+              i.vehicleRouteId,
+              i.vehicleTypeId,
+              i.visaServiceId,
+              i.menuPackageId,
+              i.ticketTypeId,
+              i.servicePriceId,
+            ].some((v) => v !== null),
+          )
+          .map((i) => i.id),
+      ),
+    [day.items],
+  );
   const [params] = useSearchParams();
   const [picking, setPicking] = useState(params.get('pick') === 'supplier');
   const [replaceIndex, setReplaceIndex] = useState<number | null>(null);
@@ -74,8 +114,11 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
       />
       <form
         className={s.form}
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          setShowErrors(true);
+          if (hasItemErrors(validateTourItems(input.items))) return;
           mutation.mutate(
             { kind: 'day', dayNumber: day.dayNumber, input },
             {
@@ -121,6 +164,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
               items={input.items}
               onChange={(items) => change({ items })}
               disabled={mutation.isPending}
+              errors={itemErrors}
+              lockedIds={lockedIds}
               onChooseResource={(index) => {
                 setReplaceIndex(index);
                 setPicking(true);
@@ -134,7 +179,12 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                 change({
                   items: [
                     ...input.items,
-                    { description: '', serviceCategory: 'ATTRACTION', quantity: 1, unit: null },
+                    {
+                      description: '',
+                      serviceCategory: 'ATTRACTION',
+                      quantity: 1,
+                      unit: defaultUnit('ATTRACTION'),
+                    },
                   ],
                 })
               }
@@ -146,6 +196,11 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
               trong phòng/gói chưa được tính tự động.
             </TourNotice>
           </TourPanel>
+          {invalid && (
+            <p role="alert" className={s.invalid}>
+              Còn dòng dịch vụ chưa hợp lệ — sửa các ô báo đỏ rồi lưu lại.
+            </p>
+          )}
           <TourError error={mutation.error} />
           <div className={s.actions}>
             <Button

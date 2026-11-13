@@ -166,7 +166,7 @@ export function TourResourcePicker({
                   .map((r) => ({
                     description: r.name,
                     serviceCategory: c,
-                    quantity: null,
+                    quantity: 1,
                     unit: c === 'ACCOMMODATION' ? 'ROOM' : c === 'TRANSPORT' ? 'TRIP' : 'PAX',
                     resource: {
                       category: c,

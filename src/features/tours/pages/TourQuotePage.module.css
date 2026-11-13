@@ -16,12 +16,12 @@
 }
 .scroll th,
 .scroll td {
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   padding: 12px;
   text-align: left;
 }
 .scroll th {
-  background: var(--c-sheet-2);
+  background: var(--sheet-2);
 }
 .scroll td:first-child {
   width: 50%;

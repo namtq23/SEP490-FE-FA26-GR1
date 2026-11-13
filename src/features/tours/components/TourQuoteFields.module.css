@@ -18,9 +18,9 @@
   width: 100%;
   min-height: 42px;
   padding: 8px;
-  background: var(--c-sheet);
-  color: var(--c-ink);
-  border: 1px solid var(--c-rule-strong);
+  background: var(--sheet);
+  color: var(--ink);
+  border: 1px solid var(--rule-strong);
 }
 @media (max-width: 760px) {
   .two,

@@ -3,6 +3,8 @@ import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useTour } from '../hooks/use-tours';
+import { isTourOwner } from '../utils/ownership';
+import { unitLabel } from '../utils/tour-items';
 import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import { SERVICE_CATEGORIES } from '../services/tours.types';
 import s from './TourDetailPage.module.css';
@@ -11,7 +13,7 @@ import { TourQuotationList } from '../components/TourQuotationList';
 export function TourDetailPage() {
   const { tourId = '' } = useParams();
   const query = useTour(tourId);
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const [tab, setTab] = useState<'info' | 'days' | 'quotes'>('days');
   if (query.isPending)
     return (
@@ -29,12 +31,14 @@ export function TourDetailPage() {
       </TourPage>
     );
   const tour = query.data;
-  const editable = can('quotes.edit') && tour.status !== 'ARCHIVED';
+  const usable = can('quotes.edit') && tour.status !== 'ARCHIVED';
+  const owner = isTourOwner(tour, user?.id);
+  const editable = usable && owner;
   return (
     <TourPage>
       <TourHeading
         title={tour.name}
-        description={`${tour.code} · ${tour.durationDays} ngày · Tour mẫu · ${tour.status === 'ARCHIVED' ? 'Đã lưu trữ' : tour.status === 'ACTIVE' ? 'Đang hoạt động' : 'Bản nháp'}`}
+        description={`${tour.code} · ${tour.durationDays} ngày · Tour mẫu · ${tour.status === 'ARCHIVED' ? 'Đã lưu trữ' : tour.status === 'ACTIVE' ? 'Đang hoạt động' : 'Bản nháp'} · Người tạo: ${owner ? 'Bạn' : tour.createdByName}`}
         actions={
           <>
             {editable && (
@@ -42,7 +46,7 @@ export function TourDetailPage() {
                 <Link to={`/tours/${tourId}/edit`}>Sửa thông tin</Link>
               </Button>
             )}
-            {editable && (
+            {usable && (
               <Button asChild>
                 <Link to={`/tours/${tourId}/quotation/new`}>Tạo báo giá</Link>
               </Button>
@@ -50,6 +54,12 @@ export function TourDetailPage() {
           </>
         }
       />
+      {!owner && (
+        <TourNotice>
+          Tour mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; chỉ người tạo được sửa
+          tour này.
+        </TourNotice>
+      )}
       <div className={s.tabs} role="tablist" aria-label="Thông tin tour">
         <button
           role="tab"
@@ -121,31 +131,21 @@ export function TourDetailPage() {
                 <TourNotice>Chương trình do BBK soạn · Chưa liên kết nguồn lịch trình NCC</TourNotice>
                 <p className={s.description}>{day.description || 'Chưa soạn nội dung ngày này.'}</p>
                 <div className={s.services}>
-                  {Object.entries(SERVICE_CATEGORIES).map(([category, label]) => {
-                    const items = day.items.filter((i) => i.serviceCategory === category);
-                    if (!items.length) return null;
-                    return (
-                      <section key={category}>
-                        <h3>{label}</h3>
-                        {items.map((item) => (
-                          <p key={item.id}>
-                            {item.description}
-                            <small>
-                              {item.quantity ?? '—'} {item.unit ?? ''}
-                            </small>
-                          </p>
-                        ))}
-                      </section>
-                    );
-                  })}
-                  {day.items
-                    .filter((i) => !i.serviceCategory)
-                    .map((i) => (
-                      <section key={i.id}>
-                        <h3>Chưa phân loại</h3>
-                        <p>{i.description}</p>
-                      </section>
-                    ))}
+                  {/* Theo đúng thứ tự đã sắp ở màn sửa ngày (itemOrder), không gom theo loại. */}
+                  {day.items.map((item, index) => (
+                    <section key={item.id}>
+                      <h3>
+                        {index + 1}.{' '}
+                        {item.serviceCategory ? SERVICE_CATEGORIES[item.serviceCategory] : 'Chưa phân loại'}
+                      </h3>
+                      <p>
+                        {item.description}
+                        <small>
+                          {item.quantity ?? '—'} {unitLabel(item.unit)}
+                        </small>
+                      </p>
+                    </section>
+                  ))}
                 </div>
                 <div className={s.dayFooter}>
                   <TourNotice>{day.items.length} dịch vụ dự kiến · Chưa tính giá</TourNotice>

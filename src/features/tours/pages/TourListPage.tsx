@@ -4,12 +4,13 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useTours } from '../hooks/use-tours';
+import { isTourOwner } from '../utils/ownership';
 import { TourError, TourField, TourHeading, TourNotice, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
 
 export function TourListPage() {
   const [params, setParams] = useSearchParams();
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const page = Math.max(1, Number(params.get('page')) || 1);
   const duration = Number(params.get('days')) || undefined;
   const query = useTours({ page, pageSize: 20, search: params.get('q') ?? '', durationDays: duration });
@@ -28,8 +29,8 @@ export function TourListPage() {
   return (
     <TourPage>
       <TourHeading
-        title="Tour của tôi"
-        description="Soạn chương trình theo từng ngày, tái sử dụng khi lập báo giá cho đoàn."
+        title="Tour mẫu"
+        description="Chương trình theo từng ngày, dùng chung cho mọi seller khi lập báo giá cho đoàn."
         actions={
           can('quotes.edit') && (
             <Button asChild>
@@ -87,6 +88,7 @@ export function TourListPage() {
                     <th>Tên tour</th>
                     <th>Thời lượng</th>
                     <th>Lịch trình</th>
+                    <th>Người tạo</th>
                     <th>Thao tác</th>
                   </tr>
                 </thead>
@@ -103,6 +105,7 @@ export function TourListPage() {
                       <td>
                         {tour.plannedDayCount}/{tour.durationDays} ngày đã soạn
                       </td>
+                      <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
                       <td>
                         <Button variant="link" asChild>
                           <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
@@ -112,7 +115,7 @@ export function TourListPage() {
                   ))}
                   {!query.data?.data.length && (
                     <tr>
-                      <td colSpan={5}>
+                      <td colSpan={6}>
                         <div className={s.empty}>
                           <h2>Chưa có tour phù hợp</h2>
                           <p>Tạo tour đầu tiên hoặc thay đổi bộ lọc.</p>
@@ -130,7 +133,7 @@ export function TourListPage() {
             </div>
             <div className={s.footer}>
               <TourNotice>
-                {query.data?.meta.total ?? 0} tour · Chỉ gồm tour của bạn chưa gắn với báo giá.
+                {query.data?.meta.total ?? 0} tour mẫu · Dùng chung cho mọi seller; chỉ người tạo được sửa.
               </TourNotice>
               <div>
                 <Button

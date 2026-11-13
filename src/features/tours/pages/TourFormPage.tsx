@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { isTourOwner } from '../utils/ownership';
 import { useTour, useTourMutation } from '../hooks/use-tours';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import type { TourDetail } from '../services/tours.types';
@@ -10,6 +12,7 @@ import s from './TourFormPage.module.css';
 export function TourFormPage() {
   const { tourId } = useParams();
   const query = useTour(tourId ?? '');
+  const { user } = usePermissions();
   if (tourId && query.isPending)
     return (
       <TourPage>
@@ -22,8 +25,22 @@ export function TourFormPage() {
         <TourError error={query.error} retry={() => void query.refetch()} />
       </TourPage>
     );
+  if (query.data && !isTourOwner(query.data, user?.id)) return <NotOwnerNotice tour={query.data} />;
   return <TourForm key={tourId ?? 'new'} tour={query.data} />;
 }
+function NotOwnerNotice({ tour }: { tour: TourDetail }) {
+  return (
+    <TourPage>
+      <TourNotice>
+        Tour mẫu này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ tour.
+      </TourNotice>
+      <Button variant="outline" asChild>
+        <Link to={`/tours/${tour.id}`}>← Chi tiết tour</Link>
+      </Button>
+    </TourPage>
+  );
+}
+
 function TourForm({ tour }: { tour?: TourDetail }) {
   const navigate = useNavigate();
   const mutation = useTourMutation(tour ? String(tour.id) : undefined);

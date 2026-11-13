@@ -39,6 +39,8 @@ export interface Tour {
   durationDays: number;
   status: string;
   createdBy: number;
+  /** Họ tên người tạo — tour mẫu dùng chung nên cần biết của ai. */
+  createdByName: string;
   tourRequestId: number | null;
 }
 export interface TourDetail extends Tour {
