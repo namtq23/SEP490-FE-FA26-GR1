@@ -1,0 +1,41 @@
+import { describe, expect, it } from 'vitest';
+import type { QuoteService } from './quote-rows';
+import { suggestRows, validateRows } from './quote-rows';
+
+const base = {
+  itemOrder: 1,
+  roomTypeId: null,
+  vehicleRouteId: null,
+  vehicleTypeId: null,
+  visaServiceId: null,
+  menuPackageId: null,
+  ticketTypeId: null,
+  servicePriceId: null,
+  day: 1,
+};
+const services: QuoteService[] = [
+  { ...base, id: 1, description: 'KS', serviceCategory: 'ACCOMMODATION', quantity: 1, unit: 'ROOM' },
+  { ...base, id: 2, description: 'Xe', serviceCategory: 'TRANSPORT', quantity: 2, unit: 'TRIP' },
+];
+
+describe('suggestRows', () => {
+  it('fills suggestions and keeps manual edits when guests change', () => {
+    const first = suggestRows(services, 20);
+    expect(first[1]).toMatchObject({ quantity: 10, unit: 'ROOM', times: 1, manual: false });
+    expect(first[2]!.quantity).toBe(2);
+    const edited = { ...first, 1: { ...first[1]!, quantity: 12, manual: true } };
+    expect(suggestRows(services, 30, edited)[1]!.quantity).toBe(12);
+    expect(suggestRows(services, 30, edited, true)[1]).toMatchObject({ quantity: 15, manual: false });
+  });
+});
+
+describe('validateRows', () => {
+  it('flags empty, zero, fractional quantities and missing units', () => {
+    const rows = suggestRows(services, 20);
+    expect(validateRows(services, rows)).toEqual({});
+    expect(validateRows(services, { ...rows, 1: { ...rows[1]!, quantity: 0 } })[1]).toBeDefined();
+    expect(validateRows(services, { ...rows, 1: { ...rows[1]!, quantity: 1.5 } })[1]).toBeDefined();
+    expect(validateRows(services, { ...rows, 2: { ...rows[2]!, unit: null } })[2]).toBeDefined();
+    expect(validateRows(services, { ...rows, 2: { ...rows[2]!, times: null } })[2]).toBeDefined();
+  });
+});

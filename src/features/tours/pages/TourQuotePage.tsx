@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { useTour } from '../hooks/use-tours';
 import { TourQuoteFields } from '../components/TourQuoteFields';
+import { TourQuoteQuantities } from '../components/TourQuoteQuantities';
+import { suggestRows, validateRows, type QuantityRows, type QuoteService } from '../utils/quote-rows';
 import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import { tourQuotationService } from '../services/tour-quotation.api';
 import { toQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
@@ -33,7 +34,24 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const cache = useQueryClient();
   const [partnerId, setPartnerId] = useState<number>();
   const [startDate, setStartDate] = useState('');
-  const services = tour.days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.dayNumber })));
+  const services = useMemo<QuoteService[]>(
+    () => tour.days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.dayNumber }))),
+    [tour.days],
+  );
+  const [paying, setPaying] = useState<number | null>(20);
+  const [foc, setFoc] = useState<number | null>(1);
+  const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
+  const [rows, setRows] = useState<QuantityRows>(() => suggestRows(services, guests));
+  const [showErrors, setShowErrors] = useState(false);
+  const errors = showErrors ? validateRows(services, rows) : {};
+  const invalid = Object.keys(errors).length > 0;
+  /** Đổi số khách → gợi ý lại các ô chưa sửa tay. */
+  function changeGuests(nextPaying: number | null, nextFoc: number | null) {
+    setPaying(nextPaying);
+    setFoc(nextFoc);
+    const n = Math.max(0, nextPaying ?? 0) + Math.max(0, nextFoc ?? 0);
+    setRows((old) => suggestRows(services, n, old));
+  }
   const create = useMutation({
     mutationFn: (input: Parameters<typeof tourQuotationService.create>[1]) =>
       tourQuotationService.create(String(tour.id), input),
@@ -60,14 +78,16 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
         onSubmit={(e) => {
           e.preventDefault();
           if (!partnerId) return;
+          setShowErrors(true);
+          if (Object.keys(validateRows(services, rows)).length) return;
           const data = new FormData(e.currentTarget);
           create.mutate({
             partnerAgentId: partnerId,
             marketSegmentId: Number(data.get('marketSegmentId')),
             startDate,
             validUntil: String(data.get('validUntil')),
-            payingGuestCount: Number(data.get('payingGuestCount')),
-            focGuestCount: Number(data.get('focGuestCount')),
+            payingGuestCount: paying ?? 0,
+            focGuestCount: foc ?? 0,
             currencyCode: 'USD',
             exchangeRate: Number(data.get('exchangeRate')),
             markupPercent: Number(data.get('markupPercent')),
@@ -77,9 +97,9 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             flightInfo: String(data.get('flightInfo') ?? ''),
             items: services.map((item) => ({
               tourItemId: item.id,
-              quantity: Number(data.get(`qty-${item.id}`)),
-              unit: String(data.get(`unit-${item.id}`)),
-              occurrenceCount: Number(data.get(`times-${item.id}`)),
+              quantity: rows[item.id]!.quantity!,
+              unit: rows[item.id]!.unit!,
+              occurrenceCount: rows[item.id]!.times!,
               supplierFocQuantity: 0,
               servicePriceId: null,
             })),
@@ -93,70 +113,33 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             startDate={startDate}
             setStartDate={setStartDate}
             days={tour.durationDays}
+            paying={paying}
+            setPaying={(n) => changeGuests(n, foc)}
+            foc={foc}
+            setFoc={(n) => changeGuests(paying, n)}
           />
           <TourPanel title="Xác nhận số lượng dịch vụ">
-            <TourNotice>
-              Số lượng theo đơn vị từng dịch vụ, không tự nhân theo số khách. Dòng chưa có giá còn hiệu lực sẽ
-              chờ bạn nhập/chọn giá trong chi tiết báo giá.
-            </TourNotice>
-            <div className={s.scroll}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Ngày / dịch vụ</th>
-                    <th>Số lượng</th>
-                    <th>Đơn vị</th>
-                    <th>Số lần / đêm</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {services.map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        Ngày {item.day} · {item.description}
-                      </td>
-                      <td>
-                        <Input
-                          name={`qty-${item.id}`}
-                          type="number"
-                          required
-                          min="0.01"
-                          step="0.01"
-                          defaultValue={item.quantity ?? ''}
-                          aria-label={`Số lượng ${item.id}`}
-                        />
-                      </td>
-                      <td>
-                        <Input
-                          name={`unit-${item.id}`}
-                          required
-                          maxLength={50}
-                          defaultValue={item.unit ?? ''}
-                          aria-label={`Đơn vị ${item.id}`}
-                        />
-                      </td>
-                      <td>
-                        <Input
-                          name={`times-${item.id}`}
-                          type="number"
-                          min="0.01"
-                          step="0.01"
-                          required
-                          defaultValue={1}
-                          aria-label={`Số lần ${item.id}`}
-                        />
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <TourQuoteQuantities
+              services={services}
+              rows={rows}
+              setRows={setRows}
+              guests={guests}
+              errors={errors}
+            />
             {!services.length && (
               <TourNotice>
                 Tour chưa có dịch vụ. Bạn có thể thêm dịch vụ trong chi tiết báo giá sau khi tạo.
               </TourNotice>
             )}
+            <TourNotice>
+              Dòng chưa có giá còn hiệu lực sẽ chờ bạn nhập/chọn giá trong chi tiết báo giá.
+            </TourNotice>
           </TourPanel>
+          {invalid && (
+            <p role="alert" className={s.invalid}>
+              Còn dòng số lượng chưa hợp lệ — sửa các ô báo đỏ rồi tạo lại.
+            </p>
+          )}
           <TourError error={create.error} />
           <Button type="submit" disabled={!partnerId || services.some((i) => !i.serviceCategory)}>
             {create.isPending ? 'Đang tạo…' : 'Tạo & mở chương trình đoàn'}

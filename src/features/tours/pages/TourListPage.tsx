@@ -6,6 +6,7 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useTours } from '../hooks/use-tours';
 import { isTourOwner } from '../utils/ownership';
 import { DuplicateTourButton } from '../components/DuplicateTourButton';
+import { DeleteTourButton } from '../components/DeleteTourButton';
 import { TourError, TourField, TourHeading, TourNotice, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
 
@@ -114,6 +115,9 @@ export function TourListPage() {
                           </Button>
                           {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
                             <DuplicateTourButton tourId={tour.id} tourName={tour.name} variant="link" />
+                          )}
+                          {can('quotes.edit') && isTourOwner(tour, user?.id) && (
+                            <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
                           )}
                         </div>
                       </td>

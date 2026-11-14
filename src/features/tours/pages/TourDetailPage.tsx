@@ -10,6 +10,7 @@ import { SERVICE_CATEGORIES } from '../services/tours.types';
 import s from './TourDetailPage.module.css';
 import { TourQuotationList } from '../components/TourQuotationList';
 import { DuplicateTourButton } from '../components/DuplicateTourButton';
+import { DeleteTourButton } from '../components/DeleteTourButton';
 
 export function TourDetailPage() {
   const { tourId = '' } = useParams();
@@ -48,6 +49,7 @@ export function TourDetailPage() {
               </Button>
             )}
             {usable && <DuplicateTourButton tourId={tour.id} tourName={tour.name} />}
+            {editable && <DeleteTourButton tourId={tour.id} tourName={tour.name} redirectTo="/tours" />}
             {usable && (
               <Button asChild>
                 <Link to={`/tours/${tourId}/quotation/new`}>Tạo báo giá</Link>

@@ -12,12 +12,21 @@ export function TourQuoteFields({
   startDate,
   setStartDate,
   days,
+  paying,
+  setPaying,
+  foc,
+  setFoc,
 }: {
   partnerId?: number;
   setPartnerId: (id?: number) => void;
   startDate: string;
   setStartDate: (date: string) => void;
   days: number;
+  /** Số khách điều khiển từ trang cha để gợi ý lại số lượng dịch vụ khi đổi. */
+  paying: number | null;
+  setPaying: (n: number | null) => void;
+  foc: number | null;
+  setFoc: (n: number | null) => void;
 }) {
   const segments = useSegments();
   const partner = usePartner(partnerId);
@@ -72,10 +81,26 @@ export function TourQuoteFields({
         </div>
         <div className={s.two}>
           <TourField label="Khách trả tiền *">
-            <Input name="payingGuestCount" type="number" required min={1} max={10000} defaultValue={20} />
+            <Input
+              name="payingGuestCount"
+              type="number"
+              required
+              min={1}
+              max={10000}
+              value={paying ?? ''}
+              onChange={(e) => setPaying(e.target.value === '' ? null : Number(e.target.value))}
+            />
           </TourField>
           <TourField label="FOC đoàn">
-            <Input name="focGuestCount" type="number" required min={0} max={10000} defaultValue={1} />
+            <Input
+              name="focGuestCount"
+              type="number"
+              required
+              min={0}
+              max={10000}
+              value={foc ?? ''}
+              onChange={(e) => setFoc(e.target.value === '' ? null : Number(e.target.value))}
+            />
           </TourField>
         </div>
       </TourPanel>

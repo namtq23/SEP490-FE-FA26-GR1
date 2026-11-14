@@ -74,4 +74,6 @@ export interface ToursService {
   saveDay(id: string, dayNumber: number, input: TourDayInput): Promise<TourDetail>;
   /** Bản sao gồm ngày + dịch vụ; tên mặc định "<tên> (bản sao)". */
   duplicate(id: string, name?: string): Promise<TourDetail>;
+  /** Chỉ người tạo; 409 nếu tour đã dùng tạo báo giá. */
+  remove(id: string): Promise<void>;
 }

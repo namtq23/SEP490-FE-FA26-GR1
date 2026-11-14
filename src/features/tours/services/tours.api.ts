@@ -10,4 +10,5 @@ export const toursService: ToursService = {
   saveDay: (id, day, input) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/${day}`, input),
   duplicate: (id, name) =>
     httpClient.post(`/tours/${encodeURIComponent(id)}/duplicate`, name ? { name } : {}),
+  remove: (id) => httpClient.delete(`/tours/${encodeURIComponent(id)}`),
 };

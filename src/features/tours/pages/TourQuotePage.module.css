@@ -26,3 +26,12 @@
 .scroll td:first-child {
   width: 50%;
 }
+
+.invalid {
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 13px;
+  color: var(--danger);
+  background: var(--danger-wash);
+  border-left: 3px solid var(--danger);
+}
