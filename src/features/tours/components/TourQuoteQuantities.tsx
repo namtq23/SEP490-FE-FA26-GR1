@@ -7,6 +7,8 @@ import type { QuantityErrors, QuantityRow, QuantityRows, QuoteService } from '..
 import { suggestRows } from '../utils/quote-rows';
 import { UNIT_OPTIONS } from '../utils/tour-items';
 import { TourNotice } from './TourUi';
+import type { PricePreviewRow } from '../services/tour-quotation.api';
+import { previewLabel, previewSummary } from '../utils/price-preview';
 import s from './TourQuoteQuantities.module.css';
 
 export function TourQuoteQuantities({
@@ -15,13 +17,18 @@ export function TourQuoteQuantities({
   setRows,
   guests,
   errors,
+  preview,
 }: {
   services: QuoteService[];
   rows: QuantityRows;
   setRows: (rows: QuantityRows) => void;
   guests: number;
   errors: QuantityErrors;
+  /** Xem trước giá: null khi chưa chọn ngày đi + phân khúc. */
+  preview: { rows: PricePreviewRow[] | undefined; loading: boolean; error: Error | null } | null;
 }) {
+  const byItem = new Map(preview?.rows?.map((r) => [r.tourItemId, r]));
+  const summary = preview?.rows ? previewSummary(preview.rows) : null;
   const patch = (id: number, value: Partial<QuantityRow>) =>
     setRows({ ...rows, [id]: { ...rows[id]!, ...value } });
   const manualCount = services.filter((i) => rows[i.id]?.manual).length;
@@ -50,6 +57,26 @@ export function TourQuoteQuantities({
           dẫn viên.
         </p>
       )}
+      <p role="status" className={s.previewBar}>
+        {!preview
+          ? 'Chọn ngày khởi hành và phân khúc để xem trước dịch vụ nào tự có giá.'
+          : preview.loading
+            ? 'Đang kiểm tra giá…'
+            : preview.error
+              ? `Không xem trước được giá: ${preview.error.message}`
+              : summary && (
+                  <>
+                    <strong className={s.ok}>{summary.priced}</strong>/{summary.total} dịch vụ tự có giá
+                    {summary.pending > 0 && (
+                      <>
+                        {' · '}
+                        <strong className={s.warnText}>{summary.pending}</strong> dòng sẽ chờ giá — vẫn tạo
+                        được báo giá, nhưng phải có giá trước khi gửi khách.
+                      </>
+                    )}
+                  </>
+                )}
+      </p>
       <div className={s.scroll}>
         <table>
           <thead>
@@ -58,6 +85,7 @@ export function TourQuoteQuantities({
               <th>Số lượng</th>
               <th>Đơn vị</th>
               <th>Số lần / đêm</th>
+              <th>Giá (xem trước)</th>
             </tr>
           </thead>
           <tbody>
@@ -156,6 +184,9 @@ export function TourQuoteQuantities({
                       }
                     />
                   </td>
+                  <td>
+                    <PriceCell row={byItem.get(item.id)} ready={!!preview?.rows} />
+                  </td>
                 </tr>
               );
             })}
@@ -163,5 +194,19 @@ export function TourQuoteQuantities({
         </table>
       </div>
     </>
+  );
+}
+
+function PriceCell({ row, ready }: { row: PricePreviewRow | undefined; ready: boolean }) {
+  if (!ready || !row) return <span className={s.meta}>—</span>;
+  const label = previewLabel(row);
+  return (
+    <div>
+      <span className={label.tone === 'ok' ? s.ok : label.tone === 'warn' ? s.warnText : s.waitText}>
+        {label.tone === 'ok' ? '✓ ' : '⚠ '}
+        {label.text}
+      </span>
+      {label.hint && <small className={s.meta}>{label.hint}</small>}
+    </div>
   );
 }

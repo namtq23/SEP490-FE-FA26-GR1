@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
-import { useTour } from '../hooks/use-tours';
+import { usePricePreview, useTour } from '../hooks/use-tours';
 import { TourQuoteFields } from '../components/TourQuoteFields';
 import { TourQuoteQuantities } from '../components/TourQuoteQuantities';
 import { suggestRows, validateRows, type QuantityRows, type QuoteService } from '../utils/quote-rows';
@@ -40,6 +40,8 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   );
   const [paying, setPaying] = useState<number | null>(20);
   const [foc, setFoc] = useState<number | null>(1);
+  const [segmentId, setSegmentId] = useState<number | null>(null);
+  const preview = usePricePreview(String(tour.id), startDate, segmentId);
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
   const [rows, setRows] = useState<QuantityRows>(() => suggestRows(services, guests));
   const [showErrors, setShowErrors] = useState(false);
@@ -117,6 +119,8 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             setPaying={(n) => changeGuests(n, foc)}
             foc={foc}
             setFoc={(n) => changeGuests(paying, n)}
+            segmentId={segmentId}
+            setSegmentId={setSegmentId}
           />
           <TourPanel title="Xác nhận số lượng dịch vụ">
             <TourQuoteQuantities
@@ -125,15 +129,17 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
               setRows={setRows}
               guests={guests}
               errors={errors}
+              preview={
+                startDate && segmentId
+                  ? { rows: preview.data, loading: preview.isFetching, error: preview.error }
+                  : null
+              }
             />
             {!services.length && (
               <TourNotice>
                 Tour chưa có dịch vụ. Bạn có thể thêm dịch vụ trong chi tiết báo giá sau khi tạo.
               </TourNotice>
             )}
-            <TourNotice>
-              Dòng chưa có giá còn hiệu lực sẽ chờ bạn nhập/chọn giá trong chi tiết báo giá.
-            </TourNotice>
           </TourPanel>
           {invalid && (
             <p role="alert" className={s.invalid}>

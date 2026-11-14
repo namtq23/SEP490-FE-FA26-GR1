@@ -16,6 +16,8 @@ export function TourQuoteFields({
   setPaying,
   foc,
   setFoc,
+  segmentId,
+  setSegmentId,
 }: {
   partnerId?: number;
   setPartnerId: (id?: number) => void;
@@ -27,6 +29,9 @@ export function TourQuoteFields({
   setPaying: (n: number | null) => void;
   foc: number | null;
   setFoc: (n: number | null) => void;
+  /** Phân khúc điều khiển từ trang cha để xem trước giá theo phân khúc. */
+  segmentId: number | null;
+  setSegmentId: (id: number | null) => void;
 }) {
   const segments = useSegments();
   const partner = usePartner(partnerId);
@@ -47,7 +52,12 @@ export function TourQuoteFields({
             <Input value={partner.data?.country ?? '—'} readOnly />
           </TourField>
           <TourField label="Phân khúc *">
-            <select name="marketSegmentId" required defaultValue="">
+            <select
+              name="marketSegmentId"
+              required
+              value={segmentId ?? ''}
+              onChange={(e) => setSegmentId(e.target.value ? Number(e.target.value) : null)}
+            >
               <option value="" disabled>
                 Chọn phân khúc
               </option>

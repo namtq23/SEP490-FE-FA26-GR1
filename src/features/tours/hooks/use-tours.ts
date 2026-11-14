@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { toursService } from '../services/tours.api';
+import { tourQuotationService } from '../services/tour-quotation.api';
 import type { CreateTourInput, TourDayInput, TourQuery } from '../services/tours.types';
 
 export function useTours(query: TourQuery) {
@@ -39,5 +40,15 @@ export function useTourMutation(id?: string) {
       cache.setQueryData(['tour', user?.id, String(tour.id)], tour);
       void cache.invalidateQueries({ queryKey: ['tours'] });
     },
+  });
+}
+
+/** Xem trước trạng thái giá — chỉ chạy khi đã có ngày đi và phân khúc. */
+export function usePricePreview(tourId: string, startDate: string, segmentId: number | null) {
+  const { user } = usePermissions();
+  return useQuery({
+    queryKey: ['tour-price-preview', user?.id, tourId, startDate, segmentId],
+    queryFn: () => tourQuotationService.preview(tourId, startDate, segmentId!),
+    enabled: !!user && !!tourId && /^\d{4}-\d{2}-\d{2}$/.test(startDate) && !!segmentId,
   });
 }

@@ -29,6 +29,8 @@ const ALL_LABELS: Record<string, string> = {
   TABLE: 'bàn',
   TRIP: 'chuyến',
   VEHICLE_DAY: 'xe/ngày',
+  PERSON: 'khách',
+  PACKAGE: 'gói',
 };
 
 /** Nhãn hiển thị cho mã đơn vị; dữ liệu cũ gõ tay thì giữ nguyên chữ. */
