@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import { tourResourcesService } from '../services/tour-resources.api';
 import { SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
 import { TourError, TourNotice } from './TourUi';
@@ -22,12 +23,17 @@ export function TourResourcePicker({
 }) {
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
+  const [areaId, setAreaId] = useState('');
+  const areas = useAreas();
+  const areaOptions = [...(areas.data ?? [])].sort(
+    (a, b) => a.countryName.localeCompare(b.countryName, 'vi') || a.name.localeCompare(b.name, 'vi'),
+  );
   const [supplierId, setSupplierId] = useState(0);
   const [selected, setSelected] = useState<number[]>([]);
   const [vehicleTypeId, setVehicleTypeId] = useState(0);
   const suppliers = useQuery({
-    queryKey: ['tour-supplier-choices', search, category],
-    queryFn: () => tourResourcesService.suppliers(search, category),
+    queryKey: ['tour-supplier-choices', search, category, areaId],
+    queryFn: () => tourResourcesService.suppliers(search, category, areaId),
     enabled: open,
   });
   const resources = useQuery({
@@ -74,7 +80,31 @@ export function TourResourcePicker({
               </option>
             ))}
           </select>
+          <select
+            aria-label="Tỉnh/thành của NCC"
+            value={areaId}
+            onChange={(e) => {
+              setAreaId(e.target.value);
+              setSupplierId(0);
+              setSelected([]);
+              setVehicleTypeId(0);
+            }}
+          >
+            <option value="">Mọi tỉnh/thành</option>
+            {areaOptions.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+                {a.countryName !== 'Việt Nam' ? ` (${a.countryName})` : ''}
+              </option>
+            ))}
+          </select>
         </div>
+        {areaId && suppliers.data && !suppliers.data.data.length && (
+          <TourNotice>
+            Chưa có NCC nào gắn tỉnh/thành này. NCC cũ có thể chưa chọn tỉnh/thành — bỏ lọc để xem tất cả,
+            hoặc cập nhật hồ sơ NCC.
+          </TourNotice>
+        )}
         <select
           aria-label="Nhà cung cấp cho ngày tour"
           value={supplierId || ''}
@@ -88,6 +118,7 @@ export function TourResourcePicker({
           {suppliers.data?.data.map((supplier) => (
             <option key={supplier.id} value={supplier.id}>
               {supplier.code} · {supplier.name}
+              {supplier.administrativeAreaName ? ` · ${supplier.administrativeAreaName}` : ''}
             </option>
           ))}
         </select>

@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
 import { countryService } from '@/features/admin/services/country.service';
+import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import type { Region, StarTier, VehicleRegion } from '@/features/settings/services/catalog.types';
 import type { SupplierFormValues } from '../../utils/supplier-schemas';
 
@@ -18,7 +19,10 @@ interface Props {
   lockType: boolean;
 }
 
-/** Loại · khu vực · vùng miền (xe) · hạng sao (khách sạn). Loại chỉ gồm loại thuộc bộ phận người dùng. */
+/** Giá trị giả cho mục "Chưa chọn" (Select không nhận value rỗng). */
+const NO_AREA = '__none__';
+
+/** Loại · khu vực · tỉnh/thành · vùng miền (xe) · hạng sao (khách sạn). Loại chỉ gồm loại thuộc bộ phận người dùng. */
 export function SupplierSelectFields({
   form,
   allowedTypes,
@@ -27,7 +31,12 @@ export function SupplierSelectFields({
   starTiers,
   lockType,
 }: Props) {
-  const { control, formState, watch } = form;
+  const { control, formState, watch, setValue } = form;
+  const areas = useAreas();
+  const countryId = watch('regionId');
+  const countryAreas = (areas.data ?? [])
+    .filter((a) => a.countryId === countryId)
+    .sort((a, b) => a.name.localeCompare(b.name, 'vi'));
   const err = (path: string) => errorAt(formState.errors, path);
   const types = SERVICE_TYPE_ORDER.filter((t) => !allowedTypes || allowedTypes.includes(t));
   const serviceType = watch('type');
@@ -81,7 +90,11 @@ export function SupplierSelectFields({
             <SearchableSelect
               {...fieldA11y('sup-region', err('regionId'))}
               value={field.value || null}
-              onChange={(v) => field.onChange(v ?? '')}
+              onChange={(v) => {
+                // Tỉnh/thành thuộc quốc gia cũ không còn hợp lệ khi đổi khu vực.
+                if ((v ?? '') !== field.value) setValue('areaId', '');
+                field.onChange(v ?? '');
+              }}
               selectedLabel={regions.find((r) => r.id === field.value)?.name}
               queryKey={['catalog', 'countries', 'options']}
               fetchOptions={async (search) =>
@@ -95,6 +108,41 @@ export function SupplierSelectFields({
               searchPlaceholder="Gõ tên hoặc mã quốc gia…"
               emptyText="Không có trong danh mục — nhờ quản trị thêm ở Quản trị › Khu vực"
             />
+          )}
+        />
+      </FormField>
+      <FormField
+        id="sup-area"
+        label="Tỉnh/thành"
+        error={err('areaId')}
+        hint={!countryId ? 'Chọn khu vực trước' : 'Để seller lọc nhà cung cấp theo tỉnh/thành khi ghép tour'}
+      >
+        <Controller
+          control={control}
+          name="areaId"
+          render={({ field }) => (
+            <Select
+              value={field.value || NO_AREA}
+              onValueChange={(v) => field.onChange(v === NO_AREA ? '' : v)}
+              disabled={!countryId || areas.isPending}
+            >
+              <SelectTrigger
+                ref={field.ref}
+                onBlur={field.onBlur}
+                className="w-full"
+                {...fieldA11y('sup-area', err('areaId'))}
+              >
+                <SelectValue placeholder={areas.isPending ? 'Đang tải…' : 'Chưa chọn'} />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={NO_AREA}>Chưa chọn</SelectItem>
+                {countryAreas.map((a) => (
+                  <SelectItem key={a.id} value={a.id}>
+                    {a.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           )}
         />
       </FormField>

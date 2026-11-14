@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { toContactBody, toProfile, toSupplierBody, type ApiSupplierDetail } from './supplier.mapper';
+import {
+  toContactBody,
+  toProfile,
+  toSupplier,
+  toSupplierBody,
+  type ApiSupplierDetail,
+} from './supplier.mapper';
 
 const api: ApiSupplierDetail = {
   id: 7,
@@ -97,6 +103,36 @@ describe('supplier.mapper', () => {
       taxCode: null,
       address: 'HN',
       countryId: 12,
+      // Chưa chọn tỉnh/thành → gửi null (xoá tỉnh cũ nếu có).
+      administrativeAreaId: null,
     });
+  });
+
+  it('maps the province both ways', () => {
+    const body = toSupplierBody({
+      code: 'KS',
+      name: 'KS Huế',
+      type: 'hotel',
+      regionId: '1',
+      areaId: '40',
+      address: 'Huế',
+      status: 'active',
+      contacts: [],
+    });
+    expect(body.administrativeAreaId).toBe(40);
+    const supplier = toSupplier({
+      id: 3,
+      code: 'KS',
+      name: 'KS Huế',
+      chineseName: null,
+      serviceCategory: 'ACCOMMODATION',
+      taxCode: null,
+      address: 'Huế',
+      status: 'ACTIVE',
+      countryId: 1,
+      administrativeAreaId: 40,
+      administrativeAreaName: 'Huế',
+    });
+    expect(supplier).toMatchObject({ areaId: '40', areaName: 'Huế' });
   });
 });

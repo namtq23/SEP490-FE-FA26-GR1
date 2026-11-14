@@ -56,11 +56,6 @@ export function TourListPage() {
             />
           </div>
         </TourField>
-        <TourField label="Khu vực">
-          <select aria-label="Khu vực" disabled>
-            <option>Chưa hỗ trợ lọc khu vực</option>
-          </select>
-        </TourField>
         <TourField label="Thời lượng">
           <select
             aria-label="Thời lượng"

@@ -5,6 +5,7 @@ export interface SupplierChoice {
   code: string;
   name: string;
   serviceCategory: ServiceCategory;
+  administrativeAreaName?: string | null;
 }
 export interface SupplierResources {
   supplier: Omit<SupplierChoice, 'code'>;
@@ -12,10 +13,12 @@ export interface SupplierResources {
   vehicleTypes: { id: number; name: string; seatCapacity: number }[];
 }
 export const tourResourcesService = {
-  suppliers: (search: string, category: string) =>
+  /** NCC cho ô chọn; `areaId` lọc theo tỉnh/thành của NCC (tour không gắn location). */
+  suppliers: (search: string, category: string, areaId = '') =>
     httpClient.get<{ data: SupplierChoice[]; meta: { total: number } }>('/suppliers', {
       search: search || undefined,
       serviceCategory: category || undefined,
+      areaId: areaId || undefined,
       pageSize: 100,
     }),
   resources: (supplierId: number) => httpClient.get<SupplierResources>('/tours/resources', { supplierId }),
