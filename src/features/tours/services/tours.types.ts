@@ -72,4 +72,6 @@ export interface ToursService {
   create(input: CreateTourInput): Promise<TourDetail>;
   update(id: string, input: Pick<CreateTourInput, 'name' | 'durationDays'>): Promise<TourDetail>;
   saveDay(id: string, dayNumber: number, input: TourDayInput): Promise<TourDetail>;
+  /** Bản sao gồm ngày + dịch vụ; tên mặc định "<tên> (bản sao)". */
+  duplicate(id: string, name?: string): Promise<TourDetail>;
 }

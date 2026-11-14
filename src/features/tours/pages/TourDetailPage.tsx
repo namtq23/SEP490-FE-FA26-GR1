@@ -9,6 +9,7 @@ import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../comp
 import { SERVICE_CATEGORIES } from '../services/tours.types';
 import s from './TourDetailPage.module.css';
 import { TourQuotationList } from '../components/TourQuotationList';
+import { DuplicateTourButton } from '../components/DuplicateTourButton';
 
 export function TourDetailPage() {
   const { tourId = '' } = useParams();
@@ -46,6 +47,7 @@ export function TourDetailPage() {
                 <Link to={`/tours/${tourId}/edit`}>Sửa thông tin</Link>
               </Button>
             )}
+            {usable && <DuplicateTourButton tourId={tour.id} tourName={tour.name} />}
             {usable && (
               <Button asChild>
                 <Link to={`/tours/${tourId}/quotation/new`}>Tạo báo giá</Link>
@@ -57,7 +59,7 @@ export function TourDetailPage() {
       {!owner && (
         <TourNotice>
           Tour mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; chỉ người tạo được sửa
-          tour này.
+          tour này — muốn chỉnh thì bấm Nhân bản để có bản của riêng bạn.
         </TourNotice>
       )}
       <div className={s.tabs} role="tablist" aria-label="Thông tin tour">

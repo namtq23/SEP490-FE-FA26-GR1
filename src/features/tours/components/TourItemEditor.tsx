@@ -74,7 +74,7 @@ export function TourItemEditor({
       <table className={s.table}>
         <thead>
           <tr>
-            <th aria-label="Kéo để sắp xếp" />
+            <th title="Giữ icon và kéo để đổi thứ tự">Kéo</th>
             <th>Loại dịch vụ</th>
             <th>Địa điểm / dịch vụ dự kiến</th>
             <th>SL</th>
@@ -111,7 +111,7 @@ export function TourItemEditor({
                     onLostPointerCapture={endDrag}
                     onKeyDown={(e) => keyMove(e, index)}
                   >
-                    <GripVertical aria-hidden size={16} />
+                    <GripVertical aria-hidden size={18} />
                   </button>
                 </td>
                 <td>

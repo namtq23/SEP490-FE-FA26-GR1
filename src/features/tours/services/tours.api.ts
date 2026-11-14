@@ -8,4 +8,6 @@ export const toursService: ToursService = {
   create: (input) => httpClient.post('/tours', input),
   update: (id, input) => httpClient.patch(`/tours/${encodeURIComponent(id)}`, input),
   saveDay: (id, day, input) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/${day}`, input),
+  duplicate: (id, name) =>
+    httpClient.post(`/tours/${encodeURIComponent(id)}/duplicate`, name ? { name } : {}),
 };

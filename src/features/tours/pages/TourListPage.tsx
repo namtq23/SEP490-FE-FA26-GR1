@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useTours } from '../hooks/use-tours';
 import { isTourOwner } from '../utils/ownership';
+import { DuplicateTourButton } from '../components/DuplicateTourButton';
 import { TourError, TourField, TourHeading, TourNotice, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
 
@@ -107,9 +108,14 @@ export function TourListPage() {
                       </td>
                       <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
                       <td>
-                        <Button variant="link" asChild>
-                          <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
-                        </Button>
+                        <div className={s.rowActions}>
+                          <Button variant="link" asChild>
+                            <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
+                          </Button>
+                          {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
+                            <DuplicateTourButton tourId={tour.id} tourName={tour.name} variant="link" />
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))}

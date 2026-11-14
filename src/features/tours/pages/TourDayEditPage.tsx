@@ -192,8 +192,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
               + Thêm dịch vụ
             </Button>
             <TourNotice>
-              Ghi rõ địa điểm, loại dịch vụ và đơn vị. Giá sẽ được chọn trong bước báo giá. Quy tắc bữa ăn gồm
-              trong phòng/gói chưa được tính tự động.
+              Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và đơn vị.
+              Giá sẽ được chọn trong bước báo giá. Quy tắc bữa ăn gồm trong phòng/gói chưa được tính tự động.
             </TourNotice>
           </TourPanel>
           {invalid && (
