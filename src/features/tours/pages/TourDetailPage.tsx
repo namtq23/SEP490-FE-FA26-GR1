@@ -7,12 +7,14 @@ import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../comp
 import { SERVICE_CATEGORIES } from '../services/tours.types';
 import s from './TourDetailPage.module.css';
 import { TourQuotationList } from '../components/TourQuotationList';
+import { TourDayForm } from '../components/TourDayForm';
 
 export function TourDetailPage() {
   const { tourId = '' } = useParams();
   const query = useTour(tourId);
   const { can } = usePermissions();
   const [tab, setTab] = useState<'info' | 'days' | 'quotes'>('days');
+  const [editing, setEditing] = useState<{ dayId: number; startWithPicker: boolean } | null>(null);
   if (query.isPending)
     return (
       <TourPage>
@@ -30,6 +32,7 @@ export function TourDetailPage() {
     );
   const tour = query.data;
   const editable = can('quotes.edit') && tour.status !== 'ARCHIVED';
+  const activeDay = editable ? tour.days.find((day) => day.id === editing?.dayId) : undefined;
   return (
     <TourPage>
       <TourHeading
@@ -56,6 +59,7 @@ export function TourDetailPage() {
           id="tour-info-tab"
           aria-controls="tour-panel"
           aria-selected={tab === 'info'}
+          disabled={!!activeDay}
           onClick={() => setTab('info')}
         >
           Thông tin tour
@@ -69,16 +73,18 @@ export function TourDetailPage() {
         >
           Lịch trình theo ngày
         </button>
-        <button role="tab" aria-selected={tab === 'quotes'} onClick={() => setTab('quotes')}>
+        <button
+          role="tab"
+          id="tour-quotes-tab"
+          aria-controls="tour-panel"
+          aria-selected={tab === 'quotes'}
+          disabled={!!activeDay}
+          onClick={() => setTab('quotes')}
+        >
           Báo giá của tour
         </button>
       </div>
-      <div
-        role="tabpanel"
-        id="tour-panel"
-        aria-labelledby={tab === 'info' ? 'tour-info-tab' : 'tour-days-tab'}
-        className={s.content}
-      >
+      <div role="tabpanel" id="tour-panel" aria-labelledby={`tour-${tab}-tab`} className={s.content}>
         {tab === 'quotes' ? (
           <TourQuotationList tourId={tourId} />
         ) : tab === 'info' ? (
@@ -110,51 +116,62 @@ export function TourDetailPage() {
                   <h2>
                     Ngày {day.dayNumber} · {day.title || 'Chưa có tiêu đề'}
                   </h2>
-                  {editable && (
-                    <Button variant="outline" asChild>
-                      <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit?pick=supplier`}>
-                        Chọn / đổi dịch vụ NCC
-                      </Link>
-                    </Button>
+                  {editable && activeDay?.id !== day.id && (
+                    <div className={s.dayActions}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={!!activeDay || day.items.length >= 100}
+                        onClick={() => setEditing({ dayId: day.id, startWithPicker: true })}
+                      >
+                        + Thêm dịch vụ NCC
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={!!activeDay}
+                        onClick={() => setEditing({ dayId: day.id, startWithPicker: false })}
+                      >
+                        Chỉnh sửa ngày {day.dayNumber}
+                      </Button>
+                    </div>
                   )}
                 </div>
-                <TourNotice>Chương trình do BBK soạn · Chưa liên kết nguồn lịch trình NCC</TourNotice>
-                <p className={s.description}>{day.description || 'Chưa soạn nội dung ngày này.'}</p>
-                <div className={s.services}>
-                  {Object.entries(SERVICE_CATEGORIES).map(([category, label]) => {
-                    const items = day.items.filter((i) => i.serviceCategory === category);
-                    if (!items.length) return null;
-                    return (
-                      <section key={category}>
-                        <h3>{label}</h3>
-                        {items.map((item) => (
-                          <p key={item.id}>
-                            {item.description}
-                            <small>
-                              {item.quantity ?? '—'} {item.unit ?? ''}
-                            </small>
-                          </p>
+                <div className={s.dayBody}>
+                  <div className={s.preview}>
+                    <p className={s.description}>{day.description || 'Chưa soạn nội dung ngày này.'}</p>
+                    <div className={s.services}>
+                      {Object.entries(SERVICE_CATEGORIES).map(([category, label]) => {
+                        const items = day.items.filter((i) => i.serviceCategory === category);
+                        if (!items.length) return null;
+                        return (
+                          <section key={category}>
+                            <h3>{label}</h3>
+                            {items.map((item) => (
+                              <p key={item.id}>{item.description}</p>
+                            ))}
+                          </section>
+                        );
+                      })}
+                      {day.items
+                        .filter((i) => !i.serviceCategory)
+                        .map((i) => (
+                          <section key={i.id}>
+                            <h3>Chưa phân loại</h3>
+                            <p>{i.description}</p>
+                          </section>
                         ))}
-                      </section>
-                    );
-                  })}
-                  {day.items
-                    .filter((i) => !i.serviceCategory)
-                    .map((i) => (
-                      <section key={i.id}>
-                        <h3>Chưa phân loại</h3>
-                        <p>{i.description}</p>
-                      </section>
-                    ))}
-                </div>
-                <div className={s.dayFooter}>
-                  <TourNotice>{day.items.length} dịch vụ dự kiến · Chưa tính giá</TourNotice>
-                  {editable && (
-                    <Button variant="outline" asChild>
-                      <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit`}>
-                        Chỉnh sửa ngày {day.dayNumber}
-                      </Link>
-                    </Button>
+                    </div>
+                    {day.items.length === 0 && <TourNotice>Chưa có dịch vụ dự kiến.</TourNotice>}
+                  </div>
+                  {activeDay?.id === day.id && (
+                    <TourDayForm
+                      inline
+                      tourId={tourId}
+                      day={day}
+                      startWithPicker={editing?.startWithPicker}
+                      onClose={() => setEditing(null)}
+                    />
                   )}
                 </div>
               </TourPanel>

@@ -1,0 +1,7 @@
+# Danh mục địa giới dùng trong bộ chọn NCC
+
+- `legacy.json` dùng [v2.4.1](https://github.com/thanglequoc/vietnamese-provinces-database/tree/v2.4.1/json), mốc trước 01/07/2025. Kiểm tra 63 tỉnh/thành, 696 đơn vị cấp huyện và 10.035 đơn vị cấp xã.
+- `current.json` dùng [v5.2.0](https://github.com/thanglequoc/vietnamese-provinces-database/releases/tag/v5.2.0), có các cập nhật đến 20/09/2026, gồm Thành phố Bắc Ninh. Kiểm tra 34 tỉnh/thành và 3.321 đơn vị cấp xã. Các tệp danh mục chỉ giữ mã, tên tiếng Việt và quan hệ cha–con từ dữ liệu nguồn. Bỏ mục con null ở các huyện không có cấp xã.
+- `crosswalk.json` rút từ [mapping/splits.json tại dd94887](https://github.com/dvhcvn/20250701/blob/dd94887ce32324380bc5bb0a76fe39867dafc73b/mapping/splits.json). Đối chiếu mã tỉnh nguồn, mã xã và tên xã nguồn sau khi chuẩn hóa dấu/khoảng trắng. Giữ những dòng có toàn bộ mã đích trong danh mục hiện hành. Kết quả 63 tỉnh và 10.032 đơn vị cấp xã cũ có đối chiếu. Các nguồn cộng đồng tham khảo văn bản sắp xếp và danh mục thống kê, dùng để lọc và gợi ý.
+- Giấy phép MIT được đóng gói trong `public/licenses/vietnamese-provinces-database.txt` và `public/licenses/dvhcvn-20250701.txt`.
+- Với nhiều địa bàn tương ứng, chỉ dùng cấp mà các mã trùng nhau. Nếu không xác định được đơn vị từ địa chỉ đã lưu, vẫn tìm được NCC bằng từ khóa hoặc chọn cấp rộng hơn nếu hồ sơ có thông tin. Địa chỉ lưu trong hồ sơ vẫn là căn cứ gốc.

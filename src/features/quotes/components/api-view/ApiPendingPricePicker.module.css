@@ -1,0 +1,71 @@
+.source {
+  display: grid;
+  grid-column: 1 / -1;
+  gap: 6px;
+  min-width: 0;
+}
+.caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  font-size: 13px;
+}
+.caption span:last-child,
+.optionText span,
+.status {
+  color: var(--ink-3);
+}
+.trigger {
+  justify-content: space-between;
+  width: 100%;
+  min-width: 0;
+  height: 40px;
+  font-weight: 400;
+}
+.trigger span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.popover {
+  width: min(var(--radix-popover-trigger-width), calc(100vw - 32px));
+  padding: 0;
+}
+.list {
+  max-height: min(290px, max(90px, calc(var(--radix-popover-content-available-height) - 40px)));
+  padding: 4px;
+  overscroll-behavior: contain;
+}
+.option {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 6px 12px;
+  padding: 8px;
+}
+.option + .option {
+  border-top: 1px solid var(--rule);
+}
+.optionText {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.optionText strong {
+  font-weight: 600;
+}
+.optionText span,
+.status {
+  font-size: 12px;
+}
+.list .status {
+  padding: 8px;
+}
+.amount {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  .option {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

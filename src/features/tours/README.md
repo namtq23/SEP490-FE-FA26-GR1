@@ -5,9 +5,9 @@ Real backend only; existing shell/primitives, typed services and scoped CSS Modu
 ## Routes and workflow
 
 - /tours, /tours/new, /tours/:tourId, /tours/:tourId/edit: reusable templates.
-- /tours/:tourId/days/:dayNumber/edit: day prose, category/quantity/unit, reorder/remove; choose resources from the existing Supplier directory. The building icon replaces an individual service resource. Save the day to persist.
+- /tours/:tourId/days/:dayNumber/edit: day prose, planned services by category, reorder/remove; choose resources from the existing Supplier directory. The building icon replaces an individual service resource. Save the day to persist.
 - Resources: rooms, menus, tickets, routes/vehicle types and visa. Missing resources must first be entered in the supplier profile. This composes days; it is not a library of complete supplier itineraries.
-- /tours/:tourId/quotation/new: partner/segment, departure, flight, pax/FOC, VND/USD rate, markup, supplement and explicit quantity/unit/occurrence confirmation. Opens the overview.
+- /tours/:tourId/quotation/new: partner/segment, departure, flight, pax/FOC, VND/USD rate, markup, supplement and entry of quantity/unit/occurrences for each service. Quantities start blank for every group. Opens the overview.
 - /quotes/:quoteId/program: private group snapshot; header/day/service edits use quotation APIs. Source template and other groups remain unchanged.
 - /quotes/:quoteId and /quotes/:quoteId/print: existing quotation workspace and program/price print.
 
