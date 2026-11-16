@@ -6,11 +6,15 @@ import { copyInfo } from '../utils/tour-code';
 import type { TourDetail } from '../services/tours.types';
 import s from './TourStatusPanel.module.css';
 
-/** Ngày còn thiếu để Hoàn tất (khớp kiểm tra của BE: mỗi ngày có tiêu đề + ít nhất 1 dịch vụ). */
+/** Ngày còn thiếu để chia sẻ (khớp kiểm tra của BE: mỗi ngày có tiêu đề + ít nhất 1 dịch vụ). */
 const missingDays = (tour: TourDetail) =>
   tour.days.filter((d) => !d.title?.trim() || !d.items.length).map((d) => d.dayNumber);
 
-/** Thanh trạng thái Nháp / Hoàn tất cho chủ tour + dòng "Bản sao của …" cho tour nhân bản. */
+/**
+ * Tour riêng / dùng chung. Đa số tour là lịch trình riêng của một đoàn khách (khoảng 90% báo giá
+ * BBK) — dùng báo giá ngay, không cần chia sẻ. "Chia sẻ cho cả phòng" là quyết định chủ động
+ * khi tour đủ tốt để seller khác dùng lại, không phải bước bắt buộc.
+ */
 export function TourStatusPanel({ tour, owner }: { tour: TourDetail; owner: boolean }) {
   const mutation = useTourMutation(String(tour.id));
   const [params] = useSearchParams();
@@ -29,29 +33,31 @@ export function TourStatusPanel({ tour, owner }: { tour: TourDetail; owner: bool
       {owner && tour.status === 'DRAFT' && (
         <div className={s.panel} data-tone="draft" role="status">
           <div>
-            <strong>Nháp — chỉ bạn thấy tour này.</strong>
-            <p>
+            <strong>Tour riêng — chỉ bạn thấy.</strong>{' '}
+            <span className={s.muted}>
               {missing.length
-                ? `Còn ngày ${missing.join(', ')} thiếu tiêu đề hoặc dịch vụ. Soạn đủ rồi bấm Hoàn tất để seller khác dùng được.`
-                : 'Đã đủ nội dung. Bấm Hoàn tất để seller khác thấy và tạo báo giá từ tour này.'}
-            </p>
+                ? `Để chia sẻ cho cả phòng, ngày ${missing.join(', ')} cần có tiêu đề và dịch vụ.`
+                : 'Chia sẻ nếu muốn cả phòng dùng lại tour này.'}
+            </span>
             {mutation.error && <p className={s.error}>{mutation.error.message}</p>}
           </div>
           {missing.length ? (
-            <Button variant="outline" asChild>
+            <Button variant="ghost" size="sm" asChild>
               <Link to={`/tours/${tour.id}/days/${missing[0]}/edit`}>Soạn ngày {missing[0]}</Link>
             </Button>
           ) : (
             <Button
+              variant="outline"
+              size="sm"
               disabled={mutation.isPending}
               onClick={() =>
                 mutation.mutate(
                   { kind: 'status', status: 'ACTIVE' },
-                  { onSuccess: () => toast.success('Tour đã Hoàn tất — seller khác đã thấy tour này.') },
+                  { onSuccess: () => toast.success('Đã chia sẻ — seller khác thấy và dùng được tour này.') },
                 )
               }
             >
-              {mutation.isPending ? 'Đang lưu…' : 'Hoàn tất tour'}
+              {mutation.isPending ? 'Đang chia sẻ…' : 'Chia sẻ cho cả phòng'}
             </Button>
           )}
         </div>
@@ -78,7 +84,9 @@ function CopyOrigin({
       <div>
         <strong>Bản sao của {root.data ? <Link to={`/tours/${rootId}`}>{label}</Link> : label}</strong>
         {fresh && (
-          <p>Bạn vừa nhân bản tour này. Hãy đổi tên, mô tả và dịch vụ cho bản này trước khi Hoàn tất.</p>
+          <p>
+            Bạn vừa nhân bản tour này. Bản sao là tour riêng của bạn — đổi tên, mô tả và dịch vụ cho phù hợp.
+          </p>
         )}
       </div>
       {fresh && (
@@ -90,7 +98,7 @@ function CopyOrigin({
   );
 }
 
-/** Chủ tour đưa tour đang dùng chung về Nháp (đặt cạnh nhãn trạng thái ở đầu trang). */
+/** Chủ tour thôi chia sẻ: tour dùng chung về lại tour riêng (đặt cạnh nhãn trạng thái ở đầu trang). */
 export function UnpublishButton({ tourId }: { tourId: number }) {
   const mutation = useTourMutation(String(tourId));
   return (
@@ -99,16 +107,20 @@ export function UnpublishButton({ tourId }: { tourId: number }) {
       size="sm"
       className="h-auto p-0 text-caption"
       disabled={mutation.isPending}
-      title="Seller khác sẽ không thấy tour cho đến khi Hoàn tất lại"
+      title="Seller khác sẽ không thấy tour này nữa"
       onClick={() => {
-        if (window.confirm('Chuyển về Nháp? Seller khác sẽ không thấy tour này cho đến khi Hoàn tất lại.'))
+        if (
+          window.confirm(
+            'Thôi chia sẻ? Seller khác sẽ không thấy tour này nữa (báo giá họ đã tạo vẫn giữ nguyên).',
+          )
+        )
           mutation.mutate(
             { kind: 'status', status: 'DRAFT' },
-            { onSuccess: () => toast.success('Tour đã về Nháp.') },
+            { onSuccess: () => toast.success('Tour đã về tour riêng của bạn.') },
           );
       }}
     >
-      Chuyển về Nháp
+      Thôi chia sẻ
     </Button>
   );
 }

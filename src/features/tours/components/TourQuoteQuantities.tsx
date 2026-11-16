@@ -53,8 +53,7 @@ export function TourQuoteQuantities({
       </div>
       {transport > 0 && (
         <p role="note" className={s.warning}>
-          {transport} dòng xe giữ số lượng theo tour mẫu — kiểm tra loại xe đủ chỗ cho {guests} khách + hướng
-          dẫn viên.
+          {transport} dòng xe để mặc định 1 — nhập số xe / chuyến đủ chỗ cho {guests} khách + hướng dẫn viên.
         </p>
       )}
       <p role="status" className={s.previewBar}>

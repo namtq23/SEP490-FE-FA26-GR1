@@ -32,6 +32,12 @@
 .panel a {
   color: var(--primary);
 }
+.muted {
+  color: var(--ink-2);
+}
+.panel[data-tone='draft'] {
+  padding-block: 8px;
+}
 .error {
   color: var(--danger) !important;
 }

@@ -22,10 +22,10 @@ export interface Suggestion {
 
 /**
  * Gợi ý số lượng theo tổng khách (trả tiền + FOC) — công thức cố định, không AI (SPEC §3).
- * Xe không tự tính vì phụ thuộc loại xe/số chỗ; giữ số trong tour mẫu.
+ * Tour mẫu không giữ số lượng: dòng không tự tính được (xe, đơn vị lạ) gợi ý 1 để seller tự sửa.
  */
 export function suggestQuantity(item: SuggestInput, guests: number): Suggestion {
-  const fallback = Math.max(1, Math.round(item.quantity ?? 1));
+  const fallback = 1;
   const pax = Math.max(1, Math.floor(guests));
   const keep = (reason: string): Suggestion => ({ quantity: fallback, auto: false, reason });
   switch (item.serviceCategory) {
@@ -36,7 +36,7 @@ export function suggestQuantity(item: SuggestInput, guests: number): Suggestion 
           auto: true,
           reason: `${pax} khách ÷ ${GUESTS_PER_ROOM}, làm tròn lên`,
         };
-      return keep('Đơn vị không phải phòng — giữ theo tour mẫu');
+      return keep('Đơn vị không phải phòng — tự nhập');
     case 'DINING':
       if (item.unit === 'TABLE')
         return {
@@ -45,14 +45,14 @@ export function suggestQuantity(item: SuggestInput, guests: number): Suggestion 
           reason: `${pax} khách ÷ ${GUESTS_PER_TABLE}/bàn, làm tròn lên`,
         };
       if (item.unit === 'PAX') return { quantity: pax, auto: true, reason: `1 suất / khách` };
-      return keep('Đơn vị lạ — giữ theo tour mẫu');
+      return keep('Đơn vị lạ — tự nhập');
     case 'ATTRACTION':
     case 'VISA':
       if (item.unit === 'PAX') return { quantity: pax, auto: true, reason: `1 / khách` };
-      return keep('Đơn vị lạ — giữ theo tour mẫu');
+      return keep('Đơn vị lạ — tự nhập');
     case 'TRANSPORT':
-      return keep('Xe chọn theo số chỗ — tự kiểm tra');
+      return keep('Xe chọn theo số chỗ — tự nhập số xe / chuyến');
     default:
-      return keep('Chưa phân loại — giữ theo tour mẫu');
+      return keep('Chưa phân loại — tự nhập');
   }
 }

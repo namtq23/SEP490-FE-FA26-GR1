@@ -77,8 +77,7 @@ export function TourItemEditor({
             <th title="Giữ icon và kéo để đổi thứ tự">Kéo</th>
             <th>Loại dịch vụ</th>
             <th>Địa điểm / dịch vụ dự kiến</th>
-            <th>SL</th>
-            <th>Đơn vị</th>
+            <th>Tính giá theo</th>
             <th>Thứ tự</th>
           </tr>
         </thead>
@@ -155,23 +154,6 @@ export function TourItemEditor({
                   <FieldError message={error.description} />
                 </td>
                 <td>
-                  <Input
-                    aria-label={`Số lượng dịch vụ ${index + 1}`}
-                    type="number"
-                    inputMode="numeric"
-                    min="1"
-                    max="9999999999"
-                    step="1"
-                    aria-invalid={!!error.quantity}
-                    disabled={disabled}
-                    value={item.quantity ?? ''}
-                    onChange={(e) =>
-                      patch(index, { quantity: e.target.value === '' ? null : Number(e.target.value) })
-                    }
-                  />
-                  <FieldError message={error.quantity} />
-                </td>
-                <td>
                   <select
                     aria-label={`Đơn vị dịch vụ ${index + 1}`}
                     aria-invalid={!!error.unit}
@@ -240,7 +222,7 @@ export function TourItemEditor({
           })}
           {!items.length && (
             <tr>
-              <td colSpan={6}>
+              <td colSpan={5}>
                 Chưa có dịch vụ. Thêm lưu trú, nhà hàng, cảnh điểm, xe hoặc visa cho ngày này.
               </td>
             </tr>

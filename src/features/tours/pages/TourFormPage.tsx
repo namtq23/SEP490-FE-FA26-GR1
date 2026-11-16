@@ -104,7 +104,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                   },
                 },
             {
-              // Tạo mới → soạn luôn ngày 1 (tour đang Nháp); sửa thông tin → về chi tiết.
+              // Tạo mới → soạn luôn ngày 1 (tour riêng); sửa thông tin → về chi tiết.
               onSuccess: (result) =>
                 navigate(tour ? `/tours/${result.id}` : `/tours/${result.id}/days/1/edit`),
             },
@@ -155,8 +155,8 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           {!tour && (
             <TourPanel title="Tiêu đề từng ngày">
               <TourNotice>
-                Không bắt buộc ngay — có thể đặt sau ở màn soạn ngày. Tour được lưu ở trạng thái{' '}
-                <strong>Nháp</strong> (chỉ bạn thấy) cho đến khi bạn bấm <strong>Hoàn tất</strong>.
+                Không bắt buộc ngay — có thể đặt sau ở màn soạn ngày. Tour mới là <strong>tour riêng</strong>{' '}
+                (chỉ bạn thấy), dùng tạo báo giá được ngay; chia sẻ cho cả phòng khi muốn dùng lại.
               </TourNotice>
               <ol className={s.days}>
                 {Array.from({ length: shownDays }, (_, i) => (
@@ -191,7 +191,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
               <Link to={back}>Huỷ</Link>
             </Button>
             <Button type="submit">
-              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo nháp & soạn ngày 1 →'}
+              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo tour & soạn ngày 1 →'}
             </Button>
           </div>
         </fieldset>

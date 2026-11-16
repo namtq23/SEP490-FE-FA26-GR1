@@ -15,14 +15,14 @@ const base = {
 };
 const services: QuoteService[] = [
   { ...base, id: 1, description: 'KS', serviceCategory: 'ACCOMMODATION', quantity: 1, unit: 'ROOM' },
-  { ...base, id: 2, description: 'Xe', serviceCategory: 'TRANSPORT', quantity: 2, unit: 'TRIP' },
+  { ...base, id: 2, description: 'Xe', serviceCategory: 'TRANSPORT', quantity: null, unit: 'TRIP' },
 ];
 
 describe('suggestRows', () => {
   it('fills suggestions and keeps manual edits when guests change', () => {
     const first = suggestRows(services, 20);
     expect(first[1]).toMatchObject({ quantity: 10, unit: 'ROOM', times: 1, manual: false });
-    expect(first[2]!.quantity).toBe(2);
+    expect(first[2]!.quantity).toBe(1);
     const edited = { ...first, 1: { ...first[1]!, quantity: 12, manual: true } };
     expect(suggestRows(services, 30, edited)[1]!.quantity).toBe(12);
     expect(suggestRows(services, 30, edited, true)[1]).toMatchObject({ quantity: 15, manual: false });

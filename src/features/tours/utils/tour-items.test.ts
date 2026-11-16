@@ -30,14 +30,11 @@ describe('validateTourItem', () => {
     ).toEqual({
       serviceCategory: expect.any(String),
       description: expect.any(String),
-      quantity: expect.any(String),
       unit: expect.any(String),
     });
   });
-  it('rejects zero, negative and fractional quantities', () => {
-    expect(validateTourItem({ ...room, quantity: 0 }).quantity).toBeDefined();
-    expect(validateTourItem({ ...room, quantity: -2 }).quantity).toBeDefined();
-    expect(validateTourItem({ ...room, quantity: 1.5 }).quantity).toBeDefined();
+  it('does not require a quantity — it is entered per group when quoting', () => {
+    expect(validateTourItem({ ...room, quantity: null })).toEqual({});
   });
   it('rejects a free-text or mismatched unit', () => {
     expect(validateTourItem({ ...room, unit: '1' }).unit).toBeDefined();
@@ -45,7 +42,7 @@ describe('validateTourItem', () => {
   });
   it('summarises errors across rows', () => {
     expect(hasItemErrors(validateTourItems([room]))).toBe(false);
-    expect(hasItemErrors(validateTourItems([room, { ...room, quantity: 0 }]))).toBe(true);
+    expect(hasItemErrors(validateTourItems([room, { ...room, description: ' ' }]))).toBe(true);
   });
 });
 

@@ -16,7 +16,7 @@ import { TourStatusPanel, UnpublishButton } from '../components/TourStatusPanel'
 import { DayOrderPanel } from '../components/DayOrderPanel';
 import { CODE_HINT } from '../utils/tour-code';
 
-const STATUS: Record<string, string> = { DRAFT: 'Nháp', ACTIVE: 'Hoàn tất', ARCHIVED: 'Đã lưu trữ' };
+const STATUS: Record<string, string> = { DRAFT: 'Riêng', ACTIVE: 'Dùng chung', ARCHIVED: 'Đã lưu trữ' };
 const linked = (i: TourDetail['days'][number]['items'][number]) =>
   [i.roomTypeId, i.vehicleRouteId, i.visaServiceId, i.menuPackageId, i.ticketTypeId].some((v) => v !== null);
 
@@ -160,9 +160,7 @@ export function TourDetailPage() {
                               : 'Chưa phân loại'}
                           </span>
                           <span className={s.name}>{item.description}</span>
-                          <span className={s.qty}>
-                            {item.quantity ?? '—'} {unitLabel(item.unit)}
-                          </span>
+                          <span className={s.qty}>{item.unit ? `theo ${unitLabel(item.unit)}` : ''}</span>
                           <span className={s.link}>
                             {linked(item) && (
                               <span

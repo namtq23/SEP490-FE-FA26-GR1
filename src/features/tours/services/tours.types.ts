@@ -39,7 +39,7 @@ export interface Tour {
   name: string;
   description: string | null;
   durationDays: number;
-  /** DRAFT = Nháp (chỉ người tạo thấy), ACTIVE = Hoàn tất (dùng chung), ARCHIVED. */
+  /** DRAFT = tour riêng (chỉ người tạo thấy), ACTIVE = dùng chung cho cả phòng, ARCHIVED. */
   status: string;
   createdBy: number;
   /** Họ tên người tạo — tour mẫu dùng chung nên cần biết của ai. */
@@ -96,10 +96,10 @@ export interface ToursService {
   removeDay(id: string, dayNumber: number): Promise<TourDetail>;
   /** Chèn ngày trống vào vị trí `at`; các ngày sau lùi xuống một. */
   insertDay(id: string, at: number): Promise<TourDetail>;
-  /** Nháp ↔ Hoàn tất (chỉ người tạo; Hoàn tất cần mỗi ngày có tiêu đề + dịch vụ). */
+  /** Riêng ↔ dùng chung (chỉ người tạo; chia sẻ cần mỗi ngày có tiêu đề + dịch vụ). */
   setStatus(id: string, status: 'DRAFT' | 'ACTIVE'): Promise<TourDetail>;
   saveDay(id: string, dayNumber: number, input: TourDayInput): Promise<TourDetail>;
-  /** Bản sao (Nháp) gồm ngày + dịch vụ; tên mặc định "<tên> – Bản sao n", mã <gốc>-BSn. */
+  /** Bản sao (tour riêng) gồm ngày + dịch vụ; tên mặc định "<tên> – Bản sao n", mã <gốc>-BSn. */
   duplicate(id: string, name?: string): Promise<TourDetail>;
   /** Chỉ người tạo; 409 nếu tour đã dùng tạo báo giá. */
   remove(id: string): Promise<void>;

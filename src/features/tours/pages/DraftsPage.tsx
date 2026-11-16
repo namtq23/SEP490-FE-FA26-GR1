@@ -9,24 +9,21 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { httpClient } from '@/lib/http-client';
 import { formatDate, formatDateTime } from '@/lib/format';
 import type { BackendQuotationHeader } from '@/features/quotes/services/quotation-list.api';
-import { useTours } from '../hooks/use-tours';
 import { quoteDraftKeys, useQuoteDrafts } from '../hooks/use-quote-draft';
 import { tourQuotationService } from '../services/tour-quotation.api';
-import { toursService } from '../services/tours.api';
 import { TourError, TourHeading, TourPage } from '../components/TourUi';
 import s from './DraftsPage.module.css';
 
-type Tab = 'forms' | 'tours' | 'quotes';
+type Tab = 'forms' | 'quotes';
 
 /**
- * Việc đang làm dở của seller: form báo giá chưa bấm Tạo (nháp trên server), tour mẫu đang Nháp và
- * báo giá đã tạo nhưng chưa gửi. Mỗi dòng có nút Tiếp tục để quay lại đúng chỗ.
+ * Việc đang làm dở của seller: form báo giá chưa bấm Tạo (nháp trên server) và báo giá đã tạo nhưng
+ * chưa gửi. Tour riêng không nằm ở đây — đó là tour đã dùng được, không phải việc dở (lọc ở màn Tour). Mỗi dòng có nút Tiếp tục để quay lại đúng chỗ.
  */
 export function DraftsPage() {
   const [params, setParams] = useSearchParams();
-  const tab = (['forms', 'tours', 'quotes'] as const).find((t) => t === params.get('tab')) ?? 'forms';
+  const tab = (['forms', 'quotes'] as const).find((t) => t === params.get('tab')) ?? 'forms';
   const forms = useQuoteDrafts();
-  const tours = useTours({ page: 1, pageSize: 50, status: 'DRAFT', createdBy: 'me' });
   const { user } = usePermissions();
   const quotes = useQuery({
     queryKey: ['quotes', user?.id, 'drafts-of-me'],
@@ -41,12 +38,10 @@ export function DraftsPage() {
   });
   const counts: Record<Tab, number | undefined> = {
     forms: forms.data?.length,
-    tours: tours.data?.meta.total,
     quotes: quotes.data?.data.length,
   };
   const labels: Record<Tab, string> = {
     forms: 'Form báo giá chưa tạo',
-    tours: 'Tour nháp',
     quotes: 'Báo giá chưa gửi',
   };
   return (
@@ -86,28 +81,6 @@ export function DraftsPage() {
                   detail="Chỉ xoá phần đã nhập trong form; tour mẫu vẫn giữ nguyên."
                   run={() => tourQuotationService.removeDraft(String(d.tourId))}
                   refresh={quoteDraftKeys.all(user?.id)}
-                />
-              ),
-            }))}
-          />
-        )}
-        {tab === 'tours' && (
-          <List
-            error={tours.error}
-            loading={tours.isPending}
-            empty="Không có tour nháp. Tour mới tạo và bản nhân bản ở trạng thái Nháp cho đến khi bạn Hoàn tất."
-            rows={(tours.data?.data ?? []).map((t) => ({
-              key: t.id,
-              title: `${t.code} · ${t.name}`,
-              meta: `${t.durationDays} ngày · ${t.plannedDayCount}/${t.durationDays} ngày đã soạn`,
-              to: `/tours/${t.id}`,
-              action: 'Tiếp tục soạn',
-              extra: (
-                <DeleteDraft
-                  what={`tour nháp ${t.code} “${t.name}”`}
-                  detail="Xoá cả các ngày và dịch vụ của tour. Tour đã dùng tạo báo giá thì không xoá được."
-                  run={() => toursService.remove(String(t.id))}
-                  refresh={['tours']}
                 />
               ),
             }))}

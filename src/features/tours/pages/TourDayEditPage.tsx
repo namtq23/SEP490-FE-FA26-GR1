@@ -338,7 +338,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                     {
                       description: '',
                       serviceCategory: 'ATTRACTION',
-                      quantity: 1,
+                      quantity: null,
                       unit: defaultUnit('ATTRACTION'),
                     },
                   ],
@@ -348,8 +348,9 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
               + Thêm dịch vụ
             </Button>
             <TourNotice>
-              Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và đơn vị.
-              Giá sẽ được chọn trong bước báo giá. Quy tắc bữa ăn gồm trong phòng/gói chưa được tính tự động.
+              Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và cách
+              tính giá; số lượng nhập theo từng đoàn khi báo giá. Giá sẽ được chọn trong bước báo giá. Quy tắc
+              bữa ăn gồm trong phòng/gói chưa được tính tự động.
             </TourNotice>
           </TourPanel>
           {invalid && (
@@ -396,8 +397,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
           capacity={replaceIndex === null ? 100 - input.items.length : 1}
           single={replaceIndex !== null}
           add={(picked) => {
-            // Bộ chọn để trống số lượng; tour mẫu mặc định 1 (form báo giá gợi ý lại theo số khách).
-            const items = picked.map((item) => ({ ...item, quantity: item.quantity ?? 1 }));
+            // Tour mẫu không giữ số lượng — nhập theo từng đoàn khi báo giá.
+            const items = picked.map((item) => ({ ...item, quantity: null }));
             change({
               items:
                 replaceIndex === null

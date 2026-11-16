@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { usePricePreview, useTour } from '../hooks/use-tours';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { isTourOwner } from '../utils/ownership';
 import { TourQuoteFields } from '../components/TourQuoteFields';
 import { TourQuoteQuantities } from '../components/TourQuoteQuantities';
 import { suggestRows, validateRows, type QuantityRows, type QuoteService } from '../utils/quote-rows';
@@ -64,6 +66,10 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
     () => tour.days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.dayNumber }))),
     [tour.days],
   );
+  // Tour riêng có thể còn ngày trống: vẫn cho báo giá, chỉ nhắc để seller không bỏ sót.
+  const emptyDays = tour.days.filter((d) => !d.items.length);
+  const { user } = usePermissions();
+  const canEditTour = isTourOwner(tour, user?.id);
   const [paying, setPaying] = useState<number | null>(20);
   const [foc, setFoc] = useState<number | null>(1);
   const [segmentId, setSegmentId] = useState<number | null>(null);
@@ -201,6 +207,22 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             segmentId={segmentId}
             setSegmentId={setSegmentId}
           />
+          {emptyDays.length > 0 && (
+            <p className={s.gapNotice} role="note">
+              Ngày {emptyDays.map((d) => d.dayNumber).join(', ')} chưa có dịch vụ — báo giá vẫn tạo được, bổ
+              sung dịch vụ sau trong màn báo giá
+              {canEditTour && (
+                <>
+                  {' '}
+                  hoặc{' '}
+                  <Link to={`/tours/${tour.id}/days/${emptyDays[0]!.dayNumber}/edit`}>
+                    soạn ngày {emptyDays[0]!.dayNumber} trong tour
+                  </Link>
+                </>
+              )}
+              .
+            </p>
+          )}
           <TourPanel title="Xác nhận số lượng dịch vụ">
             <TourQuoteQuantities
               services={services}

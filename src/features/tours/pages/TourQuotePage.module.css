@@ -69,3 +69,17 @@
   font-size: 12px;
   color: var(--ink-3);
 }
+
+.gapNotice {
+  margin: 0;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md-token);
+}
+.gapNotice a {
+  color: var(--primary);
+  text-underline-offset: 3px;
+}

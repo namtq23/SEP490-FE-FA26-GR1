@@ -56,22 +56,17 @@ export function changeCategory(item: TourItemInput, category: ServiceCategory): 
   };
 }
 
-export type ItemField = 'serviceCategory' | 'description' | 'quantity' | 'unit';
+export type ItemField = 'serviceCategory' | 'description' | 'unit';
 export type ItemErrors = Partial<Record<ItemField, string>>;
 
-const MAX_QUANTITY = 9999999999;
-
-/** Kiểm tra một dòng dịch vụ trước khi lưu (khớp giới hạn của BE: mô tả ≤ 4000, đơn vị ≤ 50). */
+/** Kiểm tra một dòng dịch vụ trước khi lưu (khớp giới hạn của BE: mô tả ≤ 4000, đơn vị ≤ 50); không có số lượng. */
 export function validateTourItem(item: TourItemInput): ItemErrors {
   const errors: ItemErrors = {};
   if (!item.serviceCategory) errors.serviceCategory = 'Chọn loại dịch vụ.';
   const description = item.description.trim();
   if (!description) errors.description = 'Nhập tên địa điểm / dịch vụ.';
   else if (description.length > 4000) errors.description = 'Tối đa 4000 ký tự.';
-  if (item.quantity === null || Number.isNaN(item.quantity)) errors.quantity = 'Nhập số lượng.';
-  else if (!Number.isInteger(item.quantity)) errors.quantity = 'Số lượng phải là số nguyên.';
-  else if (item.quantity < 1) errors.quantity = 'Số lượng tối thiểu là 1.';
-  else if (item.quantity > MAX_QUANTITY) errors.quantity = 'Số lượng quá lớn.';
+  // Tour mẫu không giữ số lượng — số lượng nhập theo từng đoàn ở bước báo giá.
   if (!item.unit) errors.unit = 'Chọn đơn vị.';
   else if (item.serviceCategory && !isUnitAllowed(item.serviceCategory, item.unit))
     errors.unit = 'Đơn vị không hợp với loại dịch vụ.';

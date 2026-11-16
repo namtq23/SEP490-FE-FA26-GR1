@@ -29,7 +29,7 @@ export function TourListPage() {
     byName && { key: 'by', label: `Người tạo: ${byName}` },
     tourQuery.status && {
       key: 'status',
-      label: tourQuery.status === 'DRAFT' ? 'Nháp của tôi' : 'Hoàn tất',
+      label: tourQuery.status === 'DRAFT' ? 'Riêng của tôi' : 'Dùng chung',
     },
   ].filter((x): x is { key: string; label: string } => !!x);
   function filter(key: string, value: string) {
@@ -127,8 +127,8 @@ export function TourListPage() {
             {(
               [
                 ['', 'Tất cả'],
-                ['ACTIVE', 'Hoàn tất'],
-                ['DRAFT', 'Nháp của tôi'],
+                ['ACTIVE', 'Dùng chung'],
+                ['DRAFT', 'Riêng của tôi'],
               ] as const
             ).map(([value, label]) => (
               <button
@@ -185,7 +185,11 @@ export function TourListPage() {
                       </td>
                       <td>
                         <Link to={`/tours/${tour.id}`}>{tour.name}</Link>
-                        {tour.status === 'DRAFT' && <span className={s.draft}>Nháp</span>}
+                        {tour.status === 'DRAFT' && (
+                          <span className={s.draft} title="Tour riêng — chỉ bạn thấy">
+                            Riêng
+                          </span>
+                        )}
                         {tour.description && <p className={s.desc}>{tour.description}</p>}
                       </td>
                       <td>{tour.durationDays} ngày</td>

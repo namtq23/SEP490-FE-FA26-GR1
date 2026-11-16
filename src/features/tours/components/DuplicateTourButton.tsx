@@ -20,7 +20,7 @@ const TIERS = ['Normal', 'Premium', 'Deluxe'];
 
 /**
  * Nhân bản tour mẫu (vd Normal → Premium): hộp thoại cho đặt tên ngay, gợi ý theo hạng. Để trống thì
- * BE đặt "<tên> – Bản sao n" và mã <mã gốc>-BSn. Bản sao là Nháp của người bấm, mở thẳng để sửa.
+ * BE đặt "<tên> – Bản sao n" và mã <mã gốc>-BSn. Bản sao là tour riêng của người bấm, mở thẳng để sửa.
  */
 export function DuplicateTourButton({
   tourId,
@@ -44,7 +44,7 @@ export function DuplicateTourButton({
     onSuccess: (copy) => {
       setOpen(false);
       void cache.invalidateQueries({ queryKey: ['tours'] });
-      toast.success(`Đã tạo ${copy.code} "${copy.name}" (Nháp).`);
+      toast.success(`Đã tạo ${copy.code} "${copy.name}" — tour riêng của bạn.`);
       navigate(`/tours/${copy.id}?copied=1`);
     },
   });
@@ -75,8 +75,8 @@ export function DuplicateTourButton({
             <DialogHeader>
               <DialogTitle>Nhân bản {tourCode}</DialogTitle>
               <DialogDescription>
-                Bản sao chép đủ ngày, dịch vụ và liên kết NCC; là <strong>Nháp của bạn</strong> để sửa trước
-                khi Hoàn tất. Mã sẽ là <code>{root}-BS…</code> (BS = Bản sao của {root}).
+                Bản sao chép đủ ngày, dịch vụ và liên kết NCC, là <strong>tour riêng của bạn</strong> để sửa
+                theo đoàn khách. Mã sẽ là <code>{root}-BS…</code> (BS = Bản sao của {root}).
               </DialogDescription>
             </DialogHeader>
             <label className="flex flex-col gap-2 text-caption">
