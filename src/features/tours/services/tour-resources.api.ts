@@ -5,21 +5,35 @@ export interface SupplierChoice {
   code: string;
   name: string;
   serviceCategory: ServiceCategory;
-  administrativeAreaName?: string | null;
+  address: string | null;
+  countryCode: string | null;
+  chineseName: string | null;
+  /** Tỉnh/thành NCC đã khai trong DB (0018); trống thì lọc theo địa chỉ chữ. */
+  administrativeAreaId: number | null;
+  administrativeAreaName: string | null;
 }
 export interface SupplierResources {
-  supplier: Omit<SupplierChoice, 'code'>;
+  supplier: Pick<SupplierChoice, 'id' | 'name' | 'serviceCategory'>;
   resources: { id: number; name: string }[];
   vehicleTypes: { id: number; name: string; seatCapacity: number }[];
 }
+function supplierPage(category: string, page = 1) {
+  return httpClient.get<{ data: SupplierChoice[]; meta: { totalPages: number } }>('/suppliers', {
+    serviceCategory: category || undefined,
+    page,
+    pageSize: 100,
+  });
+}
+
 export const tourResourcesService = {
-  /** NCC cho ô chọn; `areaId` lọc theo tỉnh/thành của NCC (tour không gắn location). */
-  suppliers: (search: string, category: string, areaId = '') =>
-    httpClient.get<{ data: SupplierChoice[]; meta: { total: number } }>('/suppliers', {
-      search: search || undefined,
-      serviceCategory: category || undefined,
-      areaId: areaId || undefined,
-      pageSize: 100,
-    }),
+  async suppliers(category: string) {
+    const first = await supplierPage(category);
+    const remaining = await Promise.all(
+      Array.from({ length: Math.max(0, first.meta.totalPages - 1) }, (_, page) =>
+        supplierPage(category, page + 2),
+      ),
+    );
+    return first.data.concat(remaining.flatMap((result) => result.data));
+  },
   resources: (supplierId: number) => httpClient.get<SupplierResources>('/tours/resources', { supplierId }),
 };

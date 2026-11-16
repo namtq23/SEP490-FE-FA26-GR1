@@ -389,22 +389,27 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
           </div>
         </fieldset>
       </form>
-      <TourResourcePicker
-        open={picking}
-        close={() => setPicking(false)}
-        capacity={replaceIndex === null ? 100 - input.items.length : 1}
-        single={replaceIndex !== null}
-        add={(items) =>
-          change({
-            items:
-              replaceIndex === null
-                ? [...input.items, ...items]
-                : input.items.map((old, index) =>
-                    index === replaceIndex && items[0] ? { ...items[0], id: old.id } : old,
-                  ),
-          })
-        }
-      />
+      {picking && (
+        <TourResourcePicker
+          dayNumber={day.dayNumber}
+          close={() => setPicking(false)}
+          capacity={replaceIndex === null ? 100 - input.items.length : 1}
+          single={replaceIndex !== null}
+          add={(picked) => {
+            // Bộ chọn để trống số lượng; tour mẫu mặc định 1 (form báo giá gợi ý lại theo số khách).
+            const items = picked.map((item) => ({ ...item, quantity: item.quantity ?? 1 }));
+            change({
+              items:
+                replaceIndex === null
+                  ? [...input.items, ...items]
+                  : input.items.map((old, index) =>
+                      index === replaceIndex && items[0] ? { ...items[0], id: old.id } : old,
+                    ),
+            });
+            setPicking(false);
+          }}
+        />
+      )}
     </TourPage>
   );
 }

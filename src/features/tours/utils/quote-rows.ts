@@ -1,5 +1,6 @@
 import type { TourItem } from '../services/tours.types';
 import { suggestQuantity } from './suggest-quantity';
+import { defaultUnit } from './tour-items';
 
 export type QuoteService = TourItem & { day: number };
 export interface QuantityRow {
@@ -17,7 +18,8 @@ export function suggestRows(services: QuoteService[], guests: number, old: Quant
   const next: QuantityRows = {};
   for (const item of services) {
     const prev = old[item.id];
-    const unit = prev?.unit ?? item.unit;
+    // Tour mẫu có thể để trống đơn vị (nhập lúc báo giá) → lấy đơn vị mặc định của loại dịch vụ.
+    const unit = prev?.unit ?? item.unit ?? defaultUnit(item.serviceCategory);
     const keepManual = prev?.manual && !force;
     next[item.id] = {
       unit,

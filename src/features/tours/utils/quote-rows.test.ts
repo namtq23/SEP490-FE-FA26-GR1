@@ -38,4 +38,11 @@ describe('validateRows', () => {
     expect(validateRows(services, { ...rows, 2: { ...rows[2]!, unit: null } })[2]).toBeDefined();
     expect(validateRows(services, { ...rows, 2: { ...rows[2]!, times: null } })[2]).toBeDefined();
   });
+  it('fills a default unit by category when the template left it empty', () => {
+    const rows = suggestRows(
+      [{ ...base, id: 9, description: 'Ăn trưa', serviceCategory: 'DINING', quantity: null, unit: null }],
+      20,
+    );
+    expect(rows[9]).toMatchObject({ unit: 'PAX', quantity: 20 });
+  });
 });
