@@ -15,33 +15,107 @@
   padding: 0;
   list-style: none;
 }
-.tab {
+.item {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 8px;
-  min-width: 150px;
-  max-width: 220px;
-  padding: 8px 12px;
-  text-align: left;
+  align-items: stretch;
+  min-width: 170px;
+  max-width: 240px;
   background: var(--sheet);
   border: 1px solid var(--rule);
-  border-radius: 6px;
-  color: var(--ink-2);
-  cursor: pointer;
+  border-radius: var(--radius-md-token);
 }
-.tab:hover {
+.item:hover {
   border-color: var(--rule-strong);
-  color: var(--ink);
 }
-.tab[data-active] {
+.item[data-active] {
   border-color: var(--primary);
   box-shadow: inset 0 -2px 0 var(--primary);
+}
+.bar[data-dragging] .item {
+  transition: transform 150ms ease;
+}
+.bar[data-dragging] .item[data-dragging] {
+  z-index: 2;
+  transition: none;
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 18%, transparent);
+}
+.bar[data-dragging],
+.bar[data-dragging] * {
+  user-select: none;
+}
+.tab {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  padding: 8px 4px 8px 6px;
+  text-align: left;
+  color: var(--ink-2);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+.tab:hover,
+.item[data-active] .tab {
   color: var(--ink);
+}
+.item[data-active] .tab {
   cursor: default;
 }
-.tab:focus-visible {
+.tab:focus-visible,
+.grip:focus-visible,
+.remove:focus-visible {
   outline: 2px solid var(--primary);
-  outline-offset: 2px;
+  outline-offset: -2px;
+}
+.grip,
+.remove {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 24px;
+  color: var(--ink-3);
+  background: transparent;
+  border: 0;
+}
+.grip {
+  cursor: grab;
+  touch-action: none;
+}
+.grip:active {
+  cursor: grabbing;
+}
+/* Nút xoá chỉ hiện khi rê chuột / focus / tab đang mở để thanh ngày không rối. */
+.remove {
+  opacity: 0;
+  cursor: pointer;
+}
+.item:hover .remove,
+.item[data-active] .remove,
+.remove:focus-visible {
+  opacity: 1;
+}
+.remove:hover:not(:disabled) {
+  color: var(--danger);
+}
+.grip:disabled,
+.remove:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+@media (pointer: coarse) {
+  .grip,
+  .remove {
+    width: 40px;
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bar[data-dragging] .item {
+    transition: none;
+  }
 }
 .mark {
   display: grid;

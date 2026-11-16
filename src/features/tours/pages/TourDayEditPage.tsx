@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { ConfirmDialog } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -43,7 +44,9 @@ export function TourDayEditPage() {
       </TourPage>
     );
   if (!isTourOwner(query.data, user?.id)) return <NotOwnerNotice tour={query.data} />;
-  return <DayForm key={day.id} tour={query.data} day={day} />;
+  // Khoá theo cả nội dung: đổi thứ tự / xoá ngày chuyển nội dung giữa các dòng ngày, form phải nạp lại.
+  const contentKey = `${day.id}:${day.title ?? ''}:${day.items.map((i) => i.id).join(',')}`;
+  return <DayForm key={contentKey} tour={query.data} day={day} />;
 }
 function NotOwnerNotice({ tour }: { tour: TourDetail }) {
   return (
@@ -139,6 +142,45 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   );
   /** Đổi số ngày ngay tại màn soạn ngày (lưu ngày đang sửa trước nếu có thay đổi). */
   const resize = useTourMutation(String(tour.id));
+  const [confirmDelete, setConfirmDelete] = useState<TourDay | null>(null);
+  /** Xoá ngày: lưu ngày đang sửa trước (nếu xoá ngày khác), xong chuyển tới đúng ngày còn lại. */
+  function removeDay(target: number) {
+    const run = () =>
+      resize.mutate(
+        { kind: 'removeDay', dayNumber: target },
+        {
+          onSuccess: () => {
+            setConfirmDelete(null);
+            setDirty(false);
+            toast.success(`Đã xoá ngày ${target}.`);
+            const current = day.dayNumber;
+            const next =
+              target === current ? Math.min(current, total - 1) : current > target ? current - 1 : current;
+            navigate(`/tours/${tour.id}/days/${next}/edit`, { replace: true });
+          },
+          onError: (e) => toast.error(e.message),
+        },
+      );
+    if (dirty && target !== day.dayNumber) save(run);
+    else run();
+  }
+  /** Đổi vị trí ngày từ thanh ngày; ngày đang sửa đi theo nội dung của nó. */
+  function reorder(order: number[]) {
+    const run = () =>
+      resize.mutate(
+        { kind: 'order', order },
+        {
+          onSuccess: () => {
+            const moved = order.indexOf(day.dayNumber) + 1;
+            toast.success('Đã đổi thứ tự ngày.');
+            if (moved !== day.dayNumber) navigate(`/tours/${tour.id}/days/${moved}/edit`, { replace: true });
+          },
+          onError: (e) => toast.error(e.message),
+        },
+      );
+    if (dirty) save(run);
+    else run();
+  }
   function resizeTo(next: number) {
     const run = () =>
       resize.mutate(
@@ -202,7 +244,39 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
         onSelect={goTo}
         busy={resize.isPending || mutation.isPending}
         onAdd={() => resizeTo(total + 1)}
-        onRemoveLast={() => resizeTo(total - 1)}
+        onDelete={setConfirmDelete}
+        onReorder={reorder}
+      />
+      <ConfirmDialog
+        open={!!confirmDelete}
+        onOpenChange={(o) => !resize.isPending && !o && setConfirmDelete(null)}
+        title={
+          confirmDelete
+            ? `Xoá ngày ${confirmDelete.dayNumber}${confirmDelete.title ? ` · ${confirmDelete.title}` : ''}?`
+            : ''
+        }
+        description={
+          confirmDelete
+            ? [
+                confirmDelete.items.length
+                  ? `Xoá cả ${confirmDelete.items.length} dịch vụ và nội dung của ngày này.`
+                  : 'Ngày này chưa có dịch vụ.',
+                confirmDelete.dayNumber < total
+                  ? `Các ngày sau dồn lên (ngày ${confirmDelete.dayNumber + 1} thành ngày ${confirmDelete.dayNumber}); tour còn ${total - 1} ngày.`
+                  : `Tour còn ${total - 1} ngày.`,
+                confirmDelete.dayNumber === day.dayNumber && dirty
+                  ? 'Thay đổi chưa lưu của ngày này cũng bị bỏ.'
+                  : '',
+                'Không khôi phục được.',
+              ]
+                .filter(Boolean)
+                .join(' ')
+            : ''
+        }
+        confirmLabel={resize.isPending ? 'Đang xoá…' : 'Xoá ngày'}
+        destructive
+        pending={resize.isPending}
+        onConfirm={() => confirmDelete && removeDay(confirmDelete.dayNumber)}
       />
       <form
         className={s.form}

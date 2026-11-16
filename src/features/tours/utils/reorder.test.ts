@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dropIndex, moveItem } from './reorder';
+import { dropIndex, moveItem, swapItems } from './reorder';
 
 describe('moveItem', () => {
   it('moves down and up without mutating the source', () => {
@@ -27,5 +27,17 @@ describe('dropIndex', () => {
   it('moves up past earlier rows', () => {
     expect(dropIndex(mids, 20, 2)).toBe(0);
     expect(dropIndex(mids, 60, 2)).toBe(1);
+  });
+});
+
+describe('swapItems', () => {
+  it('swaps two positions and keeps the others in place', () => {
+    const days = [1, 2, 3, 4, 5];
+    expect(swapItems(days, 1, 4)).toEqual([1, 5, 3, 4, 2]);
+    expect(days).toEqual([1, 2, 3, 4, 5]);
+  });
+  it('ignores same or out-of-range positions', () => {
+    expect(swapItems([1, 2], 0, 0)).toEqual([1, 2]);
+    expect(swapItems([1, 2], 0, 5)).toEqual([1, 2]);
   });
 });

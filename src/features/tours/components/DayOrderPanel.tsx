@@ -1,9 +1,16 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { GripVertical, Plus } from 'lucide-react';
+import { ArrowLeftRight, GripVertical, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { useTourMutation } from '../hooks/use-tours';
-import { dropIndex, moveItem } from '../utils/reorder';
+import { dropIndex, moveItem, swapItems } from '../utils/reorder';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import type { TourDetail } from '../services/tours.types';
 import s from './DayOrderPanel.module.css';
 
@@ -115,8 +122,11 @@ export function DayOrderPanel({ tour }: { tour: TourDetail }) {
   return (
     <nav aria-label="Thứ tự ngày" className={s.panel} data-dragging={!!drag || undefined}>
       <div className={s.head}>
-        <h2>Lịch trình</h2>
-        <span className={s.hint}>Kéo ⠿ để đổi thứ tự</span>
+        <h2>Thứ tự ngày</h2>
+        <p className={s.hint}>
+          Kéo <GripVertical size={12} aria-label="tay nắm" /> để di chuyển, bấm{' '}
+          <ArrowLeftRight size={12} aria-label="nút đổi chỗ" /> để đổi chỗ hai ngày.
+        </p>
       </div>
       <ol className={s.list}>
         {list.map((day, index) => {
@@ -150,14 +160,71 @@ export function DayOrderPanel({ tour }: { tour: TourDetail }) {
                   <span className={s.no}>N{index + 1}</span>
                   <span className={s.title}>{day.title || 'Chưa có tiêu đề'}</span>
                 </a>
-                {moved && <span className={s.was}>từ N{day.dayNumber}</span>}
+                <span className={s.was}>{moved ? `từ N${day.dayNumber}` : ''}</span>
                 <span className={s.count}>{day.items.length}</span>
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <button
+                      type="button"
+                      className={s.swap}
+                      disabled={busy || list.length < 2}
+                      aria-label={`Đổi chỗ ngày ${index + 1} với ngày khác`}
+                      title="Đổi chỗ với ngày khác"
+                    >
+                      <ArrowLeftRight size={13} aria-hidden />
+                    </button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end" className="max-h-72 overflow-y-auto">
+                    <DropdownMenuLabel className="text-caption text-ink-3">
+                      Đổi chỗ N{index + 1} · {day.title || 'Chưa có tiêu đề'} với…
+                    </DropdownMenuLabel>
+                    {list.map((other, j) =>
+                      j === index ? null : (
+                        <DropdownMenuItem
+                          key={other.id}
+                          onSelect={() => {
+                            setList(swapItems(list, index, j));
+                            toast.info(`Đã đổi chỗ N${index + 1} ↔ N${j + 1}. Bấm "Lưu thứ tự" để lưu.`);
+                          }}
+                        >
+                          <span className="w-7 font-semibold text-ink-3">N{j + 1}</span>
+                          <span className="truncate">{other.title || 'Chưa có tiêu đề'}</span>
+                        </DropdownMenuItem>
+                      ),
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </div>
             </li>
           );
         })}
         <li>{insertButton(list.length + 1)}</li>
       </ol>
+      {/* Một lối chèn ngày rõ ràng cho mọi thiết bị (vạch giữa các ngày chỉ hiện khi rê chuột). */}
+      <DropdownMenu>
+        <DropdownMenuTrigger asChild>
+          <Button
+            variant="outline"
+            size="sm"
+            className={s.insertMenu}
+            disabled={busy || changed || tour.durationDays >= 60}
+            title={changed ? 'Lưu hoặc huỷ thứ tự đang đổi trước khi chèn' : undefined}
+          >
+            <Plus aria-hidden /> Chèn ngày…
+          </Button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="start" className="max-h-72 overflow-y-auto">
+          <DropdownMenuLabel className="text-caption text-ink-3">Chèn một ngày trống</DropdownMenuLabel>
+          {list.map((day, i) => (
+            <DropdownMenuItem key={day.id} onSelect={() => insertAt(i + 1)}>
+              Trước N{i + 1} · <span className="truncate">{day.title || 'Chưa có tiêu đề'}</span>
+            </DropdownMenuItem>
+          ))}
+          <DropdownMenuItem onSelect={() => insertAt(list.length + 1)}>
+            Vào cuối tour (N{list.length + 1})
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
       {changed && (
         <div className={s.actions}>
           <span>Thứ tự đã đổi — nội dung từng ngày giữ nguyên.</span>

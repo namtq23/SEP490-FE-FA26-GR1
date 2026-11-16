@@ -40,6 +40,7 @@ export function useTourMutation(id?: string) {
         | { kind: 'status'; status: 'DRAFT' | 'ACTIVE' }
         | { kind: 'order'; order: number[] }
         | { kind: 'insert'; at: number }
+        | { kind: 'removeDay'; dayNumber: number }
         | { kind: 'day'; dayNumber: number; input: TourDayInput },
     ) => {
       if (command.kind === 'create') return toursService.create(command.input);
@@ -47,6 +48,7 @@ export function useTourMutation(id?: string) {
       if (command.kind === 'status') return toursService.setStatus(id, command.status);
       if (command.kind === 'order') return toursService.reorderDays(id, command.order);
       if (command.kind === 'insert') return toursService.insertDay(id, command.at);
+      if (command.kind === 'removeDay') return toursService.removeDay(id, command.dayNumber);
       return command.kind === 'header'
         ? toursService.update(id, command.input)
         : toursService.saveDay(id, command.dayNumber, command.input);

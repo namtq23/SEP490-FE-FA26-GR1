@@ -56,24 +56,6 @@ export function TourStatusPanel({ tour, owner }: { tour: TourDetail; owner: bool
           )}
         </div>
       )}
-      {owner && tour.status === 'ACTIVE' && (
-        <div className={s.inline}>
-          Tour đang dùng chung cho mọi seller.
-          <Button
-            variant="link"
-            size="sm"
-            disabled={mutation.isPending}
-            onClick={() => {
-              if (
-                window.confirm('Chuyển về Nháp? Seller khác sẽ không thấy tour này cho đến khi Hoàn tất lại.')
-              )
-                mutation.mutate({ kind: 'status', status: 'DRAFT' });
-            }}
-          >
-            Chuyển về Nháp
-          </Button>
-        </div>
-      )}
     </>
   );
 }
@@ -105,5 +87,28 @@ function CopyOrigin({
         </Button>
       )}
     </div>
+  );
+}
+
+/** Chủ tour đưa tour đang dùng chung về Nháp (đặt cạnh nhãn trạng thái ở đầu trang). */
+export function UnpublishButton({ tourId }: { tourId: number }) {
+  const mutation = useTourMutation(String(tourId));
+  return (
+    <Button
+      variant="link"
+      size="sm"
+      className="h-auto p-0 text-caption"
+      disabled={mutation.isPending}
+      title="Seller khác sẽ không thấy tour cho đến khi Hoàn tất lại"
+      onClick={() => {
+        if (window.confirm('Chuyển về Nháp? Seller khác sẽ không thấy tour này cho đến khi Hoàn tất lại.'))
+          mutation.mutate(
+            { kind: 'status', status: 'DRAFT' },
+            { onSuccess: () => toast.success('Tour đã về Nháp.') },
+          );
+      }}
+    >
+      Chuyển về Nháp
+    </Button>
   );
 }
