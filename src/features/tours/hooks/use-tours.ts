@@ -38,11 +38,15 @@ export function useTourMutation(id?: string) {
         | { kind: 'create'; input: CreateTourInput }
         | { kind: 'header'; input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'> }
         | { kind: 'status'; status: 'DRAFT' | 'ACTIVE' }
+        | { kind: 'order'; order: number[] }
+        | { kind: 'insert'; at: number }
         | { kind: 'day'; dayNumber: number; input: TourDayInput },
     ) => {
       if (command.kind === 'create') return toursService.create(command.input);
       if (!id) throw new Error('Chưa xác định tour.');
       if (command.kind === 'status') return toursService.setStatus(id, command.status);
+      if (command.kind === 'order') return toursService.reorderDays(id, command.order);
+      if (command.kind === 'insert') return toursService.insertDay(id, command.at);
       return command.kind === 'header'
         ? toursService.update(id, command.input)
         : toursService.saveDay(id, command.dayNumber, command.input);

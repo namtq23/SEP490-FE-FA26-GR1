@@ -137,6 +137,27 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
     },
     [day.dayNumber, dirty, input.items, navigate, save, tour.id],
   );
+  /** Đổi số ngày ngay tại màn soạn ngày (lưu ngày đang sửa trước nếu có thay đổi). */
+  const resize = useTourMutation(String(tour.id));
+  function resizeTo(next: number) {
+    const run = () =>
+      resize.mutate(
+        {
+          kind: 'header',
+          input: { name: tour.name, description: tour.description, durationDays: next },
+        },
+        {
+          onSuccess: () => {
+            toast.success(next > total ? `Đã thêm ngày ${next}.` : `Đã bỏ ngày ${total}.`);
+            if (next > total) navigate(`/tours/${tour.id}/days/${next}/edit`);
+            else if (day.dayNumber > next) navigate(`/tours/${tour.id}/days/${next}/edit`);
+          },
+          onError: (e) => toast.error(e.message),
+        },
+      );
+    if (dirty) save(run);
+    else run();
+  }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
@@ -164,12 +185,25 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
         title={`Ngày ${day.dayNumber} / ${total} · ${day.title || 'Soạn lịch trình'}`}
         description={`${tour.code} · ${tour.name} — chọn ngày ở thanh dưới để soạn tiếp, không cần quay ra.`}
         actions={
-          <Button variant="outline" asChild>
-            <Link to={`/tours/${tour.id}`}>Xem toàn bộ tour</Link>
-          </Button>
+          <>
+            <Button variant="outline" asChild>
+              <Link to={`/tours/${tour.id}/edit`}>Sửa thông tin tour</Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to={`/tours/${tour.id}`}>Xem toàn bộ tour</Link>
+            </Button>
+          </>
         }
       />
-      <DayTabs days={tour.days} current={day.dayNumber} dirty={dirty} onSelect={goTo} />
+      <DayTabs
+        days={tour.days}
+        current={day.dayNumber}
+        dirty={dirty}
+        onSelect={goTo}
+        busy={resize.isPending || mutation.isPending}
+        onAdd={() => resizeTo(total + 1)}
+        onRemoveLast={() => resizeTo(total - 1)}
+      />
       <form
         className={s.form}
         noValidate

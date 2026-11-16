@@ -1,4 +1,4 @@
-import { Check, Circle } from 'lucide-react';
+import { Check, Circle, Minus, Plus } from 'lucide-react';
 import type { TourDay } from '../services/tours.types';
 import s from './DayTabs.module.css';
 
@@ -11,12 +11,22 @@ export function DayTabs({
   current,
   dirty,
   onSelect,
+  onAdd,
+  onRemoveLast,
+  busy,
 }: {
   days: TourDay[];
   current: number;
   dirty: boolean;
   onSelect: (dayNumber: number) => void;
+  /** Thêm một ngày vào cuối tour (đổi thời lượng ngay tại màn soạn ngày). */
+  onAdd?: () => void;
+  /** Bỏ ngày cuối — chỉ hiện khi ngày cuối còn trống. */
+  onRemoveLast?: () => void;
+  busy?: boolean;
 }) {
+  const last = days[days.length - 1];
+  const lastEmpty = !!last && !last.title && !last.description && !last.items.length;
   return (
     <nav aria-label="Các ngày trong tour" className={s.bar}>
       <ol className={s.list}>
@@ -51,6 +61,32 @@ export function DayTabs({
             </li>
           );
         })}
+        {onAdd && (
+          <li>
+            <button
+              type="button"
+              className={s.add}
+              disabled={busy || days.length >= 60}
+              onClick={onAdd}
+              title="Thêm một ngày vào cuối tour"
+            >
+              <Plus size={14} aria-hidden /> Thêm ngày
+            </button>
+          </li>
+        )}
+        {onRemoveLast && lastEmpty && days.length > 1 && (
+          <li>
+            <button
+              type="button"
+              className={s.add}
+              disabled={busy}
+              onClick={onRemoveLast}
+              title={`Bỏ ngày ${last.dayNumber} (đang trống)`}
+            >
+              <Minus size={14} aria-hidden /> Bỏ ngày {last.dayNumber}
+            </button>
+          </li>
+        )}
       </ol>
     </nav>
   );

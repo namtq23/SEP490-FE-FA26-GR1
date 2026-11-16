@@ -100,6 +100,18 @@ export function useQuoteDraft(tourId: string, collect: () => QuoteDraftPayload) 
       window.clearTimeout(timer.current);
       save.mutate();
     },
+    /** Xoá nháp trên server và dừng tự lưu (dùng trước khi rời form). */
+    discard: async () => {
+      window.clearTimeout(timer.current);
+      setDirty(false);
+      pending.current = { dirty: false, blocked: true };
+      setDecision('fresh');
+      await tourQuotationService.removeDraft(tourId);
+      cache.setQueryData(quoteDraftKeys.tour(user?.id, tourId), null);
+      void cache.invalidateQueries({ queryKey: quoteDraftKeys.all(user?.id), exact: true });
+    },
+    /** Đã có nháp trên server (vừa lưu hoặc nháp cũ đang dùng). */
+    hasSaved: !!existing.data || savedAt !== null,
     /** Sau khi tạo báo giá: BE đã xoá nháp, chỉ dọn trạng thái phía FE. */
     clear: () => {
       window.clearTimeout(timer.current);

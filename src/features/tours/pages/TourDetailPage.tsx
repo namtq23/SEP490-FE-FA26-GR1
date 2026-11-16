@@ -13,6 +13,7 @@ import { TourQuotationList } from '../components/TourQuotationList';
 import { DuplicateTourButton } from '../components/DuplicateTourButton';
 import { DeleteTourButton } from '../components/DeleteTourButton';
 import { TourStatusPanel } from '../components/TourStatusPanel';
+import { DayOrderPanel } from '../components/DayOrderPanel';
 import { CODE_HINT } from '../utils/tour-code';
 
 const STATUS: Record<string, string> = { DRAFT: 'Nháp', ACTIVE: 'Hoàn tất', ARCHIVED: 'Đã lưu trữ' };
@@ -172,21 +173,25 @@ export function TourDetailPage() {
         </main>
 
         <aside className={s.side}>
-          <nav aria-label="Mục lục ngày" className={s.toc}>
-            <h2>Lịch trình</h2>
-            <ol>
-              {tour.days.map((day) => (
-                <li key={day.id}>
-                  <a href={`#day-${day.dayNumber}`}>
-                    <span className={s.dot} data-filled={day.items.length > 0 || undefined} aria-hidden />
-                    <span className={s.tocNo}>N{day.dayNumber}</span>
-                    <span className={s.tocTitle}>{day.title || 'Chưa có tiêu đề'}</span>
-                    <span className={s.tocCount}>{day.items.length}</span>
-                  </a>
-                </li>
-              ))}
-            </ol>
-          </nav>
+          {editable ? (
+            <DayOrderPanel tour={tour} />
+          ) : (
+            <nav aria-label="Mục lục ngày" className={s.toc}>
+              <h2>Lịch trình</h2>
+              <ol>
+                {tour.days.map((day) => (
+                  <li key={day.id}>
+                    <a href={`#day-${day.dayNumber}`}>
+                      <span className={s.dot} data-filled={day.items.length > 0 || undefined} aria-hidden />
+                      <span className={s.tocNo}>N{day.dayNumber}</span>
+                      <span className={s.tocTitle}>{day.title || 'Chưa có tiêu đề'}</span>
+                      <span className={s.tocCount}>{day.items.length}</span>
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <TourQuotationList tourId={tourId} />
         </aside>
       </div>

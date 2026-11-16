@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
+import { Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
+import { ConfirmDialog } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { httpClient } from '@/lib/http-client';
@@ -10,6 +12,7 @@ import type { BackendQuotationHeader } from '@/features/quotes/services/quotatio
 import { useTours } from '../hooks/use-tours';
 import { quoteDraftKeys, useQuoteDrafts } from '../hooks/use-quote-draft';
 import { tourQuotationService } from '../services/tour-quotation.api';
+import { toursService } from '../services/tours.api';
 import { TourError, TourHeading, TourPage } from '../components/TourUi';
 import s from './DraftsPage.module.css';
 
@@ -66,7 +69,28 @@ export function DraftsPage() {
         ))}
       </div>
       <div role="tabpanel" className={s.panel}>
-        {tab === 'forms' && <FormDrafts query={forms} />}
+        {tab === 'forms' && (
+          <List
+            error={forms.error}
+            loading={forms.isPending}
+            empty="Không có form báo giá dở. Form “Tạo báo giá cho đoàn” tự lưu nháp khi bạn nhập."
+            rows={(forms.data ?? []).map((d) => ({
+              key: d.tourId,
+              title: `${d.tourCode} · ${d.tourName}`,
+              meta: `Lưu lúc ${formatDateTime(d.updatedAt)}${d.payload.startDate ? ` · khởi hành ${formatDate(d.payload.startDate)}` : ''} · ${d.payload.paying ?? 0}+${d.payload.foc ?? 0} khách`,
+              to: `/tours/${d.tourId}/quotation/new`,
+              action: 'Tiếp tục',
+              extra: (
+                <DeleteDraft
+                  what={`nháp form báo giá của ${d.tourCode}`}
+                  detail="Chỉ xoá phần đã nhập trong form; tour mẫu vẫn giữ nguyên."
+                  run={() => tourQuotationService.removeDraft(String(d.tourId))}
+                  refresh={quoteDraftKeys.all(user?.id)}
+                />
+              ),
+            }))}
+          />
+        )}
         {tab === 'tours' && (
           <List
             error={tours.error}
@@ -78,6 +102,14 @@ export function DraftsPage() {
               meta: `${t.durationDays} ngày · ${t.plannedDayCount}/${t.durationDays} ngày đã soạn`,
               to: `/tours/${t.id}`,
               action: 'Tiếp tục soạn',
+              extra: (
+                <DeleteDraft
+                  what={`tour nháp ${t.code} “${t.name}”`}
+                  detail="Xoá cả các ngày và dịch vụ của tour. Tour đã dùng tạo báo giá thì không xoá được."
+                  run={() => toursService.remove(String(t.id))}
+                  refresh={['tours']}
+                />
+              ),
             }))}
           />
         )}
@@ -92,6 +124,14 @@ export function DraftsPage() {
               meta: `${q.partnerName} · khởi hành ${formatDate(q.startDate)} · ${q.payingGuestCount}+${q.focGuestCount} khách`,
               to: `/quotes/${q.id}`,
               action: 'Mở báo giá',
+              extra: (
+                <DeleteDraft
+                  what={`báo giá nháp ${q.quotationNumber}`}
+                  detail="Báo giá chưa gửi khách nên xoá được; báo giá đã gửi thì dùng Huỷ trong màn báo giá."
+                  run={() => httpClient.delete<void>(`/quotations/${q.id}`)}
+                  refresh={['quotes']}
+                />
+              ),
             }))}
           />
         )}
@@ -100,43 +140,59 @@ export function DraftsPage() {
   );
 }
 
-function FormDrafts({ query }: { query: ReturnType<typeof useQuoteDrafts> }) {
+/** Nút xoá dùng chung cho mọi loại nháp: hỏi lại bằng hộp xác nhận, lỗi (vd 409) hiện ngay trong hộp. */
+function DeleteDraft({
+  what,
+  detail,
+  run,
+  refresh,
+}: {
+  what: string;
+  detail: string;
+  run: () => Promise<unknown>;
+  refresh: QueryKey;
+}) {
+  const [open, setOpen] = useState(false);
   const cache = useQueryClient();
-  const { user } = usePermissions();
-  const [removing, setRemoving] = useState<number | null>(null);
+  const remove = useMutation({
+    mutationFn: run,
+    onSuccess: () => {
+      setOpen(false);
+      toast.success(`Đã xoá ${what}.`);
+      void cache.invalidateQueries({ queryKey: refresh });
+    },
+  });
   return (
-    <List
-      error={query.error}
-      loading={query.isPending}
-      empty="Không có form báo giá dở. Form “Tạo báo giá cho đoàn” tự lưu nháp khi bạn nhập."
-      rows={(query.data ?? []).map((d) => ({
-        key: d.tourId,
-        title: `${d.tourCode} · ${d.tourName}`,
-        meta: `Lưu lúc ${formatDateTime(d.updatedAt)}${d.payload.startDate ? ` · khởi hành ${formatDate(d.payload.startDate)}` : ''} · ${d.payload.paying ?? 0}+${d.payload.foc ?? 0} khách`,
-        to: `/tours/${d.tourId}/quotation/new`,
-        action: 'Tiếp tục',
-        extra: (
-          <Button
-            variant="link"
-            className="text-danger"
-            disabled={removing === d.tourId}
-            onClick={() => {
-              if (!window.confirm('Xoá nháp form báo giá này? Không khôi phục được.')) return;
-              setRemoving(d.tourId);
-              void tourQuotationService
-                .removeDraft(String(d.tourId))
-                .then(() => {
-                  toast.success('Đã xoá nháp.');
-                  void cache.invalidateQueries({ queryKey: quoteDraftKeys.all(user?.id) });
-                })
-                .finally(() => setRemoving(null));
-            }}
-          >
-            Xoá nháp
-          </Button>
-        ),
-      }))}
-    />
+    <>
+      <Button
+        variant="ghost"
+        className="text-danger"
+        aria-label={`Xoá ${what}`}
+        onClick={() => {
+          remove.reset();
+          setOpen(true);
+        }}
+      >
+        <Trash2 aria-hidden />
+        Xoá
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={(o) => !remove.isPending && setOpen(o)}
+        title={`Xoá ${what}?`}
+        description={`${detail} Xoá xong không khôi phục được.`}
+        confirmLabel={remove.isPending ? 'Đang xoá…' : 'Xoá'}
+        destructive
+        pending={remove.isPending}
+        onConfirm={() => remove.mutate()}
+      >
+        {remove.error && (
+          <p role="alert" className="text-body text-danger">
+            {remove.error.message}
+          </p>
+        )}
+      </ConfirmDialog>
+    </>
   );
 }
 
@@ -146,7 +202,7 @@ function List({
   error,
   empty,
 }: {
-  rows: { key: number; title: string; meta: string; to: string; action: string; extra?: React.ReactNode }[];
+  rows: { key: number; title: string; meta: string; to: string; action: string; extra?: ReactNode }[];
   loading: boolean;
   error: Error | null;
   empty: string;

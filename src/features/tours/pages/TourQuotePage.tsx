@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { usePricePreview, useTour } from '../hooks/use-tours';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
@@ -239,6 +240,29 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
                       ? `Đã lưu nháp lúc ${formatTime(draft.savedAt)}`
                       : 'Nháp tự lưu khi bạn nhập'}
             </span>
+            {draft.hasSaved && !draft.offer && (
+              <Button
+                type="button"
+                variant="ghost"
+                className="text-danger"
+                disabled={draft.saving}
+                onClick={() => {
+                  if (!window.confirm('Xoá nháp form báo giá này và quay về tour? Không khôi phục được.'))
+                    return;
+                  void draft
+                    .discard()
+                    .then(() => {
+                      toast.success('Đã xoá nháp báo giá.');
+                      navigate(`/tours/${tour.id}`);
+                    })
+                    .catch((e: unknown) =>
+                      toast.error(e instanceof Error ? e.message : 'Chưa xoá được nháp.'),
+                    );
+                }}
+              >
+                Xoá nháp
+              </Button>
+            )}
             <Button
               type="button"
               variant="outline"

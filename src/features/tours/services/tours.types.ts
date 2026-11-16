@@ -90,6 +90,10 @@ export interface ToursService {
     id: string,
     input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'>,
   ): Promise<TourDetail>;
+  /** Đổi thứ tự ngày: order[i] = số ngày cũ đứng ở vị trí i+1; nội dung ngày giữ nguyên. */
+  reorderDays(id: string, order: number[]): Promise<TourDetail>;
+  /** Chèn ngày trống vào vị trí `at`; các ngày sau lùi xuống một. */
+  insertDay(id: string, at: number): Promise<TourDetail>;
   /** Nháp ↔ Hoàn tất (chỉ người tạo; Hoàn tất cần mỗi ngày có tiêu đề + dịch vụ). */
   setStatus(id: string, status: 'DRAFT' | 'ACTIVE'): Promise<TourDetail>;
   saveDay(id: string, dayNumber: number, input: TourDayInput): Promise<TourDetail>;

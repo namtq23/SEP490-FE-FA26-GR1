@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -9,6 +9,8 @@ import { useTour, useTourMutation } from '../hooks/use-tours';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import type { TourDetail } from '../services/tours.types';
+import { DayCountField } from '../components/DayCountField';
+import { validateTourHeader } from '../utils/tour-header';
 import s from './TourFormPage.module.css';
 
 export function TourFormPage() {
@@ -49,13 +51,35 @@ function TourForm({ tour }: { tour?: TourDetail }) {
   const mutation = useTourMutation(tour ? String(tour.id) : undefined);
   const [name, setName] = useState(tour?.name ?? '');
   const [description, setDescription] = useState(tour?.description ?? '');
-  const [days, setDays] = useState(tour?.durationDays ?? 5);
+  const [daysText, setDaysText] = useState(String(tour?.durationDays ?? 3));
   const [titles, setTitles] = useState<string[]>([]);
+  const [submitted, setSubmitted] = useState(false);
   const back = tour ? `/tours/${tour.id}` : '/tours';
+  const allErrors = validateTourHeader({ name, daysText, description });
+  // Báo lỗi sau lần bấm Lưu đầu tiên; số ngày báo ngay vì sửa bằng tay dễ gõ sai.
+  const errors = submitted ? allErrors : { days: daysText.trim() ? allErrors.days : undefined };
+  const days = allErrors.days ? 0 : Number(daysText);
+  // Đang gõ dở / sai số ngày: giữ danh sách theo số ngày hợp lệ gần nhất, không co lại.
+  const lastValid = useRef(days || 3);
+  if (days) lastValid.current = days;
+  const shownDays = days || lastValid.current;
+  // Giảm số ngày: tiêu đề đã gõ ở các ngày bị bỏ (tạo mới) hoặc ngày đã có nội dung (sửa) sẽ mất.
+  const droppedTitles = !tour && days ? titles.slice(days).filter((t) => t?.trim()).length : 0;
+  const droppedDays =
+    tour && days
+      ? tour.days
+          .filter((d) => d.dayNumber > days && (d.title || d.description || d.items.length))
+          .map((d) => d.dayNumber)
+      : [];
   return (
     <TourPage>
       <TourHeading
         title={tour ? 'Sửa thông tin tour' : 'Tạo tour'}
+        description={
+          tour
+            ? `${tour.code} · ${tour.name}`
+            : 'Bước 1/2: thông tin chung và tiêu đề từng ngày. Bước 2: soạn dịch vụ từng ngày.'
+        }
         actions={
           <Button variant="outline" asChild>
             <Link to={back}>← {tour ? 'Chi tiết tour' : 'Danh sách tour'}</Link>
@@ -63,18 +87,20 @@ function TourForm({ tour }: { tour?: TourDetail }) {
         }
       />
       <form
+        noValidate
         onSubmit={(e) => {
           e.preventDefault();
+          setSubmitted(true);
+          if (Object.keys(allErrors).length || droppedDays.length) return;
+          const input = { name: name.trim(), description: description.trim() || null, durationDays: days };
           mutation.mutate(
             tour
-              ? { kind: 'header', input: { name, description, durationDays: days } }
+              ? { kind: 'header', input }
               : {
                   kind: 'create',
                   input: {
-                    name,
-                    description,
-                    durationDays: days,
-                    dayTitles: Array.from({ length: days }, (_, i) => titles[i] ?? ''),
+                    ...input,
+                    dayTitles: Array.from({ length: days }, (_, i) => titles[i]?.trim() ?? ''),
                   },
                 },
             {
@@ -90,51 +116,56 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           <TourPanel title="Thông tin cơ bản">
             <TourField label="Tên tour *">
               <Input
-                required
+                autoFocus={!tour}
                 maxLength={255}
                 value={name}
+                aria-invalid={!!errors.name || undefined}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Ví dụ: Hà Nội – Sa Pa"
+                placeholder="Ví dụ: Hà Nội – Sa Pa 3N2Đ Normal"
               />
             </TourField>
+            {errors.name && (
+              <p role="alert" className={s.error}>
+                {errors.name}
+              </p>
+            )}
+            <DayCountField value={daysText} onChange={setDaysText} error={errors.days} />
+            {droppedTitles > 0 && (
+              <p className={s.warn}>
+                {droppedTitles} tiêu đề đã nhập ở ngày {days + 1} trở đi sẽ không được lưu.
+              </p>
+            )}
+            {droppedDays.length > 0 && (
+              <p role="alert" className={s.error}>
+                Ngày {droppedDays.join(', ')} còn tiêu đề / nội dung / dịch vụ. Xoá nội dung các ngày đó trong
+                màn soạn ngày trước khi giảm xuống {days} ngày.
+              </p>
+            )}
             <TourField label={`Mô tả tour (${description.length}/2000)`}>
               <Textarea
-                rows={4}
+                rows={3}
                 maxLength={2000}
                 value={description}
+                aria-invalid={!!errors.description || undefined}
                 onChange={(e) => setDescription(e.target.value)}
                 placeholder="Điểm nổi bật, đối tượng khách phù hợp, ghi chú cho seller khi báo giá…"
               />
             </TourField>
-            <div className={s.grid}>
-              <TourField label="Số ngày *">
-                <Input
-                  type="number"
-                  required
-                  min={1}
-                  max={60}
-                  value={days}
-                  onChange={(e) => setDays(e.target.value === '' ? 0 : Number(e.target.value))}
-                />
-              </TourField>
-              <TourNotice>
-                Tour mẫu được soạn theo ngày. Ngày khởi hành và giá được bổ sung khi lập báo giá cho đoàn.
-              </TourNotice>
-            </div>
           </TourPanel>
           {!tour && (
-            <TourPanel title="Các ngày của tour">
+            <TourPanel title="Tiêu đề từng ngày">
               <TourNotice>
-                Nhập tuyến / tiêu đề từng ngày. Tour được lưu ở trạng thái <strong>Nháp</strong> (chỉ bạn
-                thấy); soạn dịch vụ từng ngày rồi bấm <strong>Hoàn tất</strong> để seller khác dùng được.
+                Không bắt buộc ngay — có thể đặt sau ở màn soạn ngày. Tour được lưu ở trạng thái{' '}
+                <strong>Nháp</strong> (chỉ bạn thấy) cho đến khi bạn bấm <strong>Hoàn tất</strong>.
               </TourNotice>
-              <div className={s.days}>
-                {Array.from({ length: Math.max(0, Math.min(60, days)) }, (_, i) => (
-                  <TourField key={i} label={`Ngày ${i + 1}`}>
+              <ol className={s.days}>
+                {Array.from({ length: shownDays }, (_, i) => (
+                  <li key={i}>
+                    <span className={s.dayNo}>Ngày {i + 1}</span>
                     <Input
                       aria-label={`Tiêu đề ngày ${i + 1}`}
                       maxLength={200}
-                      placeholder="Tuyến / tiêu đề ngày"
+                      placeholder={i === 0 ? 'vd Hà Nội – Sa Pa' : 'Tuyến / tiêu đề ngày'}
                       value={titles[i] ?? ''}
                       onChange={(e) =>
                         setTitles((old) => {
@@ -144,23 +175,23 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                         })
                       }
                     />
-                  </TourField>
+                  </li>
                 ))}
-              </div>
+              </ol>
             </TourPanel>
           )}
-          {tour && (
-            <TourNotice>
-              Giảm số ngày chỉ thực hiện được khi các ngày bị bỏ không còn tiêu đề, nội dung và dịch vụ.
-            </TourNotice>
+          {submitted && Object.keys(allErrors).length > 0 && (
+            <p role="alert" className={s.error}>
+              Còn ô chưa hợp lệ — sửa các ô báo đỏ rồi lưu lại.
+            </p>
           )}
           <TourError error={mutation.error} />
           <div className={s.actions}>
             <Button variant="outline" asChild>
               <Link to={back}>Huỷ</Link>
             </Button>
-            <Button type="submit" disabled={!name.trim() || !Number.isInteger(days) || days < 1 || days > 60}>
-              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo nháp & soạn ngày 1'}
+            <Button type="submit">
+              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo nháp & soạn ngày 1 →'}
             </Button>
           </div>
         </fieldset>

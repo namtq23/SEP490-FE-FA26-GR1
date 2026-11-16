@@ -9,6 +9,8 @@ export const toursService: ToursService = {
   create: (input) => httpClient.post('/tours', input),
   update: (id, input) => httpClient.patch(`/tours/${encodeURIComponent(id)}`, input),
   setStatus: (id, status) => httpClient.patch(`/tours/${encodeURIComponent(id)}/status`, { status }),
+  reorderDays: (id, order) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/order`, { order }),
+  insertDay: (id, at) => httpClient.post(`/tours/${encodeURIComponent(id)}/days`, { at }),
   saveDay: (id, day, input) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/${day}`, input),
   duplicate: (id, name) =>
     httpClient.post(`/tours/${encodeURIComponent(id)}/duplicate`, name ? { name } : {}),
