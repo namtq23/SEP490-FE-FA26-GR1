@@ -3,7 +3,7 @@
 }
 .table {
   width: 100%;
-  min-width: 760px;
+  min-width: 560px;
   border-collapse: collapse;
   font-size: 13px;
 }
@@ -17,14 +17,11 @@
   border: 1px solid var(--c-rule-strong);
   padding: 10px;
 }
-.table td:nth-child(2) {
-  width: 40%;
+.table th:first-child {
+  width: 25%;
 }
-.table td:nth-child(3) {
-  width: 90px;
-}
-.table td:nth-child(4) {
-  width: 140px;
+.table th:last-child {
+  width: 150px;
 }
 .table select {
   width: 100%;

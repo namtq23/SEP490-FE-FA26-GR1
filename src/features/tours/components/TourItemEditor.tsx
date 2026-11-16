@@ -29,9 +29,7 @@ export function TourItemEditor({
           <tr>
             <th>Loại dịch vụ</th>
             <th>Địa điểm / dịch vụ dự kiến</th>
-            <th>SL</th>
-            <th>Đơn vị</th>
-            <th>Thứ tự</th>
+            <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -65,30 +63,6 @@ export function TourItemEditor({
                   value={item.description}
                   placeholder="Tên địa điểm và dịch vụ"
                   onChange={(e) => patch(index, { description: e.target.value })}
-                />
-              </td>
-              <td>
-                <Input
-                  aria-label={`Số lượng dịch vụ ${index + 1}`}
-                  type="number"
-                  min="0.01"
-                  max="9999999999.99"
-                  step="0.01"
-                  disabled={disabled}
-                  value={item.quantity ?? ''}
-                  onChange={(e) =>
-                    patch(index, { quantity: e.target.value === '' ? null : Number(e.target.value) })
-                  }
-                />
-              </td>
-              <td>
-                <Input
-                  aria-label={`Đơn vị dịch vụ ${index + 1}`}
-                  maxLength={50}
-                  disabled={disabled}
-                  value={item.unit ?? ''}
-                  placeholder="phòng/đêm…"
-                  onChange={(e) => patch(index, { unit: e.target.value || null })}
                 />
               </td>
               <td>
@@ -141,7 +115,7 @@ export function TourItemEditor({
           ))}
           {!items.length && (
             <tr>
-              <td colSpan={5}>
+              <td colSpan={3}>
                 Chưa có dịch vụ. Thêm lưu trú, nhà hàng, cảnh điểm, xe hoặc visa cho ngày này.
               </td>
             </tr>

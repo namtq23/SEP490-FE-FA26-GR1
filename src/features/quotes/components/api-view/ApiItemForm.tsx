@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { diffDays } from '@/lib/dates';
 import type { BackendQuotationDetail, BackendQuotationItem } from '../../services/quotation-detail.api';
 import type { ApiQuotationItemInput } from '../../services/quotation-workspace.api';
-import { FormField, WorkspaceForm } from './WorkspaceForm';
+import { FormField, FormSection, WorkspaceForm } from './WorkspaceForm';
 import { ApiPendingPricePicker } from './ApiPendingPricePicker';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 
@@ -41,7 +41,8 @@ export function ApiItemForm({
   return (
     <WorkspaceForm
       title={item ? 'Sửa dịch vụ' : 'Thêm dịch vụ thủ công'}
-      description={`Nhập giá theo ${detail.currencyCode}. Tổng vốn = SL tính vốn × số lần × giá vốn; tổng bán dùng SL tính bán.`}
+      description={`Cập nhật dịch vụ và giá theo ${detail.currencyCode}.`}
+      grouped
       pending={pending}
       error={validation ?? error}
       close={close}
@@ -100,165 +101,188 @@ export function ApiItemForm({
         save(input, optionIds);
       }}
     >
-      {item && (awaitingPrice || item.priceSource === 'REPOSITORY') && (
-        <ApiPendingPricePicker
-          detail={detail}
-          item={item}
-          choose={(p, override) => {
-            setRepositoryPrice(p);
-            setManualOverride(override);
-            if (p) {
-              if (p.serviceName) setName(p.serviceName.slice(0, 200));
-              setUnit(p.pricingUnit);
-              const net = p.netPrice * (p.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate);
-              setCost(net);
-              setPrice(Number((net * (1 + markup / 100)).toFixed(6)));
-            } else if (!override) {
-              setCost(item.costUnitPrice);
-              setPrice(item.unitPrice);
-              setName(item.name);
-              setUnit(item.unit);
-            }
-          }}
-        />
-      )}
-      <FormField label="Tên dịch vụ">
-        <input name="name" value={name} onChange={(e) => setName(e.target.value)} maxLength={200} required />
-      </FormField>
-      <FormField label="Ngày lịch trình">
-        <select name="dayNumber" defaultValue={item?.dayNumber ?? initialDay ?? 1} required>
-          {Array.from({ length: diffDays(detail.startDate, detail.endDate) + 1 }, (_, i) => (
-            <option key={i + 1} value={i + 1}>
-              Ngày {i + 1} · {detail.itinerary?.find((d) => d.dayNumber === i + 1)?.title}
+      <FormSection title="Nguồn giá và đơn giá" columns={3}>
+        {item && (awaitingPrice || item.priceSource === 'REPOSITORY') && (
+          <ApiPendingPricePicker
+            detail={detail}
+            item={item}
+            choose={(p, override) => {
+              setRepositoryPrice(p);
+              setManualOverride(override);
+              if (p) {
+                if (p.serviceName) setName(p.serviceName.slice(0, 200));
+                setUnit(p.pricingUnit);
+                const net =
+                  p.netPrice * (p.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate);
+                setCost(net);
+                setPrice(Number((net * (1 + markup / 100)).toFixed(6)));
+              } else if (!override) {
+                setCost(item.costUnitPrice);
+                setPrice(item.unitPrice);
+                setName(item.name);
+                setUnit(item.unit);
+              }
+            }}
+          />
+        )}
+        <FormField label={`Giá vốn / đơn vị (${detail.currencyCode})`}>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={cost}
+            readOnly={!manual}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setCost(value);
+              setPrice(Number((value * (1 + markup / 100)).toFixed(6)));
+            }}
+            required
+          />
+        </FormField>
+        <FormField label="Markup dòng (%)">
+          <input
+            type="number"
+            min="-100"
+            step="any"
+            value={Number(markup.toFixed(6))}
+            disabled={cost === 0}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setMarkup(value);
+              setPrice(Number((cost * (1 + value / 100)).toFixed(6)));
+            }}
+          />
+        </FormField>
+        <FormField label={`Giá bán / đơn vị (${detail.currencyCode})`}>
+          <input
+            type="number"
+            min="0"
+            step="any"
+            value={price}
+            onChange={(e) => {
+              const value = Number(e.target.value);
+              setPrice(value);
+              if (cost > 0) setMarkup((value / cost - 1) * 100);
+            }}
+            required
+          />
+        </FormField>
+      </FormSection>
+      <FormSection title="Thông tin dịch vụ">
+        <FormField label="Tên dịch vụ" wide>
+          <input
+            name="name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            maxLength={200}
+            required
+          />
+        </FormField>
+        <FormField label="Ngày lịch trình">
+          <select name="dayNumber" defaultValue={item?.dayNumber ?? initialDay ?? 1} required>
+            {Array.from({ length: diffDays(detail.startDate, detail.endDate) + 1 }, (_, i) => (
+              <option key={i + 1} value={i + 1}>
+                Ngày {i + 1} · {detail.itinerary?.find((d) => d.dayNumber === i + 1)?.title}
+              </option>
+            ))}
+          </select>
+        </FormField>
+        <FormField label="Loại dịch vụ">
+          <select
+            name="serviceCategory"
+            defaultValue={item?.serviceCategory ?? initialCategory ?? ''}
+            required
+          >
+            <option value="" disabled>
+              Chọn loại dịch vụ
             </option>
+            <option value="ACCOMMODATION">Khách sạn</option>
+            <option value="TRANSPORT">Xe</option>
+            <option value="DINING">Nhà hàng</option>
+            <option value="ATTRACTION">Cảnh điểm</option>
+            <option value="VISA">Visa</option>
+          </select>
+        </FormField>
+      </FormSection>
+      <FormSection title="Số lượng và cách tính">
+        <FormField label="Đơn vị tính">
+          <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={50} required />
+        </FormField>
+        <FormField label="Số lượng">
+          <input
+            name="quantity"
+            type="number"
+            min="0.000001"
+            step="any"
+            value={quantity}
+            onChange={(e) => setQuantity(Number(e.target.value))}
+            required
+          />
+        </FormField>
+        <FormField label="Số lần / số đêm">
+          <input
+            name="occurrenceCount"
+            type="number"
+            min="0.000001"
+            step="any"
+            defaultValue={item?.occurrenceCount ?? 1}
+            required
+          />
+        </FormField>
+        <FormField label="FOC nhà cung cấp">
+          <input
+            name="supplierFocQuantity"
+            type="number"
+            min="0"
+            max={quantity}
+            step="any"
+            value={foc}
+            onChange={(e) => setFoc(Number(e.target.value))}
+            required
+          />
+        </FormField>
+        <FormField label="Số lượng tính vốn">
+          <input
+            name="costQuantity"
+            type="number"
+            min="0"
+            max={quantity}
+            step="any"
+            defaultValue={item?.costQuantity ?? quantity - foc}
+            required
+          />
+        </FormField>
+        <FormField label="Số lượng tính bán">
+          <input
+            name="saleQuantity"
+            type="number"
+            min="0"
+            max={quantity}
+            step="any"
+            defaultValue={item?.saleQuantity ?? quantity}
+            required
+          />
+        </FormField>
+      </FormSection>
+      <FormSection title="Ghi chú và áp dụng">
+        <FormField label="Ghi chú" wide>
+          <textarea name="description" aria-label="Ghi chú" defaultValue={item?.description ?? ''} />
+        </FormField>
+        <FormField label="Cộng vào báo giá">
+          <input
+            name="isApplied"
+            type="checkbox"
+            defaultChecked={awaitingPrice || (item?.isApplied ?? true)}
+          />
+        </FormField>
+        {!item &&
+          detail.options.map((option) => (
+            <FormField key={option.id} label={`Thuộc phương án ${option.code} · ${option.name}`}>
+              <input name="optionIds" value={option.id} type="checkbox" defaultChecked />
+            </FormField>
           ))}
-        </select>
-      </FormField>
-      <FormField label="Loại dịch vụ">
-        <select name="serviceCategory" defaultValue={item?.serviceCategory ?? initialCategory ?? ''} required>
-          <option value="" disabled>
-            Chọn loại dịch vụ
-          </option>
-          <option value="ACCOMMODATION">Khách sạn</option>
-          <option value="TRANSPORT">Xe</option>
-          <option value="DINING">Nhà hàng</option>
-          <option value="ATTRACTION">Cảnh điểm</option>
-          <option value="VISA">Visa</option>
-        </select>
-      </FormField>
-      <FormField label="Đơn vị tính">
-        <input name="unit" value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={50} required />
-      </FormField>
-      <FormField label="Số lượng">
-        <input
-          name="quantity"
-          type="number"
-          min="0.000001"
-          step="any"
-          value={quantity}
-          onChange={(e) => setQuantity(Number(e.target.value))}
-          required
-        />
-      </FormField>
-      <FormField label="Số lần / số đêm">
-        <input
-          name="occurrenceCount"
-          type="number"
-          min="0.000001"
-          step="any"
-          defaultValue={item?.occurrenceCount ?? 1}
-          required
-        />
-      </FormField>
-      <FormField label="FOC nhà cung cấp">
-        <input
-          name="supplierFocQuantity"
-          type="number"
-          min="0"
-          max={quantity}
-          step="any"
-          value={foc}
-          onChange={(e) => setFoc(Number(e.target.value))}
-          required
-        />
-      </FormField>
-      <FormField label="Số lượng tính vốn">
-        <input
-          name="costQuantity"
-          type="number"
-          min="0"
-          max={quantity}
-          step="any"
-          defaultValue={item?.costQuantity ?? quantity - foc}
-          required
-        />
-      </FormField>
-      <FormField label="Số lượng tính bán">
-        <input
-          name="saleQuantity"
-          type="number"
-          min="0"
-          max={quantity}
-          step="any"
-          defaultValue={item?.saleQuantity ?? quantity}
-          required
-        />
-      </FormField>
-      <FormField label={`Giá vốn / đơn vị (${detail.currencyCode})`}>
-        <input
-          type="number"
-          min="0"
-          step="any"
-          value={cost}
-          readOnly={!manual}
-          onChange={(e) => {
-            const value = Number(e.target.value);
-            setCost(value);
-            setPrice(Number((value * (1 + markup / 100)).toFixed(6)));
-          }}
-          required
-        />
-      </FormField>
-      <FormField label="Markup dòng (%)">
-        <input
-          type="number"
-          min="-100"
-          step="any"
-          value={Number(markup.toFixed(6))}
-          disabled={cost === 0}
-          onChange={(e) => {
-            const value = Number(e.target.value);
-            setMarkup(value);
-            setPrice(Number((cost * (1 + value / 100)).toFixed(6)));
-          }}
-        />
-      </FormField>
-      <FormField label={`Giá bán / đơn vị (${detail.currencyCode})`}>
-        <input
-          type="number"
-          min="0"
-          step="any"
-          value={price}
-          onChange={(e) => {
-            const value = Number(e.target.value);
-            setPrice(value);
-            if (cost > 0) setMarkup((value / cost - 1) * 100);
-          }}
-          required
-        />
-      </FormField>
-      <FormField label="Ghi chú">
-        <textarea name="description" aria-label="Ghi chú" defaultValue={item?.description ?? ''} />
-      </FormField>
-      <FormField label="Cộng vào báo giá">
-        <input name="isApplied" type="checkbox" defaultChecked={awaitingPrice || (item?.isApplied ?? true)} />
-      </FormField>
-      {!item &&
-        detail.options.map((option) => (
-          <FormField key={option.id} label={`Thuộc phương án ${option.code} · ${option.name}`}>
-            <input name="optionIds" value={option.id} type="checkbox" defaultChecked />
-          </FormField>
-        ))}
+      </FormSection>
     </WorkspaceForm>
   );
 }

@@ -46,8 +46,94 @@
 .error {
   color: var(--danger, #b93527);
 }
+.grouped {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  max-width: min(820px, calc(100vw - 2rem));
+  padding: 0;
+  overflow: hidden;
+}
+.grouped .header {
+  flex: none;
+  padding: 20px 48px 16px 24px;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+}
+.grouped .form {
+  min-height: 0;
+  gap: 0;
+}
+.grouped .body {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 24px;
+}
+.grouped .fields {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.section {
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  padding: 14px;
+  min-width: 0;
+}
+.section h3 {
+  margin-bottom: 12px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.sectionFields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 16px;
+}
+@media (min-width: 601px) {
+  .sectionFields[data-columns='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.section .field {
+  font-size: 13px;
+}
+.section .field input:not([type='checkbox']),
+.section .field select {
+  height: 40px;
+}
+.section .field:has(input[type='checkbox']) {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+}
+.grouped .error {
+  flex: none;
+  padding: 8px 24px;
+  border-top: 1px solid var(--rule);
+}
+.grouped .actions {
+  flex: none;
+  padding: 12px 24px;
+  border-top: 1px solid var(--rule);
+  background: var(--sheet);
+}
 @media (max-width: 600px) {
-  .fields {
+  .fields,
+  .sectionFields {
     grid-template-columns: 1fr;
+  }
+  .grouped .header {
+    padding-left: 14px;
+  }
+  .grouped .body,
+  .grouped .actions,
+  .grouped .error {
+    padding-inline: 14px;
   }
 }

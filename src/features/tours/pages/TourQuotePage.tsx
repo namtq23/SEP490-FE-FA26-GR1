@@ -10,6 +10,7 @@ import { tourQuotationService } from '../services/tour-quotation.api';
 import { toQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
 import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
 import type { TourDetail } from '../services/tours.types';
+import { defaultTourQuoteUnit } from '../utils/tour-quote-units';
 import s from './TourQuotePage.module.css';
 export function TourQuotePage() {
   const { tourId = '' } = useParams();
@@ -33,7 +34,13 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const cache = useQueryClient();
   const [partnerId, setPartnerId] = useState<number>();
   const [startDate, setStartDate] = useState('');
-  const services = tour.days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.dayNumber })));
+  const services = tour.days.flatMap((day) =>
+    day.items.map((item) => ({
+      ...item,
+      day: day.dayNumber,
+      defaultUnit: defaultTourQuoteUnit(item.serviceCategory, item.unit),
+    })),
+  );
   const create = useMutation({
     mutationFn: (input: Parameters<typeof tourQuotationService.create>[1]) =>
       tourQuotationService.create(String(tour.id), input),
@@ -94,10 +101,10 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             setStartDate={setStartDate}
             days={tour.durationDays}
           />
-          <TourPanel title="Xác nhận số lượng dịch vụ">
+          <TourPanel title="Số lượng dịch vụ của đoàn">
             <TourNotice>
-              Số lượng theo đơn vị từng dịch vụ, không tự nhân theo số khách. Dòng chưa có giá còn hiệu lực sẽ
-              chờ bạn nhập/chọn giá trong chi tiết báo giá.
+              Bạn có thể sửa đơn vị trực tiếp theo cách NCC tính giá. Nếu Kho giá chưa có giá khớp đơn vị,
+              dòng sẽ chờ bạn kiểm tra ở chi tiết báo giá.
             </TourNotice>
             <div className={s.scroll}>
               <table>
@@ -120,18 +127,18 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
                           name={`qty-${item.id}`}
                           type="number"
                           required
-                          min="0.01"
-                          step="0.01"
-                          defaultValue={item.quantity ?? ''}
+                          min="1"
+                          step="1"
                           aria-label={`Số lượng ${item.id}`}
                         />
                       </td>
                       <td>
                         <Input
+                          key={item.defaultUnit}
                           name={`unit-${item.id}`}
                           required
                           maxLength={50}
-                          defaultValue={item.unit ?? ''}
+                          defaultValue={item.defaultUnit}
                           aria-label={`Đơn vị ${item.id}`}
                         />
                       </td>

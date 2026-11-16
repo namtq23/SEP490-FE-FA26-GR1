@@ -11,6 +11,7 @@ export function WorkspaceForm({
   close,
   submit,
   children,
+  grouped = false,
 }: {
   title: string;
   description: string;
@@ -19,6 +20,7 @@ export function WorkspaceForm({
   close: () => void;
   submit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
+  grouped?: boolean;
 }) {
   return (
     <Dialog
@@ -27,15 +29,20 @@ export function WorkspaceForm({
         if (!open && !pending) close();
       }}
     >
-      <DialogContent className={styles.dialog} onInteractOutside={(event) => event.preventDefault()}>
-        <DialogHeader>
+      <DialogContent
+        className={`${styles.dialog} ${grouped ? styles.grouped : ''}`}
+        onInteractOutside={(event) => event.preventDefault()}
+      >
+        <DialogHeader className={styles.header}>
           <DialogTitle>{title}</DialogTitle>
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className={styles.form}>
-          <fieldset disabled={pending} className={styles.fields}>
-            {children}
-          </fieldset>
+          <div className={styles.body}>
+            <fieldset disabled={pending} className={styles.fields}>
+              {children}
+            </fieldset>
+          </div>
           {error && (
             <p role="alert" className={styles.error}>
               {error.message}
@@ -55,9 +62,36 @@ export function WorkspaceForm({
   );
 }
 
-export function FormField({ label, children }: { label: string; children: ReactNode }) {
+export function FormSection({
+  title,
+  children,
+  columns = 2,
+}: {
+  title: string;
+  children: ReactNode;
+  columns?: 2 | 3;
+}) {
   return (
-    <label className={styles.field}>
+    <section className={styles.section}>
+      <h3>{title}</h3>
+      <div className={styles.sectionFields} data-columns={columns}>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function FormField({
+  label,
+  children,
+  wide = false,
+}: {
+  label: string;
+  children: ReactNode;
+  wide?: boolean;
+}) {
+  return (
+    <label className={`${styles.field} ${wide ? styles.wide : ''}`}>
       <span>{label}</span>
       {children}
     </label>
