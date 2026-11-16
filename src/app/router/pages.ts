@@ -7,6 +7,7 @@ export const P = {
   TourDetail: lazyPage(() => import('@/features/tours/pages/TourDetailPage'), 'TourDetailPage'),
   TourDayEdit: lazyPage(() => import('@/features/tours/pages/TourDayEditPage'), 'TourDayEditPage'),
   TourQuote: lazyPage(() => import('@/features/tours/pages/TourQuotePage'), 'TourQuotePage'),
+  Drafts: lazyPage(() => import('@/features/tours/pages/DraftsPage'), 'DraftsPage'),
   GroupProgram: lazyPage(() => import('@/features/tours/pages/GroupProgramPage'), 'GroupProgramPage'),
   PartnerList: lazyPage(() => import('@/features/partners/pages/PartnerListPage'), 'PartnerListPage'),
   PartnerDetail: lazyPage(() => import('@/features/partners/pages/PartnerDetailPage'), 'PartnerDetailPage'),
@@ -42,14 +43,8 @@ export const P = {
   Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
   Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),
   StarTiers: lazyPage(() => import('@/features/settings/pages/StarTiersPage'), 'StarTiersPage'),
-  ContractKinds: lazyPage(
-    () => import('@/features/settings/pages/ContractKindsPage'),
-    'ContractKindsPage',
-  ),
-  VehicleTypes: lazyPage(
-    () => import('@/features/settings/pages/VehicleTypesPage'),
-    'VehicleTypesPage',
-  ),
+  ContractKinds: lazyPage(() => import('@/features/settings/pages/ContractKindsPage'), 'ContractKindsPage'),
+  VehicleTypes: lazyPage(() => import('@/features/settings/pages/VehicleTypesPage'), 'VehicleTypesPage'),
   VisaTypes: lazyPage(() => import('@/features/settings/pages/VisaTypesPage'), 'VisaTypesPage'),
   VisaExemptions: lazyPage(
     () => import('@/features/settings/pages/VisaExemptionsPage'),

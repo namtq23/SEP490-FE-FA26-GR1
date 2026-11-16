@@ -1,8 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { Button } from '@/components/ui/button';
 import { usePricePreview, useTour } from '../hooks/use-tours';
+import { useTourCrumb } from '../hooks/use-tour-crumb';
 import { TourQuoteFields } from '../components/TourQuoteFields';
 import { TourQuoteQuantities } from '../components/TourQuoteQuantities';
 import { suggestRows, validateRows, type QuantityRows, type QuoteService } from '../utils/quote-rows';
@@ -12,9 +13,33 @@ import { toQuotationDetail } from '@/features/quotes/services/quotation-detail.a
 import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
 import type { TourDetail } from '../services/tours.types';
 import s from './TourQuotePage.module.css';
+import { useQuoteDraft } from '../hooks/use-quote-draft';
+import type { QuoteDraftPayload } from '../services/tour-quotation.api';
+import { formatDateTime, formatTime } from '@/lib/format';
+
+/** Các ô form không điều khiển bằng state (tỷ giá, markup, hiệu lực…) → đọc / ghi theo `name`. */
+const CONTROLLED = new Set(['marketSegmentId', 'startDate', 'payingGuestCount', 'focGuestCount']);
+function readFields(form: HTMLFormElement | null) {
+  const out: Record<string, string | boolean> = {};
+  if (!form) return out;
+  for (const el of Array.from(form.elements)) {
+    if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) || !el.name) continue;
+    if (CONTROLLED.has(el.name)) continue;
+    out[el.name] = el instanceof HTMLInputElement && el.type === 'checkbox' ? el.checked : el.value;
+  }
+  return out;
+}
+function writeFields(form: HTMLFormElement, fields: Record<string, string | boolean>) {
+  for (const [name, value] of Object.entries(fields)) {
+    const el = form.elements.namedItem(name);
+    if (el instanceof HTMLInputElement && el.type === 'checkbox') el.checked = !!value;
+    else if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) el.value = String(value);
+  }
+}
 export function TourQuotePage() {
   const { tourId = '' } = useParams();
   const q = useTour(tourId);
+  useTourCrumb(q.data);
   if (q.isPending)
     return (
       <TourPage>
@@ -54,10 +79,47 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
     const n = Math.max(0, nextPaying ?? 0) + Math.max(0, nextFoc ?? 0);
     setRows((old) => suggestRows(services, n, old));
   }
+  const formRef = useRef<HTMLFormElement>(null);
+  const draft = useQuoteDraft(String(tour.id), (): QuoteDraftPayload => ({
+    partnerId,
+    startDate,
+    paying,
+    foc,
+    segmentId,
+    rows,
+    fields: readFields(formRef.current),
+  }));
+  const markDirty = useRef(draft.markDirty);
+  markDirty.current = draft.markDirty;
+  const [restore, setRestore] = useState<QuoteDraftPayload['fields'] | null>(null);
+  useEffect(() => {
+    if (restore && formRef.current) writeFields(formRef.current, restore);
+  }, [restore]);
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    markDirty.current();
+  }, [partnerId, startDate, paying, foc, segmentId, rows]);
+  function resumeDraft(payload: QuoteDraftPayload) {
+    setPartnerId(payload.partnerId);
+    setStartDate(payload.startDate ?? '');
+    setPaying(payload.paying);
+    setFoc(payload.foc);
+    setSegmentId(payload.segmentId);
+    // Dịch vụ tour có thể đã đổi sau khi lưu nháp: dòng mới lấy gợi ý, dòng cũ giữ số đã nhập.
+    const n = Math.max(0, payload.paying ?? 0) + Math.max(0, payload.foc ?? 0);
+    setRows(suggestRows(services, n, payload.rows ?? {}));
+    setRestore(payload.fields ?? {});
+    draft.resume();
+  }
   const create = useMutation({
     mutationFn: (input: Parameters<typeof tourQuotationService.create>[1]) =>
       tourQuotationService.create(String(tour.id), input),
     onSuccess: (raw) => {
+      draft.clear();
       cache.setQueryData(quoteKeys.detail(String(raw.id)), toQuotationDetail(raw));
       void cache.invalidateQueries({ queryKey: ['quotes'] });
       void cache.invalidateQueries({ queryKey: ['tour-quotations'] });
@@ -75,8 +137,24 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
           </Button>
         }
       />
+      {draft.offer && (
+        <div className={s.draftOffer} role="status">
+          <div>
+            <strong>Bạn có bản nháp báo giá cho tour này</strong>
+            <p>Lưu lúc {formatDateTime(draft.offer.updatedAt)}. Tiếp tục từ nháp hay bắt đầu form mới?</p>
+          </div>
+          <div className={s.draftActions}>
+            <Button variant="outline" onClick={draft.startFresh}>
+              Bắt đầu mới
+            </Button>
+            <Button onClick={() => resumeDraft(draft.offer!.payload)}>Tiếp tục nháp</Button>
+          </div>
+        </div>
+      )}
       <form
+        ref={formRef}
         className={s.form}
+        onChange={() => markDirty.current()}
         onSubmit={(e) => {
           e.preventDefault();
           if (!partnerId) return;
@@ -147,9 +225,32 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             </p>
           )}
           <TourError error={create.error} />
-          <Button type="submit" disabled={!partnerId || services.some((i) => !i.serviceCategory)}>
-            {create.isPending ? 'Đang tạo…' : 'Tạo & mở chương trình đoàn'}
-          </Button>
+          <div className={s.submitBar}>
+            <span className={s.draftState} aria-live="polite">
+              {draft.saving
+                ? 'Đang lưu nháp…'
+                : draft.error
+                  ? `Chưa lưu được nháp: ${draft.error.message}`
+                  : draft.dirty
+                    ? draft.blocked
+                      ? 'Chọn Tiếp tục / Bắt đầu mới ở trên để lưu nháp'
+                      : 'Có thay đổi — tự lưu nháp sau 2 giây'
+                    : draft.savedAt
+                      ? `Đã lưu nháp lúc ${formatTime(draft.savedAt)}`
+                      : 'Nháp tự lưu khi bạn nhập'}
+            </span>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={draft.blocked || draft.saving || !draft.dirty}
+              onClick={draft.saveNow}
+            >
+              Lưu nháp
+            </Button>
+            <Button type="submit" disabled={!partnerId || services.some((i) => !i.serviceCategory)}>
+              {create.isPending ? 'Đang tạo…' : 'Tạo & mở chương trình đoàn'}
+            </Button>
+          </div>
           {services.some((i) => !i.serviceCategory) && (
             <TourNotice>Cần phân loại dịch vụ trong tour mẫu trước khi tạo báo giá.</TourNotice>
           )}

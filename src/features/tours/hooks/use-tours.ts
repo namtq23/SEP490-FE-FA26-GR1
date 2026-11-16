@@ -12,6 +12,15 @@ export function useTours(query: TourQuery) {
     enabled: !!user,
   });
 }
+export function useTourCreators() {
+  const { user } = usePermissions();
+  return useQuery({
+    queryKey: ['tours', user?.id, 'creators'],
+    queryFn: () => toursService.creators(),
+    enabled: !!user,
+    staleTime: 60_000,
+  });
+}
 export function useTour(id: string) {
   const { user } = usePermissions();
   return useQuery({
@@ -27,11 +36,13 @@ export function useTourMutation(id?: string) {
     mutationFn: (
       command:
         | { kind: 'create'; input: CreateTourInput }
-        | { kind: 'header'; input: Pick<CreateTourInput, 'name' | 'durationDays'> }
+        | { kind: 'header'; input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'> }
+        | { kind: 'status'; status: 'DRAFT' | 'ACTIVE' }
         | { kind: 'day'; dayNumber: number; input: TourDayInput },
     ) => {
       if (command.kind === 'create') return toursService.create(command.input);
       if (!id) throw new Error('Chưa xác định tour.');
+      if (command.kind === 'status') return toursService.setStatus(id, command.status);
       return command.kind === 'header'
         ? toursService.update(id, command.input)
         : toursService.saveDay(id, command.dayNumber, command.input);

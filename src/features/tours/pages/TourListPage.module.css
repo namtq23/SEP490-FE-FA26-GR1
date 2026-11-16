@@ -1,8 +1,70 @@
 .filters {
-  display: grid;
-  grid-template-columns: 2fr 1fr;
-  gap: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px 24px;
 }
+.filters > :first-child {
+  flex: 1 1 100%;
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.groupLabel {
+  font-size: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.chip,
+.chipSelect {
+  min-height: 36px;
+  padding: 0 12px;
+  font-size: 13px;
+  color: var(--ink-2);
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.chip:hover {
+  color: var(--ink);
+}
+.chip[aria-pressed='true'],
+.chipSelect[data-active] {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-wash, var(--sheet));
+  font-weight: 600;
+}
+.filters .chipSelect {
+  min-height: 36px;
+  padding: 0 12px;
+}
+.active {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: -6px;
+}
+.activeChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  font-size: 12px;
+  color: var(--ink);
+  background: var(--sheet-2);
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
 .filters select {
   min-height: 42px;
   background: var(--sheet);
@@ -93,4 +155,26 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 4px;
+}
+.code {
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: help;
+}
+.draft {
+  margin-left: 8px;
+  padding: 0 6px;
+  font-size: 11px;
+  color: var(--gold);
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+}
+.desc {
+  margin: 4px 0 0;
+  overflow: hidden;
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  max-width: 420px;
 }

@@ -2,9 +2,11 @@ import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { isTourOwner } from '../utils/ownership';
 import { useTour, useTourMutation } from '../hooks/use-tours';
+import { useTourCrumb } from '../hooks/use-tour-crumb';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import type { TourDetail } from '../services/tours.types';
 import s from './TourFormPage.module.css';
@@ -12,6 +14,7 @@ import s from './TourFormPage.module.css';
 export function TourFormPage() {
   const { tourId } = useParams();
   const query = useTour(tourId ?? '');
+  useTourCrumb(query.data);
   const { user } = usePermissions();
   if (tourId && query.isPending)
     return (
@@ -45,6 +48,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
   const navigate = useNavigate();
   const mutation = useTourMutation(tour ? String(tour.id) : undefined);
   const [name, setName] = useState(tour?.name ?? '');
+  const [description, setDescription] = useState(tour?.description ?? '');
   const [days, setDays] = useState(tour?.durationDays ?? 5);
   const [titles, setTitles] = useState<string[]>([]);
   const back = tour ? `/tours/${tour.id}` : '/tours';
@@ -63,16 +67,21 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           e.preventDefault();
           mutation.mutate(
             tour
-              ? { kind: 'header', input: { name, durationDays: days } }
+              ? { kind: 'header', input: { name, description, durationDays: days } }
               : {
                   kind: 'create',
                   input: {
                     name,
+                    description,
                     durationDays: days,
                     dayTitles: Array.from({ length: days }, (_, i) => titles[i] ?? ''),
                   },
                 },
-            { onSuccess: (result) => navigate(`/tours/${result.id}`) },
+            {
+              // Tạo mới → soạn luôn ngày 1 (tour đang Nháp); sửa thông tin → về chi tiết.
+              onSuccess: (result) =>
+                navigate(tour ? `/tours/${result.id}` : `/tours/${result.id}/days/1/edit`),
+            },
           );
         }}
         className={s.form}
@@ -86,6 +95,15 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Ví dụ: Hà Nội – Sa Pa"
+              />
+            </TourField>
+            <TourField label={`Mô tả tour (${description.length}/2000)`}>
+              <Textarea
+                rows={4}
+                maxLength={2000}
+                value={description}
+                onChange={(e) => setDescription(e.target.value)}
+                placeholder="Điểm nổi bật, đối tượng khách phù hợp, ghi chú cho seller khi báo giá…"
               />
             </TourField>
             <div className={s.grid}>
@@ -107,7 +125,8 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           {!tour && (
             <TourPanel title="Các ngày của tour">
               <TourNotice>
-                Nhập tuyến / tiêu đề từng ngày. Bạn có thể soạn nội dung và dịch vụ sau khi tạo tour.
+                Nhập tuyến / tiêu đề từng ngày. Tour được lưu ở trạng thái <strong>Nháp</strong> (chỉ bạn
+                thấy); soạn dịch vụ từng ngày rồi bấm <strong>Hoàn tất</strong> để seller khác dùng được.
               </TourNotice>
               <div className={s.days}>
                 {Array.from({ length: Math.max(0, Math.min(60, days)) }, (_, i) => (
@@ -141,7 +160,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
               <Link to={back}>Huỷ</Link>
             </Button>
             <Button type="submit" disabled={!name.trim() || !Number.isInteger(days) || days < 1 || days > 60}>
-              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo tour & mở chi tiết'}
+              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo nháp & soạn ngày 1'}
             </Button>
           </div>
         </fieldset>

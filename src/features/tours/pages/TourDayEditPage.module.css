@@ -23,3 +23,6 @@
   background: var(--danger-wash);
   border-left: 3px solid var(--danger);
 }
+.spacer {
+  flex: 1;
+}

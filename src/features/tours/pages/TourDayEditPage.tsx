@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { toast } from 'sonner';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,11 +13,16 @@ import { defaultUnit, hasItemErrors, validateTourItems } from '../utils/tour-ite
 import type { TourDay, TourDayInput, TourDetail } from '../services/tours.types';
 import s from './TourDayEditPage.module.css';
 import { TourResourcePicker } from '../components/TourResourcePicker';
+import { DayTabs } from '../components/DayTabs';
+import { useTourCrumb } from '../hooks/use-tour-crumb';
+import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
 
 export function TourDayEditPage() {
   const { tourId = '', dayNumber = '' } = useParams();
   const query = useTour(tourId);
   const { user } = usePermissions();
+  useTourCrumb(query.data);
+  useBreadcrumbLabel(query.data ? `Ngày ${dayNumber} / ${query.data.durationDays}` : null);
   if (query.isPending)
     return (
       <TourPage>
@@ -96,6 +102,52 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
     setDirty(true);
     setInput((old) => ({ ...old, ...patch }));
   }
+  const total = tour.days.length;
+  const save = useCallback(
+    (then: () => void) => {
+      setShowErrors(true);
+      if (hasItemErrors(validateTourItems(input.items))) return;
+      mutation.mutate(
+        { kind: 'day', dayNumber: day.dayNumber, input },
+        {
+          onSuccess: () => {
+            setDirty(false);
+            then();
+          },
+        },
+      );
+    },
+    [day.dayNumber, input, mutation],
+  );
+  /** Chuyển ngày: chưa sửa → chuyển ngay; đã sửa → lưu rồi chuyển; còn lỗi → hỏi bỏ thay đổi. */
+  const goTo = useCallback(
+    (target: number) => {
+      const path = `/tours/${tour.id}/days/${target}/edit`;
+      if (!dirty) return navigate(path);
+      if (hasItemErrors(validateTourItems(input.items))) {
+        setShowErrors(true);
+        if (window.confirm(`Ngày ${day.dayNumber} còn ô chưa hợp lệ. Bỏ thay đổi và sang ngày ${target}?`))
+          navigate(path);
+        return;
+      }
+      save(() => {
+        toast.success(`Đã lưu ngày ${day.dayNumber}`);
+        navigate(path);
+      });
+    },
+    [day.dayNumber, dirty, input.items, navigate, save, tour.id],
+  );
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!e.altKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+      const target = day.dayNumber + (e.key === 'ArrowLeft' ? -1 : 1);
+      if (target < 1 || target > total) return;
+      e.preventDefault();
+      goTo(target);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [day.dayNumber, goTo, total]);
   useEffect(() => {
     const prevent = (event: BeforeUnloadEvent) => {
       if (dirty) {
@@ -109,25 +161,21 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   return (
     <TourPage>
       <TourHeading
-        title={`Ngày ${day.dayNumber} · ${day.title || 'Soạn lịch trình'}`}
-        description={`Đang sửa tour mẫu ${tour.code} · Chương trình dùng làm mẫu khi tạo báo giá mới.`}
+        title={`Ngày ${day.dayNumber} / ${total} · ${day.title || 'Soạn lịch trình'}`}
+        description={`${tour.code} · ${tour.name} — chọn ngày ở thanh dưới để soạn tiếp, không cần quay ra.`}
+        actions={
+          <Button variant="outline" asChild>
+            <Link to={`/tours/${tour.id}`}>Xem toàn bộ tour</Link>
+          </Button>
+        }
       />
+      <DayTabs days={tour.days} current={day.dayNumber} dirty={dirty} onSelect={goTo} />
       <form
         className={s.form}
         noValidate
         onSubmit={(e) => {
           e.preventDefault();
-          setShowErrors(true);
-          if (hasItemErrors(validateTourItems(input.items))) return;
-          mutation.mutate(
-            { kind: 'day', dayNumber: day.dayNumber, input },
-            {
-              onSuccess: () => {
-                setDirty(false);
-                navigate(`/tours/${tour.id}`);
-              },
-            },
-          );
+          save(() => toast.success(`Đã lưu ngày ${day.dayNumber}`));
         }}
       >
         <fieldset disabled={mutation.isPending} className={s.fieldset}>
@@ -206,16 +254,30 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
             <Button
               type="button"
               variant="outline"
-              onClick={() => {
-                if (!dirty || window.confirm('Bạn có thay đổi chưa lưu. Rời trang?'))
-                  navigate(`/tours/${tour.id}`);
-              }}
+              disabled={day.dayNumber <= 1}
+              onClick={() => goTo(day.dayNumber - 1)}
+              title="Alt + ←"
             >
-              Huỷ / Quay lại
+              ← Ngày {Math.max(day.dayNumber - 1, 1)}
             </Button>
-            <Button type="submit">
-              {mutation.isPending ? 'Đang lưu…' : `Lưu thay đổi ngày ${day.dayNumber}`}
+            <Button type="submit" variant={dirty ? 'default' : 'outline'}>
+              {mutation.isPending ? 'Đang lưu…' : dirty ? `Lưu ngày ${day.dayNumber}` : 'Đã lưu'}
             </Button>
+            <span className={s.spacer} />
+            {day.dayNumber < total ? (
+              <Button type="button" onClick={() => goTo(day.dayNumber + 1)} title="Alt + →">
+                {dirty ? 'Lưu & sang' : 'Sang'} ngày {day.dayNumber + 1} →
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                onClick={() =>
+                  dirty ? save(() => navigate(`/tours/${tour.id}`)) : navigate(`/tours/${tour.id}`)
+                }
+              >
+                {dirty ? 'Lưu & xem tour' : 'Xong — xem tour'}
+              </Button>
+            )}
           </div>
         </fieldset>
       </form>
