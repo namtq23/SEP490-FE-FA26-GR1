@@ -72,7 +72,7 @@ export function TourQuoteQuantities({
       )}
       <p role="status" className={s.previewBar}>
         {!preview
-          ? 'Chọn ngày khởi hành và phân khúc để xem trước dịch vụ nào tự có giá.'
+          ? 'Chọn ngày khởi hành và thị trường khách để xem trước dịch vụ nào tự có giá.'
           : preview.loading
             ? 'Đang kiểm tra giá…'
             : preview.error

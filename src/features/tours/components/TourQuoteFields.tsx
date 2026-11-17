@@ -37,7 +37,7 @@ export function TourQuoteFields({
   setPaying: (n: number | null) => void;
   foc: number | null;
   setFoc: (n: number | null) => void;
-  /** Phân khúc điều khiển từ trang cha để xem trước giá theo phân khúc. */
+  /** Thị trường khách (phân khúc) điều khiển từ trang cha để xem trước giá theo thị trường. */
   segmentId: number | null;
   setSegmentId: (id: number | null) => void;
   /** Lỗi từng ô (sau khi bấm Tạo). */
@@ -74,7 +74,7 @@ export function TourQuoteFields({
               </p>
             )}
           </div>
-          <TourField label="Phân khúc *">
+          <TourField label="Thị trường khách *">
             <select
               name="marketSegmentId"
               aria-invalid={!!errors.segment || undefined}
@@ -82,7 +82,7 @@ export function TourQuoteFields({
               onChange={(e) => setSegmentId(e.target.value ? Number(e.target.value) : null)}
             >
               <option value="" disabled>
-                Chọn phân khúc
+                Chọn thị trường
               </option>
               {active.map((v) => (
                 <option key={v.id} value={v.id}>
@@ -90,11 +90,12 @@ export function TourQuoteFields({
                 </option>
               ))}
             </select>
-            {suggested && Number(suggested.id) === segmentId && (
-              <span className={s.hint}>
-                Gợi ý theo quốc gia {country} — đổi được nếu đoàn khác thị trường.
-              </span>
-            )}
+            {/* Thị trường (Đông Á, Âu Mỹ…) quyết định dòng giá NCC; mức sang/bình dân là hạng sao KS. */}
+            <span className={s.hint}>
+              {suggested && Number(suggested.id) === segmentId
+                ? `Gợi ý theo quốc gia ${country} — đổi được nếu đoàn khác thị trường.`
+                : 'NCC báo giá riêng theo thị trường khách — dùng để tra giá.'}
+            </span>
             <FieldError message={errors.segment} />
           </TourField>
         </div>

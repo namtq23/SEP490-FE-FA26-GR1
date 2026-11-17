@@ -40,7 +40,7 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
 export function validateQuoteHeader(v: QuoteHeaderInput): QuoteHeaderErrors {
   const e: QuoteHeaderErrors = {};
   if (!v.partnerId) e.partner = 'Chọn đối tác.';
-  if (!v.segmentId) e.segment = 'Chọn phân khúc.';
+  if (!v.segmentId) e.segment = 'Chọn thị trường khách.';
   if (!ISO.test(v.startDate)) e.startDate = 'Chọn ngày khởi hành.';
 
   if (v.paying === null) e.paying = 'Nhập số khách trả tiền.';

@@ -71,7 +71,7 @@ export function QuotePriceChooser({
           variant="outline"
           size="sm"
           disabled={!ready}
-          title={ready ? undefined : 'Chọn ngày khởi hành và phân khúc trước'}
+          title={ready ? undefined : 'Chọn ngày khởi hành và thị trường khách trước'}
         >
           <Link2 aria-hidden /> {label}
         </Button>
@@ -85,7 +85,7 @@ export function QuotePriceChooser({
             ) : query.isError ? (
               <p className="px-3 py-4 text-caption text-danger">{query.error.message}</p>
             ) : (
-              <CommandEmpty>Không có giá còn hiệu lực cho ngày và phân khúc này.</CommandEmpty>
+              <CommandEmpty>Không có giá còn hiệu lực cho ngày và thị trường này.</CommandEmpty>
             )}
             {rows.map((p) => (
               <CommandItem
