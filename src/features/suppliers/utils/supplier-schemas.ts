@@ -68,6 +68,8 @@ export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
       regionId: z.string().min(1, 'Chọn khu vực'),
       /** Vùng miền — bắt buộc với NCC vận chuyển (quy tắc giá xe khớp theo vùng). */
       vehicleRegionId: z.string(),
+      /** Tỉnh/thành — tuỳ chọn, giúp seller lọc NCC theo khu vực khi ghép tour. */
+      areaId: z.string(),
       starTierId: z.string(),
       taxCode: z
         .string()
@@ -151,6 +153,7 @@ export function toSupplierInput(v: SupplierFormValues, existing?: Supplier): Sup
     type: v.type,
     regionId: v.regionId,
     vehicleRegionId: v.type === 'vehicle' ? blankToUndef(v.vehicleRegionId) : undefined,
+    areaId: blankToUndef(v.areaId),
     address: v.address.trim(),
     taxCode: blankToUndef(v.taxCode),
     note: blankToUndef(v.note),
@@ -171,6 +174,7 @@ export function toSupplierValues(
     type: s?.type ?? defaults.type ?? 'hotel',
     regionId: s?.regionId ?? defaults.regionId ?? '',
     vehicleRegionId: s?.vehicleRegionId ?? '',
+    areaId: s?.areaId ?? '',
     starTierId: s?.hotel?.starTierId ?? '',
     taxCode: s?.taxCode ?? '',
     address: s?.address ?? '',

@@ -1,4 +1,5 @@
 import { httpClient } from '@/lib/http-client';
+import type { QuantityRows } from '../utils/quote-rows';
 import type { BackendQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
 export interface TourQuoteInput {
   partnerAgentId: number;
@@ -29,7 +30,50 @@ export interface TourQuotationRef {
   status: string;
   startDate: string;
 }
+export type PricePreviewStatus = 'PRICED' | 'NO_LINK' | 'NO_PRICE' | 'MULTIPLE' | 'INCOMPLETE';
+export interface PricePreviewRow {
+  tourItemId: number;
+  dayNumber: number;
+  date: string;
+  status: PricePreviewStatus;
+  price: {
+    id: number;
+    netPrice: number;
+    currencyCode: string;
+    pricingUnit: string;
+    supplierName: string | null;
+  } | null;
+}
+/** Trạng thái form "Tạo báo giá cho đoàn" lưu làm nháp (server chỉ lưu, không diễn giải). */
+export interface QuoteDraftPayload {
+  partnerId?: number;
+  startDate: string;
+  paying: number | null;
+  foc: number | null;
+  segmentId: number | null;
+  rows: QuantityRows;
+  /** Các ô còn lại của form (tỷ giá, markup, hiệu lực…) theo `name`. */
+  fields: Record<string, string | boolean>;
+}
+export interface QuoteDraft {
+  tourId: number;
+  payload: QuoteDraftPayload;
+  updatedAt: string;
+}
+export interface QuoteDraftSummary extends QuoteDraft {
+  tourCode: string;
+  tourName: string;
+  durationDays: number;
+}
 export const tourQuotationService = {
+  draft: (id: string) => httpClient.get<QuoteDraft | null>(`/tours/${id}/quotation-draft`),
+  saveDraft: (id: string, payload: QuoteDraftPayload) =>
+    httpClient.put<QuoteDraft>(`/tours/${id}/quotation-draft`, { payload }),
+  removeDraft: (id: string) => httpClient.delete<void>(`/tours/${id}/quotation-draft`),
+  drafts: () => httpClient.get<QuoteDraftSummary[]>('/quotation-drafts'),
+  /** Chỉ đọc: dịch vụ nào sẽ tự có giá khi tạo báo giá với ngày đi + phân khúc này. */
+  preview: (id: string, startDate: string, marketSegmentId: number) =>
+    httpClient.get<PricePreviewRow[]>(`/tours/${id}/price-preview`, { startDate, marketSegmentId }),
   create: (id: string, input: TourQuoteInput) =>
     httpClient.post<BackendQuotationDetail>(`/tours/${id}/quotations`, input),
   list: (id: string) => httpClient.get<TourQuotationRef[]>(`/tours/${id}/quotations`),

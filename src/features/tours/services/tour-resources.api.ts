@@ -8,6 +8,9 @@ export interface SupplierChoice {
   address: string | null;
   countryCode: string | null;
   chineseName: string | null;
+  /** Tỉnh/thành NCC đã khai trong DB (0018); trống thì lọc theo địa chỉ chữ. */
+  administrativeAreaId: number | null;
+  administrativeAreaName: string | null;
 }
 export interface SupplierResources {
   supplier: Pick<SupplierChoice, 'id' | 'name' | 'serviceCategory'>;

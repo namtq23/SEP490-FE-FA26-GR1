@@ -12,6 +12,8 @@ const supplier = (address: string): SupplierChoice => ({
   serviceCategory: 'ATTRACTION',
   countryCode: 'VN',
   address,
+  administrativeAreaId: null,
+  administrativeAreaName: null,
 });
 
 describe('địa giới trong bộ chọn NCC', () => {
@@ -58,5 +60,17 @@ describe('địa giới trong bộ chọn NCC', () => {
     expect(result.legacy).toEqual(expect.objectContaining({ province: '49' }));
     expect(result.legacy?.district).toBeDefined();
     expect(result.current).toEqual({ province: '48' });
+  });
+  it('ưu tiên tỉnh/thành khai trong DB, địa chỉ chỉ chi tiết thêm khi cùng tỉnh', () => {
+    const hue = current.find((p) => p.name.includes('Huế'))!.code;
+    const dbOnly = { ...supplier(''), administrativeAreaName: 'Huế' };
+    expect(supplierAreas(dbOnly).current).toEqual({ province: hue });
+    // Địa chỉ ghi tỉnh khác với DB → tin DB.
+    const conflict = { ...supplier('Hà Nội, Việt Nam'), administrativeAreaName: 'Huế' };
+    expect(supplierAreas(conflict).current?.province).toBe(hue);
+    const hcm = current.find((p) => p.name.includes('Hồ Chí Minh'))!.code;
+    expect(supplierAreas({ ...supplier(''), administrativeAreaName: 'TP. Hồ Chí Minh' }).current).toEqual({
+      province: hcm,
+    });
   });
 });

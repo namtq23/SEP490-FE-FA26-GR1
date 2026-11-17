@@ -126,6 +126,11 @@ export const routes: RouteObject[] = [
             children: [{ index: true, element: <P.RateSearch /> }],
           },
           {
+            path: 'drafts',
+            ...guarded(['quotes.edit'], 'Bản nháp'),
+            children: [{ index: true, element: <P.Drafts /> }],
+          },
+          {
             path: 'tours',
             ...guarded(['quotes.view'], 'Tour'),
             children: [
@@ -135,21 +140,28 @@ export const routes: RouteObject[] = [
                 ...guarded(['quotes.edit'], 'Tạo tour'),
                 children: [{ index: true, element: <P.TourForm /> }],
               },
-              { path: ':tourId', handle: crumb('Chi tiết tour'), element: <P.TourDetail /> },
               {
-                path: ':tourId/edit',
-                ...guarded(['quotes.edit'], 'Sửa tour'),
-                children: [{ index: true, element: <P.TourForm /> }],
-              },
-              {
-                path: ':tourId/days/:dayNumber/edit',
-                ...guarded(['quotes.edit'], 'Sửa lịch trình'),
-                children: [{ index: true, element: <P.TourDayEdit /> }],
-              },
-              {
-                path: ':tourId/quotation/new',
-                ...guarded(['quotes.edit'], 'Tạo báo giá từ tour'),
-                children: [{ index: true, element: <P.TourQuote /> }],
+                // Lồng dưới tour để breadcrumb có đủ cấp: Tour › <tên tour> › Ngày n.
+                path: ':tourId',
+                handle: crumb('Chi tiết tour'),
+                children: [
+                  { index: true, element: <P.TourDetail /> },
+                  {
+                    path: 'edit',
+                    ...guarded(['quotes.edit'], 'Sửa thông tin'),
+                    children: [{ index: true, element: <P.TourForm /> }],
+                  },
+                  {
+                    path: 'days/:dayNumber/edit',
+                    ...guarded(['quotes.edit'], 'Soạn lịch trình'),
+                    children: [{ index: true, element: <P.TourDayEdit /> }],
+                  },
+                  {
+                    path: 'quotation/new',
+                    ...guarded(['quotes.edit'], 'Tạo báo giá'),
+                    children: [{ index: true, element: <P.TourQuote /> }],
+                  },
+                ],
               },
             ],
           },

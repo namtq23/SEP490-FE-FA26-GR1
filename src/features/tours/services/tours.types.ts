@@ -34,11 +34,16 @@ export interface TourDay {
 }
 export interface Tour {
   id: number;
+  /** TM-0131 (TM = Tour Mẫu); bản sao TM-0131-BS1 (BS = Bản Sao). */
   code: string;
   name: string;
+  description: string | null;
   durationDays: number;
+  /** DRAFT = tour riêng (chỉ người tạo thấy), ACTIVE = dùng chung cho cả phòng, ARCHIVED. */
   status: string;
   createdBy: number;
+  /** Họ tên người tạo — tour mẫu dùng chung nên cần biết của ai. */
+  createdByName: string;
   tourRequestId: number | null;
 }
 export interface TourDetail extends Tour {
@@ -53,9 +58,20 @@ export interface TourQuery {
   pageSize: number;
   search?: string;
   durationDays?: number;
+  minDays?: number;
+  maxDays?: number;
+  /** `me` hoặc id người tạo. */
+  createdBy?: string;
+  status?: 'DRAFT' | 'ACTIVE';
+}
+export interface TourCreator {
+  id: number;
+  name: string;
+  tourCount: number;
 }
 export interface CreateTourInput {
   name: string;
+  description?: string | null;
   durationDays: number;
   dayTitles: string[];
 }
@@ -66,8 +82,25 @@ export interface TourDayInput {
 }
 export interface ToursService {
   list(query: TourQuery): Promise<TourPage>;
+  /** Người đã tạo tour mẫu, cho bộ lọc Người tạo. */
+  creators(): Promise<TourCreator[]>;
   get(id: string): Promise<TourDetail>;
   create(input: CreateTourInput): Promise<TourDetail>;
-  update(id: string, input: Pick<CreateTourInput, 'name' | 'durationDays'>): Promise<TourDetail>;
+  update(
+    id: string,
+    input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'>,
+  ): Promise<TourDetail>;
+  /** Đổi thứ tự ngày: order[i] = số ngày cũ đứng ở vị trí i+1; nội dung ngày giữ nguyên. */
+  reorderDays(id: string, order: number[]): Promise<TourDetail>;
+  /** Xoá ngày `dayNumber` (kèm dịch vụ); các ngày sau dồn lên một. */
+  removeDay(id: string, dayNumber: number): Promise<TourDetail>;
+  /** Chèn ngày trống vào vị trí `at`; các ngày sau lùi xuống một. */
+  insertDay(id: string, at: number): Promise<TourDetail>;
+  /** Riêng ↔ dùng chung (chỉ người tạo; chia sẻ cần mỗi ngày có tiêu đề + dịch vụ). */
+  setStatus(id: string, status: 'DRAFT' | 'ACTIVE'): Promise<TourDetail>;
   saveDay(id: string, dayNumber: number, input: TourDayInput): Promise<TourDetail>;
+  /** Bản sao (tour riêng) gồm ngày + dịch vụ; tên mặc định "<tên> – Bản sao n", mã <gốc>-BSn. */
+  duplicate(id: string, name?: string): Promise<TourDetail>;
+  /** Chỉ người tạo; 409 nếu tour đã dùng tạo báo giá. */
+  remove(id: string): Promise<void>;
 }

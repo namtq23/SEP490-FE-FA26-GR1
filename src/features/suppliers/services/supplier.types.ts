@@ -35,6 +35,9 @@ export interface Supplier extends Timestamps {
   regionId: Id;
   /** Vùng miền — chỉ NCC vận chuyển (Miền Bắc / Trung / Nam). */
   vehicleRegionId?: Id;
+  /** Tỉnh/thành (thuộc khu vực regionId) — để lọc NCC theo khu vực khi ghép tour. */
+  areaId?: Id;
+  areaName?: string;
   address: string;
   /** Mã số thuế (10 số, hoặc 10 số-3 số với chi nhánh). */
   taxCode?: string;

@@ -1,0 +1,220 @@
+.panel {
+  padding: 14px 18px 16px;
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md-token);
+}
+.head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.head h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 500;
+}
+.hint {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+.hint svg {
+  display: inline;
+  vertical-align: -2px;
+}
+.list {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.list li {
+  position: relative;
+}
+/* Các dòng nhường chỗ trượt mượt; dòng đang kéo bám theo con trỏ (không transition). */
+.panel[data-dragging] .list li {
+  transition: transform 150ms ease;
+}
+.panel[data-dragging] .list li[data-dragging] {
+  z-index: 2;
+  transition: none;
+}
+.list li[data-dragging] .row {
+  background: var(--sheet);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--ink) 18%, transparent);
+  outline: 1px solid var(--primary);
+}
+/* Đang kéo: ẩn vạch "Chèn ngày" cho gọn, không đổi chiều cao dòng. */
+.panel[data-dragging] .insert {
+  visibility: hidden;
+}
+.panel[data-dragging],
+.panel[data-dragging] * {
+  user-select: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 22px 8px minmax(0, 1fr) auto auto 24px;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 4px 4px 0;
+  border-radius: 4px;
+}
+.row[data-moved] {
+  background: var(--primary-wash);
+}
+.handle {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 26px;
+  color: var(--ink-3);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: grab;
+  touch-action: none;
+}
+.handle:hover:not(:disabled) {
+  color: var(--ink);
+  background: var(--sheet-2);
+}
+.handle:active {
+  cursor: grabbing;
+}
+.handle:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-3);
+}
+.dot[data-filled] {
+  background: var(--success);
+  border-color: var(--success);
+}
+.link {
+  display: flex;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  color: var(--ink-2);
+  text-decoration: none;
+}
+.link:hover {
+  color: var(--ink);
+}
+.no {
+  flex: none;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.title {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.was {
+  font-size: 11px;
+  color: var(--primary);
+}
+.count {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+/* Vạch chèn giữa hai ngày: ẩn khi nghỉ, hiện rõ (đủ tương phản) khi rê chuột / focus bàn phím.
+   Màn cảm ứng không có hover → dùng nút "Chèn ngày…" bên dưới thay vì vạch. */
+.insert {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+  height: 12px;
+  padding: 0 0 0 28px;
+  font-size: 11px;
+  color: var(--primary);
+  background: transparent;
+  border: 0;
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 120ms ease-out;
+}
+.insert::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--primary);
+}
+.insert:hover:not(:disabled),
+.insert:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+.insert:disabled {
+  visibility: hidden;
+}
+.insertMenu {
+  margin-top: 10px;
+}
+@media (pointer: coarse) {
+  .insert {
+    display: none;
+  }
+  /* Vùng chạm ≥ 40px cho tay nắm và nút đổi chỗ. */
+  .handle,
+  .swap {
+    width: 40px;
+    height: 40px;
+  }
+  .row {
+    grid-template-columns: 40px 8px minmax(0, 1fr) auto auto 40px;
+    padding-block: 2px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .insert,
+  .panel[data-dragging] .list li {
+    transition: none;
+  }
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  font-size: 12px;
+  color: var(--ink-2);
+  border-top: 1px solid var(--rule);
+}
+.actions span {
+  flex: 1 1 100%;
+}
+.swap {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  color: var(--ink-3);
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.swap:hover:not(:disabled),
+.swap[data-state='open'] {
+  color: var(--primary);
+  background: var(--sheet-2);
+}
+.swap:focus-visible {
+  outline: 2px solid var(--primary);
+}
+.swap:disabled {
+  opacity: 0.3;
+  cursor: default;
+}

@@ -1,83 +1,58 @@
-import { useEffect, useState, type Ref } from 'react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
-import { usePartner, usePartners } from '../hooks/use-partners';
+import { SearchableSelect } from '@/components/common/SearchableSelect';
+import { usePartner, usePartnerAccess } from '../hooks/use-partners';
+import { partnersService } from '../services/partners.api';
 import type { Partner } from '../services/partners.types';
 import s from './PartnerUi.module.css';
 
-/** Reusable ID-based selector for quotation/group forms; duplicate names remain distinguishable. */
+const label = (p: Partner) => `${p.code} · ${p.name}`;
+
+/**
+ * Chọn đối tác theo ID cho form báo giá / đoàn: một ô duy nhất, bấm vào gõ mã hoặc tên để tìm
+ * trong danh bạ (lọc phía server). Tên trùng vẫn phân biệt được nhờ mã và quốc gia.
+ */
 export function PartnerPicker({
   id,
   value,
   onChange,
   disabled,
-  onBlur,
   invalid,
-  selectRef,
 }: {
   id: string;
   value?: number;
   onChange: (partner: Partner | null) => void;
   disabled?: boolean;
-  onBlur?: () => void;
   invalid?: boolean;
-  selectRef?: Ref<HTMLSelectElement>;
 }) {
-  const [search, setSearch] = useState(''),
-    [debounced, setDebounced] = useState('');
-  useEffect(() => {
-    const timer = window.setTimeout(() => setDebounced(search.trim()), 250);
-    return () => window.clearTimeout(timer);
-  }, [search]);
-  const query = usePartners({ search: debounced, page: 1, pageSize: 30 });
+  const { user } = usePartnerAccess();
   const selected = usePartner(value);
-  const rows = [...(query.data?.data ?? [])];
-  if (selected.data && !rows.some((p) => p.id === selected.data.id)) rows.unshift(selected.data);
+  // Giữ đối tác đã tải để trả về đủ object khi chọn.
+  const loaded = useRef(new Map<number, Partner>());
+
   return (
     <div className={s.picker}>
-      <Input
-        aria-label="Tìm đối tác theo mã hoặc tên"
-        placeholder="Tìm mã hoặc tên đại lý…"
-        value={search}
-        disabled={disabled}
-        onChange={(e) => setSearch(e.target.value)}
-      />
-      <select
-        ref={selectRef}
+      <SearchableSelect
         id={id}
-        value={value ?? ''}
+        value={value ? String(value) : null}
+        onChange={(v) => onChange(v ? (loaded.current.get(Number(v)) ?? null) : null)}
+        queryKey={['partners', user?.id, 'picker']}
+        fetchOptions={async (search) => {
+          const page = await partnersService.list({ search, page: 1, pageSize: 30 });
+          return page.data.map((p) => {
+            loaded.current.set(p.id, p);
+            return { value: String(p.id), label: label(p), hint: p.country ?? undefined };
+          });
+        }}
+        selectedLabel={selected.data ? label(selected.data) : undefined}
+        placeholder="Chọn đối tác trong danh bạ…"
+        searchPlaceholder="Gõ mã hoặc tên đại lý…"
+        emptyText="Không tìm thấy đối tác"
+        disabled={disabled}
         aria-invalid={invalid || undefined}
-        disabled={disabled || query.isPending}
-        onBlur={onBlur}
-        onChange={(e) => onChange(rows.find((p) => p.id === Number(e.target.value)) ?? null)}
-      >
-        <option value="">{query.isPending ? 'Đang tải đối tác…' : 'Chọn đối tác đã có trong danh bạ'}</option>
-        {rows.map((p) => (
-          <option key={p.id} value={p.id}>
-            {p.code} · {p.name}
-            {p.country ? ` · ${p.country}` : ''}
-          </option>
-        ))}
-      </select>
-      {(query.error || selected.error) && (
-        <div className={s.error} role="alert">
-          {(query.error ?? selected.error)?.message}
-          <Button
-            size="sm"
-            variant="link"
-            onClick={() => {
-              void query.refetch();
-              if (value) void selected.refetch();
-            }}
-            type="button"
-          >
-            Thử lại
-          </Button>
-        </div>
-      )}
+      />
       <p className={s.subtle}>
-        {query.data && query.data.meta.total > 30 ? 'Nhập mã hoặc tên để tìm trong danh bạ. ' : ''}
+        Chưa có trong danh bạ?{' '}
         <Link to="/partners" target="_blank" rel="noreferrer">
           Mở danh bạ đối tác ↗
         </Link>

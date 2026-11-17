@@ -178,6 +178,25 @@ const COUNTRIES: Record<string, Record<PlaceLanguage, string>> = {
   OM: { vi: 'Oman', en: 'Oman', zh: '阿曼' },
 };
 
+const fold = (v: string) =>
+  v
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .replace(/đ/g, 'd')
+    .trim();
+
+/** Mã ISO từ tên quốc gia (vi / en / zh) hoặc chính mã; không nhận ra thì trả null. */
+export function countryCodeOf(nameOrCode: string | null | undefined): string | null {
+  if (!nameOrCode) return null;
+  const key = fold(nameOrCode);
+  const upper = nameOrCode.trim().toUpperCase();
+  if (COUNTRIES[upper]) return upper;
+  for (const [code, names] of Object.entries(COUNTRIES))
+    if (Object.values(names).some((n) => fold(n) === key)) return code;
+  return null;
+}
+
 /** Tên quốc gia theo mã ISO; không có trong danh mục thì trả lại mã. */
 export function countryName(code: string | undefined, lang: PlaceLanguage = 'vi'): string {
   if (!code) return '';

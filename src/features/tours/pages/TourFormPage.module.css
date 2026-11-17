@@ -18,8 +18,32 @@
 }
 .days {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.days li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dayNo {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink-3);
+}
+.error,
+.warn {
+  margin: -8px 0 0;
+  font-size: 12px;
+}
+.error {
+  color: var(--danger);
+}
+.warn {
+  color: var(--gold);
 }
 .actions {
   display: flex;
@@ -28,5 +52,15 @@
 @media (max-width: 760px) {
   .grid {
     grid-template-columns: 1fr;
+  }
+}
+/* Đủ chỗ cho 3 ý của placeholder mà nút Lưu vẫn trong màn hình; cần dài hơn thì kéo góc. */
+.description {
+  min-height: 140px;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .description {
+    min-height: 160px;
   }
 }

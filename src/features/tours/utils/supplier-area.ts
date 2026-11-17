@@ -159,7 +159,23 @@ export function hasSampleSupplierArea(supplier: SupplierChoice) {
   );
 }
 
+/**
+ * Khu vực của NCC: ưu tiên tỉnh/thành đã khai trong DB (`administrativeAreaName`, migration 0018);
+ * địa chỉ chữ chỉ dùng để chi tiết tới phường/xã khi cùng tỉnh, hoặc để đoán khi DB chưa khai.
+ */
 export function supplierAreas(supplier: SupplierChoice): Partial<Record<AddressMode, SupplierArea>> {
+  const fromAddress = addressAreas(supplier);
+  const declared = supplier.administrativeAreaName
+    ? uniqueMatch(currentData, supplier.administrativeAreaName, 'province')
+    : undefined;
+  if (!declared || fromAddress.current?.province === declared.code) return fromAddress;
+  return {
+    current: { province: declared.code },
+    legacy: commonArea(oldProvincesByCurrent.get(declared.code)),
+  };
+}
+
+function addressAreas(supplier: SupplierChoice): Partial<Record<AddressMode, SupplierArea>> {
   const parts = (supplier.address ?? '')
     .split(/[,;\n]+/)
     .map(normalizeAddress)

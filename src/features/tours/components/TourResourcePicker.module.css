@@ -4,16 +4,16 @@
 }
 .filters {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 12px;
 }
 .sheet select {
   min-height: 40px;
   width: 100%;
   padding: 8px;
-  border: 1px solid var(--c-rule-strong);
-  color: var(--c-ink);
-  background: var(--c-sheet);
+  border: 1px solid var(--rule-strong);
+  color: var(--ink);
+  background: var(--sheet);
 }
 .area {
   min-width: 0;
@@ -84,11 +84,11 @@
   display: flex;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
 }
 .resources label:has(input:checked) {
-  background: var(--c-primary-wash);
-  border-color: var(--c-primary);
+  background: var(--primary-wash);
+  border-color: var(--primary);
 }
 .actions {
   display: flex;
