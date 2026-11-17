@@ -13,6 +13,13 @@ import { DayCountField } from '../components/DayCountField';
 import { validateTourHeader } from '../utils/tour-header';
 import s from './TourFormPage.module.css';
 
+/** Gợi ý từng ý cần viết, kèm ví dụ — placeholder nhiều dòng trong ô mô tả. */
+const DESCRIPTION_HINT = [
+  'Điểm nổi bật: vd ngủ đêm trên du thuyền 4 sao, chợ phiên Bắc Hà sáng Chủ nhật',
+  'Hợp với khách: vd đoàn gia đình, người lớn tuổi, đi bộ ít',
+  'Lưu ý khi báo giá: vd tháng 7–8 phụ thu cuối tuần, xe 45 chỗ phải đặt trước 2 tuần',
+].join('\n');
+
 export function TourFormPage() {
   const { tourId } = useParams();
   const query = useTour(tourId ?? '');
@@ -143,12 +150,12 @@ function TourForm({ tour }: { tour?: TourDetail }) {
             )}
             <TourField label={`Mô tả tour (${description.length}/2000)`}>
               <Textarea
-                rows={3}
+                className={s.description}
                 maxLength={2000}
                 value={description}
                 aria-invalid={!!errors.description || undefined}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Điểm nổi bật, đối tượng khách phù hợp, ghi chú cho seller khi báo giá…"
+                placeholder={DESCRIPTION_HINT}
               />
             </TourField>
           </TourPanel>

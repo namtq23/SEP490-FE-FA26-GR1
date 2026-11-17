@@ -54,3 +54,13 @@
     grid-template-columns: 1fr;
   }
 }
+/* Đủ chỗ cho 3 ý của placeholder mà nút Lưu vẫn trong màn hình; cần dài hơn thì kéo góc. */
+.description {
+  min-height: 140px;
+  resize: vertical;
+}
+@media (max-width: 760px) {
+  .description {
+    min-height: 160px;
+  }
+}
