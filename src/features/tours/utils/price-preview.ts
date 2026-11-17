@@ -16,11 +16,11 @@ export function previewLabel(row: PricePreviewRow): { tone: PreviewTone; text: s
         hint: row.price!.supplierName ?? undefined,
       };
     case 'NO_LINK':
-      return { tone: 'wait', text: 'Chưa liên kết NCC', hint: 'Nhập giá tay trong báo giá' };
+      return { tone: 'wait', text: 'Chưa liên kết NCC', hint: 'Chọn NCC & giá, hoặc nhập giá trong báo giá' };
     case 'NO_PRICE':
       return { tone: 'warn', text: `Không có giá hiệu lực ${day(row.date)}`, hint: 'Sẽ chờ giá' };
     case 'MULTIPLE':
-      return { tone: 'warn', text: 'Nhiều giá cùng khớp', hint: 'Chọn giá trong báo giá' };
+      return { tone: 'warn', text: 'Nhiều giá cùng khớp', hint: 'Chọn một giá' };
     case 'INCOMPLETE':
       return { tone: 'warn', text: 'Giá thiếu thông tin', hint: 'Kiểm tra lại Kho giá' };
   }

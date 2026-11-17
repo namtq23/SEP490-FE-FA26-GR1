@@ -38,6 +38,16 @@ describe('validateRows', () => {
     expect(validateRows(services, { ...rows, 2: { ...rows[2]!, unit: null } })[2]).toBeDefined();
     expect(validateRows(services, { ...rows, 2: { ...rows[2]!, times: null } })[2]).toBeDefined();
   });
+  it('reports each field of a row separately, with upper bounds', () => {
+    const rows = suggestRows(services, 20);
+    expect(validateRows(services, { ...rows, 1: { ...rows[1]!, quantity: 0, times: 1001 } })[1]).toEqual({
+      quantity: 'Số lượng tối thiểu là 1.',
+      times: 'Số lần / đêm tối đa 1.000.',
+    });
+    expect(validateRows(services, { ...rows, 2: { ...rows[2]!, quantity: Number.NaN } })[2]).toEqual({
+      quantity: 'Số lượng phải là số nguyên.',
+    });
+  });
   it('fills a default unit by category when the template left it empty', () => {
     const rows = suggestRows(
       [{ ...base, id: 9, description: 'Ăn trưa', serviceCategory: 'DINING', quantity: null, unit: null }],

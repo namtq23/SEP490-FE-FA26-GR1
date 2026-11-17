@@ -17,6 +17,24 @@ import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
 import type { TourDetail } from '../services/tours.types';
 import s from './TourQuotePage.module.css';
 import { useQuoteDraft } from '../hooks/use-quote-draft';
+import {
+  parseDecimal,
+  validateQuoteHeader,
+  type QuoteHeaderErrors,
+  type QuoteHeaderField,
+} from '../utils/quote-header';
+
+/** Tên ô trong form → khoá lỗi (đối tác chỉ báo sau khi bấm Tạo vì mở popup cũng làm mất focus). */
+const FIELD_BY_NAME: Record<string, QuoteHeaderField> = {
+  marketSegmentId: 'segment',
+  startDate: 'startDate',
+  payingGuestCount: 'paying',
+  focGuestCount: 'foc',
+  exchangeRate: 'exchangeRate',
+  markupPercent: 'markupPercent',
+  singleRoomSupplement: 'singleRoomSupplement',
+  validUntil: 'validUntil',
+};
 import type { QuoteDraftPayload } from '../services/tour-quotation.api';
 import { formatDateTime, formatTime } from '@/lib/format';
 
@@ -77,8 +95,32 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
   const [rows, setRows] = useState<QuantityRows>(() => suggestRows(services, guests));
   const [showErrors, setShowErrors] = useState(false);
-  const errors = showErrors ? validateRows(services, rows) : {};
-  const invalid = Object.keys(errors).length > 0;
+  const [headerErrors, setHeaderErrors] = useState<QuoteHeaderErrors>({});
+  /** Ô đã rời khỏi (blur) — báo lỗi ngay ô đó, không chờ bấm Tạo. */
+  const [touched, setTouched] = useState<ReadonlySet<QuoteHeaderField>>(new Set());
+  const shownHeaderErrors: QuoteHeaderErrors = showErrors
+    ? headerErrors
+    : Object.fromEntries(Object.entries(headerErrors).filter(([k]) => touched.has(k as QuoteHeaderField)));
+  /** Đọc các ô không điều khiển bằng state rồi kiểm tra cả phần đầu form. */
+  function checkHeader(form: HTMLFormElement | null) {
+    const data = form ? new FormData(form) : new FormData();
+    const text = (name: string) => String(data.get(name) ?? '');
+    return validateQuoteHeader({
+      partnerId,
+      segmentId,
+      startDate,
+      paying,
+      foc,
+      exchangeRate: text('exchangeRate'),
+      markupPercent: text('markupPercent'),
+      singleRoomSupplement: text('singleRoomSupplement'),
+      validUntil: text('validUntil'),
+      today: new Date().toISOString().slice(0, 10),
+    });
+  }
+  // Bảng số lượng được điền sẵn hợp lệ → lỗi chỉ xuất hiện khi seller sửa sai, hiện ngay.
+  const errors = validateRows(services, rows);
+  const invalid = showErrors && Object.keys(errors).length > 0;
   /** Đổi số khách → gợi ý lại các ô chưa sửa tay. */
   function changeGuests(nextPaying: number | null, nextFoc: number | null) {
     setPaying(nextPaying);
@@ -102,14 +144,20 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   useEffect(() => {
     if (restore && formRef.current) writeFields(formRef.current, restore);
   }, [restore]);
-  const firstRender = useRef(true);
+  // So giá trị thật thay vì đếm lần chạy effect (StrictMode chạy effect 2 lần khi mount ở dev).
+  const formKey = JSON.stringify([partnerId, startDate, paying, foc, segmentId, rows]);
+  const lastKey = useRef(formKey);
   useEffect(() => {
-    if (firstRender.current) {
-      firstRender.current = false;
-      return;
-    }
+    if (lastKey.current === formKey) return;
+    lastKey.current = formKey;
     markDirty.current();
-  }, [partnerId, startDate, paying, foc, segmentId, rows]);
+  }, [formKey]);
+  // Sau lần bấm Tạo đầu tiên: đổi các ô điều khiển bằng state thì kiểm tra lại (hàm đọc qua ref).
+  const checkRef = useRef(checkHeader);
+  checkRef.current = checkHeader;
+  useEffect(() => {
+    setHeaderErrors(checkRef.current(formRef.current));
+  }, [partnerId, segmentId, startDate, paying, foc, showErrors]);
   function resumeDraft(payload: QuoteDraftPayload) {
     setPartnerId(payload.partnerId);
     setStartDate(payload.startDate ?? '');
@@ -161,12 +209,33 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
       <form
         ref={formRef}
         className={s.form}
-        onChange={() => markDirty.current()}
+        noValidate
+        onChange={(e) => {
+          markDirty.current();
+          setHeaderErrors(checkHeader(e.currentTarget));
+        }}
+        onBlur={(e) => {
+          const target = e.target as EventTarget;
+          const name =
+            target instanceof HTMLInputElement || target instanceof HTMLSelectElement ? target.name : '';
+          const field = FIELD_BY_NAME[name];
+          if (!field || touched.has(field)) return;
+          setTouched(new Set(touched).add(field));
+          setHeaderErrors(checkHeader(e.currentTarget));
+        }}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!partnerId) return;
           setShowErrors(true);
-          if (Object.keys(validateRows(services, rows)).length) return;
+          const header = checkHeader(e.currentTarget);
+          setHeaderErrors(header);
+          if (Object.keys(header).length || Object.keys(validateRows(services, rows)).length) {
+            // Đưa người dùng tới ô sai đầu tiên.
+            requestAnimationFrame(() =>
+              document.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus(),
+            );
+            return;
+          }
+          if (!partnerId) return;
           const data = new FormData(e.currentTarget);
           create.mutate({
             partnerAgentId: partnerId,
@@ -176,10 +245,9 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             payingGuestCount: paying ?? 0,
             focGuestCount: foc ?? 0,
             currencyCode: 'USD',
-            exchangeRate: Number(data.get('exchangeRate')),
-            markupPercent: Number(data.get('markupPercent')),
-            singleRoomSupplement:
-              data.get('singleRoomSupplement') === '' ? null : Number(data.get('singleRoomSupplement')),
+            exchangeRate: parseDecimal(String(data.get('exchangeRate')))!,
+            markupPercent: parseDecimal(String(data.get('markupPercent')))!,
+            singleRoomSupplement: parseDecimal(String(data.get('singleRoomSupplement') ?? '')),
             isNoShopping: data.has('isNoShopping'),
             flightInfo: String(data.get('flightInfo') ?? ''),
             items: services.map((item) => ({
@@ -188,13 +256,14 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
               unit: rows[item.id]!.unit!,
               occurrenceCount: rows[item.id]!.times!,
               supplierFocQuantity: 0,
-              servicePriceId: null,
+              servicePriceId: rows[item.id]!.price?.id ?? null,
             })),
           });
         }}
       >
         <fieldset disabled={create.isPending} className={s.form}>
           <TourQuoteFields
+            errors={shownHeaderErrors}
             partnerId={partnerId}
             setPartnerId={setPartnerId}
             startDate={startDate}
@@ -230,6 +299,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
               setRows={setRows}
               guests={guests}
               errors={errors}
+              pricing={{ startDate, segmentId }}
               preview={
                 startDate && segmentId
                   ? { rows: preview.data, loading: preview.isFetching, error: preview.error }
@@ -293,7 +363,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             >
               Lưu nháp
             </Button>
-            <Button type="submit" disabled={!partnerId || services.some((i) => !i.serviceCategory)}>
+            <Button type="submit" disabled={services.some((i) => !i.serviceCategory)}>
               {create.isPending ? 'Đang tạo…' : 'Tạo & mở chương trình đoàn'}
             </Button>
           </div>

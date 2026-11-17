@@ -22,10 +22,137 @@
   color: var(--ink);
   border: 1px solid var(--rule-strong);
 }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+  min-width: 0;
+}
+.hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.hint strong {
+  color: var(--ink-2);
+}
+.dates {
+  display: grid;
+  grid-template-columns: minmax(0, 220px) minmax(0, 220px);
+  gap: 16px;
+}
+.warn {
+  margin: -6px 0 0;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--sheet-2);
+  border: 1px solid var(--gold);
+  border-radius: var(--radius-md-token);
+}
+.guests {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px 28px;
+}
+.count {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 12px;
+}
+.stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 40px;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: var(--radius-md-token);
+}
+.stepper input {
+  width: 56px;
+  height: 100%;
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--ink);
+  background: transparent;
+  border: 0;
+  border-inline: 1px solid var(--rule);
+}
+.stepper input:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: -2px;
+}
+.policy {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px 20px;
+  align-items: start;
+}
+.check {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 13px;
+  cursor: pointer;
+}
+.check input {
+  width: 16px;
+  height: 16px;
+  margin-top: 2px;
+  accent-color: var(--primary);
+}
+.check span {
+  display: grid;
+  gap: 2px;
+}
+.check small {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.error {
+  font-size: 12px;
+  color: var(--danger);
+}
+.two select[aria-invalid='true'] {
+  border-color: var(--danger);
+}
+.stepper[data-invalid] {
+  border-color: var(--danger);
+}
+.total {
+  display: flex;
+  flex-direction: column;
+  margin: 0 0 4px;
+  font-size: 15px;
+  color: var(--ink);
+}
+.total span + span {
+  font-size: 12px;
+  color: var(--ink-3);
+}
+.notes summary {
+  font-size: 13px;
+  color: var(--ink-2);
+  cursor: pointer;
+}
+.notes[open] summary {
+  margin-bottom: 10px;
+}
+@media (max-width: 1100px) {
+  .policy {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 760px) {
   .two,
   .three,
-  .four {
+  .four,
+  .policy,
+  .dates {
     grid-template-columns: 1fr;
   }
 }

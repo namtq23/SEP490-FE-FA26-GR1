@@ -37,16 +37,24 @@
   background: var(--sheet-2);
   font-weight: 500;
 }
-.scroll td:first-child {
-  width: 34%;
+.scroll th:first-child {
+  width: auto;
 }
-.scroll td:last-child {
+/* Cột số hẹp, đơn vị vừa đủ, giá đủ chỗ cho nút — phần dư dồn cho tên dịch vụ. */
+.scroll th:nth-child(2),
+.scroll th:nth-child(4) {
+  width: 104px;
+}
+.scroll th:nth-child(3) {
   width: 190px;
 }
-.scroll td:nth-child(2),
-.scroll td:nth-child(4) {
-  width: 110px;
+.scroll th:last-child {
+  width: 240px;
 }
+.scroll table {
+  table-layout: fixed;
+}
+.scroll select[aria-invalid='true'],
 .scroll input[aria-invalid='true'] {
   border-color: var(--danger);
 }
@@ -96,4 +104,15 @@
 }
 .waitText {
   color: var(--ink-2);
+}
+
+.priceCell {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.priceActions {
+  display: flex;
+  gap: 4px;
 }

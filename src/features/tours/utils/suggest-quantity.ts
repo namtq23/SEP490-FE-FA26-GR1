@@ -44,11 +44,13 @@ export function suggestQuantity(item: SuggestInput, guests: number): Suggestion 
           auto: true,
           reason: `${pax} khách ÷ ${GUESTS_PER_TABLE}/bàn, làm tròn lên`,
         };
-      if (item.unit === 'PAX') return { quantity: pax, auto: true, reason: `1 suất / khách` };
+      if (item.unit === 'PAX' || item.unit === 'PERSON')
+        return { quantity: pax, auto: true, reason: `1 suất / khách` };
       return keep('Đơn vị lạ — tự nhập');
     case 'ATTRACTION':
     case 'VISA':
-      if (item.unit === 'PAX') return { quantity: pax, auto: true, reason: `1 / khách` };
+      if (item.unit === 'PAX' || item.unit === 'PERSON')
+        return { quantity: pax, auto: true, reason: `1 / khách` };
       return keep('Đơn vị lạ — tự nhập');
     case 'TRANSPORT':
       return keep('Xe chọn theo số chỗ — tự nhập số xe / chuyến');

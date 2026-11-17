@@ -1,3 +1,4 @@
+import { useState, type ReactNode } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -5,10 +6,12 @@ import { SERVICE_CATEGORIES } from '../services/tours.types';
 import { suggestQuantity } from '../utils/suggest-quantity';
 import type { QuantityErrors, QuantityRow, QuantityRows, QuoteService } from '../utils/quote-rows';
 import { suggestRows } from '../utils/quote-rows';
-import { UNIT_OPTIONS } from '../utils/tour-items';
+import { UNIT_OPTIONS, unitLabel } from '../utils/tour-items';
 import { TourNotice } from './TourUi';
 import type { PricePreviewRow } from '../services/tour-quotation.api';
 import { previewLabel, previewSummary } from '../utils/price-preview';
+import { QuotePriceChooser } from './QuotePriceChooser';
+import { addDays } from '@/lib/dates';
 import s from './TourQuoteQuantities.module.css';
 
 export function TourQuoteQuantities({
@@ -18,6 +21,7 @@ export function TourQuoteQuantities({
   guests,
   errors,
   preview,
+  pricing,
 }: {
   services: QuoteService[];
   rows: QuantityRows;
@@ -26,9 +30,19 @@ export function TourQuoteQuantities({
   errors: QuantityErrors;
   /** Xem trước giá: null khi chưa chọn ngày đi + phân khúc. */
   preview: { rows: PricePreviewRow[] | undefined; loading: boolean; error: Error | null } | null;
+  /** Ngày đi + phân khúc để chọn giá trong Kho giá cho từng dòng. */
+  pricing: { startDate: string; segmentId: number | null };
 }) {
+  // Giữ chữ người dùng gõ sai (vd "2a") để hiện lại trong ô, số thì lưu vào rows.
+  const [rawQty, setRawQty] = useState<Record<number, string>>({});
+  const [rawTimes, setRawTimes] = useState<Record<number, string>>({});
   const byItem = new Map(preview?.rows?.map((r) => [r.tourItemId, r]));
-  const summary = preview?.rows ? previewSummary(preview.rows) : null;
+  // Dòng đã chọn giá tay tính như có giá.
+  const summary = preview?.rows
+    ? previewSummary(
+        preview.rows.map((r) => (rows[r.tourItemId]?.price ? { ...r, status: 'PRICED' as const } : r)),
+      )
+    : null;
   const patch = (id: number, value: Partial<QuantityRow>) =>
     setRows({ ...rows, [id]: { ...rows[id]!, ...value } });
   const manualCount = services.filter((i) => rows[i.id]?.manual).length;
@@ -97,7 +111,7 @@ export function TourQuoteQuantities({
               );
               const units = item.serviceCategory ? UNIT_OPTIONS[item.serviceCategory] : [];
               const legacy = row.unit && !units.some((u) => u.value === row.unit) ? row.unit : null;
-              const error = errors[item.id];
+              const error = errors[item.id] ?? {};
               return (
                 <tr key={item.id}>
                   <td>
@@ -112,34 +126,30 @@ export function TourQuoteQuantities({
                         <span className={hint.auto ? s.auto : s.kept}>{hint.reason}</span>
                       )}
                     </small>
-                    {error && (
-                      <p role="alert" className={s.error}>
-                        {error}
-                      </p>
-                    )}
                   </td>
                   <td>
                     <Input
-                      type="number"
                       inputMode="numeric"
-                      min={1}
-                      step={1}
-                      aria-invalid={!!error}
+                      autoComplete="off"
+                      aria-invalid={!!error.quantity || undefined}
                       aria-label={`Số lượng ${item.description}`}
-                      value={row.quantity ?? ''}
-                      onChange={(e) =>
-                        patch(item.id, {
-                          quantity: e.target.value === '' ? null : Number(e.target.value),
-                          manual: true,
-                        })
-                      }
+                      value={Number.isNaN(row.quantity) ? (rawQty[item.id] ?? '') : (row.quantity ?? '')}
+                      onChange={(e) => {
+                        setRawQty({ ...rawQty, [item.id]: e.target.value });
+                        patch(item.id, { quantity: parseCount(e.target.value), manual: true });
+                      }}
                     />
+                    <CellError message={error.quantity} />
                   </td>
                   <td>
                     {units.length ? (
                       <select
                         className={s.select}
                         aria-label={`Đơn vị ${item.description}`}
+                        aria-invalid={!!error.unit || undefined}
+                        // Đã chọn giá thì đơn vị theo giá; bỏ chọn giá để đổi đơn vị.
+                        disabled={!!row.price}
+                        title={row.price ? 'Đơn vị theo giá đã chọn — bỏ chọn giá để đổi' : undefined}
                         value={row.unit ?? ''}
                         onChange={(e) => {
                           const unit = e.target.value || null;
@@ -154,7 +164,12 @@ export function TourQuoteQuantities({
                         }}
                       >
                         {!row.unit && <option value="">Chọn đơn vị…</option>}
-                        {legacy && <option value={legacy}>{legacy} (cũ)</option>}
+                        {legacy && (
+                          <option value={legacy}>
+                            {unitLabel(legacy)}
+                            {row.price ? ' (theo giá đã chọn)' : ' (cũ)'}
+                          </option>
+                        )}
                         {units.map((u) => (
                           <option key={u.value} value={u.value}>
                             {u.label}
@@ -169,22 +184,44 @@ export function TourQuoteQuantities({
                         onChange={(e) => patch(item.id, { unit: e.target.value || null })}
                       />
                     )}
+                    <CellError message={error.unit} />
                   </td>
                   <td>
                     <Input
-                      type="number"
                       inputMode="numeric"
-                      min={1}
-                      step={1}
+                      autoComplete="off"
+                      aria-invalid={!!error.times || undefined}
                       aria-label={`Số lần ${item.description}`}
-                      value={row.times ?? ''}
-                      onChange={(e) =>
-                        patch(item.id, { times: e.target.value === '' ? null : Number(e.target.value) })
-                      }
+                      value={Number.isNaN(row.times) ? (rawTimes[item.id] ?? '') : (row.times ?? '')}
+                      onChange={(e) => {
+                        setRawTimes({ ...rawTimes, [item.id]: e.target.value });
+                        patch(item.id, { times: parseCount(e.target.value) });
+                      }}
                     />
+                    <CellError message={error.times} />
                   </td>
                   <td>
-                    <PriceCell row={byItem.get(item.id)} ready={!!preview?.rows} />
+                    <PriceCell
+                      row={byItem.get(item.id)}
+                      ready={!!preview?.rows}
+                      chosen={row.price}
+                      onClear={() => patch(item.id, { price: null })}
+                      chooser={(label) => (
+                        <QuotePriceChooser
+                          category={item.serviceCategory}
+                          date={
+                            /^\d{4}-\d{2}-\d{2}$/.test(pricing.startDate)
+                              ? addDays(pricing.startDate, item.day - 1)
+                              : null
+                          }
+                          segmentId={pricing.segmentId}
+                          current={row.price}
+                          label={label}
+                          // Dòng báo giá dùng đúng đơn vị của giá (BE từ chối nếu khác đơn vị).
+                          onChoose={(price) => patch(item.id, { price, unit: price.unit })}
+                        />
+                      )}
+                    />
                   </td>
                 </tr>
               );
@@ -196,16 +233,67 @@ export function TourQuoteQuantities({
   );
 }
 
-function PriceCell({ row, ready }: { row: PricePreviewRow | undefined; ready: boolean }) {
-  if (!ready || !row) return <span className={s.meta}>—</span>;
+function PriceCell({
+  row,
+  ready,
+  chosen,
+  onClear,
+  chooser,
+}: {
+  row: PricePreviewRow | undefined;
+  ready: boolean;
+  chosen: QuantityRow['price'];
+  onClear: () => void;
+  chooser: (label: string) => ReactNode;
+}) {
+  if (chosen)
+    return (
+      <div className={s.priceCell}>
+        <span className={s.ok}>✓ {chosen.label}</span>
+        <small className={s.meta}>
+          Chọn tay · {chosen.supplier}
+          {chosen.service ? ` · ${chosen.service}` : ''}
+        </small>
+        <div className={s.priceActions}>
+          {chooser('Đổi')}
+          <Button type="button" variant="ghost" size="sm" onClick={onClear}>
+            Bỏ chọn
+          </Button>
+        </div>
+      </div>
+    );
+  if (!ready || !row)
+    return (
+      <div className={s.priceCell}>
+        <span className={s.meta}>—</span>
+        {chooser('Chọn NCC & giá')}
+      </div>
+    );
   const label = previewLabel(row);
   return (
-    <div>
+    <div className={s.priceCell}>
       <span className={label.tone === 'ok' ? s.ok : label.tone === 'warn' ? s.warnText : s.waitText}>
         {label.tone === 'ok' ? '✓ ' : '⚠ '}
         {label.text}
       </span>
       {label.hint && <small className={s.meta}>{label.hint}</small>}
+      {chooser(label.tone === 'ok' ? 'Đổi giá' : 'Chọn NCC & giá')}
     </div>
+  );
+}
+
+/** Số nguyên người dùng gõ: trống → null, có ký tự lạ → NaN (để báo lỗi thay vì âm thầm bỏ qua). */
+function parseCount(text: string): number | null {
+  const t = text.trim();
+  if (!t) return null;
+  return /^\d+$/.test(t) ? Number(t) : Number.NaN;
+}
+
+function CellError({ message }: { message?: string }) {
+  if (!message) return null;
+  return (
+    <p role="alert" className={s.error}>
+      {message}
+    </p>
   );
 }
