@@ -1,0 +1,70 @@
+.scroll {
+  overflow-x: auto;
+}
+.scroll table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 850px;
+  font-size: 13px;
+  background: var(--sheet);
+}
+.scroll th,
+.scroll td {
+  border: 1px solid var(--rule-strong);
+  padding: 14px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+.scroll th {
+  background: var(--sheet-2);
+  font-weight: 500;
+}
+.scroll td:nth-child(3) {
+  width: 32%;
+}
+.scroll td:first-child {
+  width: 90px;
+}
+.service {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+}
+.service small {
+  color: var(--ink-3);
+}
+.description {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+}
+.customer table {
+  min-width: 0;
+  table-layout: fixed;
+}
+.customer th,
+.customer td {
+  overflow-wrap: anywhere;
+}
+.customer td:first-child {
+  width: auto;
+}
+@media print {
+  .scroll {
+    overflow: visible;
+  }
+  .scroll table {
+    min-width: 0;
+    font-size: 10px;
+  }
+  .scroll th,
+  .scroll td {
+    padding: 7px;
+  }
+  .scroll tr {
+    break-inside: avoid;
+  }
+}

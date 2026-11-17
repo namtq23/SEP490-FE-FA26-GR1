@@ -36,7 +36,7 @@ export function supplierScale(type: ServiceType, items: ServiceItem[], starTierN
       return kinds.length > 2 ? `${kinds.slice(0, 2).join(' + ')} +${kinds.length - 2}` : kinds.join(' + ');
     }
     case 'visa': {
-      const kinds = uniq(active.flatMap((i) => (i.type === 'visa' ? [VISA_KIND_LABELS[i.visaKind]] : [])));
+      const kinds = uniq(active.flatMap((i) => (i.type === 'visa' ? [i.visaTypeName ?? VISA_KIND_LABELS[i.visaKind]] : [])));
       return kinds.length ? kinds.join(', ') : '—';
     }
   }

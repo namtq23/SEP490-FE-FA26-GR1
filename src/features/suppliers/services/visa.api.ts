@@ -48,7 +48,7 @@ export function toVisaItem(v: ApiVisaService, sortOrder = 0): VisaService {
     countryName: v.countryName ?? undefined,
     processingDays: v.processingDays ?? 0,
     visaTypeId: String(v.visaTypeId),
-    visaTypeName: `${v.visaTypeCode} — ${v.visaTypeName}`,
+    visaTypeName: v.visaTypeName,
     serviceLocation: v.serviceLocation ?? undefined,
     airportCode: v.airportCode ?? undefined,
     serviceTier: v.serviceTier ?? undefined,
@@ -68,13 +68,13 @@ export const toVisaBody = (item: Omit<VisaService, 'id'>) => ({
   processNotes: item.processNotes ?? null,
 });
 
-/** Danh mục loại visa cho dropdown gõ để tìm (danh mục nhỏ → lọc phía FE). */
+/** Danh mục loại visa cho dropdown gõ để tìm (danh mục nhỏ → lọc phía FE). Chỉ hiện tên; gõ mã vẫn tìm được. */
 export async function fetchVisaTypeOptions(search: string): Promise<SelectOption[]> {
   const types = await httpClient.get<ApiVisaType[]>('/visa-types');
   const q = search.trim().toLowerCase();
   return types
     .filter((t) => !q || `${t.code} ${t.name}`.toLowerCase().includes(q))
-    .map((t) => ({ value: String(t.id), label: `${t.code} — ${t.name}` }));
+    .map((t) => ({ value: String(t.id), label: t.name }));
 }
 
 /** Quốc gia đã cấu hình ở Quản trị › Khu vực, dropdown gõ để tìm. */

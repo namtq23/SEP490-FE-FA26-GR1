@@ -1,6 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
-import { useBlocker } from 'react-router';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -17,6 +15,7 @@ import { toSheetFile } from '../../services/price-sheet.mapper';
 import { joinPriceSource, splitPriceSource } from '../../utils/attraction-price-source';
 import { useContracts } from '@/features/suppliers/hooks/use-suppliers';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
+import { useUnsavedGuard } from '../../hooks/use-unsaved-guard';
 import { AttractionContextFields } from './AttractionContextFields';
 import { AttractionRulesPane } from './AttractionRulesPane';
 import {
@@ -72,45 +71,15 @@ export function AttractionPriceForm(p: Props) {
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [dirty, setDirty] = useState(false);
-  const proceeding = useRef(false);
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      (dirty || uploading || p.saving) &&
-      (currentLocation.pathname !== nextLocation.pathname || currentLocation.search !== nextLocation.search),
-  );
-  useEffect(() => {
-    const protect = (event: BeforeUnloadEvent) => {
-      if (dirty || uploading || p.saving) event.preventDefault();
-    };
-    window.addEventListener('beforeunload', protect);
-    return () => window.removeEventListener('beforeunload', protect);
-  }, [dirty, uploading, p.saving]);
+  const { guardDialog } = useUnsavedGuard({ dirty, busy: uploading || p.saving, what: 'nhập giá vé' });
   const close = () => {
     if (!dirty || window.confirm('Bỏ các thông tin giá chưa lưu?')) p.onClose();
   };
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-rule bg-sheet p-4 shadow-card xl:grid-cols-2">
-      <ConfirmDialog
-        open={blocker.state === 'blocked'}
-        onOpenChange={(open) =>
-          !open && !proceeding.current && blocker.state === 'blocked' && blocker.reset()
-        }
-        title="Rời màn nhập giá vé?"
-        description={
-          p.saving || uploading
-            ? 'Đang lưu hoặc tải tài liệu. Hãy ở lại để chờ thao tác hoàn tất.'
-            : 'Thay đổi giá vé chưa được lưu. Rời trang sẽ bỏ các thông tin vừa nhập.'
-        }
-        confirmLabel="Rời trang"
-        cancelLabel="Ở lại"
-        destructive
-        onConfirm={() => {
-          if (blocker.state !== 'blocked') return;
-          proceeding.current = true;
-          blocker.proceed();
-        }}
-      />
+      {guardDialog}
       <form
+        id="attraction-price-form"
         className="grid min-w-0 grid-cols-1 content-start gap-3"
         onChange={() => setDirty(true)}
         onSubmit={(e) => {
@@ -256,19 +225,6 @@ export function AttractionPriceForm(p: Props) {
             Lưu sẽ ngừng dùng bản giá cũ và tạo bản mới. Báo giá đã sử dụng bản cũ vẫn giữ tham chiếu lịch sử.
           </p>
         )}
-        {error && (
-          <p role="alert" className="text-table text-danger">
-            {error}
-          </p>
-        )}
-        <div className="flex justify-end gap-2">
-          <Button type="button" variant="outline" onClick={close} disabled={p.saving || uploading}>
-            Hủy
-          </Button>
-          <Button type="submit" disabled={p.saving || uploading || !ticket || !contextReady}>
-            {p.saving ? 'Đang lưu…' : 'Lưu vào Kho giá'}
-          </Button>
-        </div>
       </form>
       <Tabs defaultValue="rules" className="flex min-h-[420px] min-w-0 flex-col gap-3">
         <TabsList>
@@ -329,6 +285,27 @@ export function AttractionPriceForm(p: Props) {
           />
         </TabsContent>
       </Tabs>
+      <div
+        role="region"
+        aria-label="Thao tác lưu giá vé"
+        className="sticky bottom-0 z-20 -mx-4 -mb-4 flex min-h-14 flex-wrap items-center justify-end gap-3 border-t border-rule-strong bg-sheet px-4 py-2 shadow-lg xl:col-span-2"
+      >
+        {error && (
+          <p role="alert" className="mr-auto min-w-0 text-table text-danger">
+            {error}
+          </p>
+        )}
+        <Button type="button" variant="outline" onClick={close} disabled={p.saving || uploading}>
+          Hủy
+        </Button>
+        <Button
+          type="submit"
+          form="attraction-price-form"
+          disabled={p.saving || uploading || !ticket || !contextReady}
+        >
+          {p.saving ? 'Đang lưu…' : 'Lưu vào Kho giá'}
+        </Button>
+      </div>
     </div>
   );
 }

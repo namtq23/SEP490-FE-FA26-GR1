@@ -25,7 +25,7 @@ export function AttractionContextFields(p: {
         Hợp đồng
         <select
           className="h-10 w-full min-w-0 rounded-md border border-rule bg-sheet px-3"
-          aria-label="Hợp đồng cảnh điểm"
+          aria-label="Hợp đồng"
           value={p.selection.contractId}
           disabled={p.disabled}
           onChange={(e) => p.onChange({ ...p.selection, contractId: e.target.value })}
@@ -43,7 +43,7 @@ export function AttractionContextFields(p: {
         Mùa áp dụng
         <select
           className="h-10 w-full min-w-0 rounded-md border border-rule bg-sheet px-3"
-          aria-label="Mùa áp dụng cảnh điểm"
+          aria-label="Mùa áp dụng"
           value={p.selection.seasonId}
           disabled={p.disabled}
           onChange={(e) => p.onChange({ ...p.selection, seasonId: e.target.value })}

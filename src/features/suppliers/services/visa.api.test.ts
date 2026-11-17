@@ -24,7 +24,7 @@ describe('visa mapping', () => {
       type: 'visa',
       code: 'VISA-2',
       visaTypeId: '1',
-      visaTypeName: 'E-VISA — Thị thực điện tử',
+      visaTypeName: 'Thị thực điện tử',
       countries: ['Trung Quốc'],
       serviceLocation: 'Nội Bài',
       processingDays: 5,

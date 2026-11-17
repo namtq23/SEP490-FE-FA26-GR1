@@ -17,7 +17,7 @@ import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import { pickable } from '@/features/settings/utils/pickable';
 import { priceSheetColumns } from '../components/PriceSheetList/columns';
 import { StatusTabs } from '../components/PriceSheetList/StatusTabs';
-import { usePriceSheets } from '../hooks/use-price-sheets';
+import { useDirectPriceSheets, usePriceSheets } from '../hooks/use-price-sheets';
 import type { PriceSheetStatus } from '../services/price-sheet.types';
 import { countByStatus, filterSheetRows } from '../utils/sheet-list';
 
@@ -36,11 +36,13 @@ export function PriceSheetListPage() {
   );
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
   const sheets = usePriceSheets();
+  const direct = useDirectPriceSheets();
   const seasons = useSeasons();
-  // Cảnh điểm dùng giá vé trực tiếp; bảng HĐ/mùa thử cũ chỉ giữ trong DB.
+  // Cảnh điểm dùng giá vé trực tiếp nên bảng HĐ/mùa thử cũ của cảnh điểm chỉ giữ trong DB. Giá nhập trực tiếp
+  // (visa, cảnh điểm) hiện thành dòng "Đã duyệt" cùng danh sách.
   const contractSheets = useMemo(
-    () => (sheets.data ?? []).filter((r) => r.sheet.serviceType !== 'attraction'),
-    [sheets.data],
+    () => [...(sheets.data ?? []).filter((r) => r.sheet.serviceType !== 'attraction'), ...(direct.data ?? [])],
+    [sheets.data, direct.data],
   );
   const base = useMemo(
     () =>
@@ -60,7 +62,7 @@ export function PriceSheetListPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Bảng giá"
-        description={`Giá vé cảnh điểm nhập trực tiếp; các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
+        description={`Giá visa và vé cảnh điểm nhập trực tiếp (tính là đã duyệt); các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
         actions={
           canCreate && (
             <Button asChild>
@@ -105,7 +107,7 @@ export function PriceSheetListPage() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-              {SERVICE_TYPE_ORDER.filter((t) => t !== 'attraction').map((t) => (
+              {SERVICE_TYPE_ORDER.map((t) => (
                 <SelectItem key={t} value={t}>
                   Loại: {SERVICE_TYPE_LABELS[t]}
                 </SelectItem>
@@ -115,14 +117,16 @@ export function PriceSheetListPage() {
         </FilterBar>
         <span className="text-caption text-ink-3">{rows.length} bảng giá</span>
       </div>
-      {sheets.isError && <Banner variant="danger" title="Chưa tải được danh sách bảng giá — Thử lại" />}
+      {(sheets.isError || direct.isError) && (
+        <Banner variant="danger" title="Chưa tải được danh sách bảng giá — Thử lại" />
+      )}
       <DataTable
         caption="Danh sách bảng giá"
         columns={priceSheetColumns}
         data={rows}
-        isLoading={sheets.isLoading}
+        isLoading={sheets.isLoading || direct.isLoading}
         getRowId={(r) => r.sheet.id}
-        onRowClick={(r) => navigate(`/price-sheets/${r.sheet.id}`)}
+        onRowClick={(r) => navigate(r.href ?? `/price-sheets/${r.sheet.id}`)}
         empty={
           contractSheets.length === 0 && !isFiltered ? (
             <EmptyState

@@ -5,7 +5,8 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
 import type { SheetProgress } from '../utils/sheet-progress';
-import type { SubmitCheck } from '../utils/sheet-status';
+import { submitLabel, type SubmitCheck } from '../utils/sheet-status';
+import type { ServiceType } from '@/types/common';
 
 interface SheetProgressBarProps {
   supplierName: string;
@@ -15,6 +16,7 @@ interface SheetProgressBarProps {
   /** Đã gửi (Chờ duyệt / Đã duyệt / Hết hiệu lực). */
   submitted: boolean;
   submitCheck: SubmitCheck;
+  serviceType: ServiceType;
   onJumpNext: () => void;
 }
 
@@ -80,7 +82,7 @@ export function SheetProgressBar(p: SheetProgressBarProps) {
       ) : (
         !p.submitCheck.ok && <Lock aria-hidden className="size-3.5" />
       )}
-      Gửi duyệt
+      {submitLabel(p.serviceType, false)}
     </span>,
   ];
   return (

@@ -1,15 +1,18 @@
 import { Download, FileText } from 'lucide-react';
+import { useMemo } from 'react';
 import { MoneyText } from '@/components/common/MoneyText';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { downloadContractPdf } from '@/lib/cloudinary';
 import { formatDate } from '@/lib/format';
 import { SERVICE_UNIT_LABELS } from '@/lib/labels';
+import { useSupplierPrices } from '@/features/price-sheets/hooks/use-supplier-prices';
 import { useContractKinds } from '@/features/settings/hooks/use-catalog';
 import type { SupplierProfile } from '../../services/supplier-view.types';
 import { contractKindLabel } from '../../services/contract.types';
 import { SUPPLIERS_API } from '../../utils/api-mode';
 import { formatFileSize } from '../../utils/contract-schema';
+import { liveNetByItem } from '../../utils/live-prices';
 import { contractBadgeSuffix } from '../../utils/contract-status';
 import { serviceSummary } from '../../utils/profile-views';
 import { ProfileCard } from './ProfileCard';
@@ -93,21 +96,28 @@ export function CurrentContractCard({ profile, onAdd }: { profile: SupplierProfi
 export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
   const items = profile.items.filter((i) => i.active);
   const prices = profile.netPrices;
+  // API thật không có `netPrices`: lấy giá đang hiệu lực từ Kho giá (tab Giá & lịch sử dùng cùng nguồn).
+  const live = useSupplierPrices(SUPPLIERS_API && !prices ? profile.supplier.id : undefined);
+  const liveNet = useMemo(
+    () => liveNetByItem(live.data, profile.supplier.type),
+    [live.data, profile.supplier.type],
+  );
   const hotel = profile.supplier.type === 'hotel';
   return (
     <ProfileCard
       id="ov-services"
       title={hotel ? 'Hạng phòng' : 'Dịch vụ'}
       aside={
-        // API thật: chưa có bảng giá đã duyệt (phần giá, BE-PRC) → không nhắc tới.
         items.length > 0 &&
-        (prices || !SUPPLIERS_API) && (
+        (prices || !SUPPLIERS_API ? (
           <span className="text-caption text-ink-3">
             {prices
               ? `Giá NET ${prices.segmentName} · ${prices.seasonName}`
               : 'Chưa có giá đã duyệt cho mùa tới'}
           </span>
-        )
+        ) : (
+          <span className="text-caption text-ink-3">Giá NET thấp nhất đang hiệu lực</span>
+        ))
       }
       flush
     >
@@ -141,8 +151,8 @@ export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
                 <td className="px-3 text-ink-2">{serviceSummary(i)}</td>
                 <td className="px-5 text-right">
                   <MoneyText
-                    value={prices?.byItem[i.id]}
-                    currency={prices?.currency ?? 'VND'}
+                    value={prices ? prices.byItem[i.id] : liveNet[i.id]?.net}
+                    currency={prices?.currency ?? liveNet[i.id]?.currency ?? 'VND'}
                     placeholder="Chưa có giá"
                   />
                 </td>
@@ -156,6 +166,11 @@ export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
       {items.length > 8 && (
         <div className="border-t border-rule px-5 py-2">
           <TabLink tab="services">Xem tất cả {items.length} dịch vụ</TabLink>
+        </div>
+      )}
+      {SUPPLIERS_API && items.length > 0 && (
+        <div className="border-t border-rule px-5 py-2">
+          <TabLink tab="prices">Xem giá và lịch sử thay đổi</TabLink>
         </div>
       )}
     </ProfileCard>

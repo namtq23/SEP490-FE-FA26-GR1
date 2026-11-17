@@ -126,6 +126,46 @@ export const routes: RouteObject[] = [
             children: [{ index: true, element: <P.RateSearch /> }],
           },
           {
+            path: 'drafts',
+            ...guarded(['quotes.edit'], 'Bản nháp'),
+            children: [{ index: true, element: <P.Drafts /> }],
+          },
+          {
+            path: 'tours',
+            ...guarded(['quotes.view'], 'Tour'),
+            children: [
+              { index: true, element: <P.TourList /> },
+              {
+                path: 'new',
+                ...guarded(['quotes.edit'], 'Tạo tour'),
+                children: [{ index: true, element: <P.TourForm /> }],
+              },
+              {
+                // Lồng dưới tour để breadcrumb có đủ cấp: Tour › <tên tour> › Ngày n.
+                path: ':tourId',
+                handle: crumb('Chi tiết tour'),
+                children: [
+                  { index: true, element: <P.TourDetail /> },
+                  {
+                    path: 'edit',
+                    ...guarded(['quotes.edit'], 'Sửa thông tin'),
+                    children: [{ index: true, element: <P.TourForm /> }],
+                  },
+                  {
+                    path: 'days/:dayNumber/edit',
+                    ...guarded(['quotes.edit'], 'Soạn lịch trình'),
+                    children: [{ index: true, element: <P.TourDayEdit /> }],
+                  },
+                  {
+                    path: 'quotation/new',
+                    ...guarded(['quotes.edit'], 'Tạo báo giá'),
+                    children: [{ index: true, element: <P.TourQuote /> }],
+                  },
+                ],
+              },
+            ],
+          },
+          {
             path: 'quotes',
             ...guarded(['quotes.view'], 'Báo giá'),
             children: [
@@ -136,6 +176,7 @@ export const routes: RouteObject[] = [
                 children: [{ index: true, element: <P.QuoteBuilder /> }],
               },
               { path: ':quoteId', handle: crumb('Trình tạo báo giá'), element: <P.QuoteBuilder /> },
+              { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
             ],
           },
           {

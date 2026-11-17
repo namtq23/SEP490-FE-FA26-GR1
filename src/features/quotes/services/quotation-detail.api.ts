@@ -48,6 +48,9 @@ export interface BackendQuotationOption {
 
 /** Stored server contract; pricing and quantity totals are authoritative. */
 export interface BackendQuotationDetail extends BackendQuotationHeader {
+  sourceTourId?: number | null;
+  unpricedItemIds?: number[];
+  invalidPriceItemIds?: number[];
   itinerary?: { dayNumber: number; title: string | null; description: string | null }[];
   validUntil: string;
   items: BackendQuotationItem[];

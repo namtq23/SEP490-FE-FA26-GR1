@@ -4,6 +4,7 @@ import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { today } from '@/lib/clock';
+import { USE_MOCK } from '@/lib/config';
 import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
 import { isNotFound } from '@/lib/query';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
@@ -16,6 +17,7 @@ import { ContactsTab } from '../components/contacts/ContactsTab';
 import { ContractSheet } from '../components/contracts/ContractSheet';
 import { ContractsTab } from '../components/contracts/ContractsTab';
 import { OverviewTab } from '../components/profile/OverviewTab';
+import { SupplierPricesTab } from '../components/profile/SupplierPricesTab';
 import { ProfileHeader } from '../components/profile/ProfileHeader';
 import { isProfileTab, type ProfileTab } from '../components/profile/profile-tabs';
 import { ProfileTabs } from '../components/profile/ProfileTabs';
@@ -59,7 +61,10 @@ export function SupplierProfilePage() {
 
   const raw = params.get('tab');
   const tab: ProfileTab =
-    isProfileTab(raw) && (raw !== 'surveys' || isHotel) && (raw !== 'sheets' || !SUPPLIERS_API)
+    isProfileTab(raw) &&
+    (raw !== 'surveys' || isHotel) &&
+    (raw !== 'sheets' || !SUPPLIERS_API) &&
+    (raw !== 'prices' || !USE_MOCK)
       ? raw
       : 'overview';
   const setTab = (next: ProfileTab) =>
@@ -109,6 +114,7 @@ export function SupplierProfilePage() {
     { tab: 'overview' },
     { tab: 'services', count: data.items.filter((i) => i.active).length },
     { tab: 'contracts', count: data.contracts.length },
+    ...(USE_MOCK ? [] : [{ tab: 'prices' as const }]),
     ...(SUPPLIERS_API ? [] : [{ tab: 'sheets' as const, count: sheets.data?.length }]),
     ...(isHotel ? [{ tab: 'surveys' as const, count: surveys.data?.length }] : []),
     { tab: 'contacts', count: data.supplier.contacts.length },
@@ -146,6 +152,7 @@ export function SupplierProfilePage() {
               onEdit={(contract, showPdf) => openSheet('contract', { contract, showPdf })}
             />
           ),
+          prices: <SupplierPricesTab profile={data} canEnter={access.canSheets} />,
           sheets: (
             <SheetsTab
               supplierName={data.supplier.name}

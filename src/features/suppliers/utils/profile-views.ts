@@ -3,7 +3,12 @@ import { formatNumber } from '@/lib/format';
 import type { Id, ISODate } from '@/types/common';
 import type { PriceSheetRow } from '@/features/price-sheets/services/price-sheet-view.types';
 import type { Season } from '@/features/settings/services/catalog.types';
-import { MEAL_TYPE_LABELS, VISA_KIND_LABELS, type ServiceItem } from '../services/service-item.types';
+import {
+  MEAL_TYPE_LABELS,
+  VISA_KIND_LABELS,
+  VISA_SERVICE_TIER_LABELS,
+  type ServiceItem,
+} from '../services/service-item.types';
 import type { SupplierContact } from '../services/supplier.types';
 import type { ContractView } from '../services/supplier-view.types';
 
@@ -72,7 +77,16 @@ export function serviceSummary(item: ServiceItem): string {
     case 'attraction':
       return `${item.venue} · ${item.ticketType}`;
     case 'visa':
-      return `${VISA_KIND_LABELS[item.visaKind]} · ${item.countries.join(', ')} · ${item.processingDays} ngày`;
+      // API thật: tên loại visa theo danh mục; mock dùng nhãn cố định. Số ngày 0 = chưa ghi nên không in.
+      return [
+        item.visaTypeName ?? VISA_KIND_LABELS[item.visaKind],
+        item.countries.join(', '),
+        item.airportCode,
+        item.serviceTier ? VISA_SERVICE_TIER_LABELS[item.serviceTier] : null,
+        item.processingDays > 0 ? `${item.processingDays} ngày` : null,
+      ]
+        .filter(Boolean)
+        .join(' · ');
   }
 }
 

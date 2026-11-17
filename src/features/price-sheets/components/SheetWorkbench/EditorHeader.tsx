@@ -12,7 +12,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import type { PriceSheetDetail } from '../../services/price-sheet-view.types';
-import type { SubmitCheck } from '../../utils/sheet-status';
+import { submitLabel, type SubmitCheck } from '../../utils/sheet-status';
 
 interface EditorHeaderProps {
   detail: PriceSheetDetail;
@@ -68,7 +68,7 @@ export function EditorHeader(p: EditorHeaderProps) {
             <DisabledReason reason={p.submitCheck.ok ? null : p.submitCheck.reason}>
               <Button disabled={!p.submitCheck.ok || p.submitting} onClick={p.onSubmit}>
                 <Send aria-hidden />
-                {resubmit ? 'Gửi duyệt lại' : 'Gửi duyệt'}
+                {submitLabel(sheet.serviceType, resubmit)}
               </Button>
             </DisabledReason>
           )}

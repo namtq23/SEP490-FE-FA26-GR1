@@ -3,9 +3,11 @@ import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import styles from './ApiQuotationPrint.module.css';
+import { ProgramTable } from '@/features/tours/components/ProgramTable';
 
 /** Customer copy: only selling prices, never cost, margin or internal descriptions. */
 export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetail }) {
+  const incomplete = !!d.unpricedItemIds?.length || !!d.invalidPriceItemIds?.length;
   const selected = d.options.find((option) => option.isSelected);
   const ids = selected ? new Set(selected.itemIds) : null;
   const items = d.items
@@ -27,6 +29,9 @@ export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetai
         <Button onClick={() => window.print()}>In / Lưu PDF</Button>
       </nav>
       <article className={styles.sheet}>
+        {incomplete && (
+          <p role="alert">BẢN NHÁP · Chưa đủ giá cho toàn bộ dịch vụ, chưa phải báo giá hoàn chỉnh.</p>
+        )}
         <header>
           <strong>BBK Travel</strong>
           <p>
@@ -50,6 +55,13 @@ export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetai
             Phương án {selected.code}: {selected.name}
           </p>
         )}
+        {!!d.itinerary?.length && (
+          <>
+            <h2>Chương trình tour & tiêu chuẩn dịch vụ</h2>
+            <ProgramTable detail={d} customer />
+          </>
+        )}
+        <h2>Chi tiết giá dịch vụ</h2>
         <table>
           <thead>
             <tr>
@@ -77,14 +89,12 @@ export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetai
         <div className={styles.totals}>
           <p>
             Tổng báo giá:{' '}
-            <strong>
-              {money(d.totalAmount)} {d.currencyCode}
-            </strong>
+            <strong>{incomplete ? 'Cần hoàn thiện giá' : `${money(d.totalAmount)} ${d.currencyCode}`}</strong>
           </p>
           <p>
             Giá / khách trả tiền:{' '}
             <strong>
-              {money(d.pricePerPerson)} {d.currencyCode}
+              {incomplete ? 'Cần hoàn thiện giá' : `${money(d.pricePerPerson)} ${d.currencyCode}`}
             </strong>
           </p>
           {d.singleRoomSupplement !== null && (
