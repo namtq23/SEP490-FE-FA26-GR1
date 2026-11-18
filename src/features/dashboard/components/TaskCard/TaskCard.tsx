@@ -1,4 +1,4 @@
-import { ArrowRight, TriangleAlert } from 'lucide-react';
+import { ArrowRight, CircleAlert, Clock3, TriangleAlert } from 'lucide-react';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
@@ -6,14 +6,19 @@ import type { TaskItem } from '../../services/dashboard.types';
 import { ConfirmQuoteButton } from './ConfirmQuoteButton';
 import { TaskStatusBadge } from './TaskStatusBadge';
 
+const URGENCY = {
+  danger: { label: 'Gấp', Icon: CircleAlert, className: 'bg-danger-wash text-danger ring-danger/25' },
+  warning: { label: 'Cần làm', Icon: Clock3, className: 'bg-gold-wash text-gold-ink ring-gold/30' },
+} as const;
+
 /**
- * Thẻ việc cần làm (EXPERIENCE › TaskCard): kẻ trái theo mức khẩn (gold = chờ/sắp hạn, danger = bị trả/quá hạn),
- * đối tượng + lý do + nút đi thẳng tới màn xử lý. Việc xong thì thẻ biến mất (dữ liệu tính lại).
+ * Thẻ việc cần làm (EXPERIENCE › TaskCard): nhãn mức khẩn rõ ràng (Gấp đỏ / Cần làm cam) + trạng thái + mã,
+ * đối tượng + lý do + nút đi thẳng tới màn xử lý. Chỉ việc Gấp có nút chính. Việc xong thì thẻ biến mất.
  */
 export function TaskCard({ task }: { task: TaskItem }) {
   const { can } = usePermissions();
   const headingId = `task-${task.id}`;
-  const urgent = task.urgency !== 'normal';
+  const urgency = task.urgency === 'normal' ? null : URGENCY[task.urgency];
   return (
     <article
       className="task-card flex flex-wrap items-start gap-x-4 gap-y-3 px-4 py-3"
@@ -21,20 +26,21 @@ export function TaskCard({ task }: { task: TaskItem }) {
       aria-labelledby={headingId}
     >
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        {task.code && (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="rounded-sm bg-sheet-2 px-1.5 py-0.5 font-mono text-mono text-ink-2">
-              {task.code}
-            </span>
-            {task.status && <TaskStatusBadge status={task.status} />}
-          </div>
-        )}
         <div className="flex flex-wrap items-center gap-2">
-          <h3 id={headingId} className="font-sans text-body font-semibold text-ink">
-            {task.title}
-          </h3>
-          {!task.code && task.status && <TaskStatusBadge status={task.status} />}
+          {urgency && (
+            <span
+              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-caption font-semibold ring-1 ring-inset ${urgency.className}`}
+            >
+              <urgency.Icon aria-hidden className="size-3.5" strokeWidth={2} />
+              {urgency.label}
+            </span>
+          )}
+          {task.status && <TaskStatusBadge status={task.status} />}
+          {task.code && <span className="text-caption text-ink-3">{task.code}</span>}
         </div>
+        <h3 id={headingId} className="mt-0.5 font-sans text-body font-semibold text-ink">
+          {task.title}
+        </h3>
         <p className="text-caption text-ink-2">{task.reason}</p>
         {task.progress && (
           <progress
@@ -53,7 +59,7 @@ export function TaskCard({ task }: { task: TaskItem }) {
       </div>
       <div className="flex shrink-0 items-center gap-2">
         {task.confirmQuote && can('quotes.edit') && <ConfirmQuoteButton quote={task.confirmQuote} />}
-        <Button asChild size="sm" variant={urgent ? 'default' : 'outline'}>
+        <Button asChild size="sm" variant={task.urgency === 'danger' ? 'default' : 'outline'}>
           <Link to={task.action.to} aria-describedby={headingId}>
             {task.action.label}
             <ArrowRight aria-hidden className="size-3.5" />

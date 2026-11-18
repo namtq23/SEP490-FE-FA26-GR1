@@ -10,7 +10,10 @@ interface StatusBadgeProps<E extends StatusEntity> {
   className?: string;
 }
 
-/** Nhãn trạng thái dạng badge nền wash, icon 12px + chữ. Đầu vào (đối tượng, trạng thái). */
+/**
+ * Nhãn trạng thái dạng viên thuốc: nền nhạt + viền mảnh cùng màu, icon 14px + chữ. Mỗi nhóm trạng thái một sắc
+ * (Nháp xám · Chờ cam · Đã gửi tím · Thành công xanh lá · Lỗi đỏ · Hết hạn xám nhạt). Đầu vào (đối tượng, trạng thái).
+ */
 export function StatusBadge<E extends StatusEntity>({
   entity,
   status,
@@ -20,8 +23,11 @@ export function StatusBadge<E extends StatusEntity>({
   const meta = statusMeta(entity, status);
   const Icon = statusIcon(meta);
   return (
-    <Badge variant={meta.variant} className={cn('gap-1', className)}>
-      <Icon aria-hidden strokeWidth={1.75} />
+    <Badge
+      variant={meta.variant}
+      className={cn('gap-1.5 px-2.5 py-1 ring-1 ring-current/20 ring-inset [&>svg]:size-3.5', className)}
+    >
+      <Icon aria-hidden strokeWidth={2} />
       <span>
         {meta.label}
         {suffix ? ` ${suffix}` : ''}

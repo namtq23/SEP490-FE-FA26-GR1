@@ -1,6 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import type { Department, Role } from '@/types/common';
 import type { AdminService } from './admin.service';
+import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 import type { User, UserListFilter, UserStatus } from './user.types';
 
 /* ------------------------------------------------------------------ */
@@ -133,8 +134,7 @@ export const adminApi: AdminService = {
     // BE trả paginated; FE gửi filter (đã đổi sang mã BE) + paging và nhận lại trang hiện tại
     const res = await httpClient.get<BePaginated<BeUser>>('/users', {
       search: filter?.q?.trim() || undefined,
-      department:
-        filter?.dept && filter.dept !== 'all' ? DEPT_BE_CODE[filter.dept as Department] : undefined,
+      department: filter?.dept && filter.dept !== 'all' ? DEPT_BE_CODE[filter.dept as Department] : undefined,
       role: filter?.role && filter.role !== 'all' ? ROLE_BE_CODE[filter.role as Role] : undefined,
       status: filter?.status && filter.status !== 'all' ? filter.status.toUpperCase() : undefined,
       page: filter?.page ?? 1,
@@ -178,7 +178,8 @@ export const adminApi: AdminService = {
     let be = await httpClient.patch<BeUser>(`/users/${id}`, body);
     if (input.role) {
       const roleId = roleIdByCode(ROLE_BE_CODE[input.role]);
-      if (roleId !== undefined) be = await httpClient.put<BeUser>(`/users/${id}/roles`, { roleIds: [roleId] });
+      if (roleId !== undefined)
+        be = await httpClient.put<BeUser>(`/users/${id}/roles`, { roleIds: [roleId] });
     }
     if (input.department !== undefined) {
       const deptId = input.department ? deptIdByCode(DEPT_BE_CODE[input.department]) : undefined;
@@ -212,6 +213,19 @@ export const adminApi: AdminService = {
   getPermissionMatrix: () => httpClient.get('/catalog/permissions'),
 
   savePermissionChanges: (changes) => httpClient.put('/catalog/permissions', { changes }),
+
+  listRolePermissions: async () => {
+    const [roles, permissions] = await Promise.all([
+      httpClient.get<RoleWithPermissions[]>('/catalog/roles'),
+      httpClient.get<PermissionDef[]>('/catalog/permissions'),
+    ]);
+    return { roles, permissions };
+  },
+
+  setRolePermissions: (roleId, permissions) =>
+    httpClient.put<RoleWithPermissions>(`/catalog/roles/${roleId}/permissions`, {
+      permissionCodes: permissions,
+    }),
 
   listAuditLogs: (filter) =>
     httpClient.get('/admin/audit-logs', {

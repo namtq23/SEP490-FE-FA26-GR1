@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import type { SellerWork, StaffWork } from '../../services/dashboard.types';
 import { AllClear } from '../../components/AllClear';
 import { KpiRow } from '../../components/KpiRow';
@@ -5,11 +6,33 @@ import { CoveragePanel } from '../../components/panels/HeadPanels';
 import { DeparturesPanel } from '../../components/panels/DeparturesPanel';
 import { TaskList } from '../../components/TaskCard';
 
-/** S02 — Sale: KPI cá nhân · Cần xử lý (nháp, đã gửi chờ phản hồi) · Đoàn sắp khởi hành. */
+/** Số báo giá trong tháng: chỉ số duy nhất Sale cần nhìn ở đây — một dòng gọn thay cho hàng thẻ KPI. */
+function QuoteCountLine({ work }: { work: SellerWork }) {
+  const k = work.kpis.find((x) => x.key === 'quotes');
+  if (!k || k.value === null) return null;
+  const delta = k.previous !== null && k.previous !== undefined ? k.value - k.previous : null;
+  return (
+    <p className="-mt-2 text-body text-ink-2">
+      {k.label}:{' '}
+      <Link to={k.link ?? '/quotes'} className="font-semibold text-ink tabular-nums hover:underline">
+        {k.value} báo giá
+      </Link>
+      {delta !== null && delta !== 0 && (
+        <span className="text-caption text-ink-3">
+          {' '}
+          ({delta > 0 ? '+' : ''}
+          {delta} so với kỳ trước)
+        </span>
+      )}
+    </p>
+  );
+}
+
+/** S02 — Sale: số báo giá tháng · Cần xử lý (nháp, đã gửi chờ phản hồi) · Đoàn sắp khởi hành. */
 export function SellerWorkView({ work }: { work: SellerWork }) {
   return (
     <>
-      <KpiRow kpis={work.kpis} />
+      <QuoteCountLine work={work} />
       <div className="grid items-start gap-section-gap xl:grid-cols-3">
         <div className="xl:col-span-2">
           {work.todo.length ? (

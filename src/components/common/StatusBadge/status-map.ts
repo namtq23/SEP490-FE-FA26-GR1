@@ -5,6 +5,7 @@ import {
   CircleSlash,
   Clock,
   Lock,
+  Send,
   X,
   type LucideIcon,
 } from 'lucide-react';
@@ -13,7 +14,7 @@ import {
  * MỘT bảng ánh xạ trạng thái → biến thể (DESIGN.md › "Nhãn trạng thái → biến thể").
  * Phủ mọi nhãn trong state-machines.md. Không truyền màu tay ở nơi dùng.
  */
-export type StatusVariant = 'neutral' | 'gold' | 'success' | 'danger' | 'muted' | 'info';
+export type StatusVariant = 'neutral' | 'gold' | 'violet' | 'success' | 'danger' | 'muted' | 'info';
 
 export interface StatusMeta {
   label: string;
@@ -25,6 +26,7 @@ export interface StatusMeta {
 export const VARIANT_ICONS: Record<StatusVariant, LucideIcon> = {
   neutral: CircleDashed,
   gold: Clock,
+  violet: Send,
   success: Check,
   danger: X,
   muted: CircleSlash,
@@ -46,7 +48,7 @@ export const STATUS_MAP = {
   },
   quotation: {
     draft: { label: 'Nháp', variant: 'neutral' },
-    sent: { label: 'Đã gửi', variant: 'gold' },
+    sent: { label: 'Đã gửi', variant: 'violet' },
     confirmed: { label: 'Đã xác nhận', variant: 'success' },
     cancelled: { label: 'Huỷ', variant: 'danger' },
   },
@@ -69,7 +71,7 @@ export const STATUS_MAP = {
   },
   survey: {
     draft: { label: 'Nháp', variant: 'neutral' },
-    submitted: { label: 'Đã nộp', variant: 'gold' },
+    submitted: { label: 'Đã nộp', variant: 'violet' },
     reviewed: { label: 'Đã nhận xét', variant: 'success' },
   },
   surveyVerdict: {

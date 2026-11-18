@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
+import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useSaveUser } from '../../hooks/use-admin';
 import { USER_STATUS_LABELS, type User, type UserStatus } from '../../services/user.types';
 import { UserDepartmentField } from './UserDepartmentField';
@@ -38,6 +39,12 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
     mode: 'onChange',
   });
   const save = useSaveUser();
+  const { user: me } = useAuth();
+  /**
+   * Không thêm/bớt quyền của quản trị viên khác; không cấp vai trò Quản trị cho người khác
+   * (danh sách vai trò bỏ "Quản trị" trừ khi người đang sửa vốn là quản trị). BE cũng chặn.
+   */
+  const otherAdmin = !!user && user.role === 'admin' && user.id !== me?.id;
   const { errors, isDirty } = form.formState;
   const role = useWatch({ control: form.control, name: 'role' });
   const scoped = role === 'staff' || role === 'manager';
@@ -47,13 +54,10 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
   }, [open, user, form]);
 
   const submit = form.handleSubmit((values) =>
-    save.mutate(
-      user ? { id: user.id, input: toUserPatch(values, user) } : { input: toUserInput(values) },
-      {
-        onSuccess: () => onOpenChange(false),
-        onError: (error) => form.setError('status', { message: error.message }),
-      },
-    ),
+    save.mutate(user ? { id: user.id, input: toUserPatch(values, user) } : { input: toUserInput(values) }, {
+      onSuccess: () => onOpenChange(false),
+      onError: (error) => form.setError('status', { message: error.message }),
+    }),
   );
 
   return (
@@ -107,17 +111,24 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
             {...form.register('email')}
           />
         </FormField>
-        <FormField labelStyle="caps" id="user-role" label="Vai trò" required error={errors.role?.message}>
+        <FormField
+          labelStyle="caps"
+          id="user-role"
+          label="Vai trò"
+          required
+          error={errors.role?.message}
+          hint={otherAdmin ? 'Không đổi được vai trò của quản trị viên khác' : undefined}
+        >
           <Controller
             control={form.control}
             name="role"
             render={({ field }) => (
-              <Select value={field.value} onValueChange={field.onChange}>
+              <Select value={field.value} onValueChange={field.onChange} disabled={otherAdmin}>
                 <SelectTrigger className="w-full" {...fieldA11y('user-role', errors.role?.message)}>
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {ROLE_ORDER.map((r) => (
+                  {ROLE_ORDER.filter((r) => r !== 'admin' || user?.role === 'admin').map((r) => (
                     <SelectItem key={r} value={r}>
                       {ROLE_LABELS[r]}
                     </SelectItem>

@@ -17,6 +17,7 @@ const badgeVariants = cva(
         link: 'text-primary underline-offset-4 [a&]:hover:underline',
         neutral: 'bg-sheet-2 text-ink-2',
         gold: 'bg-gold-wash text-gold-ink',
+        violet: 'bg-violet-wash text-violet-ink',
         success: 'bg-success-wash text-success',
         danger: 'bg-danger-wash text-danger',
         muted: 'bg-sheet-2 text-ink-3',

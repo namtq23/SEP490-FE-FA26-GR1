@@ -9,6 +9,8 @@ import { localDateOf } from '@/lib/format';
 import { isLastActiveAdmin, nextEmployeeCode, USER_FIELDS, withAdminFields } from '../utils/user-utils';
 import type { AdminService } from './admin.service';
 import type { AuditLog } from './audit.types';
+import { SEED_PERMISSIONS, SEED_ROLES } from './role-permission.mock-data';
+import { ADMIN_PERMISSION_CODE, isLockedRole, type RoleWithPermissions } from './role-permission.types';
 import {
   LAST_ADMIN_DELETE_MESSAGE,
   LAST_ADMIN_MESSAGE,
@@ -35,6 +37,11 @@ function blocked(entry: Omit<AuditLog, 'id' | 'at' | 'actorId' | 'result'>, mess
   );
   throw new MockError(message, 'last_admin');
 }
+
+const GRANT_ADMIN_MESSAGE = 'Không cấp được vai trò Quản trị cho người dùng khác';
+
+/** Bộ quyền theo vai trò (mô hình BE) — giữ trong bộ nhớ phiên mock, nạp lại trang thì về mặc định. */
+let mockRoles: RoleWithPermissions[] = structuredClone(SEED_ROLES);
 
 export const adminMock: AdminService = {
   listUsers: (filter) =>
@@ -77,6 +84,7 @@ export const adminMock: AdminService = {
   createUser: (input) =>
     respond(() =>
       mockStore.write(['users', 'auditLogs'], (db) => {
+        if (input.role === 'admin') throw new MockError(GRANT_ADMIN_MESSAGE, 'admin_grant');
         const email = input.email.trim().toLowerCase();
         if (db.users.some((u) => u.email.toLowerCase() === email))
           throw new MockError(`Email ${email} đã được dùng`);
@@ -105,6 +113,11 @@ export const adminMock: AdminService = {
         user: byId(db.users, id, 'người dùng'),
         users: db.users,
       }));
+      const me = mockStore.read((db) => requireActor(db));
+      if (input.role && input.role !== user.role && user.role === 'admin' && user.id !== me.id)
+        throw new MockError('Không đổi được vai trò của quản trị viên khác', 'other_admin');
+      if (input.role === 'admin' && user.role !== 'admin')
+        throw new MockError(GRANT_ADMIN_MESSAGE, 'admin_grant');
       const losesAdmin =
         isLastActiveAdmin(user, users) &&
         ((input.role && input.role !== 'admin') || (input.status && input.status !== 'active'));
@@ -217,6 +230,30 @@ export const adminMock: AdminService = {
         return db.permissionMatrix;
       }),
     ),
+  listRolePermissions: () => respond(() => ({ roles: mockRoles, permissions: SEED_PERMISSIONS }), 0),
+  setRolePermissions: (roleId, permissions) =>
+    respond(() => {
+      const role = mockRoles.find((r) => r.id === roleId);
+      if (!role) throw new MockError('Không tìm thấy vai trò', 'not_found');
+      if (isLockedRole(role.code))
+        throw new MockError('Không sửa được bộ quyền của vai trò Quản trị', 'locked_cell');
+      if (permissions.includes(ADMIN_PERMISSION_CODE) && !role.permissions.includes(ADMIN_PERMISSION_CODE))
+        throw new MockError('Không gán được quyền user.admin cho vai trò khác Quản trị', 'locked_cell');
+      const before = role.permissions;
+      const next = SEED_PERMISSIONS.map((p) => p.code).filter((c) => permissions.includes(c));
+      mockRoles = mockRoles.map((r) => (r.id === roleId ? { ...r, permissions: next } : r));
+      mockStore.write(['auditLogs'], (db) =>
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'permissions',
+          action: `đổi bộ quyền ${role.name}`,
+          target: role.name,
+          before: before.join(', ') || '—',
+          after: next.join(', ') || '—',
+        }),
+      );
+      return mockRoles.find((r) => r.id === roleId)!;
+    }),
   listAuditLogs: (filter = {}) =>
     respond(() =>
       mockStore.read((db) =>

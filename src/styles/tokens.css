@@ -40,6 +40,9 @@
   --c-gold-ink: #a8421c;
   --c-gold-wash: #fdeee7;
   --c-gold-line: #f5c2ac;
+  --c-violet: #6a4fd8;
+  --c-violet-ink: #5236bf;
+  --c-violet-wash: #f1edff;
   --c-success: #18794e;
   --c-success-wash: #e2f5ea;
   --c-danger: #c2372d;
@@ -71,6 +74,9 @@
   --c-gold-ink-dark: #f7aa8b;
   --c-gold-wash-dark: #3a2017;
   --c-gold-line-dark: #7b3f27;
+  --c-violet-dark: #b3a1ff;
+  --c-violet-ink-dark: #c9bcff;
+  --c-violet-wash-dark: #2a2244;
   --c-success-dark: #5ccf98;
   --c-success-wash-dark: #11301f;
   --c-danger-dark: #f28b82;
@@ -147,6 +153,9 @@
   --gold-ink: var(--c-gold-ink);
   --gold-wash: var(--c-gold-wash);
   --gold-line: var(--c-gold-line);
+  --violet: var(--c-violet);
+  --violet-ink: var(--c-violet-ink);
+  --violet-wash: var(--c-violet-wash);
   --success: var(--c-success);
   --success-wash: var(--c-success-wash);
   --danger: var(--c-danger);
@@ -182,6 +191,9 @@
   --gold-ink: var(--c-gold-ink-dark);
   --gold-wash: var(--c-gold-wash-dark);
   --gold-line: var(--c-gold-line-dark);
+  --violet: var(--c-violet-dark);
+  --violet-ink: var(--c-violet-ink-dark);
+  --violet-wash: var(--c-violet-wash-dark);
   --success: var(--c-success-dark);
   --success-wash: var(--c-success-wash-dark);
   --danger: var(--c-danger-dark);
@@ -218,6 +230,9 @@
     --gold-ink: var(--c-gold-ink-dark);
     --gold-wash: var(--c-gold-wash-dark);
     --gold-line: var(--c-gold-line-dark);
+    --violet: var(--c-violet-dark);
+    --violet-ink: var(--c-violet-ink-dark);
+    --violet-wash: var(--c-violet-wash-dark);
     --success: var(--c-success-dark);
     --success-wash: var(--c-success-wash-dark);
     --danger: var(--c-danger-dark);

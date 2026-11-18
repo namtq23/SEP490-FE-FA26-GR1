@@ -19,6 +19,9 @@
     color: var(--gold-ink);
     border-color: var(--gold);
   }
+  .status-stamp[data-variant='violet'] {
+    color: var(--violet-ink);
+  }
   .status-stamp[data-variant='success'] {
     color: var(--success);
   }
