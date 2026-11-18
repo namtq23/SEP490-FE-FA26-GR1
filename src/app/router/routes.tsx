@@ -249,6 +249,8 @@ export const routes: RouteObject[] = [
               },
             ],
           },
+          // Ai đăng nhập cũng mở được (hướng dẫn cho nhân viên mới).
+          { path: 'help', handle: crumb('Trợ giúp'), element: <P.Help /> },
           { path: '403', handle: crumb('Không có quyền'), element: <ForbiddenPage /> },
           { path: '*', handle: crumb('Không tìm thấy'), element: <NotFoundPage /> },
         ],
