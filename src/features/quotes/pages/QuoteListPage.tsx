@@ -41,7 +41,12 @@ export function QuoteListPage() {
     [filtered, tab],
   );
   const partners = useMemo(() => partnerOptions((list.data ?? []).map((r) => r.quote)), [list.data]);
-  const columns = useMemo(() => quoteColumns({ floorPct, showOwner: viewAll }), [floorPct, viewAll]);
+  const columns = useMemo(
+    () => quoteColumns({ floorPct, showOwner: viewAll, showStatus: tab === 'all' }),
+    [floorPct, viewAll, tab],
+  );
+  const anyBelowFloor =
+    floorPct !== null && (rows ?? []).some((r) => r.pricePerPaxUsd > 0 && r.marginPct < floorPct);
   const total = list.data?.length ?? 0;
 
   const createButton = canCreate && (
@@ -76,11 +81,7 @@ export function QuoteListPage() {
     <div className="flex flex-col gap-section-gap">
       <PageHeader
         title="Báo giá"
-        description={
-          list.data
-            ? `${viewAll ? 'Tất cả báo giá' : 'Báo giá của tôi'} · ${total} báo giá${viewAll ? ' · chỉ xem' : ''}`
-            : undefined
-        }
+        description={list.data ? (viewAll ? 'Tất cả báo giá · chỉ xem' : 'Báo giá của tôi') : undefined}
         actions={
           <>
             {/* MOCK_QUOTATION_DEMO: nút mở báo giá mẫu; xoá block này và import quotation-demo khi gỡ preview. */}
@@ -94,15 +95,6 @@ export function QuoteListPage() {
         }
       />
       <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
-        <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
-          <QuoteListFilters
-            values={filter}
-            partners={partners}
-            isFiltered={isFiltered}
-            onChange={update}
-            onClear={clear}
-          />
-        </div>
         {list.error ? (
           <Banner
             variant="danger"
@@ -124,9 +116,19 @@ export function QuoteListPage() {
             initialSorting={[]}
             empty={empty}
             caption="Danh sách báo giá"
+            density="comfort"
+            toolbar={
+              <QuoteListFilters
+                values={filter}
+                partners={partners}
+                isFiltered={isFiltered}
+                onChange={update}
+                onClear={clear}
+              />
+            }
           />
         )}
-        {floorPct !== null && (rows?.length ?? 0) > 0 && (
+        {floorPct !== null && anyBelowFloor && (
           <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
             <TriangleAlert aria-hidden className="size-3.5 text-gold" strokeWidth={1.75} />
             Lãi gộp dưới sàn {formatPercent(floorPct, 0)} hiển thị màu vàng

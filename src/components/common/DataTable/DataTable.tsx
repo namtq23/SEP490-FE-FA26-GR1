@@ -36,8 +36,10 @@ interface DataTableProps<T> {
   onRowSelectionChange?: (next: RowSelectionState) => void;
   initialSorting?: SortingState;
   pageSize?: 25 | 50 | 100;
-  /** dense = 28px (lưới số liệu) · default = 32px (danh sách). */
-  density?: 'default' | 'dense';
+  /** dense = 28px (lưới số liệu) · default = 32px · comfort = 44px (danh sách có ô 2 dòng). */
+  density?: 'default' | 'dense' | 'comfort';
+  /** Thanh công cụ (bộ lọc) nằm trong khung bảng, phía trên header. */
+  toolbar?: ReactNode;
   /** Trang hiện tại (dùng khi phân trang phía server). Khi không truyền → trang tự quản lý nội bộ. */
   pageIndex?: number;
   /** Tổng số dòng (dùng khi phân trang phía server). Khi không truyền → đếm từ data truyền vào. */
@@ -95,6 +97,7 @@ export function DataTable<T>({
   caption,
   className,
   serverPagination,
+  toolbar,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = useState<SortingState>(initialSorting);
   const [innerSelection, setInnerSelection] = useState<RowSelectionState>({});
@@ -164,6 +167,7 @@ export function DataTable<T>({
 
   return (
     <div className={cn('overflow-hidden rounded-xl border border-rule bg-sheet shadow-card', className)}>
+      {toolbar && <div className="border-b border-rule px-3 py-2.5">{toolbar}</div>}
       <div className="overflow-x-auto">
         <table className="data-table w-full border-collapse" data-density={density}>
           {caption && <caption className="sr-only">{caption}</caption>}

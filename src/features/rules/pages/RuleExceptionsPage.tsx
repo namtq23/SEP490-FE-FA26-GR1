@@ -58,8 +58,9 @@ export function RuleExceptionsPage() {
         onEdit: (rule) => setEditor({ open: true, rule }),
         onDuplicate: (template) => setEditor({ open: true, template }),
         onPropose: () => undefined,
+        showService: values.type === 'all',
       }),
-    [now, lookup.name, supplierName, canEdit, setStatus],
+    [now, lookup.name, supplierName, canEdit, setStatus, values.type],
   );
 
   const createButton = canEdit && (
@@ -75,16 +76,6 @@ export function RuleExceptionsPage() {
         action={createButton}
         description="Ngoại lệ theo nhà cung cấp (căn cứ phụ lục HĐ) thắng quy tắc chung cùng loại trong thời gian hiệu lực"
       />
-      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
-        <RuleFilters
-          values={values}
-          onChange={setFilter}
-          isFiltered={isFiltered}
-          onClear={clear}
-          withExpired
-          kinds={EXCEPTION_RULE_KINDS}
-        />
-      </div>
       {exceptions.error ? (
         <Banner
           variant="danger"
@@ -104,6 +95,17 @@ export function RuleExceptionsPage() {
           getRowId={(r) => r.id}
           onRowClick={(rule) => setEditor({ open: true, rule: rule as PriceException })}
           caption="Danh sách ngoại lệ nhà cung cấp"
+          density="comfort"
+          toolbar={
+            <RuleFilters
+              values={values}
+              onChange={setFilter}
+              isFiltered={isFiltered}
+              onClear={clear}
+              withExpired
+              kinds={EXCEPTION_RULE_KINDS}
+            />
+          }
           empty={
             total === 0 ? (
               <EmptyState

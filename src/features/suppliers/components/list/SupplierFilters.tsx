@@ -1,6 +1,5 @@
 import { FilterBar } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { Region } from '@/features/settings/services/catalog.types';
 import { CONTRACT_STATUS_LABELS } from '../../utils/contract-status';
@@ -31,26 +30,23 @@ export function SupplierFilters({
     <FilterBar
       search={values.q}
       onSearchChange={(v) => onChange('q', v)}
-      searchPlaceholder={advanced ? 'Tìm theo tên NCC, mã, mã HĐ' : 'Tìm theo tên NCC, mã, tên tiếng Trung'}
+      searchPlaceholder={advanced ? 'Tìm theo tên NCC, mã, mã HĐ' : 'Tìm theo tên NCC, mã'}
       isFiltered={isFiltered}
       onClear={onClear}
-      className="rounded-xl border border-rule bg-sheet p-3 shadow-card"
     >
-      <ToggleGroup
-        type="single"
-        variant="outline"
-        size="sm"
-        value={values.type}
-        onValueChange={(v) => onChange('type', v || 'all')}
-        aria-label="Loại dịch vụ"
-      >
-        <ToggleGroupItem value="all">Tất cả loại</ToggleGroupItem>
-        {SERVICE_TYPE_ORDER.map((t) => (
-          <ToggleGroupItem key={t} value={t}>
-            {SERVICE_TYPE_LABELS[t]}
-          </ToggleGroupItem>
-        ))}
-      </ToggleGroup>
+      <Select value={values.type} onValueChange={(v) => onChange('type', v)}>
+        <SelectTrigger aria-label="Loại dịch vụ" size="sm" className="min-w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Loại: Tất cả</SelectItem>
+          {SERVICE_TYPE_ORDER.map((t) => (
+            <SelectItem key={t} value={t}>
+              Loại: {SERVICE_TYPE_LABELS[t]}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
       {advanced && (
         <>
           <Select value={values.region} onValueChange={(v) => onChange('region', v)}>

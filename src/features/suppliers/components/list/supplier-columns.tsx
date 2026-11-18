@@ -21,8 +21,8 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     sortingFn: (a, b) => a.original.supplier.name.localeCompare(b.original.supplier.name, 'vi'),
     cell: ({ row }) => (
       <span className="flex flex-col">
-        <span className="font-semibold text-ink">{row.original.supplier.name}</span>
-        <span className="font-mono text-mono text-ink-3">{row.original.supplier.code}</span>
+        <span className="font-medium text-ink">{row.original.supplier.name}</span>
+        <span className="text-caption text-ink-3">{row.original.supplier.code}</span>
       </span>
     ),
   },
@@ -51,7 +51,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     accessorFn: (r) => r.currentContract?.code ?? '',
     cell: ({ row }) =>
       row.original.currentContract ? (
-        <span className="font-mono text-mono text-ink-2">{row.original.currentContract.code}</span>
+        <span className="text-ink-2">{row.original.currentContract.code}</span>
       ) : (
         <span className="text-ink-3">Chưa có HĐ</span>
       ),
@@ -62,11 +62,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     accessorFn: (r) => r.currentContract?.daysLeft ?? -99999,
     cell: ({ row }) => {
       const c = row.original.currentContract;
-      return c ? (
-        <StatusBadge entity="contract" status={c.status} suffix={contractBadgeSuffix(c)} />
-      ) : (
-        <span className="text-ink-3">—</span>
-      );
+      return c ? <StatusBadge entity="contract" status={c.status} suffix={contractBadgeSuffix(c)} /> : null;
     },
   },
   {

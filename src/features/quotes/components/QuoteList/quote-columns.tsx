@@ -7,7 +7,6 @@ import { formatDate, formatPercent } from '@/lib/format';
 import type { QuotationRow } from '../../services/quotation.service';
 import { formatMarginPct } from '../../utils/margin-format';
 import { countryName } from '@/lib/places';
-import { cn } from '@/lib/utils';
 import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
 
@@ -16,60 +15,41 @@ interface ColumnOptions {
   floorPct: number | null;
   /** Quản lý / Tổng quản xem tất cả → thêm cột Sale. */
   showOwner: boolean;
+  /** Đang lọc theo một tab trạng thái → mọi dòng cùng trạng thái, ẩn cột cho đỡ lặp. */
+  showStatus?: boolean;
 }
 
-export function quoteColumns({ floorPct, showOwner }: ColumnOptions): ColumnDef<QuotationRow, unknown>[] {
+export function quoteColumns({
+  floorPct,
+  showOwner,
+  showStatus = true,
+}: ColumnOptions): ColumnDef<QuotationRow, unknown>[] {
   const columns: ColumnDef<QuotationRow, unknown>[] = [
     {
-      id: 'code',
-      header: 'Mã',
-      accessorFn: (r) => `${r.quote.code}-${r.quote.revision}`,
+      // Ô chính 2 dòng: Sale nhận ra báo giá qua tour + đối tác + ngày đi, mã chỉ để tra cứu.
+      id: 'tour',
+      header: 'Báo giá',
+      accessorFn: (r) => r.quote.tourName,
+      meta: { className: 'min-w-72' },
       cell: ({ row }) => {
         const q = row.original.quote;
         return (
-          <span className="whitespace-nowrap">
+          <span className="flex max-w-[30rem] flex-col">
             <Link
               to={`/quotes/${q.id}`}
-              className="font-mono text-mono text-primary underline-offset-2 hover:underline"
+              className="font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
             >
-              {q.code}
+              {q.tourName}
             </Link>
-            {q.revision > 0 && (
-              <span className="ml-1.5 font-mono text-mono text-ink-3">· {revisionLabel(q.revision)}</span>
-            )}
+            <span className="text-caption text-ink-3">
+              {q.partnerName}
+              {q.partnerCountry && ` · ${countryName(q.partnerCountry)}`}
+              {` · ${q.code}`}
+              {q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
+            </span>
           </span>
         );
       },
-    },
-    {
-      id: 'partner',
-      header: 'Đối tác',
-      accessorFn: (r) => r.quote.partnerName,
-      cell: ({ row }) => {
-        const q = row.original.quote;
-        return (
-          <span
-            className={showOwner ? 'block max-w-40 truncate' : 'block max-w-44 truncate'}
-            title={q.partnerName}
-          >
-            {q.partnerName}
-            {q.partnerCountry && <span className="text-ink-3"> · {countryName(q.partnerCountry)}</span>}
-          </span>
-        );
-      },
-    },
-    {
-      id: 'tour',
-      header: 'Tour',
-      accessorFn: (r) => r.quote.tourName,
-      cell: ({ row }) => (
-        <span
-          className={showOwner ? 'block max-w-44 truncate' : 'block max-w-52 truncate'}
-          title={row.original.quote.tourName}
-        >
-          {row.original.quote.tourName}
-        </span>
-      ),
     },
     {
       id: 'departure',
@@ -127,24 +107,20 @@ export function quoteColumns({ floorPct, showOwner }: ColumnOptions): ColumnDef<
       cell: ({ row }) => <span className="whitespace-nowrap">{row.original.ownerName}</span>,
     });
   }
-  columns.push(
-    {
+  if (showStatus) {
+    columns.push({
       id: 'status',
       header: 'Trạng thái',
       accessorFn: (r) => r.quote.status,
       cell: ({ row }) => <StatusBadge entity="quotation" status={row.original.quote.status} />,
-    },
-    {
-      id: 'actions',
-      header: () => <span className="sr-only">Thao tác</span>,
-      enableSorting: false,
-      meta: { className: 'w-10' },
-      cell: ({ row }) => <QuoteRowMenu quote={row.original.quote} />,
-    },
-  );
-  if (showOwner) {
-    // Thêm cột Sale → bảng chật hơn: thu lề ngang của mọi cột (px-3 → px-2).
-    columns.forEach((c) => (c.meta = { ...c.meta, className: cn(c.meta?.className, 'px-2') }));
+    });
   }
+  columns.push({
+    id: 'actions',
+    header: () => <span className="sr-only">Thao tác</span>,
+    enableSorting: false,
+    meta: { className: 'w-10' },
+    cell: ({ row }) => <QuoteRowMenu quote={row.original.quote} />,
+  });
   return columns;
 }

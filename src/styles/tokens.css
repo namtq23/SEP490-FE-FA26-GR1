@@ -105,6 +105,7 @@
   --size-row-dense: 28px;
   --size-row: 32px;
   --size-row-comfort: 40px;
+  --size-row-comfort-list: 48px; /* danh sách có ô chính 2 dòng (tên + dòng phụ) */
   --size-matrix-cell: 56px;
   --size-sidebar: 240px;
   --size-sidebar-collapsed: 56px;
