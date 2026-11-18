@@ -69,7 +69,7 @@ function TaskRow({ task, urgent }: { task: TaskItem; urgent: boolean }) {
   const headingId = `task-${task.id}`;
   const { main, lead } = splitTitle(task);
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 transition-colors hover:bg-sheet-2/60">
+    <li className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3 transition-colors hover:bg-sheet-2/60">
       <div className="min-w-0 flex-1 basis-full sm:basis-0">
         <Link
           id={headingId}
@@ -110,19 +110,23 @@ function TaskRow({ task, urgent }: { task: TaskItem; urgent: boolean }) {
 export function TaskGroups({ id, title, tasks }: { id: string; title: string; tasks: TaskItem[] }) {
   const groups = groupTasks(tasks);
   return (
-    <section aria-labelledby={id} className="flex flex-col gap-3">
-      <div className="flex items-baseline justify-between gap-3">
+    <section
+      aria-labelledby={id}
+      className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card"
+    >
+      {/* Tiêu đề nằm trong khung (giống khối bên phải) để mép trên hai cột thẳng hàng. */}
+      <header className="flex items-baseline justify-between gap-3 px-5 pt-4 pb-2">
         <h2 id={id} className="text-section text-ink">
           {title}
         </h2>
         <span className="text-caption text-ink-3">{tasks.length} việc</span>
-      </div>
-      <div className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card">
+      </header>
+      <div>
         {groups.map((g, i) => (
-          <div key={g.key} className={cn(i > 0 && 'border-t border-rule')}>
+          <div key={g.key} className={cn('border-t border-rule', i === 0 && 'border-t-0')}>
             <h3
               className={cn(
-                'flex items-center gap-2 px-4 pt-3 pb-1 text-caption font-semibold',
+                'flex items-center gap-2 px-5 pt-3 pb-1 text-caption font-semibold',
                 g.urgent ? 'text-danger' : 'text-ink-2',
               )}
             >
