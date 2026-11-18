@@ -13,6 +13,20 @@ import type { MyWork } from '../services/dashboard.types';
 import { HeadWorkView, ManagerWorkView } from './roles/ManagerHeadWork';
 import { SellerWorkView, StaffWorkView } from './roles/SellerStaffWork';
 
+/** Sale: số báo giá trong tháng — chỉ số duy nhất giữ lại, gộp vào dòng ngày thay cho hàng thẻ KPI. */
+function QuoteCount({ work }: { work: Extract<MyWork, { role: 'seller' }> }) {
+  const k = work.kpis.find((x) => x.key === 'quotes');
+  if (!k || k.value === null) return null;
+  return (
+    <>
+      {' · '}
+      <Link to={k.link ?? '/quotes'} className="text-ink-2 hover:text-ink hover:underline">
+        {k.value} {k.label.toLowerCase()}
+      </Link>
+    </>
+  );
+}
+
 function greeting(): string {
   const h = new Date().getHours();
   return h < 11 ? 'Chào buổi sáng' : h < 14 ? 'Chào buổi trưa' : h < 18 ? 'Chào buổi chiều' : 'Chào buổi tối';
@@ -123,6 +137,7 @@ export function MyWorkPage() {
           <p className="mt-1 text-caption text-ink-3">
             {formatWeekdayDate(today())}
             {data && data.role !== 'none' ? ` · ${data.subtitle}` : ''}
+            {data?.role === 'seller' && <QuoteCount work={data} />}
           </p>
         </div>
         <HeaderAction work={data} period={period} onPeriod={setPeriod} />
