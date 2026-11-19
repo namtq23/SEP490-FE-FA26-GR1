@@ -7,11 +7,15 @@ import type { User } from '../../services/user.types';
 import { AUDIT_AREA_LABELS, type AuditLog } from '../../services/audit.types';
 import { groupByDay } from '../../utils/audit-view';
 import { AuditChanges } from './AuditChanges';
+import { USE_MOCK } from '@/lib/config';
 
 interface AuditTableProps {
   logs: AuditLog[];
   users: Map<string, User>;
 }
+
+/** BE chỉ ghi thao tác thành công (trigger audit_log), nên cột/bộ lọc Kết quả chỉ có nghĩa ở chế độ mock. */
+export const SHOW_RESULT = USE_MOCK;
 
 function ResultBadge({ log }: { log: AuditLog }) {
   if (log.result === 'blocked') {
@@ -54,9 +58,11 @@ export function AuditTable({ logs, users }: AuditTableProps) {
             <th scope="col" className="px-3 text-left">
               Thay đổi (cũ → mới)
             </th>
-            <th scope="col" className="w-32 px-3 text-left">
-              Kết quả
-            </th>
+            {SHOW_RESULT && (
+              <th scope="col" className="w-32 px-3 text-left">
+                Kết quả
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -65,7 +71,7 @@ export function AuditTable({ logs, users }: AuditTableProps) {
               <tr className="hover:bg-transparent">
                 <th
                   scope="colgroup"
-                  colSpan={6}
+                  colSpan={SHOW_RESULT ? 6 : 5}
                   className="h-8 bg-sheet-2 px-3 text-left font-serif text-table font-semibold tracking-normal text-ink normal-case"
                 >
                   {group.label}
@@ -92,9 +98,11 @@ export function AuditTable({ logs, users }: AuditTableProps) {
                     <td className="px-3 py-2">
                       <AuditChanges log={log} />
                     </td>
-                    <td className="px-3 py-2">
-                      <ResultBadge log={log} />
-                    </td>
+                    {SHOW_RESULT && (
+                      <td className="px-3 py-2">
+                        <ResultBadge log={log} />
+                      </td>
+                    )}
                   </tr>
                 );
               })}

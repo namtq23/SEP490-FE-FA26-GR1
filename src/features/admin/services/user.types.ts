@@ -10,6 +10,8 @@ export interface User {
   shortName: string;
   email: string;
   role: Role;
+  /** false = chưa có vai trò nào trong 5 vai trò chuẩn (người mới onboard, hoặc chỉ có vai trò demo). */
+  roleAssigned?: boolean;
   /** Bộ phận (Nhân viên giá, Quản lý); null với vai trò toàn công ty. */
   department: Department | null;
   /** Mô tả phạm vi, vd "Sale thị trường Đông Á". */

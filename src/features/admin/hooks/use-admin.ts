@@ -37,6 +37,14 @@ export const useAuditLogs = (filter: AuditFilter = {}) =>
     placeholderData: keepPreviousData,
   });
 
+/** Một trang nhật ký (phân trang phía server). */
+export const useAuditLogPage = (filter: AuditFilter, page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...adminKeys.audit(filter), 'page', page, pageSize] as const,
+    queryFn: () => adminService.listAuditLogPage(filter, page, pageSize),
+    placeholderData: keepPreviousData,
+  });
+
 /** Đổi người dùng/quyền → phiên đăng nhập nạp lại (menu, nút, route theo ma trận mới). */
 const invalidate = [adminKeys.all, ['auth']];
 

@@ -266,4 +266,8 @@ export const adminMock: AdminService = {
           .sort((a, b) => b.at.localeCompare(a.at)),
       ),
     ),
+  listAuditLogPage: async (filter, page, pageSize) => {
+    const all = await adminMock.listAuditLogs(filter);
+    return { data: all.slice((page - 1) * pageSize, page * pageSize), total: all.length };
+  },
 };

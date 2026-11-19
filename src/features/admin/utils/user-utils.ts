@@ -73,14 +73,26 @@ const ROLE_UNIT: Record<Role, string> = {
   staff: '—',
 };
 
-export function departmentText(user: Pick<User, 'department' | 'role'>): string {
-  return user.department ? DEPARTMENT_LABELS[user.department] : ROLE_UNIT[user.role];
+/** Vai trò để hiển thị: người chưa có vai trò chuẩn ghi rõ thay vì để trống (issue #40). */
+export function roleText(user: Pick<User, 'role' | 'roleAssigned'>): string {
+  return user.roleAssigned === false ? 'Chưa có vai trò' : ROLE_LABELS[user.role];
 }
+
+/** Bộ phận để hiển thị: vai trò theo bộ phận (hoặc chưa có vai trò) mà chưa xếp → "Chưa xếp bộ phận". */
+export function departmentText(user: Pick<User, 'department' | 'role' | 'roleAssigned'>): string {
+  if (user.department) return DEPARTMENT_LABELS[user.department];
+  if (user.roleAssigned === false || user.role === 'staff' || user.role === 'manager')
+    return 'Chưa xếp bộ phận';
+  return ROLE_UNIT[user.role];
+}
+
+/** Ô trống có nghĩa (chưa có vai trò / chưa xếp bộ phận) → chữ mờ để không bị tưởng là lỗi tải. */
+export const isPlaceholderText = (text: string) => text === 'Chưa có vai trò' || text === 'Chưa xếp bộ phận';
 
 export const USER_FIELDS: DiffField<User>[] = [
   { label: 'Họ tên', get: (u) => u.name },
   { label: 'Email', get: (u) => u.email },
-  { label: 'Vai trò', get: (u) => ROLE_LABELS[u.role] },
+  { label: 'Vai trò', get: (u) => roleText(u) },
   { label: 'Bộ phận', get: (u) => departmentText(u) },
   { label: 'Phạm vi', get: (u) => u.title },
   { label: 'Trạng thái', get: (u) => USER_STATUS_LABELS[u.status] },

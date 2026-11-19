@@ -1,6 +1,6 @@
 import { httpClient } from '@/lib/http-client';
 import type { Department, Role } from '@/types/common';
-import type { AdminService } from './admin.service';
+import type { AdminService, AuditFilter, AuditLogPage } from './admin.service';
 import type { AuditArea, AuditLog } from './audit.types';
 import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 import type { User, UserListFilter, UserStatus } from './user.types';
@@ -81,15 +81,17 @@ function buildFullName(first: string, middle: string | null, last: string): stri
 
 function mapBeUserToFe(be: BeUser): User {
   const name = buildFullName(be.firstName, be.middleName, be.lastName);
-  const primaryRole = be.roles[0];
-  const primaryDept = be.departments[0];
+  // Lấy vai trò/bộ phận chuẩn đầu tiên; vai trò lạ (vd DEMO-RP3-*) không được hiểu nhầm thành "Nhân viên giá".
+  const primaryRole = be.roles.find((r) => ROLE_CODE_MAP[r.code]);
+  const primaryDept = be.departments.find((d) => DEPT_CODE_MAP[d.code]);
 
   return {
     id: String(be.id),
     name,
     shortName: be.firstName,
     email: be.email,
-    role: (primaryRole ? ROLE_CODE_MAP[primaryRole.code] : 'staff') as Role,
+    role: primaryRole ? (ROLE_CODE_MAP[primaryRole.code] as Role) : 'staff',
+    roleAssigned: primaryRole !== undefined,
     department: primaryDept ? (DEPT_CODE_MAP[primaryDept.code] ?? null) : null,
     status: be.status.toLowerCase() as UserStatus,
     isDemoPrimary: false,
@@ -147,6 +149,32 @@ interface BeAuditEntry {
   action: string;
   target: string;
   changes: { field: string; before?: string; after?: string }[];
+}
+
+/** `GET /admin/audit-logs` (chia trang phía server). BE chỉ ghi thay đổi thành công, nên "Bị chặn" luôn rỗng. */
+async function fetchAuditPage(filter: AuditFilter, page: number, pageSize: number): Promise<AuditLogPage> {
+  if (filter.result === 'blocked') return { data: [], total: 0 };
+  const res = await httpClient.get<{ data: BeAuditEntry[]; meta: { total: number } }>('/admin/audit-logs', {
+    actorId: filter.actorId,
+    area: filter.area,
+    from: filter.from,
+    to: filter.to,
+    page,
+    pageSize,
+  });
+  return {
+    total: res.meta.total,
+    data: res.data.map((r): AuditLog => ({
+      id: String(r.id),
+      at: r.at,
+      actorId: r.actorId === null ? 'system' : String(r.actorId),
+      actorName: r.actorName ?? undefined,
+      area: r.area,
+      action: r.action,
+      target: r.target,
+      changes: r.changes,
+    })),
+  };
 }
 
 export const adminApi: AdminService = {
@@ -233,25 +261,6 @@ export const adminApi: AdminService = {
       permissionCodes: permissions,
     }),
 
-  listAuditLogs: async (filter) => {
-    // BE chỉ ghi thay đổi đã thành công (trigger audit_log) — chưa có dòng "Bị chặn".
-    if (filter?.result === 'blocked') return [];
-    const rows = await httpClient.get<BeAuditEntry[]>('/admin/audit-logs', {
-      actorId: filter?.actorId,
-      area: filter?.area,
-      from: filter?.from,
-      to: filter?.to,
-      limit: 500,
-    });
-    return rows.map((r): AuditLog => ({
-      id: String(r.id),
-      at: r.at,
-      actorId: r.actorId === null ? 'system' : String(r.actorId),
-      actorName: r.actorName ?? undefined,
-      area: r.area,
-      action: r.action,
-      target: r.target,
-      changes: r.changes,
-    }));
-  },
+  listAuditLogs: async (filter) => (await fetchAuditPage(filter ?? {}, 1, 100)).data,
+  listAuditLogPage: (filter, page, pageSize) => fetchAuditPage(filter, page, pageSize),
 };

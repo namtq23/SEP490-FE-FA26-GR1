@@ -7,6 +7,7 @@ import { fieldA11y, FormField } from '@/components/common/Form';
 import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { USE_MOCK } from '@/lib/config';
 import { ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useSaveUser } from '../../hooks/use-admin';
@@ -76,8 +77,10 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
             Mã NV <span className="font-mono">{user.employeeCode}</span> · đổi vai trò có hiệu lực ngay ở
             phiên của người đó
           </>
-        ) : (
+        ) : USE_MOCK ? (
           'Mã NV tự cấp khi lưu. Người dùng đăng nhập bằng thẻ tài khoản demo.'
+        ) : (
+          'Mã NV tự cấp khi lưu (dạng BBK-0001). Mật khẩu tạm được gửi tới email của người dùng.'
         )
       }
       icon={UserRound}
@@ -139,19 +142,22 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
           />
         </FormField>
         <UserDepartmentField form={form} scoped={scoped} />
-        <FormField
-          labelStyle="caps"
-          id="user-title"
-          label="Phạm vi / chức danh"
-          error={errors.title?.message}
-          className="sm:col-span-2"
-        >
-          <Input
-            {...fieldA11y('user-title', errors.title?.message)}
-            {...form.register('title')}
-            placeholder="Sale thị trường Đông Á"
-          />
-        </FormField>
+        {/* BE chưa có cột chức danh: chỉ hiện ở chế độ mock, tránh nhập rồi bị bỏ âm thầm. */}
+        {USE_MOCK && (
+          <FormField
+            labelStyle="caps"
+            id="user-title"
+            label="Phạm vi / chức danh"
+            error={errors.title?.message}
+            className="sm:col-span-2"
+          >
+            <Input
+              {...fieldA11y('user-title', errors.title?.message)}
+              {...form.register('title')}
+              placeholder="Sale thị trường Đông Á"
+            />
+          </FormField>
+        )}
         <FormField
           labelStyle="caps"
           id="user-status"
