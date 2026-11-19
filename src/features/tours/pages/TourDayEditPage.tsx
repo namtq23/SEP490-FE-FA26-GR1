@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { toast } from 'sonner';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
+import { FromQuoteNotice } from '../components/FromQuoteNotice';
 import { ConfirmDialog } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,6 +14,7 @@ import { useTour, useTourMutation } from '../hooks/use-tours';
 import { defaultUnit, hasItemErrors, validateTourItems } from '../utils/tour-items';
 import type { TourDay, TourDayInput, TourDetail } from '../services/tours.types';
 import s from './TourDayEditPage.module.css';
+import { currentLink } from '../utils/tour-items';
 import { TourResourcePicker } from '../components/TourResourcePicker';
 import { DayTabs } from '../components/DayTabs';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
@@ -67,13 +69,17 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
     description: day.description,
-    items: day.items.map(({ id, description, serviceCategory, quantity, unit }) => ({
-      id,
-      description,
-      serviceCategory,
-      quantity,
-      unit,
-    })),
+    items: day.items.map(
+      ({ id, description, serviceCategory, quantity, unit, supplierName, supplierId }) => ({
+        id,
+        description,
+        serviceCategory,
+        quantity,
+        unit,
+        supplierName,
+        supplierId,
+      }),
+    ),
   }));
   const [dirty, setDirty] = useState(false);
   const [showErrors, setShowErrors] = useState(false);
@@ -223,6 +229,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   }, [dirty]);
   return (
     <TourPage>
+      <FromQuoteNotice />
       <TourHeading
         title={`Ngày ${day.dayNumber} / ${total} · ${day.title || 'Soạn lịch trình'}`}
         description={`${tour.code} · ${tour.name} — chọn ngày ở thanh dưới để soạn tiếp, không cần quay ra.`}
@@ -396,6 +403,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
           close={() => setPicking(false)}
           capacity={replaceIndex === null ? 100 - input.items.length : 1}
           single={replaceIndex !== null}
+          lockedCategory={replaceIndex === null ? null : input.items[replaceIndex]?.serviceCategory}
+          current={replaceIndex === null ? null : currentLink(input.items[replaceIndex], day.items)}
           add={(picked) => {
             // Tour mẫu không giữ số lượng — nhập theo từng đoàn khi báo giá.
             const items = picked.map((item) => ({ ...item, quantity: null }));

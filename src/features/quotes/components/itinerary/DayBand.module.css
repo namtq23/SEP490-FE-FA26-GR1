@@ -33,9 +33,6 @@
   color: var(--ink-3);
 }
 .editDay {
-  opacity: 0;
-}
-.band:hover .editDay,
-.editDay:focus-visible {
-  opacity: 1;
+  flex: none;
+  white-space: nowrap;
 }

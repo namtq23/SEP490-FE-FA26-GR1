@@ -12,7 +12,12 @@ export const toursService: ToursService = {
   reorderDays: (id, order) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/order`, { order }),
   removeDay: (id, day) => httpClient.delete(`/tours/${encodeURIComponent(id)}/days/${day}`),
   insertDay: (id, at) => httpClient.post(`/tours/${encodeURIComponent(id)}/days`, { at }),
-  saveDay: (id, day, input) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/${day}`, input),
+  // BE nhận strictObject → bỏ `supplierName`/`supplierId` (chỉ để hiển thị) trước khi gửi.
+  saveDay: (id, day, input) =>
+    httpClient.put(`/tours/${encodeURIComponent(id)}/days/${day}`, {
+      ...input,
+      items: input.items.map(({ supplierName: _name, supplierId: _supplier, ...item }) => item),
+    }),
   duplicate: (id, name) =>
     httpClient.post(`/tours/${encodeURIComponent(id)}/duplicate`, name ? { name } : {}),
   remove: (id) => httpClient.delete(`/tours/${encodeURIComponent(id)}`),

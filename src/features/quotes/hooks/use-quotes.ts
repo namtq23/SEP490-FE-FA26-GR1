@@ -158,6 +158,8 @@ export const useCancelQuotation = () =>
     invalidate,
     successMessage: 'Đã huỷ báo giá',
   });
+export const useDeleteQuotation = () =>
+  useServiceMutation(quotationService.remove, { invalidate, successMessage: 'Đã xoá báo giá nháp' });
 export const useDuplicateQuotation = () =>
   useServiceMutation(quotationService.duplicate, {
     invalidate,
