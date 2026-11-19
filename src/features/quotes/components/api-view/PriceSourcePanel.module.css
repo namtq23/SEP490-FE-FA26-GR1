@@ -1,0 +1,139 @@
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.heading h3 {
+  font-size: 14px;
+  font-weight: 600;
+}
+.tag {
+  padding: 1px 8px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 999px;
+  color: var(--ink-2);
+  font-size: 12px;
+}
+.identity {
+  display: grid;
+  overflow-wrap: anywhere;
+}
+.identity strong {
+  font-weight: 600;
+}
+.identity span,
+.muted,
+.footnote {
+  color: var(--ink-3);
+}
+.block {
+  display: grid;
+  gap: 4px;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+.block h4 {
+  color: var(--ink-3);
+  font-size: 12px;
+  font-weight: 500;
+}
+.price {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 2px;
+}
+.amount {
+  font-size: 18px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.ok,
+.warn {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+}
+.ok svg,
+.warn svg {
+  flex: none;
+  width: 15px;
+  height: 15px;
+  margin-top: 2px;
+}
+.ok {
+  color: var(--success);
+}
+.warn {
+  padding: 6px 8px;
+  border-radius: 4px;
+  background: var(--gold-wash);
+  color: var(--gold-ink);
+}
+.links {
+  display: grid;
+  gap: 6px;
+  margin-top: 4px;
+}
+.docLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  background: var(--sheet);
+  color: var(--primary-ink);
+  text-decoration: none;
+}
+.docLink:hover {
+  background: var(--primary-wash);
+}
+.docLink:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.docLink svg {
+  width: 15px;
+  height: 15px;
+}
+.docLink .external {
+  width: 13px;
+  height: 13px;
+  color: var(--ink-3);
+}
+.note {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.list {
+  display: grid;
+  gap: 2px;
+  padding-left: 16px;
+  list-style: disc;
+}
+.empty {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 6px;
+}
+.footnote {
+  font-size: 12px;
+}
+.linkButton {
+  color: var(--primary-ink);
+  text-decoration: underline;
+}

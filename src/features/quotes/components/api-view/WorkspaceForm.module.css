@@ -123,6 +123,42 @@
   border-top: 1px solid var(--rule);
   background: var(--sheet);
 }
+.grouped.withAside {
+  max-width: min(1180px, calc(100vw - 2rem));
+}
+.withAside .form {
+  flex: 1 1 auto;
+}
+.split {
+  display: grid;
+  flex: 1 1 auto;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, 340px);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.aside {
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+  border-left: 1px solid var(--rule);
+  background: var(--sheet-2);
+}
+@media (max-width: 900px) {
+  .split {
+    display: flex;
+    flex-direction: column-reverse;
+    overflow-y: auto;
+  }
+  .split > .body {
+    overflow: visible;
+  }
+  .aside {
+    overflow: visible;
+    border-left: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+}
 @media (max-width: 600px) {
   .fields,
   .sectionFields {

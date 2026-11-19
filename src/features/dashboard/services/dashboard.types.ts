@@ -15,7 +15,10 @@ export type TaskKind =
   | 'survey_to_review'
   | 'shared_rule_pending'
   | 'quote_draft'
-  | 'quote_waiting';
+  | 'quote_waiting'
+  | 'tour_owner_inactive'
+  | 'user_locked'
+  | 'user_never_logged_in';
 
 /** Nhãn trạng thái trên thẻ (đối tượng, trạng thái) — vẽ bằng StatusBadge. */
 export type TaskStatusRef =
@@ -186,5 +189,11 @@ export interface HeadWork extends WorkBase {
   coverage: CoverageView | null;
 }
 
-/** "Việc của tôi" (CAP-2) — một dashboard, nội dung theo vai trò. Quản trị không có Việc của tôi. */
-export type MyWork = SellerWork | StaffWork | ManagerWork | HeadWork | { role: 'none' };
+/** Quản trị: việc về tài khoản và tour dùng chung (không lập báo giá/tour). */
+export interface AdminWork extends WorkBase {
+  role: 'admin';
+  todo: TaskItem[];
+}
+
+/** "Việc của tôi" (CAP-2) — một dashboard, nội dung theo vai trò. */
+export type MyWork = SellerWork | StaffWork | ManagerWork | HeadWork | AdminWork | { role: 'none' };

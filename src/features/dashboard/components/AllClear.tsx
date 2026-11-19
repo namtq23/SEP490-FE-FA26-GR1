@@ -19,6 +19,10 @@ const SHORTCUTS: Partial<Record<Role, { label: string; to: string; permission: P
     { label: 'Mở hàng đợi duyệt', to: '/approvals', permission: 'approvals.view' },
     { label: 'Quy tắc giá', to: '/rules', permission: 'rules.view' },
   ],
+  admin: [
+    { label: 'Quản lý người dùng', to: '/admin/users', permission: 'admin.view' },
+    { label: 'Xem nhật ký', to: '/admin/audit-log', permission: 'audit.view' },
+  ],
   department_head: [
     { label: 'Mở báo cáo', to: '/reports', permission: 'reports.view' },
     { label: 'Quy tắc dùng chung', to: '/rules/shared', permission: 'shared_rules.view' },

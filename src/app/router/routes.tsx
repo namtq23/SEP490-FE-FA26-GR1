@@ -132,7 +132,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: 'tours',
-            ...guarded(['quotes.view'], 'Tour'),
+            ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),
             children: [
               { index: true, element: <P.TourList /> },
               {

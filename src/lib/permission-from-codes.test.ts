@@ -21,6 +21,17 @@ describe('levelsFromCodes — quyền BE mặc định khớp ma trận FE', () 
     expect(l.price_approval).toBe('none');
   });
 
+  it('Quản trị kiêm Sale (seed QT-ADMIN): không có quyền báo giá/tour, vẫn kiểm duyệt tour', () => {
+    const codes = [...codesOf('QUAN_TRI'), ...codesOf('SALE')];
+    const l = levelsFromCodes('admin', codes);
+    expect(l.quotes).toBe('none');
+    expect(l.my_work).toBe('R');
+    const admin = { id: 'u-quan', role: 'admin' as const, department: null };
+    const matrix = matrixFromCodes('admin', codes);
+    expect(can(admin, 'quotes.edit', { matrix })).toBe(false);
+    expect(can(admin, 'tours.moderate', { matrix })).toBe(true);
+  });
+
   it('Tổng quản không có price_sheet.approve → Duyệt giá chỉ xem; vẫn giữ Nhật ký', () => {
     const l = levelsFromCodes('department_head', codesOf('TONG_QUAN'));
     expect(l.price_approval).toBe('R');

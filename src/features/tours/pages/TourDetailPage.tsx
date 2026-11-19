@@ -1,5 +1,5 @@
 import { Link2, Pencil } from 'lucide-react';
-import { Link, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useTour } from '../hooks/use-tours';
@@ -25,6 +25,7 @@ export function TourDetailPage() {
   const query = useTour(tourId);
   useTourCrumb(query.data);
   const { can, user } = usePermissions();
+  const navigate = useNavigate();
   if (query.isPending)
     return (
       <TourPage>
@@ -44,6 +45,8 @@ export function TourDetailPage() {
   const usable = can('quotes.edit') && tour.status !== 'ARCHIVED';
   const owner = isTourOwner(tour, user?.id);
   const editable = usable && owner;
+  // Quản trị: chỉ xem tour dùng chung của người khác và gỡ chia sẻ khi cần.
+  const moderator = !owner && can('tours.moderate');
   const items = tour.days.flatMap((d) => d.items);
   const filledDays = tour.days.filter((d) => d.items.length > 0).length;
   const linkedCount = items.filter(linked).length;
@@ -61,6 +64,13 @@ export function TourDetailPage() {
               {STATUS[tour.status] ?? tour.status}
             </span>
             {owner && tour.status === 'ACTIVE' && <UnpublishButton tourId={tour.id} />}
+            {moderator && tour.status === 'ACTIVE' && (
+              <UnpublishButton
+                tourId={tour.id}
+                ownerName={tour.createdByName}
+                onDone={() => void navigate('/tours')}
+              />
+            )}
             <span>{tour.durationDays} ngày</span>
             <span>Người tạo: {owner ? 'Bạn' : tour.createdByName}</span>
           </p>
@@ -77,11 +87,18 @@ export function TourDetailPage() {
       </header>
 
       <TourStatusPanel tour={tour} owner={owner} />
-      {!owner && (
+      {moderator ? (
         <TourNotice>
-          Tour mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; muốn chỉnh sửa thì bấm{' '}
-          <strong>Nhân bản</strong> để có bản của riêng bạn.
+          Tour dùng chung của {tour.createdByName}. Quản trị chỉ xem; nếu tour không còn phù hợp (sai lịch
+          trình, người tạo đã nghỉ) thì bấm <strong>Gỡ chia sẻ</strong> để tour về lại Nháp của người tạo.
         </TourNotice>
+      ) : (
+        !owner && (
+          <TourNotice>
+            Tour mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; muốn chỉnh sửa thì bấm{' '}
+            <strong>Nhân bản</strong> để có bản của riêng bạn.
+          </TourNotice>
+        )
       )}
 
       <div className={s.layout}>
@@ -209,7 +226,7 @@ export function TourDetailPage() {
               </ol>
             </nav>
           )}
-          <TourQuotationList tourId={tourId} />
+          {can('quotes.view') && <TourQuotationList tourId={tourId} />}
         </aside>
       </div>
     </TourPage>

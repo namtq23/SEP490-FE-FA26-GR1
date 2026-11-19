@@ -118,7 +118,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Tour',
         icon: Map,
         to: () => '/tours',
-        visible: (c) => c('quotes.view'),
+        visible: (c) => c('quotes.view') || c('tours.moderate'),
         match: ['/tours'],
       },
       {

@@ -1,13 +1,16 @@
 import { httpClient } from '@/lib/http-client';
 import type { DashboardService } from './dashboard.service';
-import type { ManagerWork } from './dashboard.types';
+import type { AdminWork, ManagerWork } from './dashboard.types';
 import { authApi } from '@/features/auth/services/auth.api';
 import type { User } from '@/features/admin/services/user.types';
+import { adminApi } from '@/features/admin/services/admin.api';
 import { approvalApi } from '@/features/approvals/services/approval.api';
+import { toursService } from '@/features/tours/services/tours.api';
 import { priceSheetApi } from '@/features/price-sheets/services/price-sheet.api';
 import { listQuotationRows } from '@/features/quotes/services/quotation-list.api';
 import { today } from '@/lib/clock';
 import { DEPARTMENT_LABELS } from '@/lib/labels';
+import { adminWork } from '../utils/admin-work';
 import { managerKpis } from '../utils/dept-kpis';
 import { approvalQueueItems } from '../utils/manager-work';
 import { departuresLink, sellerWork } from '../utils/seller-work';
@@ -58,11 +61,33 @@ async function managerWork(user: User): Promise<ManagerWork> {
   };
 }
 
+/** Mọi người dùng (BE giới hạn 100/trang; công ty nhỏ nên tối đa vài trang). */
+async function allUsers(): Promise<User[]> {
+  const first = await adminApi.listUsers({ page: 1, pageSize: 100 });
+  const pages = Math.min(first.meta.totalPages, 10);
+  const rest = await Promise.all(
+    Array.from({ length: Math.max(pages - 1, 0) }, (_, i) =>
+      adminApi.listUsers({ page: i + 2, pageSize: 100 }),
+    ),
+  );
+  return [first, ...rest].flatMap((p) => p.data);
+}
+
+/** Quản trị: BE chưa có `/me/work` → ghép từ `/users` và tour đang dùng chung (`/tours?status=ACTIVE`). */
+async function adminWorkFromApi(): Promise<AdminWork> {
+  const [users, tours] = await Promise.all([
+    allUsers(),
+    toursService.list({ page: 1, pageSize: 100, status: 'ACTIVE' }),
+  ]);
+  return adminWork({ users, tours: tours.data, day: today() });
+}
+
 export const dashboardApi: DashboardService = {
   async myWork(period) {
     const session = await authApi.getSession();
     if (!session) throw new Error('Phiên đăng nhập đã hết — đăng nhập lại');
     if (session.user.role === 'manager') return managerWork(session.user);
+    if (session.user.role === 'admin') return adminWorkFromApi();
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
     const rows = await listQuotationRows({ ownerId: session.user.id });
     const day = today();

@@ -15,10 +15,17 @@ describe('seller dashboard real API', () => {
     const work = await dashboardApi.myWork();
     expect(list).toHaveBeenCalledWith({ ownerId: '7' });
     expect(get).not.toHaveBeenCalled();
-    expect(work).toMatchObject({ role: 'seller', todo: [], departures: [], kpis: [
-      { key: 'quotes', value: 0 }, { key: 'confirmed', value: 0 },
-      { key: 'close-rate', value: null }, { key: 'margin', value: null },
-    ] });
+    expect(work).toMatchObject({
+      role: 'seller',
+      todo: [],
+      departures: [],
+      kpis: [
+        { key: 'quotes', value: 0 },
+        { key: 'confirmed', value: 0 },
+        { key: 'close-rate', value: null },
+        { key: 'margin', value: null },
+      ],
+    });
   });
 
   it('shows a load error when quotations fail instead of an all-clear dashboard', async () => {

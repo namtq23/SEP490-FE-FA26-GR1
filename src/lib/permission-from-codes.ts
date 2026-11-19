@@ -74,6 +74,10 @@ export function levelsFromCodes(
   // Quản trị: user.admin → F; không có thì chỉ giữ R (Nhật ký) nếu mặc định là R.
   levels.admin = has('user.admin') ? 'F' : d.admin === 'R' ? 'R' : 'none';
 
+  // Quản trị không lập báo giá/tour, kể cả khi tài khoản kiêm thêm vai trò Sale (seed QT-ADMIN).
+  // Tour dùng chung xem và gỡ qua `tours.moderate` (khu vực admin).
+  if (role === 'admin') levels.quotes = 'none';
+
   // Việc của tôi: hiện khi có việc nghiệp vụ nào đó.
   const business: PermissionArea[] = ['suppliers', 'price_entry', 'price_approval', 'quotes', 'rules'];
   levels.my_work = d.my_work !== 'none' || business.some((a) => levels[a] !== 'none') ? 'R' : 'none';

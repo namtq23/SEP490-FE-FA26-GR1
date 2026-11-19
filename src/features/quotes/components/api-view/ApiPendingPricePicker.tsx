@@ -21,6 +21,17 @@ function priceLabel(price: QuotationPriceOption) {
   );
 }
 
+/** Dòng phụ để chọn đúng giá ngay trong danh sách: hiệu lực, số HĐ, offer. */
+function sourceMeta(price: QuotationPriceOption) {
+  return [
+    price.validFrom && price.validTo && `${formatDate(price.validFrom)}–${formatDate(price.validTo)}`,
+    price.contractNumber ? `HĐ ${price.contractNumber}` : price.validFrom && 'Giá công bố',
+    price.offerPrice != null && 'Offer',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
 export function ApiPendingPricePicker({
   detail,
   item,
@@ -122,6 +133,7 @@ export function ApiPendingPricePicker({
                     <span className={styles.optionText}>
                       <strong>{price.serviceName || price.supplierName}</strong>
                       {price.serviceName && <span>{price.supplierName}</span>}
+                      {sourceMeta(price) && <span>{sourceMeta(price)}</span>}
                     </span>
                     <span className={styles.amount}>{priceLabel(price)}</span>
                   </CommandItem>

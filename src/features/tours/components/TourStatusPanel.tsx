@@ -98,29 +98,50 @@ function CopyOrigin({
   );
 }
 
-/** Chủ tour thôi chia sẻ: tour dùng chung về lại tour riêng (đặt cạnh nhãn trạng thái ở đầu trang). */
-export function UnpublishButton({ tourId }: { tourId: number }) {
+/**
+ * Thôi chia sẻ: tour dùng chung về lại tour riêng. Chủ tour bấm "Thôi chia sẻ"; Quản trị (`ownerName`)
+ * bấm "Gỡ chia sẻ" để gỡ tour của người khác (vd sale đã nghỉ, tour sai) — tour về Nháp của chủ.
+ */
+export function UnpublishButton({
+  tourId,
+  ownerName,
+  className = 'h-auto p-0 text-caption',
+  onDone,
+}: {
+  tourId: number;
+  /** Có = Quản trị gỡ tour của người này. */
+  ownerName?: string;
+  className?: string;
+  onDone?: () => void;
+}) {
   const mutation = useTourMutation(String(tourId));
+  const moderating = ownerName !== undefined;
   return (
     <Button
       variant="link"
       size="sm"
-      className="h-auto p-0 text-caption"
+      className={className}
       disabled={mutation.isPending}
       title="Seller khác sẽ không thấy tour này nữa"
       onClick={() => {
-        if (
-          window.confirm(
-            'Thôi chia sẻ? Seller khác sẽ không thấy tour này nữa (báo giá họ đã tạo vẫn giữ nguyên).',
-          )
-        )
+        const question = moderating
+          ? `Gỡ chia sẻ tour của ${ownerName}? Tour về lại Nháp riêng của người tạo; seller khác không thấy nữa (báo giá đã tạo vẫn giữ nguyên).`
+          : 'Thôi chia sẻ? Seller khác sẽ không thấy tour này nữa (báo giá họ đã tạo vẫn giữ nguyên).';
+        if (window.confirm(question))
           mutation.mutate(
             { kind: 'status', status: 'DRAFT' },
-            { onSuccess: () => toast.success('Tour đã về tour riêng của bạn.') },
+            {
+              onSuccess: () => {
+                toast.success(
+                  moderating ? `Đã gỡ chia sẻ tour của ${ownerName}.` : 'Tour đã về tour riêng của bạn.',
+                );
+                onDone?.();
+              },
+            },
           );
       }}
     >
-      Thôi chia sẻ
+      {moderating ? 'Gỡ chia sẻ' : 'Thôi chia sẻ'}
     </Button>
   );
 }

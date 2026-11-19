@@ -63,5 +63,13 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Trợ giúp', // mọi vai trò đều thấy
     ]));
   it('Quản trị', () =>
-    expect(labels('admin')).toEqual(['Đối tác đại lý', 'Cấu hình', 'Quản trị', 'Trợ giúp']));
+    // Có Việc của tôi + Tour (chỉ xem tour dùng chung, gỡ chia sẻ); không có Báo giá/Bản nháp.
+    expect(labels('admin')).toEqual([
+      'Việc của tôi',
+      'Đối tác đại lý',
+      'Tour',
+      'Cấu hình',
+      'Quản trị',
+      'Trợ giúp',
+    ]));
 });

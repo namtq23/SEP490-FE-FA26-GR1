@@ -38,7 +38,7 @@ describe('Đăng xuất rồi đăng nhập tài khoản khác', () => {
   it('trang cũ ngoài quyền người mới → trang đích của vai trò, không 403', () => {
     expect(afterLogin(thuHa, '/approvals')).toBe('/');
     expect(afterLogin(thuHa, '/price-sheets/sh-furama-tet27')).toBe('/');
-    expect(afterLogin(quan, '/quotes/q-0142')).toBe('/admin/users');
+    expect(afterLogin(quan, '/quotes/q-0142')).toBe('/');
   });
 
   it('trang cũ người mới xem được → quay lại đúng trang', () => {

@@ -9,13 +9,17 @@ import { CODE_HINT } from '../utils/tour-code';
 import { isTourOwner } from '../utils/ownership';
 import { DuplicateTourButton } from '../components/DuplicateTourButton';
 import { DeleteTourButton } from '../components/DeleteTourButton';
+import { UnpublishButton } from '../components/TourStatusPanel';
 import { TourError, TourField, TourHeading, TourNotice, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
 
 export function TourListPage() {
   const [params, setParams] = useSearchParams();
   const { can, user } = usePermissions();
-  const tourQuery = tourQueryFromParams(params);
+  // Quản trị: chỉ thấy tour dùng chung (BE ẩn tour riêng của người khác), xem và gỡ chia sẻ.
+  const moderator = can('tours.moderate') && !can('quotes.view');
+  const fromUrl = tourQueryFromParams(params);
+  const tourQuery = moderator ? { ...fromUrl, status: 'ACTIVE' as const } : fromUrl;
   const page = tourQuery.page;
   const query = useTours(tourQuery);
   const creators = useTourCreators();
@@ -27,10 +31,11 @@ export function TourListPage() {
     params.get('q') && { key: 'q', label: `Tìm: "${params.get('q')}"` },
     range && { key: 'days', label: range.label },
     byName && { key: 'by', label: `Người tạo: ${byName}` },
-    tourQuery.status && {
-      key: 'status',
-      label: tourQuery.status === 'DRAFT' ? 'Riêng của tôi' : 'Dùng chung',
-    },
+    !moderator &&
+      tourQuery.status && {
+        key: 'status',
+        label: tourQuery.status === 'DRAFT' ? 'Riêng của tôi' : 'Dùng chung',
+      },
   ].filter((x): x is { key: string; label: string } => !!x);
   function filter(key: string, value: string) {
     setParams(
@@ -47,8 +52,12 @@ export function TourListPage() {
   return (
     <TourPage>
       <TourHeading
-        title="Tour mẫu"
-        description="Chương trình theo từng ngày, dùng chung cho mọi seller khi lập báo giá cho đoàn."
+        title={moderator ? 'Tour đang dùng chung' : 'Tour mẫu'}
+        description={
+          moderator
+            ? 'Tour seller đã chia sẻ cho cả phòng. Quản trị chỉ xem và gỡ chia sẻ tour không còn phù hợp.'
+            : 'Chương trình theo từng ngày, dùng chung cho mọi seller khi lập báo giá cho đoàn.'
+        }
         actions={
           can('quotes.edit') && (
             <Button asChild>
@@ -97,14 +106,16 @@ export function TourListPage() {
             <button type="button" className={s.chip} aria-pressed={!by} onClick={() => filter('by', '')}>
               Tất cả
             </button>
-            <button
-              type="button"
-              className={s.chip}
-              aria-pressed={by === 'me'}
-              onClick={() => filter('by', by === 'me' ? '' : 'me')}
-            >
-              Của tôi
-            </button>
+            {!moderator && (
+              <button
+                type="button"
+                className={s.chip}
+                aria-pressed={by === 'me'}
+                onClick={() => filter('by', by === 'me' ? '' : 'me')}
+              >
+                Của tôi
+              </button>
+            )}
             <select
               aria-label="Seller khác"
               className={s.chipSelect}
@@ -121,28 +132,30 @@ export function TourListPage() {
             </select>
           </div>
         </div>
-        <div className={s.group} role="group" aria-label="Trạng thái">
-          <span className={s.groupLabel}>Trạng thái</span>
-          <div className={s.chips}>
-            {(
-              [
-                ['', 'Tất cả'],
-                ['ACTIVE', 'Dùng chung'],
-                ['DRAFT', 'Riêng của tôi'],
-              ] as const
-            ).map(([value, label]) => (
-              <button
-                key={value || 'all'}
-                type="button"
-                className={s.chip}
-                aria-pressed={(tourQuery.status ?? '') === value}
-                onClick={() => filter('status', value)}
-              >
-                {label}
-              </button>
-            ))}
+        {!moderator && (
+          <div className={s.group} role="group" aria-label="Trạng thái">
+            <span className={s.groupLabel}>Trạng thái</span>
+            <div className={s.chips}>
+              {(
+                [
+                  ['', 'Tất cả'],
+                  ['ACTIVE', 'Dùng chung'],
+                  ['DRAFT', 'Riêng của tôi'],
+                ] as const
+              ).map(([value, label]) => (
+                <button
+                  key={value || 'all'}
+                  type="button"
+                  className={s.chip}
+                  aria-pressed={(tourQuery.status ?? '') === value}
+                  onClick={() => filter('status', value)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {active.length > 0 && (
         <div className={s.active} aria-label="Bộ lọc đang bật">
@@ -213,6 +226,13 @@ export function TourListPage() {
                           {can('quotes.edit') && isTourOwner(tour, user?.id) && (
                             <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
                           )}
+                          {moderator && tour.status === 'ACTIVE' && !isTourOwner(tour, user?.id) && (
+                            <UnpublishButton
+                              tourId={tour.id}
+                              ownerName={tour.createdByName}
+                              className="text-danger"
+                            />
+                          )}
                         </div>
                       </td>
                     </tr>
@@ -222,7 +242,11 @@ export function TourListPage() {
                       <td colSpan={6}>
                         <div className={s.empty}>
                           <h2>Chưa có tour phù hợp</h2>
-                          <p>Tạo tour đầu tiên hoặc thay đổi bộ lọc.</p>
+                          <p>
+                            {moderator
+                              ? 'Chưa có tour nào đang dùng chung, hoặc thay đổi bộ lọc.'
+                              : 'Tạo tour đầu tiên hoặc thay đổi bộ lọc.'}
+                          </p>
                           {(active.length > 0 || page > 1) && (
                             <Button variant="outline" onClick={() => setParams({})}>
                               Xoá lọc
@@ -237,7 +261,10 @@ export function TourListPage() {
             </div>
             <div className={s.footer}>
               <TourNotice>
-                {query.data?.meta.total ?? 0} tour mẫu · Dùng chung cho mọi seller; chỉ người tạo được sửa.
+                {query.data?.meta.total ?? 0} tour mẫu ·{' '}
+                {moderator
+                  ? 'Gỡ chia sẻ đưa tour về Nháp của người tạo; báo giá đã tạo giữ nguyên.'
+                  : 'Dùng chung cho mọi seller; chỉ người tạo được sửa.'}
               </TourNotice>
               <div>
                 <Button

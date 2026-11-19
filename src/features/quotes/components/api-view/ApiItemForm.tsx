@@ -4,6 +4,7 @@ import type { BackendQuotationDetail, BackendQuotationItem } from '../../service
 import type { ApiQuotationItemInput } from '../../services/quotation-workspace.api';
 import { FormField, FormSection, WorkspaceForm } from './WorkspaceForm';
 import { ApiPendingPricePicker } from './ApiPendingPricePicker';
+import { PriceSourcePanel } from './PriceSourcePanel';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 
 export function ApiItemForm({
@@ -35,6 +36,7 @@ export function ApiItemForm({
   const [manualOverride, setManualOverride] = useState(false);
   const [name, setName] = useState(item?.name ?? '');
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
+  const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
   const awaitingPrice = !!item && !!detail.unpricedItemIds?.includes(item.id);
   const manual =
     !repositoryPrice && (!item || item.priceSource === 'ESTIMATE' || awaitingPrice || manualOverride);
@@ -43,6 +45,17 @@ export function ApiItemForm({
       title={item ? 'Sửa dịch vụ' : 'Thêm dịch vụ thủ công'}
       description={`Cập nhật dịch vụ và giá theo ${detail.currencyCode}.`}
       grouped
+      asideLabel="Nguồn giá để đối chiếu"
+      aside={
+        <PriceSourcePanel
+          detail={detail}
+          item={item}
+          selected={repositoryPrice}
+          manual={manual}
+          cost={cost}
+          dayNumber={dayNumber}
+        />
+      }
       pending={pending}
       error={validation ?? error}
       close={close}
@@ -180,7 +193,12 @@ export function ApiItemForm({
           />
         </FormField>
         <FormField label="Ngày lịch trình">
-          <select name="dayNumber" defaultValue={item?.dayNumber ?? initialDay ?? 1} required>
+          <select
+            name="dayNumber"
+            value={dayNumber}
+            onChange={(e) => setDayNumber(Number(e.target.value))}
+            required
+          >
             {Array.from({ length: diffDays(detail.startDate, detail.endDate) + 1 }, (_, i) => (
               <option key={i + 1} value={i + 1}>
                 Ngày {i + 1} · {detail.itinerary?.find((d) => d.dayNumber === i + 1)?.title}
