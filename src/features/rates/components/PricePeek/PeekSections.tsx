@@ -24,7 +24,7 @@ export function PeekSection({
   return (
     <section className="flex flex-col gap-2 border-t border-rule px-5 py-4 first:border-t-0">
       <div className="flex items-baseline justify-between gap-2">
-        <h3 className="font-sans text-label text-ink-3 uppercase">{title}</h3>
+        <h3 className="font-sans text-label text-ink-3">{title}</h3>
         {aside}
       </div>
       {children}

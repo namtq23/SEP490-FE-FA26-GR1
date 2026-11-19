@@ -1,3 +1,4 @@
+import { useLanguage } from '@/lib/i18n';
 import { Bell, CheckCheck } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
@@ -15,6 +16,7 @@ import type { Notification } from '@/features/notifications/services/notificatio
 
 /** Chuông thông báo: số chưa đọc; 10 mục mới nhất; bấm → tới màn xử lý và đánh dấu đã đọc. Không toast đẩy. */
 export function NotificationBell() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
   const { data, unread } = useNotifications();
@@ -34,7 +36,7 @@ export function NotificationBell() {
           variant="ghost"
           size="icon"
           className="relative"
-          aria-label={unread ? `Thông báo, ${unread} chưa đọc` : 'Thông báo'}
+          aria-label={unread ? `${t.topbar.notifications} (${unread})` : t.topbar.notifications}
         >
           <Bell strokeWidth={1.5} />
           {unread > 0 && (

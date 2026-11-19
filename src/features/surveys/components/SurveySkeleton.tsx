@@ -7,7 +7,7 @@ export function SurveySkeleton() {
       <Skeleton className="h-8 w-[28rem] max-w-full" />
       <Skeleton className="h-4 w-96 max-w-full" />
       <div className="grid gap-section-gap xl:grid-cols-[minmax(0,1fr)_300px]">
-        <div className="flex flex-col gap-2 rounded-md border border-rule bg-sheet p-5">
+        <div className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-5 shadow-card">
           {Array.from({ length: 8 }, (_, i) => (
             <Skeleton key={i} className="h-10" />
           ))}

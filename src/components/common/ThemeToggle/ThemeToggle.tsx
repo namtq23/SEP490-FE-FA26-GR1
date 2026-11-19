@@ -1,4 +1,5 @@
 import { Moon, Sun } from 'lucide-react';
+import { useLanguage } from '@/lib/i18n';
 import { useTheme } from '@/lib/theme';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
@@ -6,8 +7,9 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 /** Chuyển sáng/tối (lớp `.dark` trên <html>; mặc định theo hệ điều hành). */
 export function ThemeToggle() {
   const { resolvedTheme, setTheme } = useTheme();
+  const { t } = useLanguage();
   const dark = resolvedTheme === 'dark';
-  const label = dark ? 'Chuyển sang giao diện sáng' : 'Chuyển sang giao diện tối';
+  const label = dark ? t.topbar.toLight : t.topbar.toDark;
   return (
     <Tooltip>
       <TooltipTrigger asChild>

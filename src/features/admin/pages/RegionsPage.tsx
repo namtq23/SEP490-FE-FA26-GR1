@@ -53,7 +53,7 @@ export function RegionsPage() {
         actions={addButton}
       />
       <AdminTabs />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <Input
           aria-label="Tìm khu vực"
           placeholder="Tìm theo mã, tên tiếng Việt hoặc tiếng Anh"

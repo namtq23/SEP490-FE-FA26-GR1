@@ -99,7 +99,7 @@ export function SummaryPanel(props: SummaryPanelProps) {
       />
       <section aria-labelledby="tier-mini-title" className="flex flex-col gap-2">
         <div className="flex items-center justify-between gap-2">
-          <h3 id="tier-mini-title" className="font-sans text-label tracking-[0.06em] text-ink-3 uppercase">
+          <h3 id="tier-mini-title" className="font-sans text-label tracking-[0.06em] text-ink-3">
             Giá/pax theo bậc khách
           </h3>
           <Button variant="link" size="xs" className="h-auto p-0" onClick={props.onOpenCompare}>

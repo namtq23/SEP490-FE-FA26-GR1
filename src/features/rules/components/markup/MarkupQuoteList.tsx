@@ -26,7 +26,10 @@ export function MarkupQuoteList({
     .filter(Boolean)
     .join(' · ');
   return (
-    <section aria-label={`Báo giá đóng góp: ${title}`} className="rounded-md border border-rule bg-sheet">
+    <section
+      aria-label={`Báo giá đóng góp: ${title}`}
+      className="rounded-xl border border-rule bg-sheet shadow-card"
+    >
       <header className="flex items-center justify-between gap-2 border-b border-rule px-4 py-2">
         <h3 className="text-table font-semibold text-ink">
           Báo giá đóng góp · {title} <span className="font-normal text-ink-3">({group.quotes.length})</span>

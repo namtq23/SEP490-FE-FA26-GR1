@@ -49,7 +49,10 @@ export function GeneralNoteCard({
   onChange: (value: string) => void;
 }) {
   return (
-    <section aria-labelledby="general-note" className="rounded-md border border-rule bg-sheet p-5">
+    <section
+      aria-labelledby="general-note"
+      className="rounded-xl border border-rule bg-sheet p-5 shadow-card"
+    >
       <h2 id="general-note" className="mb-3 font-serif text-section text-ink">
         Nhận xét chung
       </h2>

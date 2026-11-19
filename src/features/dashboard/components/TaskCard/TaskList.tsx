@@ -26,7 +26,7 @@ export function TaskList({ id, title, description, tasks, variant = 'section', e
               {title}
             </h2>
           ) : (
-            <h3 id={id} className="font-sans text-label text-ink-3 uppercase">
+            <h3 id={id} className="font-sans text-label text-ink-3">
               {title}
             </h3>
           )}

@@ -10,6 +10,8 @@ export interface User {
   shortName: string;
   email: string;
   role: Role;
+  /** false = chưa có vai trò nào trong 5 vai trò chuẩn (người mới onboard, hoặc chỉ có vai trò demo). */
+  roleAssigned?: boolean;
   /** Bộ phận (Nhân viên giá, Quản lý); null với vai trò toàn công ty. */
   department: Department | null;
   /** Mô tả phạm vi, vd "Sale thị trường Đông Á". */
@@ -31,6 +33,15 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   active: 'Hoạt động',
   locked: 'Bị khoá',
   inactive: 'Ngưng hoạt động',
+};
+
+/** Nghĩa của từng trạng thái — hiện khi rê chuột lên nhãn và trong form người dùng. */
+export const USER_STATUS_DESCRIPTIONS: Record<UserStatus, string> = {
+  active: 'Đăng nhập và làm việc bình thường.',
+  locked:
+    'Tạm chặn đăng nhập — vd nghi lộ mật khẩu, nghỉ phép dài, cần kiểm tra. Vẫn là nhân sự đang làm; mở khoá là dùng lại ngay.',
+  inactive:
+    'Đã nghỉ việc hoặc không còn dùng hệ thống. Không đăng nhập được và bị ẩn khỏi các ô chọn người; dữ liệu họ đã tạo vẫn giữ nguyên. Kích hoạt lại nếu quay lại làm.',
 };
 
 export const LAST_ADMIN_MESSAGE = 'Không khoá được quản trị viên cuối cùng';

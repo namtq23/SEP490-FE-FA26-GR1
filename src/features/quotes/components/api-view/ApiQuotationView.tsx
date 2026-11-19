@@ -1,5 +1,4 @@
 import { ApiBuilderHeader } from './ApiBuilderHeader';
-import { useNavigate } from 'react-router';
 import { useState } from 'react';
 
 import { Banner } from '@/components/common/Banner';
@@ -67,7 +66,6 @@ function StoredQuoteBuilder({
 }: Props & { model: ReturnType<typeof toApiBuilderModel> }) {
   const { quote, calculation } = model;
   const { can } = usePermissions();
-  const navigate = useNavigate();
   const segments = useSegments();
   const canManage = can('quotes.edit', { ownerId: quote.ownerId });
   const editable = canManage && !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
@@ -180,7 +178,10 @@ function StoredQuoteBuilder({
             const raw = rawItem(item.id);
             if (raw) controls.open({ kind: 'item', item: raw });
           }}
-          onPeek={(item) => item.supplierId && void navigate(`/suppliers/${item.supplierId}`)}
+          onPeek={(item) => {
+            // Mở hồ sơ NCC ở tab mới để không rời báo giá đang soạn.
+            if (item.supplierId) window.open(`/suppliers/${item.supplierId}`, '_blank', 'noopener');
+          }}
           onToggleRule={() => {}}
         />
       )}

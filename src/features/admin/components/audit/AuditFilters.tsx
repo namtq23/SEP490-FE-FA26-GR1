@@ -4,6 +4,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import type { User } from '../../services/user.types';
 import { AUDIT_AREA_LABELS, type AuditArea } from '../../services/audit.types';
 import type { AuditFilterValues } from './audit-filter-defaults';
+import { SHOW_RESULT } from './AuditTable';
 
 interface AuditFiltersProps {
   values: AuditFilterValues;
@@ -67,16 +68,18 @@ export function AuditFilters({ values, users, onChange, isFiltered, onClear }: A
           className="w-36"
         />
       </div>
-      <Select value={values.result} onValueChange={(v) => onChange('result', v)}>
-        <SelectTrigger className="w-44" aria-label="Kết quả">
-          <SelectValue />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">Kết quả: Tất cả</SelectItem>
-          <SelectItem value="success">Thành công</SelectItem>
-          <SelectItem value="blocked">Bị chặn</SelectItem>
-        </SelectContent>
-      </Select>
+      {SHOW_RESULT && (
+        <Select value={values.result} onValueChange={(v) => onChange('result', v)}>
+          <SelectTrigger className="w-44" aria-label="Kết quả">
+            <SelectValue />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">Kết quả: Tất cả</SelectItem>
+            <SelectItem value="success">Thành công</SelectItem>
+            <SelectItem value="blocked">Bị chặn</SelectItem>
+          </SelectContent>
+        </Select>
+      )}
     </FilterBar>
   );
 }

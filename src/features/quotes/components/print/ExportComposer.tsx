@@ -18,7 +18,7 @@ export function ExportComposer({ value, onChange, options, tiersLoading }: Expor
       className="flex flex-col gap-4 border-rule bg-paper p-5 xl:sticky xl:top-14 xl:max-h-[calc(100vh-3.5rem)] xl:overflow-y-auto xl:border-r print:hidden"
     >
       <div>
-        <h2 id="composer-title" className="font-serif text-section text-ink">
+        <h2 id="composer-title" className="font-print-serif text-section text-ink">
           Bản gửi khách
         </h2>
         <p className="text-caption text-ink-3">Tuỳ chọn được nhớ cho báo giá này.</p>

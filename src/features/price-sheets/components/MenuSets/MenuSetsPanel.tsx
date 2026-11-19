@@ -35,9 +35,9 @@ export function MenuSetsPanel(p: MenuSetsPanelProps) {
   const meals = p.items.filter((i): i is RestaurantMeal => i.type === 'restaurant');
   if (meals.length === 0) return null;
   return (
-    <section className="rounded-md border border-rule bg-sheet">
+    <section className="rounded-xl border border-rule bg-sheet shadow-card">
       <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule px-3 py-2">
-        <h2 className="inline-flex items-center gap-2 text-label text-ink-2 uppercase">
+        <h2 className="inline-flex items-center gap-2 text-label text-ink-2">
           <UtensilsCrossed aria-hidden className="size-3.5 text-ink-3" />
           Suất ăn gồm gì
         </h2>

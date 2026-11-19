@@ -13,11 +13,17 @@ import { TaskCard, TaskList } from '../../components/TaskCard';
 /** S04 — Quản lý: hàng đợi duyệt bộ phận · phiếu khảo sát chờ nhận xét · HĐ sắp hết hạn · đề xuất dùng chung · markup. */
 export function ManagerWorkView({ work }: { work: ManagerWork }) {
   const empty = !work.queue.length && !work.reviews.length;
+  // Cột phụ chỉ hiện khối có nội dung; không còn khối nào thì danh sách việc chiếm hết bề ngang.
+  const side = work.expiring.length > 0 || work.sharedRules.length > 0 || work.markupAlerts.length > 0;
   return (
     <>
       <KpiRow kpis={work.kpis} />
-      <div className="grid items-start gap-section-gap xl:grid-cols-3">
-        <div className="flex flex-col gap-section-gap xl:col-span-2">
+      <div
+        className={side ? 'grid items-start gap-section-gap xl:grid-cols-3' : 'flex flex-col gap-section-gap'}
+      >
+        <div
+          className={side ? 'flex flex-col gap-section-gap xl:col-span-2' : 'flex flex-col gap-section-gap'}
+        >
           {empty ? (
             <AllClear
               role="manager"
@@ -36,11 +42,13 @@ export function ManagerWorkView({ work }: { work: ManagerWork }) {
             </>
           )}
         </div>
-        <div className="flex flex-col gap-4">
-          <ExpiringContractsPanel rows={work.expiring} />
-          <SharedRulesPanel rows={work.sharedRules} />
-          <MarkupAlertBanner alerts={work.markupAlerts} />
-        </div>
+        {side && (
+          <div className="flex flex-col gap-4">
+            {work.expiring.length > 0 && <ExpiringContractsPanel rows={work.expiring} />}
+            {work.sharedRules.length > 0 && <SharedRulesPanel rows={work.sharedRules} />}
+            <MarkupAlertBanner alerts={work.markupAlerts} />
+          </div>
+        )}
       </div>
     </>
   );

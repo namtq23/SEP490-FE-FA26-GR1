@@ -89,14 +89,17 @@ export function validateRule(draft: RuleDraft): Record<string, string> {
   return errors;
 }
 
-/** Trạng thái hiển thị của ngoại lệ: quá ngày hiệu lực → Hết hạn (Switch vô hiệu). */
-export function exceptionDisplayStatus(
-  ex: Pick<PriceException, 'status' | 'validFrom' | 'validTo'>,
+/** Trạng thái hiển thị của quy tắc/ngoại lệ: quá ngày hiệu lực → Hết hạn (Switch vô hiệu). */
+export function ruleDisplayStatus(
+  r: Pick<PriceException, 'status' | 'validFrom' | 'validTo'>,
   today: ISODate,
 ): RuleStatus | 'expired' {
-  if (today > ex.validTo) return 'expired';
-  return ex.status;
+  if (today > r.validTo) return 'expired';
+  return r.status;
 }
+
+/** @deprecated Dùng ruleDisplayStatus (áp dụng cho cả quy tắc lẫn ngoại lệ). */
+export const exceptionDisplayStatus = ruleDisplayStatus;
 
 export function isRuleInEffect(
   rule: { status: RuleStatus; validFrom: ISODate; validTo: ISODate },

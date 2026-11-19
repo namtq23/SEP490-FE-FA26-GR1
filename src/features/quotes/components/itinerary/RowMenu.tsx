@@ -2,6 +2,7 @@ import { ArrowRightLeft, Copy, ExternalLink, Eye, Trash2, Pencil } from 'lucide-
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { RowMenu as CommonRowMenu } from '@/components/common/RowMenu';
 import type { QuotationDay, QuotationItem } from '../../services/quotation.types';
 import { itemNames } from './item-meta';
@@ -34,6 +35,7 @@ export function RowMenu({
   onDetail,
 }: RowMenuProps) {
   const navigate = useNavigate();
+  const { can } = usePermissions();
   const [confirm, setConfirm] = useState(false);
   const { primary } = itemNames(item);
 
@@ -76,6 +78,8 @@ export function RowMenu({
             key: 'source',
             label: item.sheetId ? 'Xem ô giá' : 'Xem ô giá (dòng nhập tay)',
             icon: ExternalLink,
+            // Sale không có quyền màn Bảng giá: nguồn giá xem ở panel trong form dòng.
+            hidden: !can('price_sheets.view'),
             disabled: !item.sheetId,
             onSelect: () => item.sheetId && navigate(`/price-sheets/${item.sheetId}`),
           },

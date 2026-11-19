@@ -1,6 +1,8 @@
 import {
+  type LucideIcon,
   BarChart3,
   Building2,
+  CircleHelp,
   ClipboardCheck,
   Database,
   FileSpreadsheet,
@@ -8,11 +10,10 @@ import {
   FileText,
   LayoutDashboard,
   Map,
-  UsersRound,
   Scale,
   Settings,
   ShieldCheck,
-  type LucideIcon,
+  UsersRound,
 } from 'lucide-react';
 import type { Permission } from '@/lib/permissions';
 
@@ -33,6 +34,8 @@ export interface NavItem {
 }
 
 export interface NavGroup {
+  /** Khoá dịch tên nhóm (t.nav.groups). */
+  key: 'work' | 'data' | 'sales' | 'system';
   label: string;
   items: NavItem[];
 }
@@ -43,6 +46,7 @@ export interface NavGroup {
  */
 export const NAV_GROUPS: NavGroup[] = [
   {
+    key: 'work',
     label: 'Công việc',
     items: [
       {
@@ -57,6 +61,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'data',
     label: 'Dữ liệu giá',
     items: [
       {
@@ -97,6 +102,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'sales',
     label: 'Bán hàng',
     items: [
       {
@@ -112,7 +118,7 @@ export const NAV_GROUPS: NavGroup[] = [
         label: 'Tour',
         icon: Map,
         to: () => '/tours',
-        visible: (c) => c('quotes.view'),
+        visible: (c) => c('quotes.view') || c('tours.moderate'),
         match: ['/tours'],
       },
       {
@@ -151,6 +157,7 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    key: 'system',
     label: 'Hệ thống',
     items: [
       {
@@ -168,6 +175,14 @@ export const NAV_GROUPS: NavGroup[] = [
         to: (c) => (c('admin.view') ? '/admin/users' : '/admin/audit-log'),
         visible: (c) => c('admin.view') || c('audit.view'),
         match: ['/admin'],
+      },
+      {
+        key: 'help',
+        label: 'Trợ giúp',
+        icon: CircleHelp,
+        to: () => '/help',
+        visible: () => true,
+        match: ['/help'],
       },
     ],
   },

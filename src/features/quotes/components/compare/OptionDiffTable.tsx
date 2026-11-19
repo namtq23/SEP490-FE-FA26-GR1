@@ -49,7 +49,7 @@ export function OptionDiffTable({ quote, diff, options, showSame, floorPct, head
   const sel = (code: OptionCode) => code === quote.selectedOption && 'bg-primary-wash/60';
 
   return (
-    <div className="overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="w-full min-w-[34rem] table-fixed border-collapse text-table">
         <caption className="sr-only">So sánh phương án theo ngày và dịch vụ, đơn vị US$</caption>
         <colgroup>
@@ -60,7 +60,7 @@ export function OptionDiffTable({ quote, diff, options, showSame, floorPct, head
         </colgroup>
         <thead className="border-b border-rule-strong bg-sheet-2">
           <tr>
-            <th scope="col" className="px-3 py-2 text-left text-label tracking-[0.06em] text-ink-3 uppercase">
+            <th scope="col" className="px-3 py-2 text-left text-label tracking-[0.06em] text-ink-3">
               Ngày / dịch vụ
             </th>
             {codes.map((c) => (

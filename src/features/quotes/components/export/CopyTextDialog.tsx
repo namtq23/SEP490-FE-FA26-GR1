@@ -73,7 +73,7 @@ export function CopyTextDialog(props: CopyTextDialogProps) {
         <div className="grid gap-5 sm:grid-cols-[15rem_minmax(0,1fr)]">
           <ExportFields value={value} onChange={props.onChange} options={exportable} idPrefix="copy" />
           <div className="flex min-w-0 flex-col gap-1.5">
-            <Label htmlFor="copy-preview" className="text-label tracking-[0.06em] text-ink-3 uppercase">
+            <Label htmlFor="copy-preview" className="text-label tracking-[0.06em] text-ink-3">
               Xem trước · {text.split('\n').length} dòng
             </Label>
             <Textarea

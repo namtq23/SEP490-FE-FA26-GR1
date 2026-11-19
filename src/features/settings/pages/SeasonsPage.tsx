@@ -83,7 +83,7 @@ export function SeasonsPage() {
         actions={addButton}
       />
       <SettingsTabs />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <FilterBar
           search={values.q}
           onSearchChange={(v) => setFilter('q', v)}

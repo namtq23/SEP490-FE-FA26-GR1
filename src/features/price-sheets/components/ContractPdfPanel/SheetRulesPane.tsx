@@ -160,7 +160,7 @@ function RuleCard({ match, currency, prices, showEffect, conditionText, segmentT
     : [];
   const documentRef = 'documentRef' in rule ? rule.documentRef : undefined;
   return (
-    <article className="rounded-md border border-rule bg-sheet p-3" aria-label={rule.name}>
+    <article className="rounded-xl border border-rule bg-sheet p-3 shadow-card" aria-label={rule.name}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className="text-caption text-ink-3">

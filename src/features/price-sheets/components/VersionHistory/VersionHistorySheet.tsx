@@ -43,7 +43,8 @@ const label = (v: RateVersion) =>
     .join(' · ');
 
 /** Mọi hợp đồng xuất hiện trong lịch sử, để lọc danh sách trước khi chọn 2 bản so sánh. */
-const contractsOf = (list: RateVersion[]) => [...new Set(list.map((v) => v.contractCode ?? ''))].filter(Boolean);
+const contractsOf = (list: RateVersion[]) =>
+  [...new Set(list.map((v) => v.contractCode ?? ''))].filter(Boolean);
 
 const ALL = '__all__';
 
@@ -95,8 +96,8 @@ export function VersionHistorySheet(p: VersionHistorySheetProps) {
           <SheetHeader className="border-b border-rule">
             <SheetTitle className="font-serif text-section">Lịch sử phiên bản</SheetTitle>
             <SheetDescription>
-              {p.supplierName} · chọn 2 phiên bản để so sánh (giữa 2 hợp đồng, hoặc 2 đợt offer của cùng
-              HĐ nguyên tắc)
+              {p.supplierName} · chọn 2 phiên bản để so sánh (giữa 2 hợp đồng, hoặc 2 đợt offer của cùng HĐ
+              nguyên tắc)
             </SheetDescription>
             {contracts.length > 1 && (
               <div className="flex items-center gap-2 pt-2">
@@ -123,10 +124,12 @@ export function VersionHistorySheet(p: VersionHistorySheetProps) {
             {versions.isLoading && <Skeleton className="h-40 w-full" />}
             {versions.data && list.length === 0 && (
               <p className="py-10 text-center text-caption text-ink-3">
-                {all.length === 0 ? 'Nhà cung cấp này chưa có bảng giá nào.' : 'Hợp đồng này chưa có bảng giá nào.'}
+                {all.length === 0
+                  ? 'Nhà cung cấp này chưa có bảng giá nào.'
+                  : 'Hợp đồng này chưa có bảng giá nào.'}
               </p>
             )}
-            <ol className="divide-y divide-rule rounded-md border border-rule bg-sheet">
+            <ol className="divide-y divide-rule rounded-xl border border-rule bg-sheet shadow-card">
               {list.map((v, i) => (
                 <VersionRow
                   key={v.sheetId}

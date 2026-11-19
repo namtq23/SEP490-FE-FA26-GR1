@@ -53,7 +53,7 @@ export function PreSendChecklist({
   return (
     <section aria-labelledby="checklist-title" className="flex flex-col gap-3">
       <div className="flex items-center justify-between gap-2">
-        <h3 id="checklist-title" className="font-sans text-label tracking-[0.06em] text-ink-3 uppercase">
+        <h3 id="checklist-title" className="font-sans text-label tracking-[0.06em] text-ink-3">
           Kiểm tra trước khi gửi
         </h3>
         {!editable ? null : pending > 0 ? (

@@ -1,10 +1,11 @@
+import { LanguageSwitch } from '@/components/common/LanguageSwitch';
 import { ThemeToggle } from '@/components/common/ThemeToggle';
 import { AppBreadcrumb } from './AppBreadcrumb';
 import { CommandPalette } from './CommandPalette';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
-/** Thanh trên (DESIGN › topbar): breadcrumb trái · ⌘K giữa · chuông, sáng/tối, người dùng bên phải. */
+/** Thanh trên (DESIGN › topbar): breadcrumb trái · ⌘K (đi tới trang) giữa · chuông, sáng/tối, người dùng bên phải. */
 export function Topbar({
   onShowShortcuts,
   compactQuotation = false,
@@ -21,6 +22,7 @@ export function Topbar({
         <CommandPalette compact={compactQuotation} />
       </div>
       <div className="flex items-center justify-end gap-1">
+        <LanguageSwitch />
         <NotificationBell />
         <ThemeToggle />
         <UserMenu onShowShortcuts={onShowShortcuts} />

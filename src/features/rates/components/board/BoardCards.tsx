@@ -28,10 +28,10 @@ export function BoardCards({ columns, exchangeRate, segmentName, onRemove, onPee
         return (
           <li
             key={item.serviceItemId}
-            className="flex flex-col gap-2 rounded-md border border-rule bg-sheet p-3"
+            className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-3 shadow-card"
           >
             <div className="flex items-start justify-between gap-2">
-              <span className="text-label text-ink-3 uppercase">{SERVICE_TYPE_LABELS[item.serviceType]}</span>
+              <span className="text-label text-ink-3">{SERVICE_TYPE_LABELS[item.serviceType]}</span>
               <Button
                 variant="ghost"
                 size="icon-xs"

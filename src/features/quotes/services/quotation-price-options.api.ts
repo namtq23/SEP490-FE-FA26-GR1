@@ -1,4 +1,9 @@
 import { httpClient } from '@/lib/http-client';
+/**
+ * Một dòng Kho giá (`/prices/repository`). Sáu trường đầu luôn dùng để chọn giá;
+ * các trường còn lại BE đã trả sẵn, dùng cho panel nguồn giá để sale đối chiếu
+ * hiệu lực, hợp đồng, offer mà không phải rời màn báo giá.
+ */
 export interface QuotationPriceOption {
   id: number;
   serviceName: string | null;
@@ -6,6 +11,21 @@ export interface QuotationPriceOption {
   currencyCode: string;
   netPrice: number;
   pricingUnit: string;
+  supplierId?: number;
+  unitPrice?: number;
+  offerPrice?: number | null;
+  validFrom?: string;
+  validTo?: string;
+  conditions?: string | null;
+  priceContractId?: number | null;
+  contractAddendumId?: number | null;
+  contractNumber?: string | null;
+  contractValidTo?: string | null;
+  singleSupplement?: number | null;
+  focPaidQuantity?: number | null;
+  focFreeQuantity?: number | null;
+  extraKmPrice?: number | null;
+  updatedAt?: string;
 }
 export function quotationPriceOptions(category: string, date: string, segmentId: number, search: string) {
   return httpClient.get<{ data: QuotationPriceOption[] }>('/prices/repository', {

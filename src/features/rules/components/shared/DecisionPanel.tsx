@@ -84,7 +84,7 @@ export function DecisionPanel({ rule }: { rule: SharedRule }) {
       </div>
       <div className="grid gap-3 sm:grid-cols-[240px_1fr]">
         <div className="grid content-start gap-1.5">
-          <label htmlFor="decision-category" className="text-label text-ink-3 uppercase">
+          <label htmlFor="decision-category" className="text-label text-ink-3">
             Lý do từ chối
           </label>
           <Select value={category || undefined} onValueChange={(v) => setCategory(v as SharedRejectCategory)}>
@@ -106,7 +106,7 @@ export function DecisionPanel({ rule }: { rule: SharedRule }) {
           {err('category')}
         </div>
         <div className="grid content-start gap-1.5">
-          <label htmlFor="decision-reason" className="text-label text-ink-3 uppercase">
+          <label htmlFor="decision-reason" className="text-label text-ink-3">
             Ghi chú lý do{' '}
             <span className="font-normal tracking-normal normal-case">(bắt buộc khi từ chối)</span>
           </label>

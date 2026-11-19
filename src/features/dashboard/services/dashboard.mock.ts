@@ -25,6 +25,7 @@ import {
   sharedRuleRows,
   surveyReviewItems,
 } from '../utils/manager-work';
+import { adminWork } from '../utils/admin-work';
 import { departuresLink, sellerWork } from '../utils/seller-work';
 import { findMissingSheets, staffWork } from '../utils/staff-work';
 import { countTasks, tasksSubtitle } from '../utils/task-helpers';
@@ -173,6 +174,9 @@ function build(db: Db, user: User, period: ReportPeriod): MyWork {
       return manager(db, user);
     case 'department_head':
       return head(db, period);
+    case 'admin':
+      // Tour mẫu luôn đi API thật, kho mock không có → chỉ việc tài khoản.
+      return adminWork({ users: db.users, tours: [], day: today() });
     default:
       return { role: 'none' };
   }

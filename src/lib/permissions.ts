@@ -27,6 +27,7 @@ export type Permission =
   | 'quotes.view'
   | 'quotes.view_all'
   | 'quotes.edit'
+  | 'tours.moderate'
   | 'rules.view'
   | 'rules.edit'
   | 'shared_rules.view'
@@ -96,6 +97,8 @@ const RULES: Record<Permission, Rule> = {
   'quotes.view': { area: 'quotes', levels: VIEW_LEVELS },
   'quotes.view_all': { area: 'quotes', levels: ['F', 'R'] },
   'quotes.edit': { area: 'quotes', levels: EDIT_LEVELS, ownOnly: true },
+  // Quản trị: xem tour đang dùng chung và gỡ chia sẻ; không tạo/sửa tour hay báo giá.
+  'tours.moderate': { area: 'admin', levels: ['F'] },
   'rules.view': { area: 'rules', levels: VIEW_LEVELS },
   'rules.edit': { area: 'rules', levels: EDIT_LEVELS },
   'shared_rules.view': { area: 'shared_rules', levels: ['A', 'E', 'R'] },

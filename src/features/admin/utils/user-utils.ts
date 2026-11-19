@@ -5,19 +5,19 @@ import type { DiffField } from './audit-diff';
 
 /** Mã NV của dữ liệu mẫu (seed chưa có trường này). */
 const SEED_EMPLOYEE_CODES: Record<string, string> = {
-  'u-tuan': 'NV001',
-  'u-quan': 'NV002',
-  'u-minh': 'NV014',
-  'u-hung': 'NV015',
-  'u-hang': 'NV018',
-  'u-lan': 'NV021',
-  'u-khoa': 'NV024',
-  'u-duc': 'NV027',
-  'u-mai': 'NV029',
-  'u-thuha': 'NV033',
-  'u-linh': 'NV034',
-  'u-bao': 'NV035',
-  'u-vy': 'NV038',
+  'u-tuan': 'BBK-0001',
+  'u-quan': 'BBK-0002',
+  'u-minh': 'BBK-0014',
+  'u-hung': 'BBK-0015',
+  'u-hang': 'BBK-0018',
+  'u-lan': 'BBK-0021',
+  'u-khoa': 'BBK-0024',
+  'u-duc': 'BBK-0027',
+  'u-mai': 'BBK-0029',
+  'u-thuha': 'BBK-0033',
+  'u-linh': 'BBK-0034',
+  'u-bao': 'BBK-0035',
+  'u-vy': 'BBK-0038',
 };
 
 /** Lần đăng nhập gần nhất của dữ liệu mẫu (giờ Việt Nam lưu dạng UTC). */
@@ -46,12 +46,12 @@ export function withAdminFields(users: User[]): User[] {
   }));
 }
 
-/** Mã NV mới: lớn nhất hiện có + 1. */
+/** Mã NV theo quy tắc BBK-0001 (khớp BE `employee-code.ts`): lớn nhất hiện có + 1, bỏ qua mã sai mẫu. */
 export function nextEmployeeCode(users: User[]): string {
   const max = withAdminFields(users)
-    .map((u) => Number(u.employeeCode?.replace(/\D/g, '') ?? 0))
+    .map((u) => Number(/^BBK-(\d+)$/.exec(u.employeeCode ?? '')?.[1] ?? 0))
     .reduce((a, b) => Math.max(a, b), 0);
-  return `NV${String(max + 1).padStart(3, '0')}`;
+  return `BBK-${String(max + 1).padStart(4, '0')}`;
 }
 
 export function activeAdmins(users: User[]): User[] {
@@ -73,14 +73,26 @@ const ROLE_UNIT: Record<Role, string> = {
   staff: '—',
 };
 
-export function departmentText(user: Pick<User, 'department' | 'role'>): string {
-  return user.department ? DEPARTMENT_LABELS[user.department] : ROLE_UNIT[user.role];
+/** Vai trò để hiển thị: người chưa có vai trò chuẩn ghi rõ thay vì để trống (issue #40). */
+export function roleText(user: Pick<User, 'role' | 'roleAssigned'>): string {
+  return user.roleAssigned === false ? 'Chưa có vai trò' : ROLE_LABELS[user.role];
 }
+
+/** Bộ phận để hiển thị: vai trò theo bộ phận (hoặc chưa có vai trò) mà chưa xếp → "Chưa xếp bộ phận". */
+export function departmentText(user: Pick<User, 'department' | 'role' | 'roleAssigned'>): string {
+  if (user.department) return DEPARTMENT_LABELS[user.department];
+  if (user.roleAssigned === false || user.role === 'staff' || user.role === 'manager')
+    return 'Chưa xếp bộ phận';
+  return ROLE_UNIT[user.role];
+}
+
+/** Ô trống có nghĩa (chưa có vai trò / chưa xếp bộ phận) → chữ mờ để không bị tưởng là lỗi tải. */
+export const isPlaceholderText = (text: string) => text === 'Chưa có vai trò' || text === 'Chưa xếp bộ phận';
 
 export const USER_FIELDS: DiffField<User>[] = [
   { label: 'Họ tên', get: (u) => u.name },
   { label: 'Email', get: (u) => u.email },
-  { label: 'Vai trò', get: (u) => ROLE_LABELS[u.role] },
+  { label: 'Vai trò', get: (u) => roleText(u) },
   { label: 'Bộ phận', get: (u) => departmentText(u) },
   { label: 'Phạm vi', get: (u) => u.title },
   { label: 'Trạng thái', get: (u) => USER_STATUS_LABELS[u.status] },

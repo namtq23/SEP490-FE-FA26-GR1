@@ -5,6 +5,7 @@ import type { PriceSheetStatus } from '@/features/price-sheets/services/price-sh
 const VARIANT_TEXT: Record<StatusVariant, string> = {
   neutral: 'text-ink-2',
   gold: 'text-gold-ink',
+  violet: 'text-violet-ink',
   success: 'text-success',
   danger: 'text-danger',
   muted: 'text-ink-3',

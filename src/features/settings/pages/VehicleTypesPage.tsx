@@ -30,7 +30,7 @@ export function VehicleTypesPage() {
         accessorKey: 'name',
         header: 'Tên loại xe',
         cell: ({ row }) => (
-          <span className="font-semibold text-ink flex items-center gap-2">
+          <span className="flex items-center gap-2 font-semibold text-ink">
             <Bus className="h-4 w-4 text-primary-ink" />
             {row.original.name}
           </span>
@@ -40,9 +40,7 @@ export function VehicleTypesPage() {
         accessorKey: 'seatCapacity',
         header: 'Số chỗ ngồi',
         cell: ({ row }) => (
-          <span className="tabular-nums font-medium text-ink">
-            {row.original.seatCapacity} chỗ
-          </span>
+          <span className="font-medium text-ink tabular-nums">{row.original.seatCapacity} chỗ</span>
         ),
       },
       ...(canEdit
@@ -75,10 +73,10 @@ export function VehicleTypesPage() {
   );
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-section-gap">
       <PageHeader
-        title="Cấu hình hệ thống"
-        description="Danh mục nền dùng chung cho nghiệp vụ báo giá và điều hành."
+        title="Cấu hình"
+        description={`Loại xe và sức chứa dùng cho tuyến vận chuyển của NCC${canEdit ? '' : ' · chỉ xem'}`}
         actions={
           canEdit && (
             <Button onClick={() => setSheet({ open: true })}>
@@ -90,11 +88,7 @@ export function VehicleTypesPage() {
       />
       <SettingsTabs />
       {vehicleTypes.error && (
-        <Banner
-          variant="danger"
-          title="Không thể tải danh sách loại xe."
-          detail="Vui lòng thử lại sau."
-        />
+        <Banner variant="danger" title="Không thể tải danh sách loại xe." detail="Vui lòng thử lại sau." />
       )}
       <DataTable
         caption="Danh mục loại xe vận chuyển"

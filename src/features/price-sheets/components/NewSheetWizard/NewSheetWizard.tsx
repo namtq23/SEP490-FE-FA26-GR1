@@ -143,7 +143,7 @@ export function NewSheetWizard() {
         </span>
       </nav>
       {w.ready && (
-        <div className="grid gap-4 rounded-md border border-rule bg-sheet pb-4 md:grid-cols-2">
+        <div className="grid gap-4 rounded-xl border border-rule bg-sheet pb-4 shadow-card md:grid-cols-2">
           <SheetFilePane
             kind="contract"
             file={w.contractFile === undefined ? w.contract?.file : (w.contractFile ?? undefined)}

@@ -31,11 +31,15 @@ interface PriceListTableProps {
 }
 
 /** Bảng giá hiện hành hoặc lịch sử. Cột ghi chú và thao tác chỉ hiện khi có dòng dùng đến. */
-export function PriceListTable({ rows, emptyText = 'Chưa có giá trong nhóm này.', caption }: PriceListTableProps) {
+export function PriceListTable({
+  rows,
+  emptyText = 'Chưa có giá trong nhóm này.',
+  caption,
+}: PriceListTableProps) {
   const hasNote = rows.some((r) => r.note);
   const hasAction = rows.some((r) => r.action);
   return (
-    <div className="min-w-0 overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="w-full min-w-[640px] text-left text-table">
         <caption className="sr-only">{caption}</caption>
         <thead className="bg-sheet-2 text-caption text-ink-3">
@@ -77,7 +81,9 @@ export function PriceListTable({ rows, emptyText = 'Chưa có giá trong nhóm n
               </td>
               <td className="p-3 text-caption">{PRICE_STATUS_LABELS[row.status]}</td>
               {hasNote && (
-                <td className="max-w-96 p-3 text-caption break-words whitespace-pre-wrap">{row.note ?? '—'}</td>
+                <td className="max-w-96 p-3 text-caption break-words whitespace-pre-wrap">
+                  {row.note ?? '—'}
+                </td>
               )}
               {hasAction && <td className="p-3">{row.action}</td>}
             </tr>

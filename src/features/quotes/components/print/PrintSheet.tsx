@@ -31,7 +31,7 @@ function Info({ label, value, heading }: { label: string; value: string; heading
 export function PrintSheet({ model, code, lang }: PrintSheetProps) {
   const L = PRINT_LABELS[lang];
   const zh = lang === 'zh';
-  const heading = zh ? 'font-print-zh-serif' : 'font-serif';
+  const heading = zh ? 'font-print-zh-serif' : 'font-print-serif';
 
   return (
     <article
@@ -44,7 +44,7 @@ export function PrintSheet({ model, code, lang }: PrintSheetProps) {
     >
       <header className="flex items-start justify-between gap-6 border-b border-rule-strong pb-5">
         <div>
-          <p className="inline-block border border-gold px-3 py-1.5 font-serif text-title text-ink">
+          <p className="inline-block border border-gold px-3 py-1.5 font-print-serif text-title text-ink">
             BBK Travel
           </p>
           <p className="mt-2 text-caption text-ink-3">{L.tagline}</p>

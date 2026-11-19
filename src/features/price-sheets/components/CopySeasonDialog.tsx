@@ -68,8 +68,9 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
         <DialogHeader>
           <DialogTitle className="font-serif text-section">Sao chép từ mùa…</DialogTitle>
           <DialogDescription>
-            Chỉ lấy được bảng giá của {p.supplierName ? <strong>{p.supplierName}</strong> : 'cùng nhà cung cấp'} — mùa
-            hoặc hợp đồng khác đều được, điều chỉnh theo %.
+            Chỉ lấy được bảng giá của{' '}
+            {p.supplierName ? <strong>{p.supplierName}</strong> : 'cùng nhà cung cấp'} — mùa hoặc hợp đồng
+            khác đều được, điều chỉnh theo %.
           </DialogDescription>
         </DialogHeader>
         {/* `minmax(0,1fr)`: cột lưới mặc định không hẹp hơn nội dung, nên nhãn nguồn dài sẽ nong
@@ -117,7 +118,7 @@ export function CopySeasonDialog(p: CopySeasonDialogProps) {
           {valid ? ROUNDING_NOTE : 'Nhập % từ −50 đến +100, bước 0,5'}
         </p>
         <section aria-label="Xem trước" className="rounded-md border border-rule bg-sheet-2 p-3">
-          <h3 className="mb-2 text-label text-ink-3 uppercase">Xem trước 3 ô mẫu</h3>
+          <h3 className="mb-2 text-label text-ink-3">Xem trước 3 ô mẫu</h3>
           {cells.isLoading && <Skeleton className="h-16 w-full" />}
           <ul className="flex flex-col gap-1.5">
             {samples.map((c) => {

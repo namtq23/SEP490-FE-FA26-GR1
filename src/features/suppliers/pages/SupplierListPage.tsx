@@ -82,7 +82,7 @@ export function SupplierListPage() {
         title="Nhà cung cấp"
         description={
           suppliers.data
-            ? `${total} nhà cung cấp${isFiltered ? ' khớp bộ lọc' : ''} · 5 loại dịch vụ`
+            ? `${total} nhà cung cấp${isFiltered ? ' khớp bộ lọc' : ''}`
             : 'Khách sạn, xe, nhà hàng, vé tham quan, visa'
         }
         actions={
@@ -93,14 +93,6 @@ export function SupplierListPage() {
             </Button>
           )
         }
-      />
-      <SupplierFilters
-        values={filter}
-        regions={regions.data ?? []}
-        onChange={setFilter}
-        isFiltered={isFiltered}
-        onClear={clear}
-        advanced={ADVANCED_FILTERS}
       />
       {suppliers.isError && (
         <Banner
@@ -115,6 +107,17 @@ export function SupplierListPage() {
       )}
       <DataTable
         caption="Danh sách nhà cung cấp"
+        density="comfort"
+        toolbar={
+          <SupplierFilters
+            values={filter}
+            regions={regions.data ?? []}
+            onChange={setFilter}
+            isFiltered={isFiltered}
+            onClear={clear}
+            advanced={ADVANCED_FILTERS}
+          />
+        }
         columns={supplierColumns}
         data={rows}
         isLoading={suppliers.isLoading}

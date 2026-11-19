@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { caretAfterDigits, digitsBefore, formatMoneyInput, moneyToInput, parseMoneyInput } from './money-input';
+import {
+  caretAfterDigits,
+  digitsBefore,
+  formatMoneyInput,
+  moneyToInput,
+  parseMoneyInput,
+} from './money-input';
 
 describe('formatMoneyInput', () => {
   it('ngăn nghìn bằng dấu chấm khi gõ VND, bỏ ký tự lạ và số 0 đầu', () => {

@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { USE_MOCK } from '@/lib/config';
-import { DEPARTMENT_LABELS, ROLE_LABELS } from '@/lib/labels';
+import { useLanguage } from '@/lib/i18n';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { initials } from '@/features/auth/utils/initials';
 import { authService } from '@/features/auth/services/auth.service';
@@ -32,11 +32,12 @@ export function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const [confirmReset, setConfirmReset] = useState(false);
+  const { t } = useLanguage();
   if (!user) return null;
 
   const reset = () => {
     void authService.resetDemoData().then(() => {
-      toast.success('Đã khôi phục dữ liệu mẫu');
+      toast.success(t.account.resetDone);
       navigate('/');
     });
   };
@@ -57,7 +58,7 @@ export function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
             </Avatar>
             <span className="hidden text-left leading-tight lg:block">
               <span className="block text-table font-semibold text-ink">{user.shortName}</span>
-              <span className="block text-caption text-ink-3">{ROLE_LABELS[user.role]}</span>
+              <span className="block text-caption text-ink-3">{t.roles[user.role]}</span>
             </span>
           </button>
         </DropdownMenuTrigger>
@@ -65,23 +66,23 @@ export function UserMenu({ onShowShortcuts }: { onShowShortcuts: () => void }) {
           <DropdownMenuLabel className="font-normal">
             <span className="block text-body font-semibold">{user.name}</span>
             <span className="block text-caption text-ink-3">
-              {ROLE_LABELS[user.role]}
-              {user.department ? ` · ${DEPARTMENT_LABELS[user.department]}` : ''}
+              {t.roles[user.role]}
+              {user.department ? ` · ${t.departments[user.department]}` : ''}
             </span>
           </DropdownMenuLabel>
           <DropdownMenuSeparator />
           <DropdownMenuItem onSelect={onShowShortcuts}>
-            <Keyboard aria-hidden /> Phím tắt
+            <Keyboard aria-hidden /> {t.account.shortcuts}
           </DropdownMenuItem>
           {USE_MOCK && (
             <DropdownMenuItem onSelect={() => setConfirmReset(true)}>
-              <RotateCcw aria-hidden /> Khôi phục dữ liệu mẫu
+              <RotateCcw aria-hidden /> {t.account.resetDemo}
             </DropdownMenuItem>
           )}
           <DropdownMenuSeparator />
           {/* RequireAuth tự đưa về /login khi phiên trống — không mang theo trang đang mở. */}
           <DropdownMenuItem onSelect={() => void logout()}>
-            <LogOut aria-hidden /> Đăng xuất
+            <LogOut aria-hidden /> {t.account.logout}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

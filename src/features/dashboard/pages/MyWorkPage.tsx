@@ -1,4 +1,4 @@
-import { ListChecks, Plus } from 'lucide-react';
+import { ListChecks, Plus, UserPlus } from 'lucide-react';
 import { Link, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
@@ -10,8 +10,23 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import type { ReportPeriod } from '@/features/reports/services/report.types';
 import { useMyWork } from '../hooks/use-my-work';
 import type { MyWork } from '../services/dashboard.types';
+import { AdminWorkView } from './roles/AdminWork';
 import { HeadWorkView, ManagerWorkView } from './roles/ManagerHeadWork';
 import { SellerWorkView, StaffWorkView } from './roles/SellerStaffWork';
+
+/** Sale: số báo giá trong tháng — chỉ số duy nhất giữ lại, gộp vào dòng ngày thay cho hàng thẻ KPI. */
+function QuoteCount({ work }: { work: Extract<MyWork, { role: 'seller' }> }) {
+  const k = work.kpis.find((x) => x.key === 'quotes');
+  if (!k || k.value === null) return null;
+  return (
+    <>
+      {' · '}
+      <Link to={k.link ?? '/quotes'} className="text-ink-2 hover:text-ink hover:underline">
+        {k.value} {k.label.toLowerCase()}
+      </Link>
+    </>
+  );
+}
 
 function greeting(): string {
   const h = new Date().getHours();
@@ -61,7 +76,9 @@ function HeaderAction({
         ? { to: '/price-sheets/new', label: 'Tạo bảng giá', Icon: Plus }
         : work?.role === 'manager' && can('approvals.view')
           ? { to: '/approvals', label: 'Mở hàng đợi duyệt', Icon: ListChecks }
-          : null;
+          : work?.role === 'admin' && can('admin.edit')
+            ? { to: '/admin/users', label: 'Quản lý người dùng', Icon: UserPlus }
+            : null;
   if (!action) return null;
   return (
     <Button asChild size="lg">
@@ -123,6 +140,7 @@ export function MyWorkPage() {
           <p className="mt-1 text-caption text-ink-3">
             {formatWeekdayDate(today())}
             {data && data.role !== 'none' ? ` · ${data.subtitle}` : ''}
+            {data?.role === 'seller' && <QuoteCount work={data} />}
           </p>
         </div>
         <HeaderAction work={data} period={period} onPeriod={setPeriod} />
@@ -145,6 +163,7 @@ export function MyWorkPage() {
       {data?.role === 'staff' && <StaffWorkView work={data} />}
       {data?.role === 'manager' && <ManagerWorkView work={data} />}
       {data?.role === 'department_head' && <HeadWorkView work={data} />}
+      {data?.role === 'admin' && <AdminWorkView work={data} />}
     </div>
   );
 }

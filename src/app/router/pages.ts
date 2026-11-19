@@ -36,6 +36,7 @@ export const P = {
   QuoteBuilder: lazyPage(() => import('@/features/quotes/pages/QuoteBuilderPage'), 'QuoteBuilderPage'),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
+  Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
   RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
   MarkupAnalysis: lazyPage(() => import('@/features/rules/pages/MarkupAnalysisPage'), 'MarkupAnalysisPage'),
   SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),

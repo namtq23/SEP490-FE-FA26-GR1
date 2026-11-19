@@ -6,6 +6,7 @@ import { BreadcrumbLabelContext } from '@/lib/breadcrumb-label';
 import { AuthProvider } from '@/features/auth/components/AuthProvider';
 import { createQueryClient } from './query-client';
 import { StoreQuerySync } from './StoreQuerySync';
+import { LanguageProvider } from './LanguageProvider';
 import { ThemeProvider } from './ThemeProvider';
 
 /** Theme (lớp .dark, mặc định theo hệ điều hành) · TanStack Query · đồng bộ kho mock · phiên · tooltip · toast. */
@@ -31,15 +32,17 @@ export function AppProviders({ children }: { children: ReactNode }) {
 
   return (
     <ThemeProvider>
-      <QueryClientProvider client={queryClient}>
-        <StoreQuerySync />
-        <AuthProvider>
-          <TooltipProvider delayDuration={300}>
-            <BreadcrumbLabelContext.Provider value={crumb}>{children}</BreadcrumbLabelContext.Provider>
-            <Toaster position="bottom-right" />
-          </TooltipProvider>
-        </AuthProvider>
-      </QueryClientProvider>
+      <LanguageProvider>
+        <QueryClientProvider client={queryClient}>
+          <StoreQuerySync />
+          <AuthProvider>
+            <TooltipProvider delayDuration={300}>
+              <BreadcrumbLabelContext.Provider value={crumb}>{children}</BreadcrumbLabelContext.Provider>
+              <Toaster position="bottom-right" />
+            </TooltipProvider>
+          </AuthProvider>
+        </QueryClientProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

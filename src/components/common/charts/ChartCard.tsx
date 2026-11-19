@@ -34,7 +34,7 @@ export function ChartCard({
     <section
       id={id}
       aria-label={title}
-      className={cn('flex flex-col gap-3 rounded-md border border-rule bg-sheet p-5', className)}
+      className={cn('flex flex-col gap-3 rounded-xl border border-rule bg-sheet p-5 shadow-card', className)}
     >
       <header className="flex flex-wrap items-start justify-between gap-2">
         <h2 className="font-serif text-section text-ink">{title}</h2>

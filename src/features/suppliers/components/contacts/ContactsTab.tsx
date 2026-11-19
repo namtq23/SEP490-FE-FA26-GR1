@@ -56,7 +56,10 @@ export function ContactsTab({ supplier, canEdit, onEdit }: ContactsTabProps) {
       {contacts.length ? (
         <ul className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
           {contacts.map((c) => (
-            <li key={c.id} className="flex flex-col gap-2 rounded-md border border-rule bg-sheet p-4">
+            <li
+              key={c.id}
+              className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-4 shadow-card"
+            >
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-body font-semibold text-ink">{c.name}</p>

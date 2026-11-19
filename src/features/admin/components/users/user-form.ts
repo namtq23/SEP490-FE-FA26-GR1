@@ -10,8 +10,14 @@ import { isLastActiveAdmin } from '../../utils/user-utils';
 
 const SCOPED: Role[] = ['staff', 'manager'];
 
+/** Tên gọi trong câu chữ = chữ cuối của họ tên ("Phạm Ngọc Lan" → "Lan"). */
+export function shortNameOf(name: string): string {
+  return name.trim().split(/\s+/).at(-1) ?? '';
+}
+
 /**
- * Form người dùng. Nhân viên giá/Quản lý bắt buộc có bộ phận. Quản trị viên Hoạt động cuối cùng:
+ * Form người dùng. Bộ phận không bắt buộc: onboard người mới có thể chưa xếp bộ phận (khi đó Nhân viên
+ * giá/Quản lý chưa nhập/duyệt được giá nào cho tới khi xếp). Quản trị viên Hoạt động cuối cùng:
  * không đổi vai trò, không khoá/ngưng (lỗi hiện ngay dưới trường).
  */
 export function userSchema(users: User[], editing?: User) {
@@ -19,7 +25,6 @@ export function userSchema(users: User[], editing?: User) {
   return z
     .object({
       name: z.string().trim().min(1, 'Nhập họ tên').max(80, 'Họ tên tối đa 80 ký tự'),
-      shortName: z.string().trim().min(1, 'Nhập tên gọi').max(30, 'Tên gọi tối đa 30 ký tự'),
       email: z.string().trim().toLowerCase().pipe(z.email('Email chưa đúng định dạng')),
       role: z.enum(['department_head', 'manager', 'staff', 'seller', 'admin']),
       department: z.enum([
@@ -34,13 +39,6 @@ export function userSchema(users: User[], editing?: User) {
       status: z.enum(['active', 'locked', 'inactive']),
     })
     .superRefine((v, ctx) => {
-      if (SCOPED.includes(v.role) && !v.department) {
-        ctx.addIssue({
-          code: 'custom',
-          path: ['department'],
-          message: 'Chọn bộ phận cho Nhân viên giá/Quản lý',
-        });
-      }
       if (users.some((u) => u.id !== editing?.id && u.email.toLowerCase() === v.email)) {
         ctx.addIssue({ code: 'custom', path: ['email'], message: `Email ${v.email} đã được dùng` });
       }
@@ -59,7 +57,6 @@ export type UserFormOutput = z.output<ReturnType<typeof userSchema>>;
 export function userFormValues(u?: User): UserFormValues {
   return {
     name: u?.name ?? '',
-    shortName: u?.shortName ?? '',
     email: u?.email ?? '',
     role: u?.role ?? 'staff',
     department: u?.department ?? '',
@@ -71,7 +68,7 @@ export function userFormValues(u?: User): UserFormValues {
 export function toUserInput(v: UserFormOutput, u?: User): UserInput {
   return {
     name: v.name,
-    shortName: v.shortName,
+    shortName: shortNameOf(v.name),
     email: v.email,
     role: v.role,
     department: SCOPED.includes(v.role) && v.department ? v.department : null,

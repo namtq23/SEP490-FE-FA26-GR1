@@ -7,10 +7,7 @@ import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import { useContracts, useSupplier } from '@/features/suppliers/hooks/use-suppliers';
-import {
-  VISA_SERVICE_TIER_LABELS,
-  type VisaService,
-} from '@/features/suppliers/services/service-item.types';
+import { VISA_SERVICE_TIER_LABELS, type VisaService } from '@/features/suppliers/services/service-item.types';
 import { today } from '@/lib/clock';
 import { USE_MOCK } from '@/lib/config';
 import { formatNumber } from '@/lib/format';
@@ -90,14 +87,25 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
   const dirtyCount = Object.values(drafts).filter((d) => d.price.trim() !== '').length;
 
   const save = useServiceMutation(visaPricesApi.saveMany, {
-    invalidate: [['visa-prices'], supplierPriceKeys.all, priceSheetKeys.all, ['rates'], ['suppliers'], ['dashboard']],
+    invalidate: [
+      ['visa-prices'],
+      supplierPriceKeys.all,
+      priceSheetKeys.all,
+      ['rates'],
+      ['suppliers'],
+      ['dashboard'],
+    ],
     successMessage: (rows) => `Đã lưu ${rows.length} giá visa vào Kho giá`,
     onSuccess: () => {
       setDrafts({});
       setError(null);
     },
   });
-  const { guardDialog } = useUnsavedGuard({ dirty: dirtyCount > 0, busy: save.isPending, what: 'nhập giá visa' });
+  const { guardDialog } = useUnsavedGuard({
+    dirty: dirtyCount > 0,
+    busy: save.isPending,
+    what: 'nhập giá visa',
+  });
 
   /** Giá đang dùng đúng bối cảnh (cùng hợp đồng/mùa/khoảng ngày) → khi lưu thì thay giá, giữ lịch sử. */
   const currentOf = (serviceId: string, unit: VisaPricingUnit) =>
@@ -217,17 +225,22 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
   const historyRows = all.filter((p) => !p.isActive).map(toRow);
 
   const entryTable = (
-    <div className="min-w-0 overflow-x-auto rounded-md border border-rule bg-sheet">
+    <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
       <table className="w-full min-w-[820px] text-left text-table">
         <thead className="bg-sheet-2 text-caption text-ink-3">
           <tr>
-            {['Sân bay / Cửa khẩu', 'Gói dịch vụ', 'Dịch vụ / loại visa', 'Giá hiện tại', 'Giá mới', 'Đơn vị'].map(
-              (label) => (
-                <th className="p-3" key={label}>
-                  {label}
-                </th>
-              ),
-            )}
+            {[
+              'Sân bay / Cửa khẩu',
+              'Gói dịch vụ',
+              'Dịch vụ / loại visa',
+              'Giá hiện tại',
+              'Giá mới',
+              'Đơn vị',
+            ].map((label) => (
+              <th className="p-3" key={label}>
+                {label}
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
@@ -305,7 +318,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
           .
         </p>
       )}
-      <section className="grid gap-2 rounded-md border border-rule bg-sheet p-3">
+      <section className="grid gap-2 rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <AttractionContextFields
           selection={selection}
           onChange={changeContext}

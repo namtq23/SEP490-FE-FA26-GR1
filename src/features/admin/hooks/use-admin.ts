@@ -8,11 +8,13 @@ import {
   type UserListFilter,
   type UserStatus,
 } from '../services/user.types';
+import type { RolePermissionChange } from '../services/role-permission.types';
 
 export const adminKeys = {
   all: ['admin'] as const,
   users: (filter?: UserListFilter) => [...adminKeys.all, 'users', filter] as const,
   matrix: () => [...adminKeys.all, 'permission-matrix'] as const,
+  rolePermissions: () => [...adminKeys.all, 'role-permissions'] as const,
   audit: (filter: AuditFilter) => [...adminKeys.all, 'audit', filter] as const,
 };
 
@@ -24,10 +26,22 @@ export const useUsers = (filter?: UserListFilter) =>
   });
 export const usePermissionMatrix = () =>
   useQuery({ queryKey: adminKeys.matrix(), queryFn: adminService.getPermissionMatrix });
+/** UC-10: vai trò × mã quyền theo BE. */
+export const useRolePermissions = () =>
+  useQuery({ queryKey: adminKeys.rolePermissions(), queryFn: adminService.listRolePermissions });
+
 export const useAuditLogs = (filter: AuditFilter = {}) =>
   useQuery({
     queryKey: adminKeys.audit(filter),
     queryFn: () => adminService.listAuditLogs(filter),
+    placeholderData: keepPreviousData,
+  });
+
+/** Một trang nhật ký (phân trang phía server). */
+export const useAuditLogPage = (filter: AuditFilter, page: number, pageSize: number) =>
+  useQuery({
+    queryKey: [...adminKeys.audit(filter), 'page', page, pageSize] as const,
+    queryFn: () => adminService.listAuditLogPage(filter, page, pageSize),
     placeholderData: keepPreviousData,
   });
 
@@ -65,3 +79,18 @@ export const useSavePermissionChanges = () =>
     invalidate,
     successMessage: 'Đã lưu ma trận phân quyền',
   });
+
+/** UC-11: lưu lần lượt bộ quyền mới của từng vai trò đã đổi. */
+export const useSaveRolePermissions = () =>
+  useServiceMutation(
+    async (changes: RolePermissionChange[]) => {
+      for (const { roleId, permissions } of changes) {
+        await adminService.setRolePermissions(roleId, permissions);
+      }
+      return changes.length;
+    },
+    {
+      invalidate,
+      successMessage: (count) => `Đã lưu quyền của ${count} vai trò`,
+    },
+  );

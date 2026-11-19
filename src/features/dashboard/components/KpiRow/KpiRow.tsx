@@ -5,7 +5,18 @@ import type { WorkKpi } from '../../services/dashboard.types';
 /** Hàng thẻ KPI của Việc của tôi (khuôn Dashboard: 4 cột; Tổng quản 5 cột). */
 export function KpiRow({ kpis }: { kpis: WorkKpi[] }) {
   return (
-    <div className={cn('grid gap-3 sm:grid-cols-2', kpis.length > 4 ? 'xl:grid-cols-5' : 'xl:grid-cols-4')}>
+    <div
+      className={cn(
+        'grid gap-3 sm:grid-cols-2',
+        kpis.length > 4
+          ? 'xl:grid-cols-5'
+          : kpis.length === 4
+            ? 'xl:grid-cols-4'
+            : kpis.length === 3
+              ? 'xl:grid-cols-3'
+              : '',
+      )}
+    >
       {kpis.map((k) => (
         <KpiCard
           key={k.key}

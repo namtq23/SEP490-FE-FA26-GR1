@@ -34,7 +34,7 @@ export function ReportToolbar(p: ReportToolbarProps) {
           </ToggleGroupItem>
         ))}
       </ToggleGroup>
-      <div className="flex items-center rounded-md border border-rule-strong bg-sheet">
+      <div className="flex items-center rounded-xl border border-rule-strong bg-sheet shadow-card">
         <Button variant="ghost" size="icon-sm" onClick={p.onPrev} aria-label="Kỳ trước">
           <ChevronLeft aria-hidden />
         </Button>

@@ -22,10 +22,13 @@ import { DemoAccountCard } from '../../components/DemoAccountCard';
 import { OtherAccountsList } from '../../components/OtherAccountsList';
 import { useAuth } from '../../hooks/use-auth';
 import { useDemoAccounts } from '../../hooks/use-demo-accounts';
+import { isQuickDemo } from '../../utils/quick-demo';
+import { useLanguage } from '@/lib/i18n';
 
 export function LoginPage() {
   const { login, loginAs, forgotPassword } = useAuth();
   const accounts = useDemoAccounts();
+  const { t } = useLanguage();
   const [showOthers, setShowOthers] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
   const [pending, setPending] = useState(false);
@@ -37,9 +40,9 @@ export function LoginPage() {
   const [forgotError, setForgotError] = useState<string | null>(null);
 
   const primary = (accounts.data ?? [])
-    .filter((u) => u.isDemoPrimary || u.id === 'u-mai')
+    .filter(isQuickDemo)
     .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  const others = (accounts.data ?? []).filter((u) => !u.isDemoPrimary && u.id !== 'u-mai');
+  const others = (accounts.data ?? []).filter((u) => !isQuickDemo(u));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -75,7 +78,7 @@ export function LoginPage() {
       await forgotPassword(forgotEmail.trim());
       setForgotOpen(false);
       setForgotEmail('');
-      toast.success('Link đặt lại mật khẩu đã được gửi đến email của bạn');
+      toast.success(t.login.forgotSent);
     } catch (error) {
       setForgotError(errorMessage(error));
     } finally {
@@ -85,20 +88,18 @@ export function LoginPage() {
 
   return (
     <SinglePageLayout>
-      <h1 className="font-serif text-display">Đăng nhập</h1>
-      <p className="mt-1 mb-6 text-body text-ink-2">
-        Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.
-      </p>
+      <h1 className="font-serif text-display">{t.login.title}</h1>
+      <p className="mt-1 mb-6 text-body text-ink-2">{t.login.intro}</p>
 
       <form onSubmit={handleSubmit} className="mb-8 max-w-sm space-y-4">
         <div>
-          <Label htmlFor="login-input">Mã nhân viên hoặc email</Label>
+          <Label htmlFor="login-input">{t.login.loginLabel}</Label>
           <Input
             id="login-input"
             name="login"
             value={loginValue}
             onChange={(e) => setLoginValue(e.target.value)}
-            placeholder="QT-ADMIN hoặc admin@bbk.local"
+            placeholder={t.login.loginPlaceholder}
             autoComplete="username"
             required
             disabled={pending}
@@ -106,7 +107,7 @@ export function LoginPage() {
           />
         </div>
         <div>
-          <Label htmlFor="password-input">Mật khẩu</Label>
+          <Label htmlFor="password-input">{t.login.password}</Label>
           <Input
             id="password-input"
             name="password"
@@ -130,22 +131,20 @@ export function LoginPage() {
                 setForgotOpen(true);
               }}
             >
-              Quên mật khẩu?
+              {t.login.forgot}
             </Button>
           </div>
         </div>
         <Button type="submit" disabled={pending} className="w-full">
-          {pending ? 'Đang đăng nhập...' : 'Đăng nhập'}
+          {pending ? t.login.submitting : t.login.submit}
         </Button>
       </form>
 
       <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Quên mật khẩu</DialogTitle>
-            <DialogDescription>
-              Nhập email đã đăng ký, chúng tôi sẽ gửi mật khẩu mới đến email của bạn.
-            </DialogDescription>
+            <DialogTitle>{t.login.forgotTitle}</DialogTitle>
+            <DialogDescription>{t.login.forgotIntro}</DialogDescription>
           </DialogHeader>
           <form onSubmit={handleForgotPassword} className="space-y-4">
             <div>
@@ -170,10 +169,10 @@ export function LoginPage() {
                 onClick={() => setForgotOpen(false)}
                 disabled={forgotPending}
               >
-                Đóng
+                {t.login.close}
               </Button>
               <Button type="submit" disabled={forgotPending}>
-                {forgotPending ? 'Đang gửi...' : 'Gửi mật khẩu mới'}
+                {forgotPending ? t.login.sending : t.login.send}
               </Button>
             </DialogFooter>
           </form>
@@ -188,17 +187,13 @@ export function LoginPage() {
           onClick={() => setShowDemo((v) => !v)}
           aria-expanded={showDemo}
         >
-          Tài khoản demo nhanh {showDemo ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+          {t.login.quickDemo} {showDemo ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
         </Button>
 
         {showDemo && (
           <div className="mt-4">
-            <p className="mb-3 text-caption text-ink-3">
-              Chọn tài khoản demo theo vai trò (mật khẩu: Dev@123456).
-            </p>
-            {accounts.isError && (
-              <Banner variant="danger" title="Chưa tải được danh sách tài khoản — Thử lại" className="mb-4" />
-            )}
+            <p className="mb-3 text-caption text-ink-3">{t.login.quickDemoHint}</p>
+            {accounts.isError && <Banner variant="danger" title={t.login.demoLoadError} className="mb-4" />}
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {accounts.isLoading
                 ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-24 w-full" />)
@@ -206,7 +201,7 @@ export function LoginPage() {
                     <DemoAccountCard
                       key={u.id}
                       user={u}
-                      destination={u.role === 'admin' ? 'Người dùng' : 'Việc của tôi'}
+                      destination={u.role === 'admin' ? t.login.destUsers : t.login.destMyWork}
                       onSelect={enter}
                       pending={pending}
                     />
@@ -214,7 +209,7 @@ export function LoginPage() {
             </div>
             <div className="mt-4">
               <Button variant="link" onClick={() => setShowOthers((v) => !v)} aria-expanded={showOthers}>
-                Tài khoản khác {showOthers ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
+                {t.login.otherAccounts} {showOthers ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
               </Button>
               {showOthers && (
                 <div className="mt-3">

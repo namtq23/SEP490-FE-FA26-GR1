@@ -49,7 +49,7 @@ export function SupplierGroupTable({
   if (!isLoading && list.length === 0) return <>{empty}</>;
   return (
     <div className="flex flex-col gap-2">
-      <div className="overflow-hidden rounded-md border border-rule bg-sheet">
+      <div className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card">
         <div className="overflow-x-auto">
           <table
             role="treegrid"

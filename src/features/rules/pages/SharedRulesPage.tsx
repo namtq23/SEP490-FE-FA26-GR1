@@ -105,7 +105,7 @@ export function SharedRulesPage() {
           action={createButton || undefined}
         />
       ) : (
-        <div className="grid min-h-[560px] overflow-hidden rounded-md border border-rule bg-sheet lg:grid-cols-[minmax(320px,2fr)_3fr]">
+        <div className="grid min-h-[560px] overflow-hidden rounded-xl border border-rule bg-sheet shadow-card lg:grid-cols-[minmax(320px,2fr)_3fr]">
           <SharedRuleList
             rules={rules}
             filter={filter}

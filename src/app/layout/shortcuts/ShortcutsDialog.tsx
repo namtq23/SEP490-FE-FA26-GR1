@@ -21,7 +21,7 @@ export function ShortcutsDialog({ open, onOpenChange }: ShortcutsDialogProps) {
   const global: ShortcutGroup = {
     title: 'Toàn cục',
     rows: [
-      { keys: [modKeyLabel(), 'K'], mode: 'combo', label: 'Tìm kiếm & lệnh nhanh' },
+      { keys: [modKeyLabel(), 'K'], mode: 'combo', label: 'Đi tới trang & lệnh tạo mới' },
       { keys: ['g', 'h'], mode: 'sequence', label: 'Về trang chính' },
       ...navItems
         .filter((i) => i.shortcut !== 'h')
@@ -40,7 +40,7 @@ export function ShortcutsDialog({ open, onOpenChange }: ShortcutsDialogProps) {
         </DialogHeader>
         {groups.map((g) => (
           <section key={g.title}>
-            <h3 className="mb-2 font-sans text-label text-ink-3 uppercase">{g.title}</h3>
+            <h3 className="mb-2 font-sans text-label text-ink-3">{g.title}</h3>
             <ul className="divide-y divide-rule">
               {g.rows.map((r) => (
                 <li key={r.label} className="flex min-h-row items-center justify-between gap-4 text-table">

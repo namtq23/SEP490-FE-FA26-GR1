@@ -1,16 +1,17 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Ban, Lock, LockOpen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
-import { StatusBadge } from '@/components/common/StatusBadge';
+import { PlaceholderAware } from './PlaceholderAware';
+import { UserStatusBadge, UserStatusHeader } from './UserStatusBadge';
 import { formatDateTime } from '@/lib/format';
-import { ROLE_LABELS } from '@/lib/labels';
 import {
   LAST_ADMIN_DELETE_MESSAGE,
   LAST_ADMIN_MESSAGE,
   type User,
   type UserStatus,
 } from '../../services/user.types';
-import { departmentText, isLastActiveAdmin } from '../../utils/user-utils';
+import { departmentText, isLastActiveAdmin, roleText } from '../../utils/user-utils';
+import { USE_MOCK } from '@/lib/config';
 
 export interface UserColumnOptions {
   users: User[];
@@ -51,16 +52,23 @@ export function userColumns(o: UserColumnOptions): ColumnDef<User, unknown>[] {
       accessorFn: (u) => departmentText(u),
       cell: ({ row }) => (
         <div>
-          <div>{departmentText(row.original)}</div>
+          <PlaceholderAware text={departmentText(row.original)} />
           {row.original.title && <div className="text-caption text-ink-3">{row.original.title}</div>}
         </div>
       ),
     },
-    { id: 'role', header: 'Vai trò', accessorFn: (u) => ROLE_LABELS[u.role] },
+    {
+      id: 'role',
+      header: 'Vai trò',
+      accessorFn: (u) => roleText(u),
+      cell: ({ row }) => <PlaceholderAware text={roleText(row.original)} />,
+    },
     {
       accessorKey: 'status',
-      header: 'Trạng thái',
-      cell: ({ row }) => <StatusBadge entity="user" status={row.original.status} />,
+      // Không sắp xếp: tiêu đề chứa nút "?" giải thích, không lồng trong nút sắp xếp (đã có bộ lọc trạng thái).
+      enableSorting: false,
+      header: () => <UserStatusHeader />,
+      cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
     },
     {
       accessorKey: 'lastLoginAt',
@@ -84,7 +92,10 @@ export function userColumns(o: UserColumnOptions): ColumnDef<User, unknown>[] {
             ? 'Không thể xoá tài khoản của chính mình'
             : isLastActiveAdmin(u, o.users)
               ? LAST_ADMIN_DELETE_MESSAGE
-              : undefined;
+              : // Đã đăng nhập = đã có nhật ký mang tên họ; nhật ký là bản chốt nên BE không cho xoá (issue #15).
+                !USE_MOCK && u.lastLoginAt
+                ? 'Đã có lịch sử thao tác — hãy Ngưng hoạt động thay vì xoá'
+                : undefined;
         return (
           <RowMenu
             label={`Thao tác cho ${u.name}`}

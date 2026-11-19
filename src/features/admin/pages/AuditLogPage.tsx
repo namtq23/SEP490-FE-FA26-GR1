@@ -10,7 +10,7 @@ import { AdminTabs } from '../components/AdminTabs';
 import { AUDIT_FILTER_DEFAULTS } from '../components/audit/audit-filter-defaults';
 import { AuditFilters } from '../components/audit/AuditFilters';
 import { AuditTable } from '../components/audit/AuditTable';
-import { useAuditLogs, useUsers } from '../hooks/use-admin';
+import { useAuditLogPage, useUsers } from '../hooks/use-admin';
 import type { AuditFilter } from '../services/admin.service';
 import type { AuditArea, AuditResult } from '../services/audit.types';
 
@@ -29,12 +29,8 @@ export function AuditLogPage() {
     }),
     [values],
   );
-  const logs = useAuditLogs(filter);
   const users = useUsers();
-  const userMap = useMemo(
-    () => new Map((users.data?.data ?? []).map((u) => [u.id, u])),
-    [users.data?.data],
-  );
+  const userMap = useMemo(() => new Map((users.data?.data ?? []).map((u) => [u.id, u])), [users.data?.data]);
   const [page, setPage] = useState(0);
   const [lastFilter, setLastFilter] = useState(filter);
   if (lastFilter !== filter) {
@@ -42,16 +38,18 @@ export function AuditLogPage() {
     setPage(0);
   }
 
-  const total = logs.data?.length ?? 0;
+  // Phân trang phía server (issue #19): mỗi trang chỉ tải PAGE_SIZE dòng, xem được toàn bộ lịch sử.
+  const logs = useAuditLogPage(filter, page + 1, PAGE_SIZE);
+  const total = logs.data?.total ?? 0;
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
-  const rows = logs.data?.slice(current * PAGE_SIZE, (current + 1) * PAGE_SIZE) ?? [];
+  const rows = logs.data?.data ?? [];
 
   return (
     <div className="flex flex-col gap-section-gap">
       <PageHeader title="Quản trị" description="Nhật ký · chỉ đọc · ghi mọi thay đổi dữ liệu và quyền" />
       <AdminTabs />
-      <div className="rounded-md border border-rule bg-sheet p-3">
+      <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <AuditFilters
           values={values}
           users={users.data?.data ?? []}

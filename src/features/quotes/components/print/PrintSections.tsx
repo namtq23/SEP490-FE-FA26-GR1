@@ -104,7 +104,7 @@ export function PrintPricing({ model, L, lang, heading }: SectionProps) {
       ) : (
         <table className="w-full table-fixed border-collapse border border-rule text-table">
           <thead>
-            <tr className="bg-sheet-2 text-left text-label tracking-[0.06em] text-ink-3 uppercase">
+            <tr className="bg-sheet-2 text-left text-label tracking-[0.06em] text-ink-3">
               <th className={cn('px-3 py-2 font-semibold', cols ? 'w-24' : 'w-36')}>{L.colOption}</th>
               <th className="px-3 py-2 font-semibold">{L.colHotels}</th>
               {cols ? (

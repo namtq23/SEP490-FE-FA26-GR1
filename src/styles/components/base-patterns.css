@@ -7,7 +7,26 @@
     white-space: nowrap;
   }
 
-  /* ---------- Logo "BBK Travel": khung nhũ vàng ---------- */
+  /* ---------- Logo BBK nguyên khối: bản nền sáng / nền tối đổi theo theme ---------- */
+  .brand-logo-dark {
+    display: none;
+  }
+  .dark .brand-logo-light {
+    display: none;
+  }
+  .dark .brand-logo-dark {
+    display: block;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not(.light) .brand-logo-light {
+      display: none;
+    }
+    :root:not(.light) .brand-logo-dark {
+      display: block;
+    }
+  }
+
+  /* ---------- Huy hiệu chữ "BBK" (dự phòng, không còn dùng ở sidebar) ---------- */
   .brand-mark {
     position: relative;
     display: grid;
@@ -15,32 +34,28 @@
     width: 32px;
     height: 32px;
     flex: none;
-    border: 1px solid var(--gold);
-    color: var(--gold-ink);
-    font: 600 11px/1 var(--font-family-serif);
-    letter-spacing: 0.08em;
-  }
-  .brand-mark::after {
-    content: '';
-    position: absolute;
-    inset: 2px;
-    border: 1px solid var(--gold-line);
-    pointer-events: none;
+    border-radius: 10px;
+    background: var(--primary);
+    color: var(--on-primary);
+    font: 700 11px/1 var(--font-family-sans);
+    letter-spacing: 0.02em;
   }
 
-  /* ---------- Thẻ việc cần làm (task-card) ---------- */
+  /* ---------- Thẻ việc cần làm (task-card) ----------
+   * Mức khẩn thể hiện bằng nhãn "Gấp"/"Cần làm" + viền/nền nhạt cùng màu (không dùng vạch màu bên trái). */
   .task-card {
     min-height: var(--size-row-comfort);
     background: var(--sheet);
     border: 1px solid var(--rule);
-    border-radius: var(--radius-md-token);
-    box-shadow: inset 3px 0 0 var(--task-bar, var(--rule-strong));
+    border-radius: var(--radius-lg-token);
+    box-shadow: var(--shadow-card-token);
   }
   .task-card[data-urgency='danger'] {
-    --task-bar: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 35%, var(--rule));
+    background: color-mix(in srgb, var(--danger-wash) 45%, var(--sheet));
   }
   .task-card[data-urgency='warning'] {
-    --task-bar: var(--gold);
+    border-color: var(--gold-line);
   }
 
   /* ---------- Ô ma trận phân quyền (permission-cell) ---------- */

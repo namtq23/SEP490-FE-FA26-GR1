@@ -1,7 +1,7 @@
 import { Suspense, useCallback, useState } from 'react';
 import { Outlet, useMatch } from 'react-router';
 import { Banner } from '@/components/common/Banner';
-import { Skeleton } from '@/components/ui/skeleton';
+import { MascotLoader } from '@/components/common/MascotLoader';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useStorageHealth } from '../../providers/use-storage-health';
 import { ShortcutsDialog } from '../shortcuts/ShortcutsDialog';
@@ -12,12 +12,11 @@ import quotationStyles from '@/features/quotes/components/QuotationShell.module.
 import { IS_QUOTATION_DEMO } from '@/lib/quotation-demo';
 import { QuotationDemoBanner } from '../QuotationDemoBanner/QuotationDemoBanner';
 
+/** Chờ tải trang: mascot chỉ hiện nếu quá 300ms, tránh nháy khi chuyển trang nhanh. */
 function PageSkeleton() {
   return (
-    <div className="flex flex-col gap-4" aria-busy="true" aria-label="Đang tải">
-      <Skeleton className="h-7 w-72" />
-      <Skeleton className="h-8 w-full max-w-xl" />
-      <Skeleton className="h-64 w-full" />
+    <div className="flex min-h-[60vh] items-center justify-center" aria-busy="true">
+      <MascotLoader delayMs={300} size="sm" />
     </div>
   );
 }

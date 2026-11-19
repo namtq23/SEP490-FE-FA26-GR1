@@ -25,7 +25,7 @@ export function ReviewPanel({
     return (
       <section
         aria-labelledby="review-title"
-        className="flex flex-col gap-2 rounded-md border border-rule bg-sheet p-5"
+        className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-5 shadow-card"
       >
         <h2 id="review-title" className="inline-flex items-center gap-2 font-serif text-section text-ink">
           <MessageSquareText aria-hidden className="size-4 text-ink-3" />
@@ -52,7 +52,7 @@ export function ReviewPanel({
   return (
     <section
       aria-labelledby="review-title"
-      className="flex flex-col gap-2 rounded-md border border-rule bg-sheet p-5"
+      className="flex flex-col gap-2 rounded-xl border border-rule bg-sheet p-5 shadow-card"
     >
       <h2 id="review-title" className="font-serif text-section text-ink">
         Nhận xét của Quản lý

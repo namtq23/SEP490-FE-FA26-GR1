@@ -10,7 +10,11 @@ interface AdjustmentFieldsProps {
 }
 
 const BASIS_UNIT = (types: string[]) =>
-  types.length === 1 && types[0] === 'hotel' ? 'phòng' : types.length === 1 && types[0] === 'visa' ? 'khách' : 'đơn vị';
+  types.length === 1 && types[0] === 'hotel'
+    ? 'phòng'
+    : types.length === 1 && types[0] === 'visa'
+      ? 'khách'
+      : 'đơn vị';
 
 /** Giá trị điều chỉnh theo loại: % / số tiền (Phụ thu, Giảm giá) · FOC n+1 · markup % · min-stay · sàn lãi gộp. */
 export function AdjustmentFields({ form, disabled }: AdjustmentFieldsProps) {
@@ -91,7 +95,7 @@ export function AdjustmentFields({ form, disabled }: AdjustmentFieldsProps) {
         error={errors.amount?.message}
         hint={kind === 'margin_floor' ? 'Lãi gộp / doanh thu tối thiểu của báo giá' : undefined}
       >
-        <div className="flex items-center rounded-md border border-rule-strong bg-sheet focus-within:border-ring">
+        <div className="flex items-center rounded-xl border border-rule-strong bg-sheet shadow-card focus-within:border-ring">
           {sign && <span className="pl-3 text-table text-ink-2">{sign}</span>}
           <Input
             inputMode="decimal"

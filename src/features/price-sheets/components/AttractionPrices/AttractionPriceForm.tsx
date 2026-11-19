@@ -76,7 +76,7 @@ export function AttractionPriceForm(p: Props) {
     if (!dirty || window.confirm('Bỏ các thông tin giá chưa lưu?')) p.onClose();
   };
   return (
-    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-md border border-rule bg-sheet p-4 xl:grid-cols-2">
+    <div className="grid min-w-0 grid-cols-1 gap-4 rounded-xl border border-rule bg-sheet p-4 shadow-card xl:grid-cols-2">
       {guardDialog}
       <form
         id="attraction-price-form"
@@ -298,7 +298,11 @@ export function AttractionPriceForm(p: Props) {
         <Button type="button" variant="outline" onClick={close} disabled={p.saving || uploading}>
           Hủy
         </Button>
-        <Button type="submit" form="attraction-price-form" disabled={p.saving || uploading || !ticket || !contextReady}>
+        <Button
+          type="submit"
+          form="attraction-price-form"
+          disabled={p.saving || uploading || !ticket || !contextReady}
+        >
           {p.saving ? 'Đang lưu…' : 'Lưu vào Kho giá'}
         </Button>
       </div>

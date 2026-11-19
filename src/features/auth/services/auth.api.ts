@@ -1,4 +1,4 @@
-import { DEFAULT_PERMISSION_MATRIX } from '@/lib/permission-matrix';
+import { matrixFromCodes } from '@/lib/permission-from-codes';
 import { httpClient } from '@/lib/http-client';
 import {
   clearSession,
@@ -90,7 +90,8 @@ export const authApi: AuthService = {
       setSessionUserId(user.id);
       return {
         user,
-        permissionMatrix: DEFAULT_PERMISSION_MATRIX,
+        // Menu, route, nút theo quyền BE thật (quản trị chỉnh ở màn Vai trò & quyền).
+        permissionMatrix: matrixFromCodes(user.role, me.permissions ?? []),
       };
     } catch {
       notifySessionExpired();

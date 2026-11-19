@@ -13,7 +13,10 @@ describe('can() theo ma trận roles-permissions.md', () => {
     expect(can(thuha, 'rates.view')).toBe(true);
     expect(can(thuha, 'price_sheets.view')).toBe(false);
     expect(can(lan, 'approvals.view')).toBe(false);
-    expect(can(quan, 'my_work.view')).toBe(false);
+    expect(can(quan, 'my_work.view')).toBe(true);
+    expect(can(quan, 'tours.moderate')).toBe(true);
+    expect(can(quan, 'quotes.view')).toBe(false);
+    expect(can(thuha, 'tours.moderate')).toBe(false);
     expect(can(quan, 'admin.view')).toBe(true);
     expect(can(tuan, 'audit.view')).toBe(true);
     expect(can(tuan, 'admin.view')).toBe(false);

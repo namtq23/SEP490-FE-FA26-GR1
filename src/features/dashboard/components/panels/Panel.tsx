@@ -16,7 +16,10 @@ interface PanelProps {
 /** Khối nội dung trên Việc của tôi: nền sheet, kẻ hairline, tiêu đề serif (không đổ bóng). */
 export function Panel({ id, title, description, aside, children, className }: PanelProps) {
   return (
-    <section aria-labelledby={id} className={cn('rounded-md border border-rule bg-sheet', className)}>
+    <section
+      aria-labelledby={id}
+      className={cn('rounded-xl border border-rule bg-sheet shadow-card', className)}
+    >
       <header className="flex flex-wrap items-start justify-between gap-3 px-5 pt-4 pb-3">
         <div>
           <h2 id={id} className="font-serif text-section text-ink">

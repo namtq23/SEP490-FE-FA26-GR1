@@ -50,7 +50,8 @@ export async function uploadContractToCloudinary(
   if (!isConfigured) {
     const objectUrl = URL.createObjectURL(file);
     toast.info('Chưa cấu hình Cloudinary trong .env', {
-      description: 'Đang dùng file xem trước cục bộ. Để lưu trữ vĩnh viễn, vui lòng đặt VITE_CLOUDINARY_CLOUD_NAME và VITE_CLOUDINARY_UPLOAD_PRESET.',
+      description:
+        'Đang dùng file xem trước cục bộ. Để lưu trữ vĩnh viễn, vui lòng đặt VITE_CLOUDINARY_CLOUD_NAME và VITE_CLOUDINARY_UPLOAD_PRESET.',
     });
     return {
       url: objectUrl,

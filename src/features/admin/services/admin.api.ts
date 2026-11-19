@@ -1,6 +1,8 @@
 import { httpClient } from '@/lib/http-client';
 import type { Department, Role } from '@/types/common';
-import type { AdminService } from './admin.service';
+import type { AdminService, AuditFilter, AuditLogPage } from './admin.service';
+import type { AuditArea, AuditLog } from './audit.types';
+import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 import type { User, UserListFilter, UserStatus } from './user.types';
 
 /* ------------------------------------------------------------------ */
@@ -79,15 +81,17 @@ function buildFullName(first: string, middle: string | null, last: string): stri
 
 function mapBeUserToFe(be: BeUser): User {
   const name = buildFullName(be.firstName, be.middleName, be.lastName);
-  const primaryRole = be.roles[0];
-  const primaryDept = be.departments[0];
+  // Lấy vai trò/bộ phận chuẩn đầu tiên; vai trò lạ (vd DEMO-RP3-*) không được hiểu nhầm thành "Nhân viên giá".
+  const primaryRole = be.roles.find((r) => ROLE_CODE_MAP[r.code]);
+  const primaryDept = be.departments.find((d) => DEPT_CODE_MAP[d.code]);
 
   return {
     id: String(be.id),
     name,
     shortName: be.firstName,
     email: be.email,
-    role: (primaryRole ? ROLE_CODE_MAP[primaryRole.code] : 'staff') as Role,
+    role: primaryRole ? (ROLE_CODE_MAP[primaryRole.code] as Role) : 'staff',
+    roleAssigned: primaryRole !== undefined,
     department: primaryDept ? (DEPT_CODE_MAP[primaryDept.code] ?? null) : null,
     status: be.status.toLowerCase() as UserStatus,
     isDemoPrimary: false,
@@ -128,13 +132,57 @@ function loadCatalogIds(): Promise<CatalogIds> {
 /*  AdminService implementation (gọi API thật)                        */
 /* ------------------------------------------------------------------ */
 
+/** Trạng thái → endpoint BE: khoá tạm (`lock`), ngưng hoạt động khi nghỉ việc (`deactivate`), mở lại (`unlock`). */
+const STATUS_ACTION: Record<UserStatus, 'lock' | 'unlock' | 'deactivate'> = {
+  active: 'unlock',
+  locked: 'lock',
+  inactive: 'deactivate',
+};
+
+/** Dòng nhật ký BE (`GET /admin/audit-logs`): đã diễn giải sẵn hành động, đối tượng, trường đổi. */
+interface BeAuditEntry {
+  id: number;
+  at: string;
+  actorId: number | null;
+  actorName: string | null;
+  area: AuditArea;
+  action: string;
+  target: string;
+  changes: { field: string; before?: string; after?: string }[];
+}
+
+/** `GET /admin/audit-logs` (chia trang phía server). BE chỉ ghi thay đổi thành công, nên "Bị chặn" luôn rỗng. */
+async function fetchAuditPage(filter: AuditFilter, page: number, pageSize: number): Promise<AuditLogPage> {
+  if (filter.result === 'blocked') return { data: [], total: 0 };
+  const res = await httpClient.get<{ data: BeAuditEntry[]; meta: { total: number } }>('/admin/audit-logs', {
+    actorId: filter.actorId,
+    area: filter.area,
+    from: filter.from,
+    to: filter.to,
+    page,
+    pageSize,
+  });
+  return {
+    total: res.meta.total,
+    data: res.data.map((r): AuditLog => ({
+      id: String(r.id),
+      at: r.at,
+      actorId: r.actorId === null ? 'system' : String(r.actorId),
+      actorName: r.actorName ?? undefined,
+      area: r.area,
+      action: r.action,
+      target: r.target,
+      changes: r.changes,
+    })),
+  };
+}
+
 export const adminApi: AdminService = {
   listUsers: async (filter?: UserListFilter) => {
     // BE trả paginated; FE gửi filter (đã đổi sang mã BE) + paging và nhận lại trang hiện tại
     const res = await httpClient.get<BePaginated<BeUser>>('/users', {
       search: filter?.q?.trim() || undefined,
-      department:
-        filter?.dept && filter.dept !== 'all' ? DEPT_BE_CODE[filter.dept as Department] : undefined,
+      department: filter?.dept && filter.dept !== 'all' ? DEPT_BE_CODE[filter.dept as Department] : undefined,
       role: filter?.role && filter.role !== 'all' ? ROLE_BE_CODE[filter.role as Role] : undefined,
       status: filter?.status && filter.status !== 'all' ? filter.status.toUpperCase() : undefined,
       page: filter?.page ?? 1,
@@ -178,7 +226,8 @@ export const adminApi: AdminService = {
     let be = await httpClient.patch<BeUser>(`/users/${id}`, body);
     if (input.role) {
       const roleId = roleIdByCode(ROLE_BE_CODE[input.role]);
-      if (roleId !== undefined) be = await httpClient.put<BeUser>(`/users/${id}/roles`, { roleIds: [roleId] });
+      if (roleId !== undefined)
+        be = await httpClient.put<BeUser>(`/users/${id}/roles`, { roleIds: [roleId] });
     }
     if (input.department !== undefined) {
       const deptId = input.department ? deptIdByCode(DEPT_BE_CODE[input.department]) : undefined;
@@ -186,26 +235,12 @@ export const adminApi: AdminService = {
         departmentIds: deptId !== undefined ? [deptId] : [],
       });
     }
-    if (input.status) {
-      // BE có lock/unlock; 'inactive' tạm map sang lock (BE chưa có endpoint riêng).
-      be = await httpClient.post<BeUser>(`/users/${id}/${input.status === 'active' ? 'unlock' : 'lock'}`);
-    }
+    if (input.status) be = await httpClient.post<BeUser>(`/users/${id}/${STATUS_ACTION[input.status]}`);
     return mapBeUserToFe(be);
   },
 
-  setUserStatus: async (id, status) => {
-    // BE dùng 2 endpoint riêng: POST /users/:id/lock và POST /users/:id/unlock
-    let be: BeUser;
-    if (status === 'locked') {
-      be = await httpClient.post<BeUser>(`/users/${id}/lock`);
-    } else if (status === 'active') {
-      be = await httpClient.post<BeUser>(`/users/${id}/unlock`);
-    } else {
-      // 'inactive' — BE chưa có endpoint riêng, dùng lock tạm
-      be = await httpClient.post<BeUser>(`/users/${id}/lock`);
-    }
-    return mapBeUserToFe(be);
-  },
+  setUserStatus: async (id, status) =>
+    mapBeUserToFe(await httpClient.post<BeUser>(`/users/${id}/${STATUS_ACTION[status]}`)),
 
   deleteUser: (id) => httpClient.delete<void>(`/users/${id}`),
 
@@ -213,12 +248,19 @@ export const adminApi: AdminService = {
 
   savePermissionChanges: (changes) => httpClient.put('/catalog/permissions', { changes }),
 
-  listAuditLogs: (filter) =>
-    httpClient.get('/admin/audit-logs', {
-      actorId: filter?.actorId,
-      area: filter?.area,
-      from: filter?.from,
-      to: filter?.to,
-      result: filter?.result,
+  listRolePermissions: async () => {
+    const [roles, permissions] = await Promise.all([
+      httpClient.get<RoleWithPermissions[]>('/catalog/roles'),
+      httpClient.get<PermissionDef[]>('/catalog/permissions'),
+    ]);
+    return { roles, permissions };
+  },
+
+  setRolePermissions: (roleId, permissions) =>
+    httpClient.put<RoleWithPermissions>(`/catalog/roles/${roleId}/permissions`, {
+      permissionCodes: permissions,
     }),
+
+  listAuditLogs: async (filter) => (await fetchAuditPage(filter ?? {}, 1, 100)).data,
+  listAuditLogPage: (filter, page, pageSize) => fetchAuditPage(filter, page, pageSize),
 };

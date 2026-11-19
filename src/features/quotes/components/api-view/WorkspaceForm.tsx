@@ -12,6 +12,8 @@ export function WorkspaceForm({
   submit,
   children,
   grouped = false,
+  aside,
+  asideLabel,
 }: {
   title: string;
   description: string;
@@ -21,7 +23,17 @@ export function WorkspaceForm({
   submit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
   grouped?: boolean;
+  /** Cột phụ bên phải (vd. nguồn giá) để đối chiếu trong lúc điền form. */
+  aside?: ReactNode;
+  asideLabel?: string;
 }) {
+  const body = (
+    <div className={styles.body}>
+      <fieldset disabled={pending} className={styles.fields}>
+        {children}
+      </fieldset>
+    </div>
+  );
   return (
     <Dialog
       open
@@ -30,7 +42,7 @@ export function WorkspaceForm({
       }}
     >
       <DialogContent
-        className={`${styles.dialog} ${grouped ? styles.grouped : ''}`}
+        className={`${styles.dialog} ${grouped ? styles.grouped : ''} ${aside ? styles.withAside : ''}`}
         onInteractOutside={(event) => event.preventDefault()}
       >
         <DialogHeader className={styles.header}>
@@ -38,11 +50,16 @@ export function WorkspaceForm({
           <DialogDescription>{description}</DialogDescription>
         </DialogHeader>
         <form onSubmit={submit} className={styles.form}>
-          <div className={styles.body}>
-            <fieldset disabled={pending} className={styles.fields}>
-              {children}
-            </fieldset>
-          </div>
+          {aside ? (
+            <div className={styles.split}>
+              {body}
+              <aside className={styles.aside} aria-label={asideLabel}>
+                {aside}
+              </aside>
+            </div>
+          ) : (
+            body
+          )}
           {error && (
             <p role="alert" className={styles.error}>
               {error.message}

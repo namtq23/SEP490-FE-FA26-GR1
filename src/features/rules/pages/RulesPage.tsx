@@ -49,8 +49,9 @@ export function RulesPage() {
         onEdit: (rule) => setEditor({ open: true, rule }),
         onDuplicate: (template) => setEditor({ open: true, template }),
         onPropose: propose,
+        showService: values.type === 'all',
       }),
-    [now, lookup.name, canEdit, can, setStatus, propose],
+    [now, lookup.name, canEdit, can, setStatus, propose, values.type],
   );
 
   const createButton = canEdit && (
@@ -62,17 +63,7 @@ export function RulesPage() {
 
   return (
     <div className="flex flex-col gap-section-gap">
-      <RulesHeader
-        action={createButton}
-        description={
-          canEdit
-            ? undefined
-            : 'Quy tắc phụ thu, giảm giá, FOC, markup, min-stay áp tự động vào báo giá · chỉ xem'
-        }
-      />
-      <div className="rounded-md border border-rule bg-sheet p-3">
-        <RuleFilters values={values} onChange={setFilter} isFiltered={isFiltered} onClear={clear} />
-      </div>
+      <RulesHeader action={createButton} description={canEdit ? undefined : 'Chỉ xem'} />
       {rules.error ? (
         <Banner
           variant="danger"
@@ -92,6 +83,10 @@ export function RulesPage() {
           getRowId={(r) => r.id}
           onRowClick={(rule) => setEditor({ open: true, rule: rule as PriceRule })}
           caption="Danh sách quy tắc giá"
+          density="comfort"
+          toolbar={
+            <RuleFilters values={values} onChange={setFilter} isFiltered={isFiltered} onClear={clear} />
+          }
           empty={
             total === 0 ? (
               <EmptyState

@@ -135,7 +135,7 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
     admin: 'none',
   },
   admin: {
-    my_work: 'none',
+    my_work: 'R',
     suppliers: 'none',
     surveys: 'none',
     price_entry: 'none',
