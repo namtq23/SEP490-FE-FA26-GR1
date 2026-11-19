@@ -5,7 +5,7 @@ import { DEFAULT_PERMISSION_MATRIX, type PermissionMatrix } from '@/lib/permissi
 import { setSessionUserId } from '@/lib/session';
 import { mockStore } from '@/mocks/store';
 import { authService } from '@/features/auth/services/auth.service';
-import { userSchema, userFormValues } from '../components/users/user-form';
+import { toUserInput, userSchema, userFormValues } from '../components/users/user-form';
 import { diffFields } from '../utils/audit-diff';
 import { groupByDay } from '../utils/audit-view';
 import { describeChange, matrixChanges } from '../utils/permission-draft';
@@ -34,7 +34,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
   it('danh sách có mã NV mono và lần đăng nhập gần nhất; người mới được cấp mã tiếp theo', async () => {
     const users = await adminService.listUsers();
     expect(users.data?.find((u) => u.id === 'u-minh')).toMatchObject({
-      employeeCode: 'NV014',
+      employeeCode: 'BBK-0014',
       lastLoginAt: expect.any(String),
     });
     const created = await adminService.createUser({
@@ -46,7 +46,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
       status: 'active',
       isDemoPrimary: false,
     });
-    expect(created).toMatchObject({ employeeCode: 'NV039', email: 'thu.phan@bbktravel.vn' });
+    expect(created).toMatchObject({ employeeCode: 'BBK-0039', email: 'thu.phan@bbktravel.vn' });
     await expect(adminService.createUser({ ...created, email: 'thu.phan@bbktravel.vn' })).rejects.toThrow(
       'đã được dùng',
     );
@@ -55,7 +55,10 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
   it('không khoá / ngưng / đổi vai trò được quản trị viên cuối cùng — Nhật ký ghi "Bị chặn"', async () => {
     const users = await adminService.listUsers();
     expect(
-      isLastActiveAdmin(users.data.find((u) => u.id === 'u-quan')!, users.data),
+      isLastActiveAdmin(
+        users.data.find((u) => u.id === 'u-quan')!,
+        users.data,
+      ),
     ).toBe(true);
     await expect(adminService.setUserStatus('u-quan', 'locked')).rejects.toThrow(
       'Không khoá được quản trị viên cuối cùng',
@@ -111,7 +114,7 @@ describe('Quản trị — người dùng, quyền, nhật ký', () => {
 });
 
 describe('Tiện ích Quản trị', () => {
-  it('form người dùng: bộ phận bắt buộc với Nhân viên giá; quản trị viên cuối không đổi vai trò', async () => {
+  it('form người dùng: bộ phận không bắt buộc (onboard); quản trị viên cuối không đổi vai trò', async () => {
     mockStore.reset();
     setSessionUserId('u-quan');
     const users = await adminService.listUsers();
@@ -127,9 +130,13 @@ describe('Tiện ích Quản trị', () => {
       'Không khoá được quản trị viên cuối cùng',
     );
     const lan = users.data.find((u) => u.id === 'u-lan')!;
-    expect(errs({ ...userFormValues(lan), department: '' }, lan)).toContain(
-      'Chọn bộ phận cho Nhân viên giá/Quản lý',
-    );
+    // Người mới chưa xếp bộ phận vẫn lưu được.
+    expect(errs({ ...userFormValues(lan), department: '' }, lan)).toEqual([]);
+    expect(
+      toUserInput(
+        userSchema(users.data).parse({ ...userFormValues(), name: 'Phạm Ngọc Lan', email: 'moi@bbk.vn' }),
+      ),
+    ).toMatchObject({ shortName: 'Lan', department: null });
     expect(errs({ ...userFormValues(lan), email: 'minh.le@bbktravel.vn' }, lan)).toContain(
       'Email minh.le@bbktravel.vn đã được dùng',
     );

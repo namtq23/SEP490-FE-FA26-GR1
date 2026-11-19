@@ -1,6 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import type { Department, Role } from '@/types/common';
 import type { AdminService } from './admin.service';
+import type { AuditArea, AuditLog } from './audit.types';
 import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 import type { User, UserListFilter, UserStatus } from './user.types';
 
@@ -129,6 +130,25 @@ function loadCatalogIds(): Promise<CatalogIds> {
 /*  AdminService implementation (gọi API thật)                        */
 /* ------------------------------------------------------------------ */
 
+/** Trạng thái → endpoint BE: khoá tạm (`lock`), ngưng hoạt động khi nghỉ việc (`deactivate`), mở lại (`unlock`). */
+const STATUS_ACTION: Record<UserStatus, 'lock' | 'unlock' | 'deactivate'> = {
+  active: 'unlock',
+  locked: 'lock',
+  inactive: 'deactivate',
+};
+
+/** Dòng nhật ký BE (`GET /admin/audit-logs`): đã diễn giải sẵn hành động, đối tượng, trường đổi. */
+interface BeAuditEntry {
+  id: number;
+  at: string;
+  actorId: number | null;
+  actorName: string | null;
+  area: AuditArea;
+  action: string;
+  target: string;
+  changes: { field: string; before?: string; after?: string }[];
+}
+
 export const adminApi: AdminService = {
   listUsers: async (filter?: UserListFilter) => {
     // BE trả paginated; FE gửi filter (đã đổi sang mã BE) + paging và nhận lại trang hiện tại
@@ -187,26 +207,12 @@ export const adminApi: AdminService = {
         departmentIds: deptId !== undefined ? [deptId] : [],
       });
     }
-    if (input.status) {
-      // BE có lock/unlock; 'inactive' tạm map sang lock (BE chưa có endpoint riêng).
-      be = await httpClient.post<BeUser>(`/users/${id}/${input.status === 'active' ? 'unlock' : 'lock'}`);
-    }
+    if (input.status) be = await httpClient.post<BeUser>(`/users/${id}/${STATUS_ACTION[input.status]}`);
     return mapBeUserToFe(be);
   },
 
-  setUserStatus: async (id, status) => {
-    // BE dùng 2 endpoint riêng: POST /users/:id/lock và POST /users/:id/unlock
-    let be: BeUser;
-    if (status === 'locked') {
-      be = await httpClient.post<BeUser>(`/users/${id}/lock`);
-    } else if (status === 'active') {
-      be = await httpClient.post<BeUser>(`/users/${id}/unlock`);
-    } else {
-      // 'inactive' — BE chưa có endpoint riêng, dùng lock tạm
-      be = await httpClient.post<BeUser>(`/users/${id}/lock`);
-    }
-    return mapBeUserToFe(be);
-  },
+  setUserStatus: async (id, status) =>
+    mapBeUserToFe(await httpClient.post<BeUser>(`/users/${id}/${STATUS_ACTION[status]}`)),
 
   deleteUser: (id) => httpClient.delete<void>(`/users/${id}`),
 
@@ -227,12 +233,25 @@ export const adminApi: AdminService = {
       permissionCodes: permissions,
     }),
 
-  listAuditLogs: (filter) =>
-    httpClient.get('/admin/audit-logs', {
+  listAuditLogs: async (filter) => {
+    // BE chỉ ghi thay đổi đã thành công (trigger audit_log) — chưa có dòng "Bị chặn".
+    if (filter?.result === 'blocked') return [];
+    const rows = await httpClient.get<BeAuditEntry[]>('/admin/audit-logs', {
       actorId: filter?.actorId,
       area: filter?.area,
       from: filter?.from,
       to: filter?.to,
-      result: filter?.result,
-    }),
+      limit: 500,
+    });
+    return rows.map((r): AuditLog => ({
+      id: String(r.id),
+      at: r.at,
+      actorId: r.actorId === null ? 'system' : String(r.actorId),
+      actorName: r.actorName ?? undefined,
+      area: r.area,
+      action: r.action,
+      target: r.target,
+      changes: r.changes,
+    }));
+  },
 };

@@ -81,21 +81,16 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
       submitting={save.isPending}
     >
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField labelStyle="caps" id="user-name" label="Họ tên" required error={errors.name?.message}>
-          <Input {...fieldA11y('user-name', errors.name?.message)} {...form.register('name')} />
-        </FormField>
         <FormField
           labelStyle="caps"
-          id="user-short"
-          label="Tên gọi"
+          id="user-name"
+          label="Họ tên"
           required
-          error={errors.shortName?.message}
-          hint="Dùng trong câu chữ, vd Lan"
+          error={errors.name?.message}
+          hint="Tên gọi trong câu chữ lấy chữ cuối, vd Phạm Ngọc Lan → Lan"
+          className="sm:col-span-2"
         >
-          <Input
-            {...fieldA11y('user-short', errors.shortName?.message, true)}
-            {...form.register('shortName')}
-          />
+          <Input {...fieldA11y('user-name', errors.name?.message, true)} {...form.register('name')} />
         </FormField>
         <FormField
           labelStyle="caps"

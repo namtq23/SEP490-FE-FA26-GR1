@@ -42,7 +42,7 @@ function SearchableFilterSelect({
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder={`Tìm ${label.toLowerCase()}…`}
-          className="px-2 py-1.5 text-sm w-full border-b"
+          className="w-full border-b px-2 py-1.5 text-sm"
           aria-label={`Tìm ${label}`}
           onMouseDown={(e) => e.stopPropagation()}
         />

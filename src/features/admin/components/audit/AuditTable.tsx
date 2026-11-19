@@ -78,7 +78,9 @@ export function AuditTable({ logs, users }: AuditTableProps) {
                     <td className="num px-3 py-2 text-ink-2">{formatTime(log.at)}</td>
                     <td className="px-3 py-2">
                       <div className="text-ink">
-                        {actor?.name ?? (log.actorId === 'system' ? 'Hệ thống' : log.actorId)}
+                        {actor?.name ??
+                          log.actorName ??
+                          (log.actorId === 'system' ? 'Hệ thống' : log.actorId)}
                       </div>
                       {actor && <div className="text-caption text-ink-3">{ROLE_LABELS[actor.role]}</div>}
                     </td>

@@ -27,6 +27,8 @@ export interface AuditLog {
   id: Id;
   at: ISODateTime;
   actorId: Id;
+  /** Họ tên người thực hiện do BE trả kèm (người đã xoá/không nằm trong danh sách vẫn hiện tên). */
+  actorName?: string;
   area: AuditArea;
   /** Câu hành động, vd "đổi quyền Quản lý". */
   action: string;
