@@ -222,7 +222,7 @@ export const FAQ: { q: string; a: string; roles?: Role[] }[] = [
 
 /** Phím tắt gợi ý; mục có `perm` chỉ hiện khi người xem mở được màn đó. */
 export const SHORTCUT_TIPS: { keys: string[]; label: string; perm?: Permission }[] = [
-  { keys: ['⌘', 'K'], label: 'Tìm kiếm nhanh' },
+  { keys: ['⌘', 'K'], label: 'Đi nhanh tới trang' },
   { keys: ['g', 'h'], label: 'Về Việc của tôi', perm: 'my_work.view' },
   { keys: ['g', 'b'], label: 'Mở Bảng giá', perm: 'price_sheets.view' },
   { keys: ['g', 'q'], label: 'Mở Báo giá', perm: 'quotes.view' },

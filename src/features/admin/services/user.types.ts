@@ -33,6 +33,15 @@ export const USER_STATUS_LABELS: Record<UserStatus, string> = {
   inactive: 'Ngưng hoạt động',
 };
 
+/** Nghĩa của từng trạng thái — hiện khi rê chuột lên nhãn và trong form người dùng. */
+export const USER_STATUS_DESCRIPTIONS: Record<UserStatus, string> = {
+  active: 'Đăng nhập và làm việc bình thường.',
+  locked:
+    'Tạm chặn đăng nhập — vd nghi lộ mật khẩu, nghỉ phép dài, cần kiểm tra. Vẫn là nhân sự đang làm; mở khoá là dùng lại ngay.',
+  inactive:
+    'Đã nghỉ việc hoặc không còn dùng hệ thống. Không đăng nhập được và bị ẩn khỏi các ô chọn người; dữ liệu họ đã tạo vẫn giữ nguyên. Kích hoạt lại nếu quay lại làm.',
+};
+
 export const LAST_ADMIN_MESSAGE = 'Không khoá được quản trị viên cuối cùng';
 export const LAST_ADMIN_ROLE_MESSAGE = 'Không đổi vai trò được: đây là quản trị viên cuối cùng';
 export const LAST_ADMIN_DELETE_MESSAGE = 'Không xoá được quản trị viên cuối cùng';

@@ -1,7 +1,7 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { Ban, Lock, LockOpen, Pencil, RotateCcw, Trash2 } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
-import { StatusBadge } from '@/components/common/StatusBadge';
+import { UserStatusBadge, UserStatusHeader } from './UserStatusBadge';
 import { formatDateTime } from '@/lib/format';
 import { ROLE_LABELS } from '@/lib/labels';
 import {
@@ -59,8 +59,8 @@ export function userColumns(o: UserColumnOptions): ColumnDef<User, unknown>[] {
     { id: 'role', header: 'Vai trò', accessorFn: (u) => ROLE_LABELS[u.role] },
     {
       accessorKey: 'status',
-      header: 'Trạng thái',
-      cell: ({ row }) => <StatusBadge entity="user" status={row.original.status} />,
+      header: () => <UserStatusHeader />,
+      cell: ({ row }) => <UserStatusBadge status={row.original.status} />,
     },
     {
       accessorKey: 'lastLoginAt',

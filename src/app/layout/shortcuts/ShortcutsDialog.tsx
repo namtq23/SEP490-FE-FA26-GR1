@@ -21,7 +21,7 @@ export function ShortcutsDialog({ open, onOpenChange }: ShortcutsDialogProps) {
   const global: ShortcutGroup = {
     title: 'Toàn cục',
     rows: [
-      { keys: [modKeyLabel(), 'K'], mode: 'combo', label: 'Tìm kiếm & lệnh nhanh' },
+      { keys: [modKeyLabel(), 'K'], mode: 'combo', label: 'Đi tới trang & lệnh tạo mới' },
       { keys: ['g', 'h'], mode: 'sequence', label: 'Về trang chính' },
       ...navItems
         .filter((i) => i.shortcut !== 'h')

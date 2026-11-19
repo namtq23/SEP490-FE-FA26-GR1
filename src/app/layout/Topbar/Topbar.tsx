@@ -5,7 +5,7 @@ import { CommandPalette } from './CommandPalette';
 import { NotificationBell } from './NotificationBell';
 import { UserMenu } from './UserMenu';
 
-/** Thanh trên (DESIGN › topbar): breadcrumb trái · ⌘K giữa · chuông, sáng/tối, người dùng bên phải. */
+/** Thanh trên (DESIGN › topbar): breadcrumb trái · ⌘K (đi tới trang) giữa · chuông, sáng/tối, người dùng bên phải. */
 export function Topbar({
   onShowShortcuts,
   compactQuotation = false,

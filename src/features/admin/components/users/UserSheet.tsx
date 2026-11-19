@@ -10,7 +10,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { ROLE_LABELS, ROLE_ORDER } from '@/lib/labels';
 import { useAuth } from '@/features/auth/hooks/use-auth';
 import { useSaveUser } from '../../hooks/use-admin';
-import { USER_STATUS_LABELS, type User, type UserStatus } from '../../services/user.types';
+import {
+  USER_STATUS_DESCRIPTIONS,
+  USER_STATUS_LABELS,
+  type User,
+  type UserStatus,
+} from '../../services/user.types';
 import { UserDepartmentField } from './UserDepartmentField';
 import {
   toUserInput,
@@ -162,15 +167,23 @@ export function UserSheet({ open, onOpenChange, user, users }: UserSheetProps) {
               <RadioGroup
                 value={field.value}
                 onValueChange={field.onChange}
-                className="flex flex-wrap gap-4"
+                className="flex flex-col gap-3"
                 aria-label="Trạng thái"
                 {...fieldA11y('user-status', errors.status?.message)}
               >
                 {STATUSES.map((s) => (
-                  <div key={s} className="flex items-center gap-2">
-                    <RadioGroupItem value={s} id={`user-status-${s}`} />
-                    <label htmlFor={`user-status-${s}`} className="text-table font-normal">
-                      {USER_STATUS_LABELS[s]}
+                  <div key={s} className="flex items-start gap-2">
+                    <RadioGroupItem
+                      value={s}
+                      id={`user-status-${s}`}
+                      aria-describedby={`user-status-${s}-desc`}
+                      className="mt-0.5"
+                    />
+                    <label htmlFor={`user-status-${s}`} className="flex flex-col text-table font-normal">
+                      <span>{USER_STATUS_LABELS[s]}</span>
+                      <span id={`user-status-${s}-desc`} className="text-caption text-ink-3">
+                        {USER_STATUS_DESCRIPTIONS[s]}
+                      </span>
                     </label>
                   </div>
                 ))}
