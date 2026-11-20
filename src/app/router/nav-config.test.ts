@@ -16,7 +16,6 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Kho giá',
       'Đối tác đại lý',
       'Tour',
-      'Bản nháp',
       'Báo giá',
       'Trợ giúp', // mọi vai trò đều thấy
     ]));

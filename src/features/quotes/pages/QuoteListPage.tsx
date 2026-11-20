@@ -12,11 +12,13 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { usePricingContext } from '@/features/rules/hooks/use-rules';
 import { QuoteListFilters } from '../components/QuoteList/QuoteListFilters';
 import { QuoteStatusTabs } from '../components/QuoteList/QuoteStatusTabs';
+import { QuoteFormDrafts } from '../components/QuoteList/QuoteFormDrafts';
 import { quoteColumns } from '../components/QuoteList/quote-columns';
 import { useQuoteListParams } from '../hooks/use-quote-list-params';
 import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
+import { USE_MOCK } from '@/lib/config';
 
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
@@ -95,6 +97,16 @@ export function QuoteListPage() {
         }
       />
       <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
+        {tab === 'draft' && canCreate && !USE_MOCK && <QuoteFormDrafts />}
+        {tab === 'draft' && (
+          <div>
+            <h2 className="font-serif text-lg text-ink">Báo giá chưa gửi</h2>
+            <p className="text-sm text-ink-3">
+              Đã có mã báo giá, có thể mở để chỉnh sửa. Bộ lọc bên dưới áp dụng cho nhóm này.
+            </p>
+          </div>
+        )}
+
         {list.error ? (
           <Banner
             variant="danger"

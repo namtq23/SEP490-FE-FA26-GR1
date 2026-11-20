@@ -10,7 +10,7 @@ export const quoteDraftKeys = {
   tour: (userId: string | undefined, tourId: string) => ['quote-drafts', userId, 'tour', tourId] as const,
 };
 
-/** Danh sách nháp form báo giá của tôi (màn Bản nháp). */
+/** Danh sách form đang nhập dở của tôi (Báo giá → Nháp). */
 export function useQuoteDrafts() {
   const { user } = usePermissions();
   return useQuery({
