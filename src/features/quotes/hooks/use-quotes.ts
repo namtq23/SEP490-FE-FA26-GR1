@@ -22,6 +22,7 @@ export const quoteKeys = {
   list: (filter: QuotationFilter) => [...quoteKeys.all, 'list', filter] as const,
   detail: (id: Id) => [...quoteKeys.all, 'detail', id] as const,
   revisions: (id: Id) => [...quoteKeys.all, 'revisions', id] as const,
+  statusHistory: (id: Id) => [...quoteKeys.all, 'status-history', id] as const,
   partners: () => [...quoteKeys.all, 'partners'] as const,
   choices: (query: RateChoiceQuery) => [...quoteKeys.all, 'choices', query] as const,
   vehicles: (id: Id, version: string) => [...quoteKeys.all, 'vehicle-choices', id, version] as const,

@@ -18,6 +18,7 @@ import { BottomSummary } from '../summary/BottomSummary';
 import { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
 import { ApiOptionComparison } from './ApiOptionComparison';
+import { ApiStatusBanner } from './ApiStatusBanner';
 import { PriceDrawer } from '../drawer/PriceDrawer';
 import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
 import styles from '../QuoteBuilder.module.css';
@@ -45,6 +46,7 @@ function IncompleteQuote({ quote, detail, message }: Props & { message: string }
   const editable = can('quotes.edit', { ownerId: quote.ownerId }) && !detail.sentAt;
   return (
     <div className={styles.root}>
+      <ApiStatusBanner quote={quote} detail={detail} />
       <Banner variant="warning" title="Cần bổ sung thông tin dịch vụ" detail={message} />
       {editable &&
         detail.items
