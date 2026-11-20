@@ -1,4 +1,5 @@
 import { httpClient } from '@/lib/http-client';
+import type { TourItemInput } from '@/features/tours/services/tours.types';
 import { toQuotationDetail, type BackendQuotationDetail } from './quotation-detail.api';
 
 export interface ApiQuotationHeaderPatch {
@@ -14,6 +15,7 @@ export interface ApiQuotationHeaderPatch {
 }
 
 export interface ApiQuotationItemInput {
+  resource?: TourItemInput['resource'];
   dayNumber?: number;
   serviceCategory?: string;
   tourItemId?: number | null;

@@ -6,6 +6,8 @@ import { FormField, FormSection, WorkspaceForm } from './WorkspaceForm';
 import { ApiPendingPricePicker } from './ApiPendingPricePicker';
 import { PriceSourcePanel } from './PriceSourcePanel';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
+import { Button } from '@/components/ui/button';
+import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
 
 export function ApiItemForm({
   detail,
@@ -37,6 +39,20 @@ export function ApiItemForm({
   const [name, setName] = useState(item?.name ?? '');
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
   const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
+  const [category, setCategory] = useState(item?.serviceCategory ?? initialCategory ?? '');
+  const [changingSupplier, setChangingSupplier] = useState(false);
+  const [supplierSelection, setSupplierSelection] = useState<SupplierSelection | null>(null);
+  function resetSupplier() {
+    setSupplierSelection(null);
+    setRepositoryPrice(null);
+    setManualOverride(false);
+    setCost(item?.costUnitPrice ?? 0);
+    setPrice(item?.unitPrice ?? 0);
+    setName(item?.name ?? '');
+    setUnit(item?.unit ?? 'PAX');
+    setValidation(null);
+  }
+
   const awaitingPrice = !!item && !!detail.unpricedItemIds?.includes(item.id);
   const manual =
     !repositoryPrice && (!item || item.priceSource === 'ESTIMATE' || awaitingPrice || manualOverride);
@@ -49,7 +65,7 @@ export function ApiItemForm({
       aside={
         <PriceSourcePanel
           detail={detail}
-          item={item}
+          item={changingSupplier ? undefined : item}
           selected={repositoryPrice}
           manual={manual}
           cost={cost}
@@ -62,6 +78,10 @@ export function ApiItemForm({
       submit={(event) => {
         event.preventDefault();
         const data = new FormData(event.currentTarget);
+        if (changingSupplier && !supplierSelection) {
+          setValidation(new Error('Chọn đầy đủ NCC, dịch vụ và giá trước khi lưu.'));
+          return;
+        }
         const optionIds = data.getAll('optionIds').map(Number);
         if (!item && detail.options.length > 0 && optionIds.length === 0 && data.has('isApplied')) {
           setValidation(new Error('Chọn ít nhất một phương án cho dịch vụ đang áp dụng.'));
@@ -69,6 +89,7 @@ export function ApiItemForm({
         }
         setValidation(null);
         const input: ApiQuotationItemInput = {
+          ...(changingSupplier && supplierSelection ? { resource: supplierSelection.resource } : {}),
           ...(!item ||
           Number(data.get('dayNumber')) !== item.dayNumber ||
           String(data.get('serviceCategory')) !== item.serviceCategory
@@ -106,8 +127,8 @@ export function ApiItemForm({
                 conversionRate:
                   repositoryPrice.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate,
                 costUnitPrice: cost,
-                dayNumber: item?.dayNumber ?? undefined,
-                serviceCategory: item?.serviceCategory ?? undefined,
+                dayNumber,
+                serviceCategory: category,
               }
             : {}),
         };
@@ -115,10 +136,64 @@ export function ApiItemForm({
       }}
     >
       <FormSection title="Nguồn giá và đơn giá" columns={3}>
-        {item && (awaitingPrice || item.priceSource === 'REPOSITORY') && (
-          <ApiPendingPricePicker
+        <div className="col-span-full flex flex-wrap items-center justify-between gap-2">
+          <span className="text-sm text-ink-3">NCC hiện tại: {item?.supplierName ?? 'Chưa chọn'}</span>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={!category}
+            onClick={() => {
+              resetSupplier();
+              setChangingSupplier(!changingSupplier);
+            }}
+          >
+            {changingSupplier ? 'Giữ dịch vụ cũ' : 'Đổi NCC / dịch vụ'}
+          </Button>
+        </div>
+        {changingSupplier && (
+          <QuotationSupplierPicker
+            key={`${category}-${dayNumber}`}
             detail={detail}
-            item={item}
+            category={category}
+            dayNumber={dayNumber}
+            choose={(selected) => {
+              resetSupplier();
+              setSupplierSelection(selected);
+              if (!selected) return;
+              setName(selected.name.slice(0, 200));
+              setRepositoryPrice(selected.price);
+              setManualOverride(!selected.price);
+              if (selected.price) {
+                const net =
+                  selected.price.netPrice *
+                  (selected.price.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate);
+                setUnit(selected.price.pricingUnit);
+                setCost(net);
+                setPrice(Number((net * (1 + markup / 100)).toFixed(6)));
+              } else {
+                setCost(0);
+                setPrice(0);
+                setUnit(
+                  category === 'ACCOMMODATION'
+                    ? 'Phòng'
+                    : category === 'DINING'
+                      ? 'Suất'
+                      : category === 'ATTRACTION'
+                        ? 'Vé'
+                        : category === 'TRANSPORT'
+                          ? 'Chuyến'
+                          : 'Khách',
+                );
+              }
+            }}
+          />
+        )}
+        {!changingSupplier && item && (awaitingPrice || item.priceSource === 'REPOSITORY') && (
+          <ApiPendingPricePicker
+            key={`${category}-${dayNumber}`}
+            detail={detail}
+            item={{ ...item, dayNumber, serviceCategory: category }}
             choose={(p, override) => {
               setRepositoryPrice(p);
               setManualOverride(override);
@@ -196,7 +271,11 @@ export function ApiItemForm({
           <select
             name="dayNumber"
             value={dayNumber}
-            onChange={(e) => setDayNumber(Number(e.target.value))}
+            onChange={(e) => {
+              setDayNumber(Number(e.target.value));
+              resetSupplier();
+            }}
+
             required
           >
             {Array.from({ length: diffDays(detail.startDate, detail.endDate) + 1 }, (_, i) => (
@@ -209,7 +288,11 @@ export function ApiItemForm({
         <FormField label="Loại dịch vụ">
           <select
             name="serviceCategory"
-            defaultValue={item?.serviceCategory ?? initialCategory ?? ''}
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              resetSupplier();
+            }}
             required
           >
             <option value="" disabled>

@@ -12,6 +12,12 @@ export interface QuotationPriceOption {
   netPrice: number;
   pricingUnit: string;
   supplierId?: number;
+  roomTypeId?: number | null;
+  vehicleRouteId?: number | null;
+  vehicleTypeId?: number | null;
+  menuPackageId?: number | null;
+  ticketTypeId?: number | null;
+  visaServiceId?: number | null;
   unitPrice?: number;
   offerPrice?: number | null;
   validFrom?: string;
@@ -26,6 +32,29 @@ export interface QuotationPriceOption {
   focFreeQuantity?: number | null;
   extraKmPrice?: number | null;
   updatedAt?: string;
+}
+export async function supplierQuotationPrices(
+  category: string,
+  date: string,
+  segmentId: number,
+  supplierId: number,
+) {
+  const rows: QuotationPriceOption[] = [];
+  for (let page = 1; ; page++) {
+    const result = await httpClient.get<{ data: QuotationPriceOption[]; meta: { totalPages: number } }>(
+      '/prices/repository',
+      {
+        serviceCategory: category,
+        date,
+        marketSegmentId: segmentId,
+        supplierId,
+        page,
+        pageSize: 100,
+      },
+    );
+    rows.push(...result.data);
+    if (page >= result.meta.totalPages) return rows;
+  }
 }
 export function quotationPriceOptions(category: string, date: string, segmentId: number, search: string) {
   return httpClient.get<{ data: QuotationPriceOption[] }>('/prices/repository', {
