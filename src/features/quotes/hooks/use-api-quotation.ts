@@ -8,7 +8,12 @@ export function useApiQuotation(id: string) {
   return useServiceMutation((command: QuotationCommand) => executeQuotationCommand(id, command), {
     onSuccess: (next) => {
       client.setQueryData(quoteKeys.detail(next.id), next);
-      for (const queryKey of [[...quoteKeys.all, 'list'], ['dashboard'], ['reports']]) {
+      for (const queryKey of [
+        [...quoteKeys.all, 'list'],
+        quoteKeys.statusHistory(next.id),
+        ['dashboard'],
+        ['reports'],
+      ]) {
         void client.invalidateQueries({ queryKey });
       }
     },

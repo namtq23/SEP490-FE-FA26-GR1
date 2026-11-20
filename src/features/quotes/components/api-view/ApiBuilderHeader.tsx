@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
 import { formatQuoteCode } from '../../utils/revision';
+import { ApiStatusBanner } from './ApiStatusBanner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
 
@@ -71,6 +72,7 @@ export function ApiBuilderHeader({
         </>
       }
     >
+      <ApiStatusBanner quote={quote} detail={detail} />
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
       )}
