@@ -28,9 +28,12 @@ import {
   contractPeriodError,
   type AttractionEntrySelection,
 } from '../../utils/attraction-entry-context';
+import { joinPriceSource, splitPriceSource } from '../../utils/attraction-price-source';
+import type { SheetFile } from '../../services/price-sheet.types';
 import { priceStatus } from '../../utils/price-status';
 import { AttractionContextFields } from '../AttractionPrices/AttractionContextFields';
 import { AttractionRulesPane } from '../AttractionPrices/AttractionRulesPane';
+import { PriceDocsPane, type SavedPriceDoc } from '../shared/PriceDocsPane';
 import { PriceListTable, type PriceRowView } from '../shared/PriceListTable';
 import { PriceSaveBar } from '../shared/PriceSaveBar';
 import { PriceTabs } from '../shared/PriceTabs';
@@ -73,6 +76,8 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
   });
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
   const [error, setError] = useState<string | null>(null);
+  // File bảng giá NCC gửi về cho đợt nhập này: lưu cùng điều kiện giá của các dòng được lưu.
+  const [sourceFile, setSourceFile] = useState<SheetFile | null>(null);
   const [tab, setTab] = useState('entry');
 
   const period = attractionPeriod(selection, seasons.data ?? []);
@@ -98,6 +103,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
     successMessage: (rows) => `Đã lưu ${rows.length} giá visa vào Kho giá`,
     onSuccess: () => {
       setDrafts({});
+      setSourceFile(null);
       setError(null);
     },
   });
@@ -146,10 +152,16 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
         pricingUnit: d.unit,
         validFrom: period.from,
         validTo: period.to,
+        conditions: sourceFile?.url ? joinPriceSource('', sourceFile.url) : undefined,
       });
     }
     if (!items.length) {
       setError('Nhập giá cho ít nhất một dịch vụ.');
+      return;
+    }
+    if (sourceFile?.url && !sourceFile.url.startsWith('https://')) {
+      setError('File mới chỉ là bản xem trước cục bộ. Cần cấu hình Cloudinary để lưu tài liệu lâu dài.');
+      setTab('docs');
       return;
     }
     setError(null);
@@ -219,10 +231,34 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
         ? (supplierContracts.find((c) => +c.id === p.priceContractId)?.code ?? String(p.priceContractId))
         : null,
       status: priceStatus(p),
+      note: splitPriceSource(p.conditions).url ? (
+        <a
+          className="text-primary underline"
+          href={splitPriceSource(p.conditions).url}
+          target="_blank"
+          rel="noreferrer"
+        >
+          Xem tài liệu tham khảo
+        </a>
+      ) : null,
     };
   };
   const activeRows = all.filter((p) => p.isActive).map(toRow);
   const historyRows = all.filter((p) => !p.isActive).map(toRow);
+
+  // Tài liệu tham khảo đã gắn theo từng dòng giá (URL nằm trong điều kiện giá).
+  const savedDocs: SavedPriceDoc[] = all.flatMap((p) => {
+    const url = splitPriceSource(p.conditions).url;
+    if (!url) return [];
+    const service = services.find((x) => +x.id === p.visaServiceId);
+    return [
+      {
+        id: p.id,
+        label: `${service?.name ?? `Dịch vụ #${p.visaServiceId}`} · ${p.validFrom} → ${p.validTo}`,
+        url,
+      },
+    ];
+  });
 
   const entryTable = (
     <div className="min-w-0 overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
@@ -356,6 +392,24 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
             ),
           },
           {
+            value: 'docs',
+            label: 'Tài liệu',
+            count: savedDocs.length,
+            content: (
+              <PriceDocsPane
+                contracts={supplierContracts}
+                defaultContractId={selection.contractId === NO_CONTRACT ? undefined : selection.contractId}
+                editable={editable}
+                sheetFile={{
+                  file: sourceFile,
+                  onChange: setSourceFile,
+                  hint: 'Link file được lưu cùng điều kiện giá của các dòng khi bấm Lưu vào Kho giá.',
+                }}
+                savedDocs={savedDocs}
+              />
+            ),
+          },
+          {
             value: 'current',
             label: 'Đang dùng',
             count: activeRows.length,
@@ -385,6 +439,7 @@ export function VisaPriceEditor({ supplierId }: { supplierId: string }) {
           onSave={submit}
           onDiscard={() => {
             setDrafts({});
+            setSourceFile(null);
             setError(null);
           }}
         />

@@ -19,6 +19,7 @@ import { priceStatus } from '../../utils/price-status';
 import { AttractionPriceForm } from './AttractionPriceForm';
 import { ANNUAL, NO_CONTRACT, selectionForPrice } from '../../utils/attraction-entry-context';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
+import { PriceDocsPane, type SavedPriceDoc } from '../shared/PriceDocsPane';
 import { PriceListTable, type PriceRowView } from '../shared/PriceListTable';
 import { PriceTabs } from '../shared/PriceTabs';
 
@@ -130,6 +131,20 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
   const activeRows = data.filter((p) => p.isActive).map(toRow);
   const historyRows = data.filter((p) => !p.isActive).map(toRow);
 
+  // Tài liệu tham khảo đã gắn theo từng dòng giá (URL nằm trong điều kiện giá).
+  const savedDocs: SavedPriceDoc[] = data.flatMap((row) => {
+    const url = splitPriceSource(row.conditions).url;
+    if (!url) return [];
+    const ticket = tickets.find((t) => +t.id === row.ticketTypeId);
+    return [
+      {
+        id: row.id,
+        label: `${ticket?.name ?? `Vé #${row.ticketTypeId}`} · ${row.validFrom} → ${row.validTo}`,
+        url,
+      },
+    ];
+  });
+
   return (
     <div className="grid min-w-0 grid-cols-1 gap-4">
       <PageHeader
@@ -179,6 +194,19 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
             label: 'Đang dùng',
             count: activeRows.length,
             content: <PriceListTable caption="Giá vé đang dùng" rows={activeRows} emptyText="Chưa có giá vé đang dùng." />,
+          },
+          {
+            value: 'docs',
+            label: 'Tài liệu',
+            count: savedDocs.length,
+            content: (
+              <PriceDocsPane
+                contracts={profile.data.contracts}
+                defaultContractId={params.get('contractId') ?? undefined}
+                editable={!!editable}
+                savedDocs={savedDocs}
+              />
+            ),
           },
           {
             value: 'history',

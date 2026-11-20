@@ -1,4 +1,4 @@
-import { Download, Eye, FileText, Loader2, Upload, X } from 'lucide-react';
+import { Download, Eye, FileText, FileX2, Loader2, Upload, X } from 'lucide-react';
 import { useId, useRef, useState, type DragEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import {
@@ -8,6 +8,7 @@ import {
   type CloudinaryFolder,
 } from '@/lib/cloudinary';
 import { formatFileSize } from '@/lib/format';
+import { useFileAvailability } from './use-file-availability';
 import { cn } from '@/lib/utils';
 
 /** Metadata file đã tải lên — khớp cả `ContractFile` (HĐ) và `SheetFile` (bảng giá). */
@@ -74,6 +75,8 @@ export function FileUploadField({
   const [uploading, setUploading] = useState(false);
 
   const busy = uploading || saving;
+  // File đã bị xoá trên Cloudinary nhưng đường dẫn còn trong DB — báo ngay ở dòng tên file.
+  const missing = useFileAvailability(value?.url) === 'missing';
 
   const handleUpload = async (file: File | undefined) => {
     if (!file || disabled) return;
@@ -144,7 +147,12 @@ export function FileUploadField({
           </div>
         </div>
       ) : value ? (
-        <div className="flex items-center gap-3 rounded-md border border-rule bg-sheet-2 px-3 py-2">
+        <div
+          className={cn(
+            'flex items-center gap-3 rounded-md border bg-sheet-2 px-3 py-2',
+            missing ? 'border-danger' : 'border-rule',
+          )}
+        >
           <button
             type="button"
             onClick={onPreview}
@@ -152,18 +160,28 @@ export function FileUploadField({
             className="group flex min-w-0 flex-1 items-center gap-3 text-left focus-visible:outline-hidden"
             title={onPreview ? `Bấm để xem ${copy.pickerLabel}` : undefined}
           >
-            <FileText
-              aria-hidden
-              className="size-5 shrink-0 text-gold transition-transform group-hover:scale-110"
-              strokeWidth={1.75}
-            />
+            {missing ? (
+              <FileX2 aria-hidden className="size-5 shrink-0 text-danger" strokeWidth={1.75} />
+            ) : (
+              <FileText
+                aria-hidden
+                className="size-5 shrink-0 text-gold transition-transform group-hover:scale-110"
+                strokeWidth={1.75}
+              />
+            )}
             <div className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-table font-medium text-ink transition-colors group-hover:text-primary">
                 {value.name}
               </span>
-              <span className="text-caption text-ink-3">
-                {value.pages} trang {value.sizeBytes > 0 ? `· ${formatFileSize(value.sizeBytes)}` : ''}
-              </span>
+              {missing ? (
+                <span role="alert" className="text-caption text-danger">
+                  File không còn tồn tại trên hệ thống — tải lại để cập nhật đường dẫn.
+                </span>
+              ) : (
+                <span className="text-caption text-ink-3">
+                  {value.pages} trang {value.sizeBytes > 0 ? `· ${formatFileSize(value.sizeBytes)}` : ''}
+                </span>
+              )}
             </div>
           </button>
 
@@ -185,8 +203,9 @@ export function FileUploadField({
               variant="ghost"
               size="icon-sm"
               onClick={() => downloadContractPdf(value.url, value.name, value.mimeType)}
+              disabled={missing}
               aria-label={`Tải về file ${value.name}`}
-              title="Tải file về máy"
+              title={missing ? 'File không còn trên kho lưu trữ' : 'Tải file về máy'}
             >
               <Download aria-hidden className="size-4 text-ink-2" />
             </Button>
