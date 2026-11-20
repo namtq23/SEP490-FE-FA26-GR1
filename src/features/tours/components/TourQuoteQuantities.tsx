@@ -97,11 +97,7 @@ export function TourQuoteQuantities({
               <th>Ngày / dịch vụ</th>
               <th>Số lượng</th>
               <th>Đơn vị</th>
-              <th>
-                <abbr title="Số lần dùng dịch vụ trong ngày (vd 2 bữa, 2 lượt xe). Lưu trú luôn 1 đêm cho mỗi ngày.">
-                  Số lần
-                </abbr>
-              </th>
+              <th>Số lần / đêm</th>
               <th>Giá (xem trước)</th>
             </tr>
           </thead>
@@ -146,20 +142,14 @@ export function TourQuoteQuantities({
                     <CellError message={error.quantity} />
                   </td>
                   <td>
-                    {row.price ? (
-                      // Đã chọn giá: đơn vị phải theo giá (giá 20 USD/khách mà đổi sang "bàn" là sai tiền) — bỏ chọn giá để đổi.
-                      <div
-                        className={s.fixedUnit}
-                        title="Đơn vị theo giá đã chọn — bỏ chọn giá để đổi đơn vị"
-                      >
-                        <span>{unitLabel(row.unit ?? '')}</span>
-                        <small className={s.meta}>theo giá đã chọn</small>
-                      </div>
-                    ) : units.length ? (
+                    {units.length ? (
                       <select
                         className={s.select}
                         aria-label={`Đơn vị ${item.description}`}
                         aria-invalid={!!error.unit || undefined}
+                        // Đã chọn giá thì đơn vị theo giá; bỏ chọn giá để đổi đơn vị.
+                        disabled={!!row.price}
+                        title={row.price ? 'Đơn vị theo giá đã chọn — bỏ chọn giá để đổi' : undefined}
                         value={row.unit ?? ''}
                         onChange={(e) => {
                           const unit = e.target.value || null;
@@ -177,7 +167,7 @@ export function TourQuoteQuantities({
                         {legacy && (
                           <option value={legacy}>
                             {unitLabel(legacy)}
-                            {' (cũ)'}
+                            {row.price ? ' (theo giá đã chọn)' : ' (cũ)'}
                           </option>
                         )}
                         {units.map((u) => (
@@ -197,30 +187,18 @@ export function TourQuoteQuantities({
                     <CellError message={error.unit} />
                   </td>
                   <td>
-                    {item.serviceCategory === 'ACCOMMODATION' ? (
-                      <div
-                        className={s.fixedUnit}
-                        title="Mỗi dòng lưu trú là 1 đêm của đúng ngày đó; ở nhiều đêm thì tour có dòng lưu trú ở từng ngày."
-                      >
-                        <span>1 đêm</span>
-                        <small className={s.meta}>theo ngày</small>
-                      </div>
-                    ) : (
-                      <>
-                        <Input
-                          inputMode="numeric"
-                          autoComplete="off"
-                          aria-invalid={!!error.times || undefined}
-                          aria-label={`Số lần ${item.description}`}
-                          value={Number.isNaN(row.times) ? (rawTimes[item.id] ?? '') : (row.times ?? '')}
-                          onChange={(e) => {
-                            setRawTimes({ ...rawTimes, [item.id]: e.target.value });
-                            patch(item.id, { times: parseCount(e.target.value) });
-                          }}
-                        />
-                        <CellError message={error.times} />
-                      </>
-                    )}
+                    <Input
+                      inputMode="numeric"
+                      autoComplete="off"
+                      aria-invalid={!!error.times || undefined}
+                      aria-label={`Số lần ${item.description}`}
+                      value={Number.isNaN(row.times) ? (rawTimes[item.id] ?? '') : (row.times ?? '')}
+                      onChange={(e) => {
+                        setRawTimes({ ...rawTimes, [item.id]: e.target.value });
+                        patch(item.id, { times: parseCount(e.target.value) });
+                      }}
+                    />
+                    <CellError message={error.times} />
                   </td>
                   <td>
                     <PriceCell

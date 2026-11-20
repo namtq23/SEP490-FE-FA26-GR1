@@ -17,9 +17,6 @@ import { useQuoteListParams } from '../hooks/use-quote-list-params';
 import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
-import { USE_MOCK } from '@/lib/config';
-import { PendingFormDrafts } from '@/features/tours/components/PendingFormDrafts';
-import { CreateQuoteButton } from '../components/TourPicker';
 
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
@@ -52,18 +49,13 @@ export function QuoteListPage() {
     floorPct !== null && (rows ?? []).some((r) => r.pricePerPaxUsd > 0 && r.marginPct < floorPct);
   const total = list.data?.length ?? 0;
 
-  // API thật: báo giá luôn gắn với một tour → nút mở hộp chọn tour. Mock giữ form thông tin đoàn cũ.
-  const createButton =
-    canCreate &&
-    (USE_MOCK ? (
-      <Button asChild>
-        <Link to="/quotes/new">
-          <Plus aria-hidden /> Tạo báo giá
-        </Link>
-      </Button>
-    ) : (
-      <CreateQuoteButton />
-    ));
+  const createButton = canCreate && (
+    <Button asChild>
+      <Link to="/quotes/new">
+        <Plus aria-hidden /> Tạo báo giá
+      </Link>
+    </Button>
+  );
 
   const empty =
     total === 0 ? (
@@ -103,8 +95,6 @@ export function QuoteListPage() {
         }
       />
       <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
-        {/* Tab Nháp gom mọi thứ chưa gửi: form đang soạn dở (chưa bấm Tạo) ở trên, báo giá Nháp ở dưới. */}
-        {tab === 'draft' && canCreate && !USE_MOCK && <PendingFormDrafts />}
         {list.error ? (
           <Banner
             variant="danger"

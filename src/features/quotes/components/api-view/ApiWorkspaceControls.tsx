@@ -14,12 +14,12 @@ import { ApiOptionForm } from './ApiOptionForm';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
 
 type Editor =
-  | { kind: 'header' | 'option' | 'cancel' }
+  | { kind: 'header' | 'option' | 'cancel' | 'review' | 'confirm' }
   | { kind: 'add'; dayNumber?: number; serviceCategory?: string }
   | { kind: 'day'; dayNumber: number; title: string; description: string | null }
   | { kind: 'item' | 'remove'; item: BackendQuotationItem }
   | { kind: 'optionItems'; option: BackendQuotationOption }
-  | { kind: 'send' | 'confirm' | 'versions' };
+  | { kind: 'send' | 'versions' };
 
 export function useApiWorkspaceControls(id: string, detail: BackendQuotationDetail) {
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -90,34 +90,47 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         </FormField>
       </WorkspaceForm>
     );
-  if (editor?.kind === 'cancel')
+  if (editor?.kind === 'cancel' || editor?.kind === 'review' || editor?.kind === 'confirm') {
+    // Mọi lần đổi trạng thái đều ghi lý do — bắt buộc khi huỷ, không bắt buộc khi xem xét/xác nhận.
+    const kind = editor.kind;
+    const texts = {
+      cancel: ['Huỷ báo giá', 'Ghi lại lý do huỷ báo giá đã gửi.', 'Lý do huỷ'],
+      review: [
+        'Đối tác đang xem xét',
+        'Đối tác đã nhận báo giá nhưng chưa chốt — ghi lý do đang chờ.',
+        'Lý do đang xem xét',
+      ],
+      confirm: [
+        'Xác nhận chốt báo giá',
+        'Ghi nhận đối tác đã đồng ý vối báo giá đã gửi.',
+        'Căn cứ xác nhận',
+      ],
+    } as const;
     dialog = (
       <WorkspaceForm
-        title="Huỷ báo giá"
-        description="Ghi lại lý do huỷ báo giá đã gửi."
+        title={texts[kind][0]}
+        description={texts[kind][1]}
         {...props}
         submit={(event) => {
           event.preventDefault();
-          run({ kind: 'cancel', reason: String(new FormData(event.currentTarget).get('reason')).trim() });
+          const reason = String(new FormData(event.currentTarget).get('reason') ?? '').trim();
+          run(kind === 'cancel' ? { kind, reason } : { kind, reason: reason || undefined });
         }}
       >
-        <FormField label="Lý do huỷ">
-          <textarea name="reason" required maxLength={2000} />
+        <FormField label={texts[kind][2]}>
+          <textarea name="reason" required={kind === 'cancel'} maxLength={2000} />
         </FormField>
       </WorkspaceForm>
     );
-  if (editor && ['remove', 'send', 'confirm', 'versions'].includes(editor.kind)) {
+  }
+  if (editor && ['remove', 'send', 'versions'].includes(editor.kind)) {
     const messages = {
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
       send: [
         'Đánh dấu đã gửi báo giá?',
         'Hệ thống lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Thao tác này không tự gửi email cho đối tác.',
       ],
-      confirm: ['Xác nhận chốt báo giá?', 'Ghi nhận đối tác đã đồng ý với báo giá đã gửi.'],
-      versions: [
-        'Tạo phiên bản mới?',
-        'Sao chép toàn bộ dịch vụ, phương án và điều khoản sang một phiên bản Nháp mới để sửa và gửi lại. Phiên bản hiện tại giữ nguyên để đối chiếu.',
-      ],
+      versions: ['Tạo bản sửa mới?', 'Sao chép dữ liệu sang phiên bản nháp mới để tiếp tục chỉnh sửa.'],
     } as const;
     const key = editor.kind as keyof typeof messages;
     dialog = (
@@ -133,8 +146,7 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         destructive={key === 'remove'}
         onConfirm={() => {
           if (editor.kind === 'remove') run({ kind: 'remove', itemId: editor.item.id });
-          else if (editor.kind === 'send' || editor.kind === 'confirm' || editor.kind === 'versions')
-            run({ kind: editor.kind });
+          else if (editor.kind === 'send' || editor.kind === 'versions') run({ kind: editor.kind });
         }}
       >
         {mutation.error && <p role="alert">{mutation.error.message}</p>}

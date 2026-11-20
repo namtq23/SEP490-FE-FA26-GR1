@@ -13,10 +13,6 @@ export interface TourItemInput {
   serviceCategory: ServiceCategory | null;
   quantity: number | null;
   unit: string | null;
-  /** Tên NCC đã gắn — chỉ để hiển thị (BE trả kèm dòng đã lưu; picker điền khi vừa chọn). Không gửi khi lưu. */
-  supplierName?: string | null;
-  /** NCC đã gắn (chỉ để hiển thị / chọn sẵn trong hộp đổi NCC). Không gửi khi lưu. */
-  supplierId?: number | null;
 }
 export interface TourItem extends TourItemInput {
   id: number;

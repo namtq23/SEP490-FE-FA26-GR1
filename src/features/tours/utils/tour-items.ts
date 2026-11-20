@@ -1,4 +1,4 @@
-import type { ServiceCategory, TourItem, TourItemInput } from '../services/tours.types';
+import type { ServiceCategory, TourItemInput } from '../services/tours.types';
 
 export interface UnitOption {
   value: string;
@@ -79,43 +79,4 @@ export function validateTourItems(items: TourItemInput[]): ItemErrors[] {
 
 export function hasItemErrors(errors: ItemErrors[]): boolean {
   return errors.some((e) => Object.keys(e).length > 0);
-}
-
-/** Id dịch vụ NCC đang gắn của dòng đã lưu (hạng phòng / tuyến xe / visa / menu / vé). */
-function savedResourceId(item: TourItem): number | null {
-  return (
-    item.roomTypeId ??
-    item.vehicleRouteId ??
-    item.visaServiceId ??
-    item.menuPackageId ??
-    item.ticketTypeId ??
-    null
-  );
-}
-
-export interface CurrentLink {
-  supplierId: number | null;
-  resourceId: number | null;
-  vehicleTypeId: number | null;
-  supplierName: string | null;
-}
-
-/** NCC + dịch vụ đang gắn của một dòng — để hộp "Đổi dịch vụ NCC" chọn sẵn. Dòng vừa chọn (chưa lưu) dùng `resource`. */
-export function currentLink(item: TourItemInput | undefined, saved: TourItem[]): CurrentLink | null {
-  if (!item) return null;
-  if (item.resource)
-    return {
-      supplierId: item.supplierId ?? null,
-      resourceId: item.resource.id,
-      vehicleTypeId: item.resource.vehicleTypeId ?? null,
-      supplierName: item.supplierName ?? null,
-    };
-  const row = item.id === undefined ? undefined : saved.find((i) => i.id === item.id);
-  if (!row || (!row.supplierId && !row.supplierName)) return null;
-  return {
-    supplierId: row.supplierId ?? null,
-    resourceId: savedResourceId(row),
-    vehicleTypeId: row.vehicleTypeId,
-    supplierName: row.supplierName ?? null,
-  };
 }

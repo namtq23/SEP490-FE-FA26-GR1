@@ -83,8 +83,6 @@ export interface QuotationService {
   cancel(id: Id, reason: string): Promise<Quotation>;
   /** Nhân bản → báo giá Nháp mới, mã mới, giữ snapshot. */
   duplicate(id: Id): Promise<Quotation>;
-  /** Xoá báo giá Nháp chưa gửi (chỉ người tạo; BE xoá mềm). Bản đã gửi thì dùng Huỷ. */
-  remove(id: Id): Promise<void>;
   /** Gợi ý đối tác từ báo giá trước. */
   partnerSuggestions(): Promise<string[]>;
 }

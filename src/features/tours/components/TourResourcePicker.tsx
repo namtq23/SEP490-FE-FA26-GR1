@@ -1,12 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
-import { SearchableSelect, type SelectOption } from '@/components/common/SearchableSelect/SearchableSelect';
+import { Input } from '@/components/ui/input';
 import { tourResourcesService } from '../services/tour-resources.api';
-import { SERVICE_CATEGORIES, type ServiceCategory, type TourItemInput } from '../services/tours.types';
-import type { CurrentLink } from '../utils/tour-items';
+import { SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
 import {
   hasSampleSupplierArea,
   matchesSupplierArea,
@@ -22,28 +20,19 @@ export function TourResourcePicker({
   add,
   capacity,
   single = false,
-  lockedCategory,
-  current,
 }: {
   dayNumber: number;
   close: () => void;
   add: (items: TourItemInput[]) => void;
   capacity: number;
   single?: boolean;
-  /** Đổi NCC cho một dòng đã có loại dịch vụ → chỉ hiện NCC đúng loại đó (vd Lưu trú → NCC lưu trú). */
-  lockedCategory?: ServiceCategory | null;
-  /** Dòng đang gắn NCC → chọn sẵn NCC và tick sẵn dịch vụ đang dùng. */
-  current?: CurrentLink | null;
 }) {
-  const [category, setCategory] = useState<string>(lockedCategory ?? '');
-  // Khoá loại theo dòng; dòng xếp nhầm loại thì bấm "Đổi sang loại khác" để mở khoá.
-  const [unlocked, setUnlocked] = useState(false);
-  const locked = !unlocked && lockedCategory ? lockedCategory : null;
-  const categoryLabel = category ? SERVICE_CATEGORIES[category as ServiceCategory].toLowerCase() : '';
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('');
   const [area, setArea] = useState<AreaFilter>({ mode: 'current', province: '' });
-  const [supplierId, setSupplierId] = useState(current?.supplierId ?? 0);
-  const [selected, setSelected] = useState<number[]>(current?.resourceId ? [current.resourceId] : []);
-  const [vehicleTypeId, setVehicleTypeId] = useState(current?.vehicleTypeId ?? 0);
+  const [supplierId, setSupplierId] = useState(0);
+  const [selected, setSelected] = useState<number[]>([]);
+  const [vehicleTypeId, setVehicleTypeId] = useState(0);
   const areaActive = Boolean(area.province);
   const suppliers = useQuery({
     queryKey: ['tour-supplier-choices', category],
@@ -59,31 +48,14 @@ export function TourResourcePicker({
     () => (suppliers.data ?? []).filter((supplier) => !areaActive || matchesSupplierArea(supplier, area)),
     [suppliers.data, areaActive, area],
   );
-  // Tìm ngay trong ô chọn NCC (tên, mã, tên tiếng Trung, địa chỉ) — không cần ô tìm riêng ở trên.
-  const toOptions = (text: string): SelectOption[] => {
-    const q = normalizeAddress(text);
-    return areaSuppliers
-      .filter(
-        (supplier) =>
-          !q ||
-          [supplier.code, supplier.name, supplier.chineseName, supplier.address].some((t) =>
-            normalizeAddress(t ?? '').includes(q),
-          ),
-      )
-      .map((supplier) => ({
-        value: String(supplier.id),
-        label: `${supplier.code} · ${supplier.name}`,
-        hint: supplier.address ?? undefined,
-      }));
-  };
-  const currentSupplier = areaSuppliers.find((supplier) => supplier.id === supplierId);
-  // Dữ liệu cũ chỉ có tên NCC (chưa có id) → tìm NCC theo tên một lần để vẫn chọn sẵn được.
-  const [matchedByName, setMatchedByName] = useState(false);
-  if (!matchedByName && !supplierId && current?.supplierName && suppliers.data) {
-    setMatchedByName(true);
-    const byName = suppliers.data.find((supplier) => supplier.name === current.supplierName);
-    if (byName) setSupplierId(byName.id);
-  }
+  const searchText = normalizeAddress(search);
+  const options = areaSuppliers.filter((supplier) => {
+    if (!searchText) return true;
+    return [supplier.code, supplier.name, supplier.chineseName, supplier.address].some((text) =>
+      normalizeAddress(text ?? '').includes(searchText),
+    );
+  });
+  const currentSupplier = options.find((supplier) => supplier.id === supplierId);
   function chooseSupplier(id: number) {
     setSupplierId(id);
     setSelected([]);
@@ -103,46 +75,32 @@ export function TourResourcePicker({
           </SheetTitle>
           <SheetDescription>Chọn nhà cung cấp và dịch vụ dự kiến cho ngày này.</SheetDescription>
         </SheetHeader>
-        {(current?.supplierId || current?.supplierName) && (
-          <p className={s.current}>
-            Đang gắn: <strong>{current.supplierName ?? `NCC #${current.supplierId}`}</strong>
-            <span> · đã chọn sẵn bên dưới — đổi NCC hoặc dịch vụ rồi bấm “Dùng dịch vụ đã chọn”</span>
-          </p>
-        )}
-        {locked ? (
-          <p className={s.locked}>
-            Loại dịch vụ: <strong>{SERVICE_CATEGORIES[locked]}</strong>
-            <span> · theo dòng đang đổi — chỉ hiện NCC {SERVICE_CATEGORIES[locked].toLowerCase()}</span>
-            <Button
-              type="button"
-              variant="link"
-              size="sm"
-              className="h-auto p-0"
-              onClick={() => setUnlocked(true)}
-            >
-              Đổi sang loại khác
-            </Button>
-          </p>
-        ) : (
-          <label className={s.field}>
-            <span>Loại dịch vụ</span>
-            <select
-              aria-label="Loại NCC"
-              value={category}
-              onChange={(e) => {
-                setCategory(e.target.value);
-                chooseSupplier(0);
-              }}
-            >
-              <option value="">Tất cả loại</option>
-              {Object.entries(SERVICE_CATEGORIES).map(([key, value]) => (
-                <option key={key} value={key}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
+        <div className={s.filters}>
+          <Input
+            aria-label="Tìm NCC cho lịch trình"
+            value={search}
+            placeholder="Tìm tên, mã NCC hoặc địa chỉ…"
+            onChange={(e) => {
+              setSearch(e.target.value);
+              chooseSupplier(0);
+            }}
+          />
+          <select
+            aria-label="Loại NCC"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              chooseSupplier(0);
+            }}
+          >
+            <option value="">Tất cả loại</option>
+            {Object.entries(SERVICE_CATEGORIES).map(([key, value]) => (
+              <option key={key} value={key}>
+                {value}
+              </option>
+            ))}
+          </select>
+        </div>
         <TourSupplierAreaFilter
           value={area}
           onChange={(value) => {
@@ -150,53 +108,29 @@ export function TourResourcePicker({
             chooseSupplier(0);
           }}
         />
-        <div className={s.field}>
-          <span id="tour-supplier-label">Nhà cung cấp</span>
-          <SearchableSelect
-            aria-describedby="tour-supplier-label"
-            value={supplierId ? String(supplierId) : null}
-            onChange={(value) => chooseSupplier(value ? Number(value) : 0)}
-            queryKey={['tour-supplier-options', category, area, suppliers.dataUpdatedAt]}
-            fetchOptions={async (text) => toOptions(text)}
-            selectedLabel={
-              currentSupplier
-                ? `${currentSupplier.code} · ${currentSupplier.name}`
-                : supplierId && current?.supplierId === supplierId
-                  ? (current.supplierName ?? undefined)
-                  : undefined
-            }
-            placeholder={suppliers.isPending ? 'Đang tải NCC…' : `Chọn NCC (${areaSuppliers.length})`}
-            searchPlaceholder="Gõ tên, mã NCC hoặc địa chỉ…"
-            emptyText={areaActive ? 'Chưa có NCC phù hợp — thử nới bộ lọc địa bàn.' : 'Không có NCC khớp.'}
-            disabled={suppliers.isPending || areaSuppliers.length === 0}
-          />
-        </div>
-        {!suppliers.isPending && !suppliers.error && areaSuppliers.length === 0 && (
+        <select
+          aria-label="Nhà cung cấp cho ngày tour"
+          value={supplierId || ''}
+          onChange={(e) => chooseSupplier(Number(e.target.value))}
+          disabled={suppliers.isPending || options.length === 0}
+        >
+          <option value="">{suppliers.isPending ? 'Đang tải NCC…' : 'Chọn NCC'}</option>
+          {options.map((supplier) => (
+            <option key={supplier.id} value={supplier.id}>
+              {supplier.code} · {supplier.name}
+            </option>
+          ))}
+        </select>
+        {!suppliers.isPending && !suppliers.error && options.length === 0 && (
           <TourNotice>
             {areaActive
-              ? 'Chưa tìm thấy NCC phù hợp. Thử nới bộ lọc địa bàn.'
-              : 'Chưa có NCC nào thuộc loại này. Thêm NCC ở màn Nhà cung cấp trước.'}
+              ? 'Chưa tìm thấy NCC phù hợp. Thử nới bộ lọc hoặc tìm theo tên và địa chỉ đã lưu.'
+              : 'Không tìm thấy NCC theo bộ lọc hiện tại.'}
           </TourNotice>
         )}
-        {/* Chỉ 1 NCC: nói rõ là chưa có NCC khác để đổi, thay vì để người dùng tưởng ô chọn bị lỗi. */}
-        {!suppliers.isPending &&
-          !suppliers.error &&
-          !areaActive &&
-          category &&
-          areaSuppliers.length === 1 && (
-            <TourNotice>
-              Hệ thống mới có <strong>1 NCC {categoryLabel}</strong> nên chưa có NCC khác để đổi.{' '}
-              <Link
-                to="/suppliers"
-                target="_blank"
-                rel="noreferrer"
-                className="font-medium text-primary underline underline-offset-2"
-              >
-                Thêm NCC ở màn Nhà cung cấp
-              </Link>{' '}
-              (mở tab mới), rồi mở lại hộp này.
-            </TourNotice>
-          )}
+        {searchText && options.length > 0 && (
+          <TourNotice>{options.length} NCC phù hợp. Mở danh sách để chọn.</TourNotice>
+        )}
         {currentSupplier?.address && (
           <TourNotice>
             {currentSupplier.address}
@@ -278,8 +212,6 @@ export function TourResourcePicker({
                   .filter((r) => selected.includes(r.id))
                   .map((r) => ({
                     description: r.name,
-                    supplierName: data.supplier.name,
-                    supplierId: data.supplier.id,
                     serviceCategory: c,
                     quantity: null,
                     unit: c === 'ACCOMMODATION' ? 'ROOM' : c === 'TRANSPORT' ? 'TRIP' : 'PAX',
