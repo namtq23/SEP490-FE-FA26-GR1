@@ -5,10 +5,7 @@ import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import type { Id } from '@/types/common';
-import {
-  CONTRACT_CODE_TAKEN,
-  suggestContractCode,
-} from '../utils/contract-schema';
+import { CONTRACT_CODE_TAKEN, suggestContractCode } from '../utils/contract-schema';
 import { filterSuppliers } from '../utils/supplier-list';
 import type { ServiceItem } from './service-item.types';
 import type { SupplierService } from './supplier.service';
@@ -105,6 +102,22 @@ export const supplierMock: SupplierService = {
           updatedAt: now(),
         });
         return supplier;
+      }),
+    ),
+  remove: (id) =>
+    respond(() =>
+      mockStore.write(['suppliers', 'serviceItems'], (db) => {
+        byId(db.suppliers, id, 'nhà cung cấp');
+        const used =
+          db.contracts.some((c) => c.supplierId === id) ||
+          db.priceSheets.some((s) => s.supplierId === id) ||
+          db.exceptions.some((e) => e.supplierId === id);
+        if (used)
+          throw new MockError(
+            'Nhà cung cấp đã có hợp đồng, bảng giá hoặc quy tắc giá — không xoá được. Dùng "Ngừng dùng" để ẩn khỏi kho giá.',
+          );
+        db.serviceItems = db.serviceItems.filter((i) => i.supplierId !== id);
+        db.suppliers = db.suppliers.filter((s) => s.id !== id);
       }),
     ),
   saveContacts: (supplierId, contacts) =>

@@ -69,6 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     () => ({
       user: session.data?.user ?? null,
       permissionMatrix: session.data?.permissionMatrix ?? null,
+      permissionCodes: session.data?.permissionCodes ?? null,
       isLoading: session.isLoading,
       signedOut,
       login,

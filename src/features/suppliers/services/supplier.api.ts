@@ -52,6 +52,9 @@ export const supplierApi: SupplierService = {
     });
     return { data: res.data.map(toSummary), meta: res.meta };
   },
+  remove: async (id) => {
+    await httpClient.delete(`/suppliers/${id}`);
+  },
   get: async (id) => {
     const profile = await withContracts(
       toProfile(await httpClient.get<ApiSupplierDetail>(`/suppliers/${id}`)),

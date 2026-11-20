@@ -1,4 +1,4 @@
-import { Lock, MapPin, Pencil, Plus, Star } from 'lucide-react';
+import { Lock, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { DestinationArt } from '@/components/common/DestinationArt';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -15,12 +15,14 @@ interface ProfileHeaderProps {
   profile: SupplierProfile;
   access: SupplierAccess;
   onEdit: () => void;
+  /** Mở hộp xác nhận xoá NCC (chỉ hiện khi có quyền xoá). */
+  onDelete: () => void;
   /** Liên kết "Tạo bảng giá" (null khi chưa có HĐ dùng được). */
   newSheetLink: string | null;
 }
 
-/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Sửa · Tạo bảng giá. */
-export function ProfileHeader({ profile, access, onEdit, newSheetLink }: ProfileHeaderProps) {
+/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Xoá · Sửa · Tạo bảng giá. */
+export function ProfileHeader({ profile, access, onEdit, onDelete, newSheetLink }: ProfileHeaderProps) {
   const { supplier, currentContract } = profile;
   const art = lastPlaceIn(profile.regionName)?.art ?? 'generic';
   return (
@@ -76,6 +78,16 @@ export function ProfileHeader({ profile, access, onEdit, newSheetLink }: Profile
           )}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          {access.canDelete && (
+            <Button
+              variant="ghost"
+              className="text-danger hover:bg-danger-wash hover:text-danger"
+              onClick={onDelete}
+            >
+              <Trash2 aria-hidden />
+              Xoá
+            </Button>
+          )}
           {access.canEdit && (
             <Button variant="outline" onClick={onEdit}>
               <Pencil aria-hidden />

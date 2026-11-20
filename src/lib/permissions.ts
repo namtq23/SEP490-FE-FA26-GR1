@@ -146,4 +146,26 @@ export function editableServiceTypes(user: PermissionSubject): ServiceType[] | n
   return user.department ? DEPARTMENT_SERVICE_TYPES[user.department] : [];
 }
 
+/**
+ * Xoá NCC: theo mã quyền BE `supplier.delete` — mặc định Quản lý & Quản trị, Quản trị cấp thêm / bớt cho
+ * từng người ở màn Vai trò & quyền. Mock (không có mã quyền): Quản lý, Quản trị.
+ * Quản lý / Nhân viên giá chỉ xoá NCC thuộc bộ phận mình (BE kiểm tra lại).
+ */
+export function canDeleteSupplier(
+  user: PermissionSubject | null | undefined,
+  codes: readonly string[] | null,
+  serviceType?: ServiceType,
+): boolean {
+  if (!user) return false;
+  const granted = codes
+    ? codes.includes('supplier.delete')
+    : user.role === 'manager' || user.role === 'admin';
+  if (!granted) return false;
+  if (serviceType && SCOPED_ROLES.includes(user.role)) {
+    const allowed = user.department ? DEPARTMENT_SERVICE_TYPES[user.department] : [];
+    return allowed.includes(serviceType);
+  }
+  return true;
+}
+
 export type { PermissionArea, PermissionLevel, PermissionMatrix };

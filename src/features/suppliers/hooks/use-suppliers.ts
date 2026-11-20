@@ -95,6 +95,12 @@ export const useSaveSupplier = () =>
     { invalidate, fieldErrorsInForm: true },
   );
 
+export const useDeleteSupplier = () =>
+  useServiceMutation((id: Id) => supplierService.remove(id), {
+    invalidate,
+    successMessage: 'Đã xoá nhà cung cấp',
+  });
+
 export const useSaveContacts = () =>
   useServiceMutation(
     ({ supplierId, contacts }: { supplierId: Id; contacts: Omit<SupplierContact, 'id'>[] }) =>

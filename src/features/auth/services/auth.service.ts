@@ -9,6 +9,8 @@ import { authMock } from './auth.mock';
 export interface AuthSession {
   user: User;
   permissionMatrix: PermissionMatrix;
+  /** Mã quyền BE hiệu lực (`/auth/me` → permissions); mock không có → null. */
+  permissionCodes?: string[] | null;
 }
 
 export interface LoginCredentials {
