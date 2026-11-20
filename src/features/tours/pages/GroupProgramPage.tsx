@@ -8,6 +8,7 @@ import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../comp
 import { ProgramTable } from '../components/ProgramTable';
 import type { BackendQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
 import { formatDate } from '@/lib/format';
+import { QuotationVersions } from '@/features/quotes/components/api-view/QuotationVersions';
 
 export function GroupProgramPage() {
   const { quoteId = '' } = useParams();
@@ -61,6 +62,13 @@ function Program({ detail: d, editable }: { detail: BackendQuotationDetail; edit
             )}
           </>
         }
+      />
+      <QuotationVersions
+        id={d.id}
+        program
+        createVersion={editable ? () => controls.open({ kind: 'versions' }) : undefined}
+        applyVersion={editable ? () => controls.open({ kind: 'apply' }) : undefined}
+        pending={controls.pending}
       />
       <TourPanel>
         <p>

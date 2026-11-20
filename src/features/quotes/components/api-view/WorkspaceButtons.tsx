@@ -1,6 +1,4 @@
 import { Button } from '@/components/ui/button';
-import { RowMenu } from '@/components/common/RowMenu';
-import { Copy } from 'lucide-react';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
@@ -50,20 +48,6 @@ export function WorkspaceButtons({
           {button('cancel', 'Huỷ báo giá')}
           {button('confirm', 'Xác nhận chốt', true)}
         </>
-      )}
-      {canManage && (
-        <RowMenu
-          label="Thao tác khác với báo giá"
-          items={[
-            {
-              key: 'versions',
-              label: 'Tạo bản sửa mới',
-              icon: Copy,
-              disabled: controls.pending,
-              onSelect: () => controls.open({ kind: 'versions' }),
-            },
-          ]}
-        />
       )}
     </>
   );

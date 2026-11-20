@@ -19,7 +19,7 @@ type Editor =
   | { kind: 'day'; dayNumber: number; title: string; description: string | null }
   | { kind: 'item' | 'remove'; item: BackendQuotationItem }
   | { kind: 'optionItems'; option: BackendQuotationOption }
-  | { kind: 'send' | 'versions' };
+  | { kind: 'send' | 'versions' | 'apply' };
 
 export function useApiWorkspaceControls(id: string, detail: BackendQuotationDetail) {
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -100,11 +100,7 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         'Đối tác đã nhận báo giá nhưng chưa chốt — ghi lý do đang chờ.',
         'Lý do đang xem xét',
       ],
-      confirm: [
-        'Xác nhận chốt báo giá',
-        'Ghi nhận đối tác đã đồng ý vối báo giá đã gửi.',
-        'Căn cứ xác nhận',
-      ],
+      confirm: ['Xác nhận chốt báo giá', 'Ghi nhận đối tác đã đồng ý vối báo giá đã gửi.', 'Căn cứ xác nhận'],
     } as const;
     dialog = (
       <WorkspaceForm
@@ -123,14 +119,21 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
       </WorkspaceForm>
     );
   }
-  if (editor && ['remove', 'send', 'versions'].includes(editor.kind)) {
+  if (editor && ['remove', 'send', 'versions', 'apply'].includes(editor.kind)) {
     const messages = {
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
       send: [
         'Đánh dấu đã gửi báo giá?',
         'Hệ thống lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Thao tác này không tự gửi email cho đối tác.',
       ],
-      versions: ['Tạo bản sửa mới?', 'Sao chép dữ liệu sang phiên bản nháp mới để tiếp tục chỉnh sửa.'],
+      apply: [
+        `Chọn v${detail.versionNumber} làm bản đang áp dụng?`,
+        `${detail.appliedVersionNumber ? `Chuyển bản đang áp dụng từ v${detail.appliedVersionNumber} sang v${detail.versionNumber}.` : `Áp dụng phiên bản v${detail.versionNumber}.`} Giữ nguyên nội dung, giá và lịch sử chốt của các phiên bản; không tạo bản sao. Chỉ thực hiện khi đã thống nhất với đối tác dùng bản chốt này.`,
+      ],
+      versions: [
+        `Tạo bản Nháp mới từ nội dung v${detail.versionNumber}?`,
+        `Sao chép đúng nội dung v${detail.versionNumber} đang xem, dùng số phiên bản tiếp theo của báo giá. Bản nguồn và bản đang áp dụng được giữ nguyên. Giá sao chép cần được kiểm tra lại trước khi gửi/chốt.`,
+      ],
     } as const;
     const key = editor.kind as keyof typeof messages;
     dialog = (
@@ -141,12 +144,19 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         }}
         title={messages[key][0]}
         description={messages[key][1]}
-        confirmLabel="Xác nhận"
+        confirmLabel={
+          key === 'versions'
+            ? 'Tạo bản Nháp mới'
+            : key === 'apply'
+              ? `Áp dụng v${detail.versionNumber}`
+              : 'Xác nhận'
+        }
         pending={mutation.isPending}
         destructive={key === 'remove'}
         onConfirm={() => {
           if (editor.kind === 'remove') run({ kind: 'remove', itemId: editor.item.id });
-          else if (editor.kind === 'send' || editor.kind === 'versions') run({ kind: editor.kind });
+          else if (editor.kind === 'send' || editor.kind === 'versions' || editor.kind === 'apply')
+            run({ kind: editor.kind });
         }}
       >
         {mutation.error && <p role="alert">{mutation.error.message}</p>}

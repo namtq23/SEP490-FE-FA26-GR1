@@ -45,8 +45,19 @@ export function quoteColumns({
               {q.partnerName}
               {q.partnerCountry && ` · ${countryName(q.partnerCountry)}`}
               {` · ${q.code}`}
-              {q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
+              {row.original.versionInfo
+                ? ` · v${q.revision + 1} · ${row.original.versionInfo.count} phiên bản`
+                : q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
             </span>
+            {!showStatus && row.original.versionInfo?.appliedId && (
+              <Link
+                to={`/quotes/${row.original.versionInfo.appliedId}`}
+                onClick={(e) => e.stopPropagation()}
+                className="block text-xs text-primary hover:underline"
+              >
+                Đang áp dụng v{row.original.versionInfo.appliedNumber}
+              </Link>
+            )}
           </span>
         );
       },
@@ -112,7 +123,20 @@ export function quoteColumns({
       id: 'status',
       header: 'Trạng thái',
       accessorFn: (r) => r.quote.status,
-      cell: ({ row }) => <StatusBadge entity="quotation" status={row.original.quote.status} />,
+      cell: ({ row }) => (
+        <div className="space-y-1">
+          <StatusBadge entity="quotation" status={row.original.quote.status} />
+          {row.original.versionInfo?.appliedId && (
+            <Link
+              to={`/quotes/${row.original.versionInfo.appliedId}`}
+              onClick={(e) => e.stopPropagation()}
+              className="block text-xs text-primary hover:underline"
+            >
+              Đang áp dụng v{row.original.versionInfo.appliedNumber}
+            </Link>
+          )}
+        </div>
+      ),
     });
   }
   columns.push({

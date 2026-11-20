@@ -11,6 +11,8 @@ export function useApiQuotation(id: string) {
       for (const queryKey of [
         [...quoteKeys.all, 'list'],
         quoteKeys.statusHistory(next.id),
+        ['quotation-versions'],
+
         ['dashboard'],
         ['reports'],
       ]) {

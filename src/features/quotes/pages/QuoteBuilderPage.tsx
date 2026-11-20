@@ -30,7 +30,13 @@ function BuilderSkeleton() {
 function ExistingQuote({ quoteId }: { quoteId: string }) {
   const { can, user } = usePermissions();
   const { data: quote, error, isLoading, refetch } = useQuotation(quoteId);
-  useBreadcrumbLabel(quote ? formatQuoteCode(quote.code, quote.revision) : null);
+  useBreadcrumbLabel(
+    quote
+      ? quote.apiDetail
+        ? `${quote.code} · v${quote.apiDetail.versionNumber}`
+        : formatQuoteCode(quote.code, quote.revision)
+      : null,
+  );
 
   if (isNotFound(error))
     return <NotFoundPage message="Không tìm thấy báo giá — có thể mã sai hoặc đã bị xoá." listTo="/quotes" />;

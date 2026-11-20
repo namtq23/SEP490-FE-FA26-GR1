@@ -7,7 +7,7 @@ import { StatusStamp } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
-import { formatQuoteCode } from '../../utils/revision';
+import { QuotationVersions } from './QuotationVersions';
 import { ApiStatusBanner } from './ApiStatusBanner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
@@ -28,7 +28,7 @@ export function ApiBuilderHeader({
   return (
     <PageHeader
       className="quotation-page-header"
-      code={formatQuoteCode(quote.code, quote.revision)}
+      code={`${quote.code} · v${detail.versionNumber}`}
       title={quote.tourName}
       status={
         <>
@@ -72,6 +72,12 @@ export function ApiBuilderHeader({
         </>
       }
     >
+      <QuotationVersions
+        id={detail.id}
+        createVersion={canManage ? () => controls.open({ kind: 'versions' }) : undefined}
+        applyVersion={canManage ? () => controls.open({ kind: 'apply' }) : undefined}
+        pending={controls.pending}
+      />
       <ApiStatusBanner quote={quote} detail={detail} />
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
@@ -89,7 +95,7 @@ export function ApiBuilderHeader({
           title="Chế độ xem báo giá"
           detail={
             detail.sentAt
-              ? 'Phiên bản đã gửi được giữ nguyên. Tạo bản sửa mới để tiếp tục chỉnh sửa.'
+              ? 'Phiên bản đã gửi được giữ nguyên. Tạo phiên bản mới để tiếp tục chỉnh sửa.'
               : 'Bạn có quyền xem báo giá này.'
           }
         />

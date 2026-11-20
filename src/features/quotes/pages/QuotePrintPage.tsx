@@ -77,7 +77,11 @@ function MockQuotePrintPage() {
 
   if (isNotFound(error)) return <NotFoundPage message="Không tìm thấy báo giá để in." listTo="/quotes" />;
   if (quote && !can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
-  const code = quote ? formatQuoteCode(quote.code, quote.revision) : '';
+  const code = quote
+    ? quote.apiDetail
+      ? `${quote.code} · v${quote.apiDetail.versionNumber}`
+      : formatQuoteCode(quote.code, quote.revision)
+    : '';
 
   return (
     <div className="light flow-root min-h-screen bg-sheet-2 text-ink print:bg-print-paper">

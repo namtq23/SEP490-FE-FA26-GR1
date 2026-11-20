@@ -45,7 +45,7 @@ export type QuotationCommand =
   | { kind: 'select'; optionId: number }
   | { kind: 'option'; code: string; name: string; itemIds: number[] }
   | { kind: 'optionItems'; optionId: number; itemIds: number[] }
-  | { kind: 'versions' }
+  | { kind: 'versions' | 'apply' }
   // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
   | { kind: 'send' | 'review' | 'confirm'; reason?: string }
   | { kind: 'cancel'; reason: string };
