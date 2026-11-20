@@ -52,11 +52,16 @@ function Program({ detail: d, editable }: { detail: BackendQuotationDetail; edit
               </Button>
             )}
             <Button asChild>
-              <Link to={`/quotes/${d.id}`}>Chi tiết báo giá</Link>
+              <Link to={`/quotes/${d.id}`}>Về báo giá</Link>
             </Button>
             {!!d.sourceTourId && (
               <Button asChild variant="outline">
-                <Link to={`/tours/${d.sourceTourId}`}>← Tour gốc</Link>
+                <Link
+                  to={`/tours/${d.sourceTourId}?fromQuote=${d.id}`}
+                  title="Tour mẫu dùng để tạo báo giá này. Sửa tour mẫu không đổi lịch trình của đoàn này."
+                >
+                  Tour mẫu gốc
+                </Link>
               </Button>
             )}
           </>

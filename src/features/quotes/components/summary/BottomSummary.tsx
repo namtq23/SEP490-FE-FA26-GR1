@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import type { Quotation, OptionCode } from '../../services/quotation.types';
 import type { QuotationCalculation } from '../../utils/pricing.types';
 import { optionNames } from '../../utils/tour-options';
@@ -16,6 +17,8 @@ interface Props {
   onCompare: () => void;
   compareLabel?: string;
   children?: ReactNode;
+  /** Nội dung tab thứ hai (vd lịch sử trạng thái). Không truyền = khối tổng hợp như cũ. */
+  history?: ReactNode;
 }
 
 /** Khối chân trang thống nhất của quotation 2; dùng cùng bộ tính với bảng. */
@@ -27,13 +30,12 @@ export function BottomSummary({
   onSelect,
   onCompare,
   children,
+  history,
   compareLabel = 'So sánh chi tiết và bậc số khách',
 }: Props) {
-  return (
-    <section id="summary-panel" className={styles.root} aria-labelledby="quote-summary-title">
-      <h2 id="quote-summary-title" className={styles.heading}>
-        Tổng hợp báo giá
-      </h2>
+  const [tab, setTab] = useState<'summary' | 'history'>('summary');
+  const summary = (
+    <>
       <div className={styles.grid}>
         <QuotationStatement quote={quote} calculation={calculation} floorPct={floorPct} />
         <div className={styles.comparison}>
@@ -55,6 +57,26 @@ export function BottomSummary({
         </div>
       </div>
       {children}
+    </>
+  );
+
+  return (
+    <section id="summary-panel" className={styles.root} aria-labelledby="quote-summary-title">
+      <h2 id="quote-summary-title" className={styles.heading}>
+        {history && tab === 'history' ? 'Lịch sử trạng thái' : 'Tổng hợp báo giá'}
+      </h2>
+      {history ? (
+        <Tabs value={tab} onValueChange={(value) => setTab(value as 'summary' | 'history')}>
+          <TabsList variant="line">
+            <TabsTrigger value="summary">Giá &amp; phương án</TabsTrigger>
+            <TabsTrigger value="history">Lịch sử trạng thái</TabsTrigger>
+          </TabsList>
+          <TabsContent value="summary">{summary}</TabsContent>
+          <TabsContent value="history">{history}</TabsContent>
+        </Tabs>
+      ) : (
+        summary
+      )}
     </section>
   );
 }

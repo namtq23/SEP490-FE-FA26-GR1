@@ -130,7 +130,11 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         'Đánh dấu đã gửi báo giá?',
         'Hệ thống lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Thao tác này không tự gửi email cho đối tác.',
       ],
-      versions: ['Tạo bản sửa mới?', 'Sao chép dữ liệu sang phiên bản nháp mới để tiếp tục chỉnh sửa.'],
+      confirm: ['Xác nhận chốt báo giá?', 'Ghi nhận đối tác đã đồng ý với báo giá đã gửi.'],
+      versions: [
+        'Tạo phiên bản mới?',
+        'Sao chép toàn bộ dịch vụ, phương án và điều khoản sang một phiên bản Nháp mới để sửa và gửi lại. Phiên bản hiện tại giữ nguyên để đối chiếu.',
+      ],
     } as const;
     const key = editor.kind as keyof typeof messages;
     dialog = (

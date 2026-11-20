@@ -6,6 +6,7 @@ import { useUnsavedGuard } from '@/features/price-sheets/hooks/use-unsaved-guard
 import { TourError, TourField, TourNotice } from './TourUi';
 import { TourItemEditor } from './TourItemEditor';
 import { useTourMutation } from '../hooks/use-tours';
+import { currentLink } from '../utils/tour-items';
 import type { TourDay, TourDayInput } from '../services/tours.types';
 import s from './TourDayForm.module.css';
 
@@ -30,13 +31,17 @@ export function TourDayForm({
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
     description: day.description,
-    items: day.items.map(({ id, description, serviceCategory, quantity, unit }) => ({
-      id,
-      description,
-      serviceCategory,
-      quantity,
-      unit,
-    })),
+    items: day.items.map(
+      ({ id, description, serviceCategory, quantity, unit, supplierName, supplierId }) => ({
+        id,
+        description,
+        serviceCategory,
+        quantity,
+        unit,
+        supplierName,
+        supplierId,
+      }),
+    ),
   }));
   const [dirty, setDirty] = useState(false);
   const [picking, setPicking] = useState(startWithPicker);
@@ -164,6 +169,8 @@ export function TourDayForm({
             }}
             capacity={replaceIndex === null ? 100 - input.items.length : 1}
             single={replaceIndex !== null}
+            lockedCategory={replaceIndex === null ? null : input.items[replaceIndex]?.serviceCategory}
+            current={replaceIndex === null ? null : currentLink(input.items[replaceIndex], day.items)}
             add={(items) => {
               change({
                 items:

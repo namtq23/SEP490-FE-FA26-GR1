@@ -19,6 +19,7 @@ import { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
 import { ApiOptionComparison } from './ApiOptionComparison';
 import { ApiStatusBanner } from './ApiStatusBanner';
+import { ApiStatusHistory } from './ApiStatusHistory';
 import { PriceDrawer } from '../drawer/PriceDrawer';
 import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
 import styles from '../QuoteBuilder.module.css';
@@ -195,6 +196,7 @@ function StoredQuoteBuilder({
         onSelect={select}
         onCompare={() => setComparing(true)}
         compareLabel="So sánh chi tiết phương án"
+        history={<ApiStatusHistory quote={quote} />}
       >
         {editable && (
           <div className="mt-3 flex flex-wrap gap-2 border-t border-rule pt-3">

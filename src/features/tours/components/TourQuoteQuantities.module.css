@@ -46,10 +46,23 @@
   width: 104px;
 }
 .scroll th:nth-child(3) {
-  width: 190px;
+  width: 170px;
 }
 .scroll th:last-child {
-  width: 240px;
+  width: 280px;
+}
+.scroll abbr {
+  text-decoration: underline dotted;
+  cursor: help;
+}
+.fixedUnit {
+  display: flex;
+  flex-direction: column;
+  min-height: 36px;
+  justify-content: center;
+}
+.fixedUnit .meta {
+  margin-top: 0;
 }
 .scroll table {
   table-layout: fixed;
