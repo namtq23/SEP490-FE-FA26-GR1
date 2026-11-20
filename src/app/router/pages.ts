@@ -7,6 +7,7 @@ export const P = {
   TourDetail: lazyPage(() => import('@/features/tours/pages/TourDetailPage'), 'TourDetailPage'),
   TourDayEdit: lazyPage(() => import('@/features/tours/pages/TourDayEditPage'), 'TourDayEditPage'),
   TourQuote: lazyPage(() => import('@/features/tours/pages/TourQuotePage'), 'TourQuotePage'),
+  Drafts: lazyPage(() => import('@/features/tours/pages/DraftsPage'), 'DraftsPage'),
   GroupProgram: lazyPage(() => import('@/features/tours/pages/GroupProgramPage'), 'GroupProgramPage'),
   PartnerList: lazyPage(() => import('@/features/partners/pages/PartnerListPage'), 'PartnerListPage'),
   PartnerDetail: lazyPage(() => import('@/features/partners/pages/PartnerDetailPage'), 'PartnerDetailPage'),

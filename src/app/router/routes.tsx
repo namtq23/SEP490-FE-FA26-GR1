@@ -125,8 +125,11 @@ export const routes: RouteObject[] = [
             ...guarded(['rates.view'], 'Kho giá'),
             children: [{ index: true, element: <P.RateSearch /> }],
           },
-          // Bản nháp đã gộp vào tab Nháp của màn Báo giá — giữ đường dẫn cũ cho link/bookmark.
-          { path: 'drafts', element: <Navigate to="/quotes?status=draft" replace /> },
+          {
+            path: 'drafts',
+            ...guarded(['quotes.edit'], 'Bản nháp'),
+            children: [{ index: true, element: <P.Drafts /> }],
+          },
           {
             path: 'tours',
             ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),

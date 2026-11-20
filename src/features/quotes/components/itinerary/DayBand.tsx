@@ -62,16 +62,14 @@ export function DayBand(props: DayBandProps) {
         </span>
       </button>
       {props.editable && (
-        // Luôn hiện (trước đây chỉ hiện khi rê chuột nên khó tìm): sửa lịch trình của riêng đoàn này.
         <Button
           variant="ghost"
-          size="xs"
+          size="icon-xs"
           onClick={props.onEdit}
           aria-label={`Sửa tên, khu vực, ghi chú Ngày ${dayNo}`}
           className={styles.editDay}
         >
           <Pencil aria-hidden />
-          Sửa ngày
         </Button>
       )}
       <p className="sr-only">

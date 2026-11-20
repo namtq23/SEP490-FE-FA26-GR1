@@ -254,8 +254,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
               tourItemId: item.id,
               quantity: rows[item.id]!.quantity!,
               unit: rows[item.id]!.unit!,
-              // Lưu trú luôn 1 đêm/dòng (xem suggestRows) — kể cả nháp cũ lỡ lưu số khác.
-              occurrenceCount: item.serviceCategory === 'ACCOMMODATION' ? 1 : rows[item.id]!.times!,
+              occurrenceCount: rows[item.id]!.times!,
               supplierFocQuantity: 0,
               servicePriceId: rows[item.id]!.price?.id ?? null,
             })),

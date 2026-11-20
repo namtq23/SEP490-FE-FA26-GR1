@@ -14,8 +14,6 @@ import { DuplicateTourButton } from '../components/DuplicateTourButton';
 import { DeleteTourButton } from '../components/DeleteTourButton';
 import { TourStatusPanel, UnpublishButton } from '../components/TourStatusPanel';
 import { DayOrderPanel } from '../components/DayOrderPanel';
-import { FromQuoteNotice } from '../components/FromQuoteNotice';
-import { useFromQuoteSuffix } from '../hooks/use-from-quote';
 import { CODE_HINT } from '../utils/tour-code';
 
 const STATUS: Record<string, string> = { DRAFT: 'Riêng', ACTIVE: 'Dùng chung', ARCHIVED: 'Đã lưu trữ' };
@@ -28,7 +26,6 @@ export function TourDetailPage() {
   useTourCrumb(query.data);
   const { can, user } = usePermissions();
   const navigate = useNavigate();
-  const fromQuote = useFromQuoteSuffix();
   if (query.isPending)
     return (
       <TourPage>
@@ -89,7 +86,6 @@ export function TourDetailPage() {
         </div>
       </header>
 
-      <FromQuoteNotice />
       <TourStatusPanel tour={tour} owner={owner} />
       {moderator ? (
         <TourNotice>
@@ -163,7 +159,7 @@ export function TourDetailPage() {
                     </h3>
                     {editable && (
                       <Button variant="ghost" size="sm" asChild>
-                        <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit${fromQuote}`}>
+                        <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit`}>
                           <Pencil aria-hidden /> Sửa ngày {day.dayNumber}
                         </Link>
                       </Button>
@@ -200,9 +196,7 @@ export function TourDetailPage() {
                     <p className={s.empty}>
                       Chưa có dịch vụ.{' '}
                       {editable && (
-                        <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit${fromQuote}`}>
-                          Thêm dịch vụ
-                        </Link>
+                        <Link to={`/tours/${tourId}/days/${day.dayNumber}/edit`}>Thêm dịch vụ</Link>
                       )}
                     </p>
                   )}
