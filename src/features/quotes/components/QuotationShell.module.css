@@ -126,7 +126,7 @@
   font-size: var(--quote-text-body);
   font-weight: 500;
 }
-.shell :global(.quotation-page-header) > div > div:last-child > button:last-child {
+.shell :global(.quotation-page-header) > div > div:last-child > button:last-child[aria-haspopup='menu'] {
   min-width: 35px;
   width: 35px;
 }

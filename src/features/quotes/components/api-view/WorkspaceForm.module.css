@@ -153,6 +153,10 @@
   .split > .body {
     overflow: visible;
   }
+  .split > .body,
+  .split > .aside {
+    flex: 0 0 auto;
+  }
   .aside {
     overflow: visible;
     border-left: 0;
