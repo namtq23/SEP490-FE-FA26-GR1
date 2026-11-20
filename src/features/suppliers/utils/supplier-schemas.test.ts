@@ -3,7 +3,7 @@ import type { Supplier } from '../services/supplier.types';
 import {
   contactSchema,
   EMPTY_CONTACT,
-  suggestSupplierCode,
+  nextSupplierCode,
   supplierSchema,
   toContactInput,
   toSupplierInput,
@@ -86,10 +86,10 @@ describe('Form NCC (SupplierForm)', () => {
     expect(input.hotel).toEqual({ starTierId: 'st-5i', checkInTime: '14:00' });
   });
 
-  it('gợi ý mã NCC từ tên (bỏ dấu)', () => {
-    expect(suggestSupplierCode('Sơn Trà Transport')).toBe('STT');
-    expect(suggestSupplierCode('Đông Dương')).toBe('DD');
-    expect(suggestSupplierCode('Furama')).toBe('FUR');
+  it('gợi ý mã NCC kế tiếp theo loại dịch vụ', () => {
+    expect(nextSupplierCode('hotel', ['KS-001', 'KS-029', 'NH-040', 'SVD'])).toBe('KS-030');
+    expect(nextSupplierCode('attraction', [])).toBe('CD-001');
+    expect(nextSupplierCode('restaurant', ['NH-009'])).toBe('NH-010');
   });
 });
 

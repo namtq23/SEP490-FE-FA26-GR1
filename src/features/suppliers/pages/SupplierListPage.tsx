@@ -3,7 +3,6 @@ import { useMemo, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { DataTable } from '@/components/common/DataTable';
-import { PAGE_SIZE_OPTIONS } from '@/components/common/DataTable/page-size';
 import { EmptyState } from '@/components/common/EmptyState';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
@@ -13,7 +12,11 @@ import { editableServiceTypes } from '@/lib/permissions';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useRegions } from '@/features/settings/hooks/use-catalog';
+import { GroupedSupplierTable } from '../components/list/GroupedSupplierTable';
 import { supplierColumns } from '../components/list/supplier-columns';
+import { SupplierViewControls } from '../components/list/SupplierViewControls';
+import type { SupplierSummary } from '../services/supplier-view.types';
+import { parseSort, parseView, sortSuppliers } from '../utils/supplier-list-view';
 import { SupplierFilters } from '../components/list/SupplierFilters';
 import { SupplierFormSheet } from '../components/SupplierForm/SupplierFormSheet';
 import { useSupplierPage } from '../hooks/use-suppliers';
@@ -22,14 +25,13 @@ import { SUPPLIER_LIST_DEFAULTS, type SupplierListFilter } from '../utils/suppli
 /** Lọc khu vực / trạng thái HĐ cần BE-SUP-01 + BE-CORE-19 — API thật chưa hỗ trợ thì ẩn. */
 const ADVANCED_FILTERS = isMock('suppliers');
 
-const toPositive = (value: string | null, fallback: number) => {
-  const n = Number(value);
-  return Number.isInteger(n) && n > 0 ? n : fallback;
-};
+/** BE giới hạn 100 NCC/trang — công ty nhỏ (vài chục NCC) nên tải một lần rồi sắp xếp/gộp nhóm ở FE. */
+const FETCH_LIMIT = 100;
 
 /**
- * Nhà cung cấp — danh sách (S06): phân trang + tìm (debounce) + lọc phía server,
- * "Thêm nhà cung cấp" theo bộ phận. Trang/số dòng ghi lên URL; đổi bộ lọc → về trang 1.
+ * Nhà cung cấp — danh sách (S06): tìm (debounce) + lọc phía server, sắp xếp + gộp theo loại dịch vụ ở FE.
+ * Mặc định xem gộp "Nhà cung cấp Lưu trú / Cảnh điểm…"; lọc đúng một loại thì về danh sách phẳng.
+ * Cách xem + sắp xếp ghi lên URL (không tính là "đang lọc").
  */
 export function SupplierListPage() {
   const navigate = useNavigate();
@@ -42,39 +44,76 @@ export function SupplierListPage() {
   const search = useDebouncedValue(filter.q.trim());
 
   const [params, setParams] = useSearchParams();
-  const page = toPositive(params.get('page'), 1);
-  const sizeParam = toPositive(params.get('size'), PAGE_SIZE_OPTIONS[0]);
-  const pageSize = (PAGE_SIZE_OPTIONS as readonly number[]).includes(sizeParam)
-    ? sizeParam
-    : PAGE_SIZE_OPTIONS[0];
+  const view = parseView(params.get('view'));
+  const sort = parseSort(params.get('sort'));
+  const setParam = (key: string, value: string, fallback: string) =>
+    setParams(
+      (prev) => {
+        const next = new URLSearchParams(prev);
+        if (value === fallback) next.delete(key);
+        else next.set(key, value);
+        return next;
+      },
+      { replace: true },
+    );
 
   const suppliers = useSupplierPage({
-    page,
-    pageSize,
+    page: 1,
+    pageSize: FETCH_LIMIT,
     search: search || undefined,
     type: filter.type === 'all' ? undefined : filter.type,
     regionId: filter.region === 'all' ? undefined : filter.region,
     contractStatus: filter.contract === 'all' ? undefined : filter.contract,
   });
 
-  const setPage = (nextPage: number, nextSize: number) =>
-    setParams(
-      (prev) => {
-        const next = new URLSearchParams(prev);
-        if (nextPage > 1) next.set('page', String(nextPage));
-        else next.delete('page');
-        if (nextSize !== PAGE_SIZE_OPTIONS[0]) next.set('size', String(nextSize));
-        else next.delete('size');
-        return next;
-      },
-      { replace: true },
-    );
-
   const scoped = useMemo(() => (user ? editableServiceTypes(user) : []), [user]);
   const canAdd = can('suppliers.edit') && (scoped === null || scoped.length > 0);
-  const rows = suppliers.data?.data;
-  const codes = useMemo(() => (rows ?? []).map((r) => r.supplier.code), [rows]);
+  const data = suppliers.data?.data;
+  const rows = useMemo(() => (data ? sortSuppliers(data, sort) : undefined), [data, sort]);
+  const codes = useMemo(() => (data ?? []).map((r) => r.supplier.code), [data]);
   const total = suppliers.data?.meta.total ?? 0;
+  const grouped = view === 'group' && filter.type === 'all';
+
+  const filters = (
+    <div className="flex flex-wrap items-center justify-between gap-2">
+      <div className="min-w-0 flex-1">
+        <SupplierFilters
+          values={filter}
+          regions={regions.data ?? []}
+          onChange={setFilter}
+          isFiltered={isFiltered}
+          onClear={clear}
+          advanced={ADVANCED_FILTERS}
+        />
+      </div>
+      <SupplierViewControls
+        view={view}
+        onViewChange={(v) => setParam('view', v, 'group')}
+        sort={sort}
+        onSortChange={(v) => setParam('sort', v, 'name')}
+        groupDisabled={filter.type !== 'all'}
+      />
+    </div>
+  );
+  const empty = !isFiltered ? (
+    <EmptyState
+      icon={Building2}
+      title="Chưa có nhà cung cấp nào."
+      description="Thêm nhà cung cấp đầu tiên rồi ghi hợp đồng giá và dịch vụ."
+      action={canAdd && <Button onClick={() => setAdding(true)}>Thêm nhà cung cấp</Button>}
+    />
+  ) : (
+    <EmptyState
+      title="Không có kết quả với bộ lọc này"
+      description="Thử bỏ bớt điều kiện lọc hoặc tìm theo mã NCC."
+      action={
+        <Button variant="outline" onClick={clear}>
+          Xoá lọc
+        </Button>
+      }
+    />
+  );
+  const open = (r: SupplierSummary) => navigate(`/suppliers/${r.supplier.id}`);
 
   return (
     <div className="flex flex-col gap-4">
@@ -105,46 +144,26 @@ export function SupplierListPage() {
           }
         />
       )}
-      <DataTable
-        caption="Danh sách nhà cung cấp"
-        density="comfort"
-        toolbar={
-          <SupplierFilters
-            values={filter}
-            regions={regions.data ?? []}
-            onChange={setFilter}
-            isFiltered={isFiltered}
-            onClear={clear}
-            advanced={ADVANCED_FILTERS}
-          />
-        }
-        columns={supplierColumns}
-        data={rows}
-        isLoading={suppliers.isLoading}
-        getRowId={(r) => r.supplier.id}
-        onRowClick={(r) => navigate(`/suppliers/${r.supplier.id}`)}
-        serverPagination={{ page, pageSize, total, onChange: setPage }}
-        empty={
-          !isFiltered ? (
-            <EmptyState
-              icon={Building2}
-              title="Chưa có nhà cung cấp nào."
-              description="Thêm nhà cung cấp đầu tiên rồi ghi hợp đồng giá và dịch vụ."
-              action={canAdd && <Button onClick={() => setAdding(true)}>Thêm nhà cung cấp</Button>}
-            />
-          ) : (
-            <EmptyState
-              title="Không có kết quả với bộ lọc này"
-              description="Thử bỏ bớt điều kiện lọc hoặc tìm theo mã NCC."
-              action={
-                <Button variant="outline" onClick={clear}>
-                  Xoá lọc
-                </Button>
-              }
-            />
-          )
-        }
-      />
+      {grouped && !suppliers.isLoading && rows && rows.length > 0 ? (
+        <GroupedSupplierTable rows={rows} onRowClick={open} toolbar={filters} />
+      ) : (
+        <DataTable
+          caption="Danh sách nhà cung cấp"
+          density="comfort"
+          toolbar={filters}
+          columns={supplierColumns}
+          data={rows}
+          isLoading={suppliers.isLoading}
+          getRowId={(r) => r.supplier.id}
+          onRowClick={open}
+          empty={empty}
+        />
+      )}
+      {total > FETCH_LIMIT && (
+        <p className="text-caption text-ink-3">
+          Đang hiện {FETCH_LIMIT}/{total} nhà cung cấp — tìm hoặc lọc để thu hẹp.
+        </p>
+      )}
       {canAdd && (
         <SupplierFormSheet
           open={adding}
