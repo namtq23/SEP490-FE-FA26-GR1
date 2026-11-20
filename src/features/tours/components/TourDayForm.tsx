@@ -5,6 +5,8 @@ import { Textarea } from '@/components/ui/textarea';
 import { useUnsavedGuard } from '@/features/price-sheets/hooks/use-unsaved-guard';
 import { TourError, TourField, TourNotice } from './TourUi';
 import { TourItemEditor } from './TourItemEditor';
+import { AddTourServiceButton } from './AddTourServiceButton';
+import { defaultUnit } from '../utils/tour-items';
 import { useTourMutation } from '../hooks/use-tours';
 import type { TourDay, TourDayInput } from '../services/tours.types';
 import s from './TourDayForm.module.css';
@@ -98,16 +100,6 @@ export function TourDayForm({
             </div>
             <div className={s.section}>
               <h3>Dịch vụ dự kiến</h3>
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => {
-                  setReplaceIndex(null);
-                  setPicking(true);
-                }}
-              >
-                + Thêm dịch vụ NCC
-              </Button>
               <TourItemEditor
                 items={input.items}
                 onChange={(items) => change({ items })}
@@ -117,21 +109,26 @@ export function TourDayForm({
                   setPicking(true);
                 }}
               />
-              <Button
-                type="button"
-                variant="outline"
-                disabled={input.items.length >= 100}
-                onClick={() =>
+              <AddTourServiceButton
+                disabled={mutation.isPending || input.items.length >= 100}
+                onChooseSupplier={() => {
+                  setReplaceIndex(null);
+                  setPicking(true);
+                }}
+                onAddRequirement={() =>
                   change({
                     items: [
                       ...input.items,
-                      { description: '', serviceCategory: 'ATTRACTION', quantity: null, unit: null },
+                      {
+                        description: '',
+                        serviceCategory: 'ATTRACTION',
+                        quantity: null,
+                        unit: defaultUnit('ATTRACTION'),
+                      },
                     ],
                   })
                 }
-              >
-                + Nhập dịch vụ thủ công
-              </Button>
+              />
               <TourNotice>
                 Nhập số lượng, đơn vị tính và số lần sử dụng cho từng đoàn khi lập báo giá.
               </TourNotice>

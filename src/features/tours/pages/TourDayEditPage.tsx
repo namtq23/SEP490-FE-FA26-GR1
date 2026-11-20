@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import { TourItemEditor } from '../components/TourItemEditor';
+import { AddTourServiceButton } from '../components/AddTourServiceButton';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { isTourOwner } from '../utils/ownership';
 import { useTour, useTourMutation } from '../hooks/use-tours';
@@ -306,16 +307,6 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
             </TourField>
           </TourPanel>
           <TourPanel title="Địa điểm và dịch vụ dự kiến">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => {
-                setReplaceIndex(null);
-                setPicking(true);
-              }}
-            >
-              Chọn / đổi dịch vụ NCC
-            </Button>
             <TourItemEditor
               items={input.items}
               onChange={(items) => change({ items })}
@@ -327,11 +318,13 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                 setPicking(true);
               }}
             />
-            <Button
-              type="button"
-              variant="outline"
-              disabled={input.items.length >= 100}
-              onClick={() =>
+            <AddTourServiceButton
+              disabled={mutation.isPending || input.items.length >= 100}
+              onChooseSupplier={() => {
+                setReplaceIndex(null);
+                setPicking(true);
+              }}
+              onAddRequirement={() =>
                 change({
                   items: [
                     ...input.items,
@@ -344,9 +337,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                   ],
                 })
               }
-            >
-              + Thêm dịch vụ
-            </Button>
+            />
             <TourNotice>
               Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và cách
               tính giá; số lượng nhập theo từng đoàn khi báo giá. Giá sẽ được chọn trong bước báo giá. Quy tắc

@@ -78,7 +78,7 @@ export function TourItemEditor({
             <th>Loại dịch vụ</th>
             <th>Địa điểm / dịch vụ dự kiến</th>
             <th>Tính giá theo</th>
-            <th>Thứ tự</th>
+            <th>Thao tác</th>
           </tr>
         </thead>
         <tbody>
@@ -119,7 +119,9 @@ export function TourItemEditor({
                     aria-invalid={!!error.serviceCategory}
                     disabled={disabled || locked}
                     title={
-                      locked ? 'Dịch vụ đang liên kết NCC — đổi bằng nút chọn NCC ở cột Thứ tự.' : undefined
+                      locked
+                        ? 'Dịch vụ đang liên kết NCC — đổi bằng nút Chọn / đổi NCC trên dòng này.'
+                        : undefined
                     }
                     value={item.serviceCategory ?? ''}
                     onChange={(e) => {
@@ -177,12 +179,12 @@ export function TourItemEditor({
                       <Button
                         type="button"
                         variant="ghost"
-                        size="icon-sm"
-                        aria-label={`Đổi NCC cho dịch vụ ${index + 1}`}
+                        size="sm"
+                        aria-label={`Chọn / đổi NCC cho dịch vụ ${index + 1}`}
                         disabled={disabled}
                         onClick={() => onChooseResource(index)}
                       >
-                        <Building2 />
+                        <Building2 aria-hidden /> Chọn / đổi NCC
                       </Button>
                     )}
                     <Button
