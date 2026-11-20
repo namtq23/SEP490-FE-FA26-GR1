@@ -1,4 +1,8 @@
 import { toServiceCategory, toServiceType, type ServiceCategory } from '@/lib/service-category';
+import { pickCurrentContract } from '../utils/contract-status';
+import { formatApiScale, type ApiSupplierScale } from '../utils/supplier-scale';
+import { toContractView, type ApiContract } from './contract.mapper';
+import type { ContractStatus } from './contract.types';
 import type { SupplierProfile, SupplierSummary } from './supplier-view.types';
 import type { Supplier, SupplierContact, SupplierInput, SupplierStatus } from './supplier.types';
 
@@ -22,6 +26,12 @@ export interface ApiSupplier {
   /** Tỉnh/thành (0018) — null với NCC chưa chọn. */
   administrativeAreaId?: number | null;
   administrativeAreaName?: string | null;
+  /** Chỉ có ở `GET /suppliers` (danh sách): dữ liệu cột "Hạng / quy mô". */
+  scale?: ApiSupplierScale;
+  /** Chỉ có ở `GET /suppliers`: HĐ giá của NCC (để chọn HĐ hiện hành + trạng thái HĐ). */
+  contracts?: ApiContract[];
+  /** Chỉ có ở `GET /suppliers`: lần sửa gần nhất của NCC / HĐ / bảng giá (null nếu chưa có). */
+  lastActivityAt?: string | null;
 }
 
 export interface ApiSupplierContact {
@@ -80,18 +90,25 @@ export function toSupplier(s: ApiSupplier, contacts: ApiSupplierContact[] = []):
   };
 }
 
-/** Dòng danh sách: phần thống kê (HĐ, bảng giá, khảo sát) chờ BE-SUP-01 `withStats`. */
+/**
+ * Dòng danh sách: Hạng/quy mô, HĐ hiện hành, trạng thái HĐ và Cập nhật từ BE; đếm bảng giá,
+ * khảo sát chờ BE-SUP-01 `withStats`.
+ */
 export function toSummary(s: ApiSupplier): SupplierSummary {
+  const supplier = toSupplier(s);
+  const contracts = (s.contracts ?? []).map(toContractView);
+  const contractCounts: Partial<Record<ContractStatus, number>> = {};
+  for (const c of contracts) contractCounts[c.status] = (contractCounts[c.status] ?? 0) + 1;
   return {
-    supplier: toSupplier(s),
+    supplier,
     regionName: s.countryName ?? '',
-    scale: '',
-    currentContract: null,
-    contractCounts: {},
+    scale: formatApiScale(supplier.type, s.scale),
+    currentContract: pickCurrentContract(contracts),
+    contractCounts,
     sheetCounts: {},
     serviceCount: 0,
     latestSurvey: null,
-    lastActivityAt: '',
+    lastActivityAt: s.lastActivityAt ?? '',
   };
 }
 

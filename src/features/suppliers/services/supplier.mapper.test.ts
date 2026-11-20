@@ -3,6 +3,7 @@ import {
   toContactBody,
   toProfile,
   toSupplier,
+  toSummary,
   toSupplierBody,
   type ApiSupplierDetail,
 } from './supplier.mapper';
@@ -34,6 +35,37 @@ const api: ApiSupplierDetail = {
 };
 
 describe('supplier.mapper', () => {
+  it('builds the list row: current contract, contract status counts and last update from BE', () => {
+    const contract = (id: number, status: 'ACTIVE' | 'EXPIRED', validTo: string, daysToExpiry: number) => ({
+      id,
+      supplierId: 7,
+      recordedBy: 1,
+      contractNumber: `HD-${id}`,
+      validFrom: '2025-01-01',
+      validTo,
+      documentUrl: null,
+      status,
+      daysToExpiry,
+      kind: 'PRINCIPLE',
+      negotiating: false,
+      note: null,
+    });
+    const row = toSummary({
+      ...api,
+      contracts: [contract(1, 'EXPIRED', '2025-12-31', -324), contract(2, 'ACTIVE', '2027-01-31', 437)],
+      lastActivityAt: '2026-11-20T04:28:21.471Z',
+    });
+    expect(row.currentContract).toMatchObject({ code: 'HD-2', status: 'active', daysLeft: 437 });
+    expect(row.contractCounts).toEqual({ active: 1, expired: 1 });
+    expect(row.lastActivityAt).toBe('2026-11-20T04:28:21.471Z');
+  });
+
+  it('list row without contracts or activity stays empty', () => {
+    const row = toSummary(api);
+    expect(row.currentContract).toBeNull();
+    expect(row.lastActivityAt).toBe('');
+  });
+
   it('maps a BE supplier detail to the FE profile shape', () => {
     const profile = toProfile(api);
     expect(profile.supplier).toMatchObject({
