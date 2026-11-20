@@ -250,6 +250,19 @@ export const quotationMock: QuotationService = {
         return copy;
       }),
     ),
+  remove: (id) =>
+    respond(() =>
+      mockStore.write([...WRITE], (db) => {
+        const actor = requireActor(db);
+        const quote = findQuote(db, id);
+        if (quote.status !== 'draft' || quote.sentAt)
+          throw new MockError('Chỉ xoá được báo giá Nháp chưa gửi — bản đã gửi thì dùng Huỷ.', 'conflict');
+        if (quote.ownerId !== actor.id)
+          throw new MockError('Chỉ người tạo được xoá báo giá nháp này.', 'forbidden');
+        db.quotations = db.quotations.filter((q) => q.id !== id);
+        logAudit(db, { actorId: actor.id, area: 'quotes', action: 'xoá báo giá nháp', target: quote.code });
+      }),
+    ),
   partnerSuggestions: () =>
     respond(() =>
       mockStore.read((db) =>

@@ -100,9 +100,10 @@ export function ItineraryRow(props: ItineraryRowProps) {
             }
             editable={editable}
             label={`${isHotel ? 'Số phòng' : 'Số lượng'} của ${primary}`}
-            onCommit={(v) =>
-              v !== null && v > 0 && props.onEdit(item.id, isHotel ? { rooms: v } : { quantity: v })
-            }
+            fieldName={isHotel ? 'Số phòng' : 'Số lượng'}
+            min={1}
+            max={100000}
+            onCommit={(v) => v !== null && props.onEdit(item.id, isHotel ? { rooms: v } : { quantity: v })}
           />
         </td>
         <td className="px-2">
@@ -112,20 +113,36 @@ export function ItineraryRow(props: ItineraryRowProps) {
             editable={editable}
             allowEmpty
             label={`FOC NCC của ${primary} (để trống = ${item.apiItemId ? '0' : 'theo chính sách NCC'})`}
+            fieldName="FOC NCC"
+            max={100000}
             onCommit={(v) => props.onEdit(item.id, { focQty: v })}
           />
         </td>
         <td className="px-2">
-          <InlineNumberCell
-            value={markup}
-            display={`${markup.toFixed(2)} %`}
-            editable={editable}
-            decimals={2}
-            allowEmpty
-            outlined
-            label={`Markup (%) của ${primary} (để trống = theo mặc định)`}
-            onCommit={(value) => props.onEdit(item.id, { markupPct: value, quotedUnitUsd: null })}
-          />
+          {editable && calc.adjustedCostUnitUsd <= 0 ? (
+            // Markup không lưu riêng: giá bán = giá vốn × (1 + markup). Chưa có giá vốn thì đặt markup vô nghĩa
+            // (lưu xong vẫn về 0) → khoá ô, nói rõ cần nhập giá trước.
+            <span
+              className="num block cursor-help rounded-sm border border-dashed border-rule-strong px-1.5 py-0.5 text-ink-3"
+              title="Chưa có giá vốn — nhập giá NCC cho dòng này trước, rồi mới đặt markup."
+              aria-label={`Markup của ${primary}: chưa đặt được vì chưa có giá vốn`}
+            >
+              — chờ giá
+            </span>
+          ) : (
+            <InlineNumberCell
+              value={markup}
+              display={`${markup.toFixed(2)} %`}
+              editable={editable}
+              decimals={2}
+              allowEmpty
+              outlined
+              fieldName="Markup"
+              max={1000}
+              label={`Markup (%) của ${primary} (để trống = theo mặc định)`}
+              onCommit={(value) => props.onEdit(item.id, { markupPct: value, quotedUnitUsd: null })}
+            />
+          )}
         </td>
         <td className="px-2 text-right">
           <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol className="text-ink-2" />
@@ -138,6 +155,8 @@ export function ItineraryRow(props: ItineraryRowProps) {
             decimals={2}
             allowEmpty
             label={`Bán/đv của ${primary} (để trống = theo markup)`}
+            fieldName="Giá bán/đv"
+            max={100000000}
             onCommit={(v) => props.onEdit(item.id, { quotedUnitUsd: v })}
           />
         </td>

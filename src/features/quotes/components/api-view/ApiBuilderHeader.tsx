@@ -33,7 +33,12 @@ export function ApiBuilderHeader({
       status={
         <>
           <Button variant="outline" size="sm" asChild>
-            <Link to={`/quotes/${detail.id}/program`}>← Chương trình đoàn</Link>
+            <Link
+              to={`/quotes/${detail.id}/program`}
+              title="Bản chương trình theo ngày gửi đối tác (xem / in, sửa nhanh nội dung ngày)"
+            >
+              Xem chương trình đoàn
+            </Link>
           </Button>
           <StatusStamp entity="quotation" status={quote.status} />
           {editable && (
@@ -68,6 +73,7 @@ export function ApiBuilderHeader({
             detail={detail}
             controls={controls}
             hideHeaderEdit
+            deletable={canManage && quote.status === 'draft' && !detail.sentAt}
           />
         </>
       }
@@ -86,11 +92,29 @@ export function ApiBuilderHeader({
       {!editable && (
         <Banner
           variant="info"
-          title="Chế độ xem báo giá"
+          title={quote.status === 'confirmed' ? 'Báo giá đã chốt' : 'Chế độ xem báo giá'}
           detail={
-            detail.sentAt
-              ? 'Phiên bản đã gửi được giữ nguyên. Tạo bản sửa mới để tiếp tục chỉnh sửa.'
-              : 'Bạn có quyền xem báo giá này.'
+            quote.status === 'confirmed'
+              ? 'Đoàn đang chạy mà cần đổi dịch vụ (khách không hài lòng, đổi khách sạn…)? Tạo phiên bản mới để báo lại giá — bản đã chốt vẫn được giữ nguyên để đối chiếu.'
+              : detail.sentAt
+                ? 'Phiên bản đã gửi được giữ nguyên. Tạo phiên bản mới để tiếp tục chỉnh sửa.'
+                : 'Bạn có quyền xem báo giá này.'
+          }
+          action={
+            canManage && (detail.sentAt || quote.status === 'confirmed') ? (
+              // Bọc span: CSS khung báo giá ép "nút cuối" (nút ⋯) rộng 35px, không áp cho nút này.
+              <span>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="whitespace-nowrap"
+                  disabled={controls.pending}
+                  onClick={() => controls.open({ kind: 'versions' })}
+                >
+                  Tạo phiên bản mới
+                </Button>
+              </span>
+            ) : undefined
           }
         />
       )}

@@ -50,6 +50,13 @@ export function ItineraryTable(props: ItineraryTableProps) {
           <p className="text-caption text-ink-3">
             {quote.days} ngày · {includedCount} dịch vụ · US$ · {guests}
           </p>
+          {editable && (
+            <p className="mt-1 text-caption text-ink-2">
+              Lịch trình riêng của đoàn này — sửa ngay tại đây: <strong>Sửa ngày</strong> (tên, ghi chú),{' '}
+              <strong>Thêm dịch vụ</strong>, <strong>+ Thêm ngày</strong>, hoặc ⋯ ở từng dòng. Tour mẫu gốc
+              không bị đổi.
+            </p>
+          )}
         </div>
         <Button variant="outline" onClick={props.onToggleAll}>
           {allCollapsed ? <ChevronsUpDown aria-hidden /> : <ChevronsDownUp aria-hidden />}

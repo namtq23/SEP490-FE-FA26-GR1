@@ -7,11 +7,14 @@ import { isNotFound } from '@/lib/query';
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { PickTourView } from '../components/PickTourView';
+import { NewQuoteView } from '../components/NewQuoteView';
 import { QuoteBuilder } from '../components/QuoteBuilder';
 import { useQuotation } from '../hooks/use-quotes';
 import { formatQuoteCode } from '../utils/revision';
 import { ApiQuotationView } from '../components/api-view/ApiQuotationView';
+import { TourPicker } from '../components/TourPicker';
+import { PageHeader } from '@/components/common/PageHeader';
+import { USE_MOCK } from '@/lib/config';
 
 function BuilderSkeleton() {
   return (
@@ -54,8 +57,28 @@ function ExistingQuote({ quoteId }: { quoteId: string }) {
   return <QuoteBuilder key={quote.id} quote={quote} />;
 }
 
-/** /quotes/new → chọn tour mẫu (báo giá luôn gắn tour); /quotes/:id → Trình tạo báo giá (S18/S19). */
+/** API thật: /quotes/new = bước chọn tour (báo giá luôn gắn với một tour), rồi sang form "Tạo báo giá cho đoàn". */
+function NewQuoteFromTour() {
+  useBreadcrumbLabel('Tạo báo giá');
+  return (
+    <div className="flex flex-col gap-section-gap">
+      <PageHeader
+        title="Tạo báo giá"
+        description="Báo giá được lập từ một chương trình tour. Chọn tour cho đoàn, hoặc tạo tour mới nếu đối tác gửi lịch trình riêng."
+      />
+      <section
+        className="max-w-form rounded-xl border border-rule bg-sheet p-5 shadow-card"
+        aria-label="Chọn tour"
+      >
+        <TourPicker />
+      </section>
+    </div>
+  );
+}
+
+/** /quotes/new → chọn tour (API) hoặc form thông tin đoàn (mock); /quotes/:id → Trình tạo báo giá (S18/S19). */
 export function QuoteBuilderPage() {
   const { quoteId } = useParams();
-  return quoteId ? <ExistingQuote quoteId={quoteId} /> : <PickTourView />;
+  if (quoteId) return <ExistingQuote quoteId={quoteId} />;
+  return USE_MOCK ? <NewQuoteView /> : <NewQuoteFromTour />;
 }
