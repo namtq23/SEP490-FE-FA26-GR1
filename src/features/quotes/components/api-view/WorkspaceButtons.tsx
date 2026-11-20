@@ -18,7 +18,7 @@ export function WorkspaceButtons({
   hideHeaderEdit?: boolean;
 }) {
   const button = (
-    kind: 'header' | 'send' | 'cancel' | 'confirm' | 'versions',
+    kind: 'header' | 'send' | 'cancel' | 'review' | 'confirm' | 'versions',
     label: string,
     primary = false,
   ) => (
@@ -44,7 +44,8 @@ export function WorkspaceButtons({
           {button('send', 'Đánh dấu đã gửi', true)}
         </>
       )}
-      {canManage && detail.status === 'SENT' && (
+      {canManage && detail.status === 'SENT' && button('review', 'Đối tác đang xem xét')}
+      {canManage && (detail.status === 'SENT' || detail.status === 'UNDER_REVIEW') && (
         <>
           {button('cancel', 'Huỷ báo giá')}
           {button('confirm', 'Xác nhận chốt', true)}

@@ -45,7 +45,9 @@ export type QuotationCommand =
   | { kind: 'select'; optionId: number }
   | { kind: 'option'; code: string; name: string; itemIds: number[] }
   | { kind: 'optionItems'; optionId: number; itemIds: number[] }
-  | { kind: 'send' | 'confirm' | 'versions' }
+  | { kind: 'versions' }
+  // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
+  | { kind: 'send' | 'review' | 'confirm'; reason?: string }
   | { kind: 'cancel'; reason: string };
 
 /** Real API workspace: return server totals after every atomic mutation. No mock calculation. */
@@ -100,6 +102,14 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
       break;
     case 'cancel':
       raw = await httpClient.post(`${path}/cancel`, { reason: command.reason });
+      break;
+    case 'send':
+    case 'review':
+    case 'confirm':
+      raw = await httpClient.post(
+        `${path}/${command.kind}`,
+        command.reason ? { reason: command.reason } : {},
+      );
       break;
     default:
       raw = await httpClient.post(`${path}/${command.kind}`);

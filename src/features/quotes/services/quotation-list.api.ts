@@ -8,7 +8,7 @@ export interface BackendQuotationHeader {
   id: number;
   quotationNumber: string;
   versionNumber: number;
-  status: 'DRAFT' | 'READY' | 'SENT' | 'CONFIRMED' | 'CANCELLED' | 'ARCHIVED';
+  status: 'DRAFT' | 'READY' | 'SENT' | 'UNDER_REVIEW' | 'CONFIRMED' | 'CANCELLED' | 'ARCHIVED';
   tourName: string;
   partnerName: string;
   marketSegmentId: number;
@@ -31,6 +31,7 @@ export interface BackendQuotationHeader {
   confirmedAt: string | null;
   cancelledAt: string | null;
   cancelReason: string | null;
+  statusReason?: string | null;
 }
 
 interface QuotationPage {
@@ -39,7 +40,8 @@ interface QuotationPage {
 }
 
 const statuses: Record<Exclude<BackendQuotationHeader['status'], 'ARCHIVED'>, QuotationStatus> = {
-  DRAFT: 'draft', READY: 'draft', SENT: 'sent', CONFIRMED: 'confirmed', CANCELLED: 'cancelled',
+  DRAFT: 'draft', READY: 'draft', SENT: 'sent', UNDER_REVIEW: 'under_review',
+  CONFIRMED: 'confirmed', CANCELLED: 'cancelled',
 };
 
 /** Only a list summary; detail items must be loaded separately by the builder. */
@@ -66,6 +68,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     updatedAt: q.cancelledAt ?? q.confirmedAt ?? q.sentAt ?? q.createdAt,
     sentAt: q.sentAt ?? undefined, confirmedAt: q.confirmedAt ?? undefined,
     cancelledAt: q.cancelledAt ?? undefined, cancelReason: q.cancelReason ?? undefined,
+    statusReason: q.statusReason ?? undefined,
     totalsSnapshot: {
       totalCostUsd: cost, totalRevenueUsd: revenue, grossMarginUsd: revenue - cost,
       marginPct, pricePerPaxUsd: usd(q.pricePerPerson),

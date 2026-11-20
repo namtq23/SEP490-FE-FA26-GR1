@@ -65,12 +65,29 @@ export function QuoteStateBanner({ quote, revisions, canAct, ownerName }: QuoteS
       />
     );
   }
+  if (quote.status === 'under_review') {
+    return (
+      <Banner
+        variant="warning"
+        title={`${quote.partnerName} đang xem xét bản gửi ${formatLocalDate(quote.sentAt)}`}
+        detail={
+          quote.statusReason
+            ? `Lý do: ${quote.statusReason}`
+            : 'Chỉ đọc. Chốt được thì “Xác nhận”; đối tác đổi yêu cầu thì “Mở lại chỉnh sửa”.'
+        }
+      />
+    );
+  }
   if (quote.status === 'confirmed') {
     return (
       <Banner
         variant="success"
         title={`Đã xác nhận ngày ${formatLocalDate(quote.confirmedAt)}`}
-        detail="Chỉ đọc. Tổng đã chốt dùng cho báo cáo."
+        detail={
+          quote.statusReason
+            ? `${quote.statusReason} — chỉ đọc, tổng đã chốt dùng cho báo cáo.`
+            : 'Chỉ đọc. Tổng đã chốt dùng cho báo cáo.'
+        }
       />
     );
   }

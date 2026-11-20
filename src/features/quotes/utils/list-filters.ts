@@ -17,6 +17,7 @@ export const STATUS_TABS: { value: StatusTab; label: string }[] = [
   { value: 'all', label: 'Tất cả' },
   { value: 'draft', label: 'Nháp' },
   { value: 'sent', label: 'Đã gửi' },
+  { value: 'under_review', label: 'Đang xem xét' },
   { value: 'confirmed', label: 'Đã xác nhận' },
   { value: 'cancelled', label: 'Huỷ' },
 ];
@@ -49,7 +50,14 @@ export function matchesFilter(quote: FilterableQuote, f: QuoteListFilter): boole
 
 /** Số báo giá theo tab (sau khi áp các bộ lọc khác). */
 export function countByStatus(quotes: FilterableQuote[]): Record<StatusTab, number> {
-  const counts: Record<StatusTab, number> = { all: 0, draft: 0, sent: 0, confirmed: 0, cancelled: 0 };
+  const counts: Record<StatusTab, number> = {
+    all: 0,
+    draft: 0,
+    sent: 0,
+    under_review: 0,
+    confirmed: 0,
+    cancelled: 0,
+  };
   for (const q of quotes) {
     counts.all += 1;
     counts[q.status] += 1;

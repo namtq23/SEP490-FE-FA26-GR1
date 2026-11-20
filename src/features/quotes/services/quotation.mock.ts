@@ -1,3 +1,4 @@
+import { statusMeta } from '@/components/common/StatusBadge';
 import { now } from '@/lib/clock';
 import { logAudit } from '@/mocks/effects';
 import { MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
@@ -112,13 +113,18 @@ export const quotationMock: QuotationService = {
         return touch(quote);
       }),
     ),
-  markSent: (id) =>
+  markSent: (id, reason) =>
     respond(() =>
       mockStore.write([...WRITE], (db) => {
         const quote = editableQuote(db, id);
         const calc = calculate(db, quote);
         if (!calc.canSend) throw new MockError(calc.blockers.map((b) => b.message).join(' · '), 'blocked');
-        Object.assign(quote, { status: 'sent', sentAt: now(), totalsSnapshot: totalsSnapshot(calc) });
+        Object.assign(quote, {
+          status: 'sent',
+          sentAt: now(),
+          statusReason: reason?.trim() || undefined,
+          totalsSnapshot: totalsSnapshot(calc),
+        });
         logAudit(db, {
           actorId: requireActor(db).id,
           area: 'quotes',
@@ -155,21 +161,42 @@ export const quotationMock: QuotationService = {
         return draft;
       }),
     ),
-  confirm: (id) =>
+  markUnderReview: (id, reason) =>
     respond(() =>
       mockStore.write([...WRITE], (db) => {
         const quote = findQuote(db, id);
+        if (!reason.trim()) throw new MockError('Nhập lý do đối tác đang xem xét');
         if (quote.status !== 'sent' || quote.supersededById)
-          throw new MockError('Chỉ xác nhận được báo giá Đã gửi');
+          throw new MockError('Chỉ báo giá Đã gửi mới chuyển sang Đang xem xét');
+        Object.assign(quote, { status: 'under_review', statusReason: reason.trim() });
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'quotes',
+          action: 'đánh dấu đang xem xét',
+          target: quote.code,
+          before: 'Đã gửi',
+          after: 'Đang xem xét',
+        });
+        return touch(quote);
+      }),
+    ),
+  confirm: (id, reason) =>
+    respond(() =>
+      mockStore.write([...WRITE], (db) => {
+        const quote = findQuote(db, id);
+        if ((quote.status !== 'sent' && quote.status !== 'under_review') || quote.supersededById)
+          throw new MockError('Chỉ xác nhận được báo giá Đã gửi / Đang xem xét');
+        const previous = quote.status === 'sent' ? 'Đã gửi' : 'Đang xem xét';
         quote.status = 'confirmed';
         quote.confirmedAt = now();
+        quote.statusReason = reason?.trim() || undefined;
         quote.totalsSnapshot ??= totalsSnapshot(calculate(db, quote));
         logAudit(db, {
           actorId: requireActor(db).id,
           area: 'quotes',
           action: 'xác nhận báo giá',
           target: quote.code,
-          before: 'Đã gửi',
+          before: previous,
           after: 'Đã xác nhận',
         });
         return touch(quote);
@@ -180,10 +207,15 @@ export const quotationMock: QuotationService = {
       mockStore.write([...WRITE], (db) => {
         const quote = findQuote(db, id);
         if (!reason.trim()) throw new MockError('Nhập lý do huỷ');
-        if (!(quote.status === 'draft' || quote.status === 'sent') || quote.supersededById)
-          throw new MockError('Không huỷ được báo giá này');
-        const before = quote.status === 'draft' ? 'Nháp' : 'Đã gửi';
-        Object.assign(quote, { status: 'cancelled', cancelledAt: now(), cancelReason: reason });
+        const cancellable = ['draft', 'sent', 'under_review'].includes(quote.status);
+        if (!cancellable || quote.supersededById) throw new MockError('Không huỷ được báo giá này');
+        const before = statusMeta('quotation', quote.status).label;
+        Object.assign(quote, {
+          status: 'cancelled',
+          cancelledAt: now(),
+          cancelReason: reason,
+          statusReason: reason,
+        });
         logAudit(db, {
           actorId: requireActor(db).id,
           area: 'quotes',

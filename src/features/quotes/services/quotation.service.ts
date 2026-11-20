@@ -73,11 +73,13 @@ export interface QuotationService {
   setPaxTiers(id: Id, tiers: PaxTier[], focPerPaying: number): Promise<Quotation>;
   /** Bỏ áp / áp lại một quy tắc trên một dòng (bỏ áp cần lý do). */
   setRuleDecision(id: Id, decision: Omit<RuleDecision, 'by' | 'at'>): Promise<Quotation>;
-  /** "Ghi nhận đã gửi" — qua kiểm tra chặn. */
-  markSent(id: Id): Promise<Quotation>;
+  /** "Ghi nhận đã gửi" — qua kiểm tra chặn; lý do là ghi chú kèm theo. */
+  markSent(id: Id, reason?: string): Promise<Quotation>;
+  /** "Đối tác đang xem xét" — chỉ từ bản Đã gửi; lý do giải thích vì sao chưa chốt. */
+  markUnderReview(id: Id, reason: string): Promise<Quotation>;
   /** "Mở lại chỉnh sửa" → Bản sửa n (Nháp). */
   reopen(id: Id): Promise<Quotation>;
-  confirm(id: Id): Promise<Quotation>;
+  confirm(id: Id, reason?: string): Promise<Quotation>;
   cancel(id: Id, reason: string): Promise<Quotation>;
   /** Nhân bản → báo giá Nháp mới, mã mới, giữ snapshot. */
   duplicate(id: Id): Promise<Quotation>;

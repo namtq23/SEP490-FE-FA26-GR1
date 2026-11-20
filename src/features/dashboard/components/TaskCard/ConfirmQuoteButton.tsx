@@ -20,7 +20,7 @@ export function ConfirmQuoteButton({ quote }: { quote: NonNullable<TaskItem['con
         description={`Ghi nhận ${quote.partnerName} đã đồng ý. Báo giá chuyển sang Đã xác nhận, chỉ đọc, và vào nhóm đoàn sắp khởi hành.`}
         confirmLabel="Xác nhận"
         pending={confirm.isPending}
-        onConfirm={() => confirm.mutate(quote.id, { onSuccess: () => setOpen(false) })}
+        onConfirm={() => confirm.mutate({ id: quote.id }, { onSuccess: () => setOpen(false) })}
       />
     </>
   );

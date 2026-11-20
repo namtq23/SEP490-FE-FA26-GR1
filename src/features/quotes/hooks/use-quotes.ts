@@ -145,14 +145,25 @@ export const useSetRuleDecision = () =>
     quiet,
   );
 export const useMarkQuotationSent = () =>
-  useServiceMutation(quotationService.markSent, { invalidate, successMessage: 'Đã ghi nhận gửi đối tác' });
+  useServiceMutation(
+    ({ id, reason }: { id: Id; reason?: string }) => quotationService.markSent(id, reason),
+    { invalidate, successMessage: 'Đã ghi nhận gửi đối tác' },
+  );
+export const useMarkQuotationUnderReview = () =>
+  useServiceMutation(
+    ({ id, reason }: { id: Id; reason: string }) => quotationService.markUnderReview(id, reason),
+    { invalidate, successMessage: 'Đã chuyển sang Đang xem xét' },
+  );
 export const useReopenQuotation = () =>
   useServiceMutation(quotationService.reopen, {
     invalidate,
     successMessage: (q) => `Đã tạo Bản sửa ${q.revision}`,
   });
 export const useConfirmQuotation = () =>
-  useServiceMutation(quotationService.confirm, { invalidate, successMessage: 'Đã xác nhận báo giá' });
+  useServiceMutation(
+    ({ id, reason }: { id: Id; reason?: string }) => quotationService.confirm(id, reason),
+    { invalidate, successMessage: 'Đã xác nhận báo giá' },
+  );
 export const useCancelQuotation = () =>
   useServiceMutation(({ id, reason }: { id: Id; reason: string }) => quotationService.cancel(id, reason), {
     invalidate,

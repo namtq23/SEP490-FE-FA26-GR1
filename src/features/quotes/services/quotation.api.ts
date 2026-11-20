@@ -35,9 +35,10 @@ export const quotationApi: QuotationService = {
   setPaxTiers: (id, tiers, focPerPaying) =>
     httpClient.put(`/quotations/${id}/pax-tiers`, { tiers, focPerPaying }),
   setRuleDecision: (id, decision) => httpClient.put(`/quotations/${id}/rule-decisions`, decision),
-  markSent: (id) => httpClient.post(`/quotations/${id}/send`),
+  markSent: (id, reason) => httpClient.post(`/quotations/${id}/send`, reason ? { reason } : {}),
+  markUnderReview: (id, reason) => httpClient.post(`/quotations/${id}/review`, { reason }),
   reopen: (id) => httpClient.post(`/quotations/${id}/reopen`),
-  confirm: (id) => httpClient.post(`/quotations/${id}/confirm`),
+  confirm: (id, reason) => httpClient.post(`/quotations/${id}/confirm`, reason ? { reason } : {}),
   cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
   duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
   partnerSuggestions: () => httpClient.get('/quotations/partners'),

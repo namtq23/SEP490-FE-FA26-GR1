@@ -36,8 +36,10 @@ describe('real quotation workspace endpoints', () => {
       '/options',
       { code: 'C', name: 'Mới', itemIds: [3], isSelected: false },
     ],
-    [{ kind: 'send' }, 'post', '/send', undefined],
-    [{ kind: 'confirm' }, 'post', '/confirm', undefined],
+    [{ kind: 'send' }, 'post', '/send', {}],
+    [{ kind: 'review', reason: 'Đang cân nhắc' }, 'post', '/review', { reason: 'Đang cân nhắc' }],
+    [{ kind: 'confirm' }, 'post', '/confirm', {}],
+    [{ kind: 'confirm', reason: 'Đồng ý phương án A' }, 'post', '/confirm', { reason: 'Đồng ý phương án A' }],
     [{ kind: 'cancel', reason: 'Đổi lịch' }, 'post', '/cancel', { reason: 'Đổi lịch' }],
     [{ kind: 'versions' }, 'post', '/versions', undefined],
   ])('routes $kind to the backend contract', async (command, method, suffix, body) => {

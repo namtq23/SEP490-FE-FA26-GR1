@@ -160,7 +160,14 @@ describe('Danh sách báo giá — lọc', () => {
   });
 
   it('đếm theo tab', () => {
-    expect(countByStatus(rows)).toEqual({ all: 2, draft: 1, sent: 1, confirmed: 0, cancelled: 0 });
+    expect(countByStatus(rows)).toEqual({
+      all: 2,
+      draft: 1,
+      sent: 1,
+      under_review: 0,
+      confirmed: 0,
+      cancelled: 0,
+    });
   });
 });
 

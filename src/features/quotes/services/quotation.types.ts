@@ -1,8 +1,12 @@
 import type { Currency, FocPolicy, Id, ISODate, ISODateTime, ServiceType } from '@/types/common';
 import type { BackendQuotationDetail } from './quotation-detail.api';
 
-/** Nháp → Đã gửi → Đã xác nhận / Huỷ (state-machines.md). Báo giá không có bước duyệt. */
-export type QuotationStatus = 'draft' | 'sent' | 'confirmed' | 'cancelled';
+/**
+ * Nháp → Đã gửi → Đang xem xét → Đã xác nhận / Huỷ (state-machines.md).
+ * Báo giá không có bước duyệt nội bộ; "Đang xem xét" là đối tác đã nhận và đang cân nhắc.
+ * Bỏ qua được: Đã gửi → Đã xác nhận khi đối tác trả lời ngay.
+ */
+export type QuotationStatus = 'draft' | 'sent' | 'under_review' | 'confirmed' | 'cancelled';
 
 /** Nguồn giá của dòng: Kho giá (đã duyệt) hoặc nhập tay rủi ro. */
 export type PriceSource = 'repository' | 'estimate' | 'pending_supplier';
@@ -166,6 +170,8 @@ export interface Quotation {
   confirmedAt?: ISODateTime;
   cancelledAt?: ISODateTime;
   cancelReason?: string;
+  /** Lý do của trạng thái hiện tại (vì sao đang ở trạng thái này). */
+  statusReason?: string;
   totalsSnapshot?: QuotationTotalsSnapshot;
 }
 

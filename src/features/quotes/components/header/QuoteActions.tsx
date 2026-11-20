@@ -1,4 +1,4 @@
-import { CheckCheck, Copy, PencilLine, Save, Send } from 'lucide-react';
+import { CheckCheck, Copy, Hourglass, PencilLine, Save, Send } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import {
   useConfirmQuotation,
   useDuplicateQuotation,
   useMarkQuotationSent,
+  useMarkQuotationUnderReview,
   useReopenQuotation,
 } from '../../hooks/use-quotes';
 import type { Quotation } from '../../services/quotation.types';
@@ -20,7 +21,7 @@ import { ReasonDialog } from '../dialogs/ReasonDialog';
 import { PrintLinks } from './PrintLinks';
 import { QuoteMoreMenu } from './QuoteMoreMenu';
 
-type DialogKind = 'send' | 'confirm' | 'reopen' | 'cancel' | null;
+type DialogKind = 'send' | 'review' | 'confirm' | 'reopen' | 'cancel' | null;
 
 interface QuoteActionsProps {
   quote: Quotation;
@@ -40,6 +41,7 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
   const navigate = useNavigate();
   const [dialog, setDialog] = useState<DialogKind>(null);
   const send = useMarkQuotationSent();
+  const review = useMarkQuotationUnderReview();
   const confirm = useConfirmQuotation();
   const reopen = useReopenQuotation();
   const cancel = useCancelQuotation();
@@ -47,6 +49,9 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
   const live = !quote.supersededById;
   const isDraft = quote.status === 'draft' && live && canAct;
   const isSent = quote.status === 'sent' && live && canAct;
+  const isUnderReview = quote.status === 'under_review' && live && canAct;
+  /** Đã gửi hoặc đang xem xét: vẫn xác nhận / huỷ / mở lại được. */
+  const awaitingPartner = isSent || isUnderReview;
   const closed = (quote.status === 'confirmed' || quote.status === 'cancelled') && canAct;
   const close = (open: boolean) => !open && setDialog(null);
 
@@ -68,7 +73,7 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           <Save aria-hidden /> Lưu nháp
         </Button>
       )}
-      {isSent && (
+      {awaitingPartner && (
         <Button variant="outline" onClick={() => setDialog('reopen')}>
           <PencilLine aria-hidden /> Mở lại chỉnh sửa
         </Button>
@@ -95,14 +100,19 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           sendButton
         ))}
       {isSent && (
+        <Button variant="outline" onClick={() => setDialog('review')} disabled={review.isPending}>
+          <Hourglass aria-hidden /> Đối tác đang xem xét
+        </Button>
+      )}
+      {awaitingPartner && (
         <Button onClick={() => setDialog('confirm')} disabled={confirm.isPending}>
           <CheckCheck aria-hidden /> Xác nhận
         </Button>
       )}
       <QuoteMoreMenu
         quote={quote}
-        onDuplicate={isDraft || isSent ? onDuplicate : undefined}
-        onCancel={isDraft || isSent ? () => setDialog('cancel') : undefined}
+        onDuplicate={isDraft || awaitingPartner ? onDuplicate : undefined}
+        onCancel={isDraft || awaitingPartner ? () => setDialog('cancel') : undefined}
       />
 
       <ConfirmDialog
@@ -128,18 +138,31 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
         confirmLabel="Ghi nhận đã gửi"
         onConfirm={async () => {
           setDialog(null);
-          if (await flush()) send.mutate(quote.id);
+          if (await flush()) send.mutate({ id: quote.id });
         }}
       />
-      <ConfirmDialog
+      <ReasonDialog
+        open={dialog === 'review'}
+        onOpenChange={close}
+        title={`Đánh dấu ${quote.code} đang được xem xét?`}
+        description={`${quote.partnerName} đã nhận báo giá nhưng chưa chốt. Ghi lý do để cả nhóm biết đang chờ gì.`}
+        label="Lý do đang xem xét"
+        placeholder="Vd: Đối tác so sánh vối 2 nhà cung cấp khác, hạn trả lỡi 25/11"
+        confirmLabel="Đánh dấu đang xem xét"
+        onConfirm={async (reason) => {
+          await review.mutateAsync({ id: quote.id, reason });
+        }}
+      />
+      <ReasonDialog
         open={dialog === 'confirm'}
         onOpenChange={close}
         title={`Xác nhận ${quote.code}?`}
         description={`${quote.partnerName} đã đồng ý. Báo giá chuyển sang Đã xác nhận, chỉ đọc; chỉ còn Nhân bản và Xem bản in.`}
+        label="Căn cứ xác nhận"
+        placeholder="Vd: Đối tác đồng ý phương án A qua email ngày 20/11"
         confirmLabel="Xác nhận"
-        onConfirm={() => {
-          setDialog(null);
-          confirm.mutate(quote.id);
+        onConfirm={async (reason) => {
+          await confirm.mutateAsync({ id: quote.id, reason });
         }}
       />
       <ConfirmDialog

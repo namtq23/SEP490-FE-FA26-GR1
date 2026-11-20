@@ -49,6 +49,7 @@ export const STATUS_MAP = {
   quotation: {
     draft: { label: 'Nháp', variant: 'neutral' },
     sent: { label: 'Đã gửi', variant: 'violet' },
+    under_review: { label: 'Đang xem xét', variant: 'gold' },
     confirmed: { label: 'Đã xác nhận', variant: 'success' },
     cancelled: { label: 'Huỷ', variant: 'danger' },
   },
