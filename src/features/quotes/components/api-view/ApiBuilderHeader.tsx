@@ -82,11 +82,11 @@ export function ApiBuilderHeader({
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
       )}
-      {!!detail.invalidPriceItemIds?.length && (
+      {editable && !!detail.invalidPriceItemIds?.length && (
         <Banner
           variant="warning"
-          title="Cần chọn lại giá theo ngày sử dụng"
-          detail={`${detail.invalidPriceItemIds.length} dòng có giá không còn hiệu lực. Mở Sửa dịch vụ để chọn giá Kho giá mới hoặc nhập giá đã xác nhận.`}
+          title="Cần kiểm tra lại giá dịch vụ"
+          detail={`${detail.invalidPriceItemIds.length} dòng có giá không phù hợp ngày dùng, phân khúc, đơn vị hoặc dịch vụ. Mở Sửa dịch vụ để chọn lại NCC và giá.`}
         />
       )}
       {!editable && (

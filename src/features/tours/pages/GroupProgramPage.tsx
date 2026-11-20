@@ -91,9 +91,10 @@ function Program({ detail: d, editable }: { detail: BackendQuotationDetail; edit
         </TourNotice>
       )}
       <TourError error={controls.error} />
-      {!!d.invalidPriceItemIds?.length && (
+      {canEdit && !!d.invalidPriceItemIds?.length && (
         <TourNotice>
-          {d.invalidPriceItemIds.length} dòng giá không còn phù hợp ngày sử dụng; cần chọn lại trước khi gửi.
+          {d.invalidPriceItemIds.length} dòng giá không phù hợp ngày dùng, phân khúc, đơn vị hoặc dịch vụ; cần
+          chọn lại trước khi gửi.
         </TourNotice>
       )}
       <h2>Chương trình tour & tiêu chuẩn dịch vụ</h2>
