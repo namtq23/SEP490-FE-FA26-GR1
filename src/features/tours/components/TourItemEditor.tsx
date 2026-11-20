@@ -1,5 +1,5 @@
 import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
-import { ArrowDown, ArrowUp, Trash2, Building2, GripVertical } from 'lucide-react';
+import { ArrowDown, ArrowUp, Building2, GripVertical, Link2, Trash2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { SERVICE_CATEGORIES, type ServiceCategory, type TourItemInput } from '../services/tours.types';
@@ -85,6 +85,8 @@ export function TourItemEditor({
           {items.map((item, index) => {
             const error = errors[index] ?? {};
             const locked = item.id !== undefined && !item.resource && !!lockedIds?.has(item.id);
+            // Đã gắn NCC: dòng đã lưu có liên kết, hoặc vừa chọn trong hộp NCC (chưa lưu).
+            const linked = locked || !!item.resource;
             const units = item.serviceCategory ? UNIT_OPTIONS[item.serviceCategory] : [];
             const legacyUnit = item.unit && !units.some((u) => u.value === item.unit) ? item.unit : null;
             return (
@@ -117,10 +119,8 @@ export function TourItemEditor({
                   <select
                     aria-label={`Loại dịch vụ ${index + 1}`}
                     aria-invalid={!!error.serviceCategory}
-                    disabled={disabled || locked}
-                    title={
-                      locked ? 'Dịch vụ đang liên kết NCC — đổi bằng nút chọn NCC ở cột Thứ tự.' : undefined
-                    }
+                    disabled={disabled || linked}
+                    title={linked ? 'Dịch vụ đang gắn NCC — đổi bằng nút chọn NCC ở cột Thứ tự.' : undefined}
                     value={item.serviceCategory ?? ''}
                     onChange={(e) => {
                       if (!e.target.value) return;
@@ -138,7 +138,15 @@ export function TourItemEditor({
                       </option>
                     ))}
                   </select>
-                  {locked && <p className={s.hint}>Liên kết NCC</p>}
+                  {linked ? (
+                    <p className={s.linked} title="Dịch vụ đã gắn NCC — báo giá tự lấy giá của NCC này">
+                      <Link2 aria-hidden size={12} />
+                      <span>{item.supplierName ?? 'Đã gắn NCC'}</span>
+                      {item.resource && <em>· chưa lưu</em>}
+                    </p>
+                  ) : (
+                    <p className={s.hint}>Chưa gắn NCC — bấm icon NCC để chọn</p>
+                  )}
                   <FieldError message={error.serviceCategory} />
                 </td>
                 <td>

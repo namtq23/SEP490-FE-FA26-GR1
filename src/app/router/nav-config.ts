@@ -6,7 +6,6 @@ import {
   ClipboardCheck,
   Database,
   FileSpreadsheet,
-  FilePen,
   FileText,
   LayoutDashboard,
   Map,
@@ -120,14 +119,6 @@ export const NAV_GROUPS: NavGroup[] = [
         to: () => '/tours',
         visible: (c) => c('quotes.view') || c('tours.moderate'),
         match: ['/tours'],
-      },
-      {
-        key: 'drafts',
-        label: 'Bản nháp',
-        icon: FilePen,
-        to: () => '/drafts',
-        visible: (c) => c('quotes.edit'),
-        match: ['/drafts'],
       },
       {
         key: 'quotes',

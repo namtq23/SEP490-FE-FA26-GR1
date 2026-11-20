@@ -40,5 +40,6 @@ export const quotationApi: QuotationService = {
   confirm: (id) => httpClient.post(`/quotations/${id}/confirm`),
   cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
   duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
+  remove: (id) => httpClient.delete(`/quotations/${id}`),
   partnerSuggestions: () => httpClient.get('/quotations/partners'),
 };

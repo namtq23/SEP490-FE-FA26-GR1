@@ -37,7 +37,8 @@ export function suggestRows(services: QuoteService[], guests: number, old: Quant
     next[item.id] = {
       price: prev?.price ?? null,
       unit,
-      times: prev?.times ?? 1,
+      // Lưu trú: mỗi dòng là 1 đêm của đúng ngày đó (ở nhiều đêm = có dòng lưu trú ở từng ngày) → luôn 1.
+      times: item.serviceCategory === 'ACCOMMODATION' ? 1 : (prev?.times ?? 1),
       manual: !!keepManual,
       quantity: keepManual
         ? prev!.quantity
@@ -69,7 +70,7 @@ export function validateRows(services: QuoteService[], rows: QuantityRows): Quan
     const quantity = intError(row?.quantity ?? null, 'số lượng', MAX_QUANTITY);
     if (quantity) e.quantity = quantity;
     if (!row?.unit) e.unit = 'Chọn đơn vị.';
-    const times = intError(row?.times ?? null, 'số lần / đêm', MAX_TIMES);
+    const times = intError(row?.times ?? null, 'số lần', MAX_TIMES);
     if (times) e.times = times;
     if (Object.keys(e).length) errors[item.id] = e;
   }
