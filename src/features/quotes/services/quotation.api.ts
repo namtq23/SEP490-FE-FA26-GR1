@@ -41,5 +41,15 @@ export const quotationApi: QuotationService = {
   confirm: (id, reason) => httpClient.post(`/quotations/${id}/confirm`, reason ? { reason } : {}),
   cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
   duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
-  partnerSuggestions: () => httpClient.get('/quotations/partners'),
+  // BE không có /quotations/partners (request sẽ rơi vào /quotations/:id → 400);
+  // danh bạ đối tác lấy từ /partners.
+  partnerSuggestions: async () => {
+    const page = await httpClient.get<{ data: { name: string }[] }>('/partners', {
+      page: 1,
+      pageSize: 100,
+    });
+    return [...new Set((page?.data ?? []).map((p) => p.name).filter(Boolean))].sort((a, b) =>
+      a.localeCompare(b, 'vi'),
+    );
+  },
 };

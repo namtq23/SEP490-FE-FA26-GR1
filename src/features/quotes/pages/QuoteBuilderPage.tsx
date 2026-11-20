@@ -7,7 +7,7 @@ import { isNotFound } from '@/lib/query';
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { NewQuoteView } from '../components/NewQuoteView';
+import { PickTourView } from '../components/PickTourView';
 import { QuoteBuilder } from '../components/QuoteBuilder';
 import { useQuotation } from '../hooks/use-quotes';
 import { formatQuoteCode } from '../utils/revision';
@@ -54,8 +54,8 @@ function ExistingQuote({ quoteId }: { quoteId: string }) {
   return <QuoteBuilder key={quote.id} quote={quote} />;
 }
 
-/** /quotes/new → form thông tin đoàn; /quotes/:id → Trình tạo báo giá (S18/S19). */
+/** /quotes/new → chọn tour mẫu (báo giá luôn gắn tour); /quotes/:id → Trình tạo báo giá (S18/S19). */
 export function QuoteBuilderPage() {
   const { quoteId } = useParams();
-  return quoteId ? <ExistingQuote quoteId={quoteId} /> : <NewQuoteView />;
+  return quoteId ? <ExistingQuote quoteId={quoteId} /> : <PickTourView />;
 }
