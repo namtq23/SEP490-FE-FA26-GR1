@@ -47,7 +47,7 @@ export function CompareTray({ items, onRemove, onClear, onCompare }: CompareTray
         Bỏ chọn
       </Button>
       <DisabledReason reason={reason}>
-        <Button size="sm" disabled={!!reason} onClick={onCompare}>
+        <Button size="sm" onClick={onCompare}>
           <GitCompare aria-hidden />
           So sánh
         </Button>

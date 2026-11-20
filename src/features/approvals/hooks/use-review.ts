@@ -126,7 +126,7 @@ export function useReview(detail: PriceSheetDetail) {
         { sheetId: sheet.id, input },
         {
           onSuccess: () => {
-            toast.success(`Đã duyệt — ${progress.filled} ô vào Kho giá`);
+            toast.success(`Đã trả lại — ${progress.filled} ô vào Kho giá`);
             navigate('/approvals');
           },
         },

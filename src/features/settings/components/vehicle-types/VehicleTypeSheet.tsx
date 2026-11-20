@@ -89,7 +89,7 @@ export function VehicleTypeSheet({ open, onOpenChange, vehicleType }: VehicleTyp
               <Input
                 type="number"
                 min={1}
-                max={50}
+                max={5}
                 step={1}
                 inputMode="numeric"
                 {...fieldA11y('vt-seatCapacity', errors.seatCapacity?.message)}

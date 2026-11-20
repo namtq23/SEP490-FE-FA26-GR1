@@ -149,7 +149,7 @@ export function SeasonSheet({ open, onOpenChange, season, seasons }: SeasonSheet
             label="Ưu tiên"
             required
             error={errors.priority?.message}
-            hint="1–9 · số lớn hơn thắng khi chồng ngày"
+            hint="1–9 · số nhỏ hơn thắng khi chồng ngày"
           >
             <Input
               inputMode="numeric"

@@ -51,7 +51,7 @@ export function ApiOptionComparison({
             <Button
               size="sm"
               variant="outline"
-              disabled={!editable || o.code === quote.selectedOption}
+              disabled={!editable}
               onClick={() => select(o.code)}
             >
               {o.code === quote.selectedOption ? 'Đang chọn' : `Chọn phương án ${o.code}`}

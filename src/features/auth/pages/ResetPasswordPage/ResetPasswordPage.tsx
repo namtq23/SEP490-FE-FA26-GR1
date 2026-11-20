@@ -38,7 +38,7 @@ export function ResetPasswordPage() {
   const [error, setError] = useState<string | null>(null);
 
   const minLength = password.length >= 8;
-  const maxLength = password.length <= 72;
+  const maxLength = password.length <= 27;
   const matches = confirm.length > 0 && password === confirm;
   const valid = minLength && maxLength && matches;
 

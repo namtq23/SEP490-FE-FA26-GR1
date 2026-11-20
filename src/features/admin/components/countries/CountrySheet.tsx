@@ -61,7 +61,7 @@ export function CountrySheet({ open, onOpenChange, country }: CountrySheetProps)
           <Input
             {...fieldA11y('country-name', error)}
             value={name}
-            maxLength={100}
+            maxLength={10}
             onChange={(e) => {
               setName(e.target.value);
               setError(undefined);

@@ -144,7 +144,7 @@ export function CellDetailForm({
             id="cell-field-note"
             value={note}
             disabled={readOnly}
-            maxLength={500}
+            maxLength={50}
             onChange={(e) => setNote(e.target.value)}
           />
         </div>

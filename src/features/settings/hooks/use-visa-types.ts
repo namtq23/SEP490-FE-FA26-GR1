@@ -19,4 +19,4 @@ export const useSaveVisaType = () =>
   );
 
 export const useDeleteVisaType = () =>
-  useServiceMutation(visaTypesApi.remove, { invalidate, successMessage: 'Đã xoá loại visa' });
+  useServiceMutation(visaTypesApi.remove, { invalidate, successMessage: 'Đã xoá khu vực' });

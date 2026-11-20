@@ -112,7 +112,7 @@ export function DuplicateTourButton({
               <Button type="button" variant="outline" onClick={() => setOpen(false)}>
                 Huỷ
               </Button>
-              <Button type="submit" disabled={mutation.isPending}>
+              <Button type="submit">
                 {mutation.isPending ? 'Đang nhân bản…' : 'Nhân bản & mở bản sao'}
               </Button>
             </DialogFooter>

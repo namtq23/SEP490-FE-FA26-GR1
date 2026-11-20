@@ -91,7 +91,7 @@ export function ReturnPanel(p: ReturnPanelProps) {
             id="return-note"
             rows={4}
             value={p.note}
-            maxLength={RETURN_NOTE_MAX}
+            maxLength={RETURN_NOTE_MAX * 2}
             aria-invalid={noteError}
             aria-describedby="return-note-help"
             placeholder="vd Ocean Suite × Âu–Mỹ–Úc thiếu phụ thu phòng đơn; HĐ trang 3 ghi PT đơn 2.400.000."

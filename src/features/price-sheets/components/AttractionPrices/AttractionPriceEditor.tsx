@@ -137,7 +137,7 @@ export function AttractionPriceEditor({ supplierId }: { supplierId: string }) {
         description="Giá vé theo mùa · áp dụng mọi thị trường."
         actions={
           editable && (
-            <Button disabled={!tickets.length || editing !== null} onClick={() => setEditing('new')}>
+            <Button disabled={editing !== null} onClick={() => setEditing('new')}>
               <Plus />
               Nhập giá vé
             </Button>

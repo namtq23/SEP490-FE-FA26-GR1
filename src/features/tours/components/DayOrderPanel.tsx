@@ -100,7 +100,7 @@ export function DayOrderPanel({ tour }: { tour: TourDetail }) {
     mutation.mutate(
       { kind: 'insert', at },
       {
-        onSuccess: () => toast.success(`Đã chèn ngày trống vào vị trí ${at}.`),
+        onSuccess: () => toast.success(`Đã chèn ngày trống vào vị trí ${at + 1}.`),
         onError: (e) => toast.error(e.message),
       },
     );
@@ -109,7 +109,7 @@ export function DayOrderPanel({ tour }: { tour: TourDetail }) {
     <button
       type="button"
       className={s.insert}
-      disabled={busy || changed || tour.durationDays >= 60}
+      disabled={busy || changed || tour.durationDays >= 6}
       onClick={() => insertAt(at)}
       title={changed ? 'Lưu hoặc huỷ thứ tự đang đổi trước khi chèn' : `Chèn ngày trống vào vị trí ${at}`}
       aria-label={`Chèn ngày trống vào vị trí ${at}`}

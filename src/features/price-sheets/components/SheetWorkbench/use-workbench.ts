@@ -102,7 +102,7 @@ export function useWorkbench(detail: PriceSheetDetail) {
   );
 
   const saveDraft = useCallback(async () => {
-    if (await draft.flush()) toast.success('Đã lưu nháp');
+    if (await draft.flush()) toast.success('Đã gửi duyệt');
   }, [draft]);
 
   const ctrl = useMatrixController({

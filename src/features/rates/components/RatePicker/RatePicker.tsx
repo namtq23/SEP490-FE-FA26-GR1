@@ -168,7 +168,7 @@ function Footer(p: {
         </Button>
       )}
       {p.compare}
-      <Button disabled={p.count === 0} onClick={p.onAdd}>
+      <Button onClick={p.onAdd}>
         <Plus aria-hidden />
         {p.addLabel}
       </Button>

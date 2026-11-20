@@ -53,7 +53,7 @@ export function ApiOptionForm({
             />
           </FormField>
           <FormField label="Tên phương án">
-            <input name="name" maxLength={150} required />
+            <input name="name" maxLength={15} required />
           </FormField>
         </>
       )}

@@ -158,7 +158,7 @@ export function AddToQuoteDialog({
             Huỷ
           </Button>
           <DisabledReason reason={reason}>
-            <Button disabled={!!reason || add.isPending} onClick={submit}>
+            <Button disabled={!!reason} onClick={submit}>
               Thêm vào Ngày {day}
             </Button>
           </DisabledReason>

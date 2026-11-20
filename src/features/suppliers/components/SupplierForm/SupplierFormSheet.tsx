@@ -205,7 +205,7 @@ export function SupplierFormSheet({
                   addressCountry.current = null; // gõ tay → không còn gắn với gợi ý
                 }}
                 onBlur={field.onBlur}
-                maxLength={255}
+                maxLength={25}
                 placeholder="Gõ để tìm địa chỉ, vd Bãi Cháy, Hạ Long"
                 scopeKey={regionId || 'all'}
                 fetchSuggestions={(q) => countryService.suggestAddresses(q, regionId || undefined)}

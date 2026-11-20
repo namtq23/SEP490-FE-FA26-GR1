@@ -95,7 +95,7 @@ export function ApproveDialog(p: ApproveDialogProps) {
             <Textarea
               id="approve-note"
               value={note}
-              maxLength={500}
+              maxLength={50}
               placeholder="vd Khớp HĐ trang 3"
               onChange={(e) => setNote(e.target.value)}
             />

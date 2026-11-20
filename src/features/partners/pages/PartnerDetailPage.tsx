@@ -69,7 +69,6 @@ export function PartnerDetailPage() {
         <div className={s.actions}>
           <Button
             variant="outline"
-            disabled={used}
             title={used ? 'Không xoá đối tác đã có dữ liệu liên kết' : undefined}
             onClick={() => setDeleting(true)}
           >

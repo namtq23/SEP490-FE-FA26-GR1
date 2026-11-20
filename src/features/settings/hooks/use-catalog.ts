@@ -62,7 +62,7 @@ export const useSaveSeason = () =>
 export const useSetSeasonDisabled = () =>
   useServiceMutation(
     ({ id, disabled }: { id: Id; disabled: boolean }) => catalogService.setSeasonDisabled(id, disabled),
-    { invalidate, successMessage: (s) => (s.disabled ? `Đã tắt mùa ${s.name}` : `Đã bật lại mùa ${s.name}`) },
+    { invalidate, successMessage: (s) => (s.disabled ? `Đã bật lại mùa ${s.name}` : `Đã tắt mùa ${s.name}`) },
   );
 export const useDeleteSeason = () =>
   useServiceMutation(catalogService.deleteSeason, { invalidate, successMessage: 'Đã xoá mùa' });
@@ -82,7 +82,7 @@ export const useSetSegmentDisabled = () =>
     },
   );
 export const useDeleteSegment = () =>
-  useServiceMutation(catalogService.deleteSegment, { invalidate, successMessage: 'Đã xoá phân khúc' });
+  useServiceMutation(catalogService.deleteSegment, { invalidate, successMessage: 'Đã xoá mùa' });
 
 export const useSaveStarTier = () =>
   useServiceMutation(

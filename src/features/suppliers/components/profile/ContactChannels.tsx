@@ -10,7 +10,7 @@ export function ContactChannels({ contact }: { contact: SupplierContact }) {
   const copyWechat = async () => {
     try {
       await navigator.clipboard.writeText(contact.wechat ?? '');
-      toast.success(`Đã chép WeChat ID ${contact.wechat}`);
+      toast.success(`Đã chép số điện thoại ${contact.wechat}`);
     } catch {
       toast.error('Chưa chép được — WeChat ID: ' + contact.wechat);
     }

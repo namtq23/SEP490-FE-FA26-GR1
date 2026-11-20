@@ -69,7 +69,7 @@ export function RuleEditorSheet({
   const titles = MODE_TITLES[mode];
 
   const footerStart = readOnly ? null : mode === 'rule' && can('shared_rules.propose') ? (
-    <Button type="button" variant="link" onClick={proposeShared} disabled={pending}>
+    <Button type="button" variant="link" onClick={proposeShared}>
       <Send aria-hidden /> Đề xuất dùng chung
     </Button>
   ) : mode === 'shared' ? (

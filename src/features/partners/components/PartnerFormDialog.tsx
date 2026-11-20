@@ -20,7 +20,7 @@ export function PartnerFormDialog({ partner, close }: { partner?: Partner; close
     email: partner?.email ?? '',
     phone: partner?.phone ?? '',
   });
-  const field = (key: keyof PartnerInput, label: string, max: number, required = false, type = 'text') => (
+  const field = (key: keyof PartnerInput, label: string, _max: number, required = false, type = 'text') => (
     <label className={s.field}>
       <span>
         {label}
@@ -30,7 +30,6 @@ export function PartnerFormDialog({ partner, close }: { partner?: Partner; close
         aria-label={label}
         type={type}
         required={required}
-        maxLength={max}
         value={values[key] ?? ''}
         pattern={key === 'code' ? '[A-Za-z0-9_-]+' : undefined}
         title={key === 'code' ? 'Mã chỉ gồm chữ, số, gạch ngang hoặc gạch dưới' : undefined}
@@ -71,7 +70,7 @@ export function PartnerFormDialog({ partner, close }: { partner?: Partner; close
               {
                 onSuccess: (result) => {
                   if (!result) return;
-                  toast.success(partner ? 'Đã cập nhật đối tác' : 'Đã tạo đối tác');
+                  toast.success(partner ? 'Đã tạo đối tác' : 'Đã cập nhật đối tác');
                   close();
                   if (!partner) void navigate(`/partners/${result.id}`);
                 },

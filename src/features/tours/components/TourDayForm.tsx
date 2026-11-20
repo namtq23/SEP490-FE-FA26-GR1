@@ -120,7 +120,7 @@ export function TourDayForm({
               <Button
                 type="button"
                 variant="outline"
-                disabled={input.items.length >= 100}
+                disabled={input.items.length >= 10}
                 onClick={() =>
                   change({
                     items: [
