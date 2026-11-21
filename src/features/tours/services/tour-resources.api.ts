@@ -1,6 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import type { ServiceCategory } from './tours.types';
 export interface SupplierChoice {
+  status?: 'ACTIVE' | 'INACTIVE';
   id: number;
   code: string;
   name: string;

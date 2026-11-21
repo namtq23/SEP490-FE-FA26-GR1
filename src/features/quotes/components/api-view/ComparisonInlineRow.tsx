@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
+import { ComparisonSupplierChange } from './ComparisonSupplierChange';
 import { Button } from '@/components/ui/button';
 import { useApiQuotation } from '../../hooks/use-api-quotation';
 import type {
@@ -37,6 +38,7 @@ export function ComparisonInlineRow({
   const mutation = useApiQuotation(String(detail.id));
   const [validation, setValidation] = useState<string | null>(null);
   const dirty = Object.keys(draft).length > 0;
+  const [changingSupplier, setChangingSupplier] = useState(false);
   const field = (key: InlineField, label: string, numeric = false) => {
     if (!item) return null;
     const locked =
@@ -105,89 +107,114 @@ export function ComparisonInlineRow({
               : ''}
           </small>
         )}
+        {key === 'name' && editable && item.dayNumber && item.serviceCategory && (
+          <Button
+            type="button"
+            variant="link"
+            size="sm"
+            className={styles.supplierLink}
+            disabled={busy}
+            onClick={() => setChangingSupplier(!changingSupplier)}
+          >
+            {changingSupplier ? 'Đóng bộ chọn NCC' : 'Đổi NCC / giá'}
+          </Button>
+        )}
       </td>
     );
   };
   return (
-    <tr
-      data-kind={line.kind}
-      data-version={detail.versionNumber}
-      data-side={side}
-      className={side === 'after' ? styles.lowerRow : undefined}
-    >
-      <th scope="row">
-        <strong>v{detail.versionNumber}</strong>{' '}
-        <span className={styles.rowCurrency}>{detail.currencyCode}</span>
-        <small className={styles.versionState}>{editable ? 'Nháp' : 'Chỉ xem'}</small>
-      </th>
-      {!item ? (
-        <td colSpan={12} className={styles.missing}>
-          Không có dịch vụ này trong v{detail.versionNumber}.
-        </td>
-      ) : (
-        <>
-          {field('name', 'Tên dịch vụ')}
-          {field('quantity', 'Số lượng', true)}
-          {field('unit', 'Đơn vị')}
-          {field('occurrenceCount', 'Số lần / đêm', true)}
-          {field('supplierFocQuantity', 'FOC NCC', true)}
-          {field('costQuantity', 'SL tính vốn', true)}
-          {field('saleQuantity', 'SL tính bán', true)}
-          {field('costUnitPrice', 'Giá vốn', true)}
-          {field('unitPrice', 'Giá bán', true)}
-          <td
-            className={
-              line.fields.some((f) => f.key === 'totalAmount' && f.changed) ? styles.changed : undefined
-            }
-          >
-            {new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(item.totalAmount ?? 0)}
+    <Fragment>
+      <tr
+        data-kind={line.kind}
+        data-version={detail.versionNumber}
+        data-side={side}
+        className={side === 'after' ? styles.lowerRow : undefined}
+      >
+        <th scope="row">
+          <strong>v{detail.versionNumber}</strong>{' '}
+          <span className={styles.rowCurrency}>{detail.currencyCode}</span>
+          <small className={styles.versionState}>{editable ? 'Nháp' : 'Chỉ xem'}</small>
+        </th>
+        {!item ? (
+          <td colSpan={12} className={styles.missing}>
+            Không có dịch vụ này trong v{detail.versionNumber}.
           </td>
-          {field('description', 'Ghi chú')}
-          <td className={styles.rowActions}>
-            {editable ? (
-              <>
-                <Button
-                  size="sm"
-                  disabled={!dirty || busy}
-                  onClick={async () => {
-                    try {
-                      setValidation(null);
-                      const input = inlineItemPatch(item, draft, detail.currencyCode);
-                      setSaving(true);
-                      await mutation.mutateAsync({ kind: 'item', itemId: item.id, input });
-                      saved();
-                    } catch (error) {
-                      setValidation(error instanceof Error ? error.message : 'Chưa lưu được thay đổi.');
-                    } finally {
-                      setSaving(false);
-                    }
-                  }}
-                >
-                  {saving ? 'Đang lưu…' : `Lưu vào v${detail.versionNumber}`}
-                </Button>
-                {dirty && (
+        ) : (
+          <>
+            {field('name', 'Tên dịch vụ')}
+            {field('quantity', 'Số lượng', true)}
+            {field('unit', 'Đơn vị')}
+            {field('occurrenceCount', 'Số lần / đêm', true)}
+            {field('supplierFocQuantity', 'FOC NCC', true)}
+            {field('costQuantity', 'SL tính vốn', true)}
+            {field('saleQuantity', 'SL tính bán', true)}
+            {field('costUnitPrice', 'Giá vốn', true)}
+            {field('unitPrice', 'Giá bán', true)}
+            <td
+              className={
+                line.fields.some((f) => f.key === 'totalAmount' && f.changed) ? styles.changed : undefined
+              }
+            >
+              {new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(item.totalAmount ?? 0)}
+            </td>
+            {field('description', 'Ghi chú')}
+            <td className={styles.rowActions}>
+              {editable ? (
+                <>
                   <Button
-                    variant="ghost"
                     size="sm"
-                    disabled={busy}
-                    onClick={() => {
-                      saved();
-                      mutation.reset();
-                      setValidation(null);
+                    disabled={!dirty || busy}
+                    onClick={async () => {
+                      try {
+                        setValidation(null);
+                        const input = inlineItemPatch(item, draft, detail.currencyCode);
+                        setSaving(true);
+                        await mutation.mutateAsync({ kind: 'item', itemId: item.id, input });
+                        saved();
+                      } catch (error) {
+                        setValidation(error instanceof Error ? error.message : 'Chưa lưu được thay đổi.');
+                      } finally {
+                        setSaving(false);
+                      }
                     }}
                   >
-                    Bỏ sửa
+                    {saving ? 'Đang lưu…' : `Lưu vào v${detail.versionNumber}`}
                   </Button>
-                )}
-                {dirty && <small>Chưa lưu</small>}
-                {validation && <p role="alert">{validation}</p>}
-              </>
-            ) : (
-              <small title="Bản đã gửi/chốt hoặc ngoài quyền sửa">Chỉ xem</small>
-            )}
-          </td>
-        </>
+                  {dirty && (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      disabled={busy}
+                      onClick={() => {
+                        saved();
+                        mutation.reset();
+                        setValidation(null);
+                      }}
+                    >
+                      Bỏ sửa
+                    </Button>
+                  )}
+                  {dirty && <small>Chưa lưu</small>}
+                  {validation && <p role="alert">{validation}</p>}
+                </>
+              ) : (
+                <small title="Bản đã gửi/chốt hoặc ngoài quyền sửa">Chỉ xem</small>
+              )}
+            </td>
+          </>
+        )}
+      </tr>
+      {changingSupplier && item && editable && (
+        <ComparisonSupplierChange
+          detail={detail}
+          item={item}
+          draft={draft}
+          busy={busy}
+          setSaving={setSaving}
+          saved={saved}
+          close={() => setChangingSupplier(false)}
+        />
       )}
-    </tr>
+    </Fragment>
   );
 }

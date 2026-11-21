@@ -401,8 +401,8 @@ export function QuotationComparison({
             )}
             <p className={styles.note}>
               Ô tô vàng là dữ liệu khác nhau giữa hai bản đã lưu. Dữ liệu đang nhập chỉ được ghi khi bấm Lưu
-              vào vN; Bỏ sửa sẽ giữ dữ liệu đã lưu. Giá vốn/đơn vị Kho giá và thay NCC được chỉnh tại trang
-              phiên bản. Phần này đối chiếu dịch vụ, phương án và thông tin đoàn, chưa đối chiếu nội dung bản
+              vào vN; Bỏ sửa sẽ giữ dữ liệu đã lưu. Để thay NCC, dịch vụ hoặc nguồn giá, bấm Đổi NCC / giá tại
+              hàng Nháp. Phần này đối chiếu dịch vụ, phương án và thông tin đoàn, chưa đối chiếu nội dung bản
               in/điều khoản.
             </p>
           </>

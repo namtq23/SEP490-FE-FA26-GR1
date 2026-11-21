@@ -37,11 +37,13 @@ export function QuotationSupplierPicker({
   category,
   dayNumber,
   choose,
+  activeOnly = false,
 }: {
   detail: BackendQuotationDetail;
   category: string;
   dayNumber: number;
   choose: (selection: SupplierSelection | null) => void;
+  activeOnly?: boolean;
 }) {
   const [search, setSearch] = useState('');
   const [supplierId, setSupplierId] = useState(0);
@@ -64,10 +66,13 @@ export function QuotationSupplierPicker({
     queryFn: () => supplierQuotationPrices(category, date, detail.marketSegmentId, supplierId),
     enabled: !!supplierId && !!resourceId,
   });
-  const suppliersShown = (suppliers.data ?? []).filter(
-    (s) =>
-      normalize(`${s.name} ${s.code} ${s.address ?? ''}`).includes(normalize(search)) || s.id === supplierId,
-  );
+  const suppliersShown = (suppliers.data ?? [])
+    .filter((s) => !activeOnly || s.status !== 'INACTIVE')
+    .filter(
+      (s) =>
+        normalize(`${s.name} ${s.code} ${s.address ?? ''}`).includes(normalize(search)) ||
+        s.id === supplierId,
+    );
   const rows = (prices.data ?? []).filter(
     (p) =>
       p[refKeys[category as ServiceCategory]] === resourceId &&
