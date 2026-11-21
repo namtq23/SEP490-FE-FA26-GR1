@@ -12,6 +12,7 @@ import { usePartner, usePartnerAccess, usePartnerMutation } from '../hooks/use-p
 import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
 import { partnerUsage } from '../services/partners.types';
+import { PartnerQuotations } from '../components/PartnerQuotations';
 import s from '../components/PartnerUi.module.css';
 
 export function PartnerDetailPage() {
@@ -58,10 +59,12 @@ export function PartnerDetailPage() {
         {cell('Email', p.email)}
         {cell('Điện thoại', p.phone)}
       </section>
+      <PartnerQuotations key={p.id} partnerId={p.id} />
       <section className={s.panel} aria-label="Liên kết sử dụng">
         <h2>Lịch sử liên kết</h2>
         <p>
-          {p.quotationCount} báo giá · {p.requestCount} yêu cầu tour · {p.restrictionCount} hạn chế dịch vụ
+          {p.quotationCount} phiên bản báo giá liên kết · {p.requestCount} yêu cầu tour · {p.restrictionCount}{' '}
+          hạn chế dịch vụ
         </p>
         {used && <p className={s.subtle}>Đối tác đang được sử dụng; bản ghi được giữ để bảo toàn lịch sử.</p>}
       </section>

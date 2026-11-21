@@ -97,6 +97,26 @@
   text-align: center;
   padding: 40px 16px;
 }
+.confirmedTable {
+  position: relative;
+  margin-top: 16px;
+}
+.noWrap {
+  white-space: nowrap;
+}
+.versionDetails {
+  margin-top: 8px;
+  min-width: 150px;
+}
+.versionDetails summary {
+  cursor: pointer;
+  color: var(--primary-ink);
+}
+.versionDetails ul {
+  display: grid;
+  gap: 6px;
+  margin-top: 10px;
+}
 .picker {
   display: flex;
   flex-direction: column;
