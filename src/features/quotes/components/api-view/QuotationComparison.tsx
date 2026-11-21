@@ -352,7 +352,10 @@ export function QuotationComparison({
                       )}
                       <tr className={styles.pairHeading} data-kind={line.kind}>
                         <th colSpan={13}>
-                          {labels[line.kind]} · {(line.after ?? line.before)?.name}
+                          <span className={styles.diffBadge} data-kind={line.kind}>
+                            {labels[line.kind]}
+                          </span>
+                          {(line.after ?? line.before)?.name}
                           {line.matching === 'position' ? ' · Ghép theo vị trí' : ''}
                         </th>
                       </tr>
@@ -400,10 +403,10 @@ export function QuotationComparison({
               </p>
             )}
             <p className={styles.note}>
-              Ô tô vàng là dữ liệu khác nhau giữa hai bản đã lưu. Dữ liệu đang nhập chỉ được ghi khi bấm Lưu
-              vào vN; Bỏ sửa sẽ giữ dữ liệu đã lưu. Để thay NCC, dịch vụ hoặc nguồn giá, bấm Đổi NCC / giá tại
-              hàng Nháp. Phần này đối chiếu dịch vụ, phương án và thông tin đoàn, chưa đối chiếu nội dung bản
-              in/điều khoản.
+              Ô có nền nhạt và vạch bên trái là dữ liệu khác nhau giữa hai bản đã lưu. Dữ liệu đang nhập chỉ
+              được ghi khi bấm Lưu vào vN; Bỏ sửa sẽ giữ dữ liệu đã lưu. Để thay NCC, dịch vụ hoặc nguồn giá,
+              bấm Đổi NCC / giá tại hàng Nháp. Phần này đối chiếu dịch vụ, phương án và thông tin đoàn, chưa
+              đối chiếu nội dung bản in/điều khoản.
             </p>
           </>
         )}

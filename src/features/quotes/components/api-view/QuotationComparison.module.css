@@ -74,7 +74,7 @@
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--rule);
-  background: var(--sheet-2);
+  background: var(--sheet);
   border-radius: 4px;
 }
 .summary span,
@@ -129,6 +129,7 @@
   border: 1px solid var(--rule);
 }
 .table {
+  background: var(--sheet);
   width: 100%;
   border-collapse: collapse;
   table-layout: fixed;
@@ -162,7 +163,7 @@
   width: 115px;
 }
 .table th {
-  background: var(--sheet-2);
+  background: color-mix(in srgb, var(--ink) 3%, var(--sheet));
   text-align: left;
   padding: 5px 6px;
 }
@@ -170,7 +171,8 @@
   position: static;
   width: auto;
   background: var(--sheet-2);
-  color: var(--primary);
+  color: var(--ink);
+  padding: 9px 8px;
   border-top: 1px solid var(--rule);
 }
 .table td {
@@ -184,32 +186,49 @@
   border-right: 0;
 }
 .table .pairHeading th {
-  background: var(--sheet);
+  background: color-mix(in srgb, var(--ink) 2%, var(--sheet));
   font-size: 13px;
   border-top: 2px solid var(--rule);
+  color: var(--ink-2);
+  font-weight: 500;
+  padding: 7px 6px;
 }
-.table .pairHeading[data-kind='changed'] th {
-  color: #8b6118;
-  background: #faf3e2;
+.diffBadge {
+  display: inline-block;
+  margin-right: 8px;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  padding: 1px 6px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--sheet);
+  color: var(--ink-2);
 }
-.table .pairHeading[data-kind='added'] th {
-  color: #216b45;
-  background: #edf6ef;
+.diffBadge[data-kind='changed'] {
+  color: var(--primary-ink);
+  border-color: color-mix(in srgb, var(--primary) 25%, var(--rule));
 }
-.table .pairHeading[data-kind='removed'] th {
-  color: #a5382a;
-  background: #fbefed;
+.diffBadge[data-kind='added'] {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 25%, var(--rule));
+}
+.diffBadge[data-kind='removed'] {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 25%, var(--rule));
 }
 .inlineInput {
   width: 100%;
   min-width: 0;
   padding: 3px 5px;
   height: 28px;
-  border: 1px solid var(--rule);
+  border: 1px solid transparent;
   border-radius: 4px;
   background: var(--sheet);
   color: var(--ink);
   font-size: 13px;
+}
+.inlineInput:hover:not(:disabled) {
+  border-color: var(--rule-strong);
 }
 .inlineInput:focus {
   outline: 2px solid var(--primary);
@@ -244,7 +263,12 @@ textarea.inlineInput:focus {
   font-weight: 400;
 }
 .lowerRow {
+  background: color-mix(in srgb, var(--ink) 1.5%, var(--sheet));
   border-bottom: 2px solid var(--rule);
+}
+.table tr[data-side] th {
+  background: transparent;
+  color: var(--ink);
 }
 .rowActions {
   font-size: 12px;
@@ -315,18 +339,6 @@ textarea.inlineInput:focus {
   background: var(--sheet-2);
   font-size: 13px;
 }
-.table tr[data-kind='added'] td:first-child {
-  color: #216b45;
-  background: #edf6ef;
-}
-.table tr[data-kind='removed'] td:first-child {
-  color: #a5382a;
-  background: #fbefed;
-}
-.table tr[data-kind='changed'] td:first-child {
-  color: #8b6118;
-  background: #faf3e2;
-}
 .table p {
   margin: 6px 0;
 }
@@ -351,8 +363,12 @@ textarea.inlineInput:focus {
   margin: 0;
 }
 .changed {
-  background: #fff1cf;
-  color: #493507;
+  background: color-mix(in srgb, var(--primary) 5%, var(--sheet));
+  color: var(--ink);
+  box-shadow: inset 2px 0 color-mix(in srgb, var(--primary) 35%, var(--rule));
+}
+.changed .inlineInput {
+  background: transparent;
 }
 .empty {
   padding: 30px;

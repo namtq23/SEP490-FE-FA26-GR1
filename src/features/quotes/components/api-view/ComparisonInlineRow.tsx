@@ -162,6 +162,7 @@ export function ComparisonInlineRow({
               {editable ? (
                 <>
                   <Button
+                    variant={dirty ? 'default' : 'outline'}
                     size="sm"
                     disabled={!dirty || busy}
                     onClick={async () => {
