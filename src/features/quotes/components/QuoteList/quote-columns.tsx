@@ -10,6 +10,16 @@ import { countryName } from '@/lib/places';
 import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
 
+const versionStatus: Record<string, string> = {
+  DRAFT: 'Nháp',
+  READY: 'Nháp',
+  SENT: 'Đã gửi',
+  UNDER_REVIEW: 'Đang xem xét',
+  CONFIRMED: 'Đã xác nhận',
+  CANCELLED: 'Đã huỷ',
+  ARCHIVED: 'Đã lưu trữ',
+};
+
 interface ColumnOptions {
   /** Sàn lãi gộp % — lãi dưới sàn hiển thị gold-ink + tam giác. */
   floorPct: number | null;
@@ -58,6 +68,19 @@ export function quoteColumns({
                 Đang áp dụng v{row.original.versionInfo.appliedNumber}
               </Link>
             )}
+            {row.original.versionInfo?.latestId !== undefined &&
+              String(row.original.versionInfo.latestId) !== q.id &&
+              row.original.versionInfo.latestStatus !== 'ARCHIVED' && (
+                <Link
+                  to={`/quotes/${row.original.versionInfo.latestId}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="block text-xs text-primary hover:underline"
+                >
+                  Bản mới nhất v{row.original.versionInfo.latestNumber} ·{' '}
+                  {versionStatus[row.original.versionInfo.latestStatus ?? ''] ??
+                    row.original.versionInfo.latestStatus}
+                </Link>
+              )}
           </span>
         );
       },

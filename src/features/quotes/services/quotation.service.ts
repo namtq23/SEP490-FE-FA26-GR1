@@ -18,7 +18,14 @@ import { quotationMock } from './quotation.mock';
 
 /** Dòng danh sách báo giá (giá/pax, lãi % tính từ cùng bộ tính). */
 export interface QuotationRow {
-  versionInfo?: { count: number; appliedId?: number; appliedNumber?: number };
+  versionInfo?: {
+    count: number;
+    appliedId?: number;
+    appliedNumber?: number;
+    latestId?: number;
+    latestNumber?: number;
+    latestStatus?: string;
+  };
   quote: Quotation;
   ownerName: string;
   segmentName: string;

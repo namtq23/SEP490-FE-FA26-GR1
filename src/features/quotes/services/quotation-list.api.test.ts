@@ -34,6 +34,51 @@ export const quotationHeader: BackendQuotationHeader = {
 afterEach(() => vi.restoreAllMocks());
 
 describe('real quotation list contract', () => {
+  it('uses approved status, totals and tab filters consistently when a later draft has different money', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue({
+      data: [
+        {
+          ...quotationHeader,
+          status: 'CONFIRMED',
+          appliedVersionId: 42,
+          appliedVersionNumber: 1,
+          totalAmount: 1000,
+          pricePerPerson: 50,
+        },
+        {
+          ...quotationHeader,
+          id: 43,
+          versionNumber: 2,
+          status: 'DRAFT',
+          appliedVersionId: 42,
+          appliedVersionNumber: 1,
+          totalAmount: 99999,
+          pricePerPerson: 4999.95,
+        },
+      ],
+      meta: { totalPages: 1 },
+    });
+    const rows = await listQuotationRows({ status: 'confirmed' });
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      quote: { id: '42', status: 'confirmed', totalsSnapshot: { totalRevenueUsd: 1000 } },
+      pricePerPaxUsd: 50,
+      versionInfo: { latestId: 43, latestStatus: 'DRAFT' },
+    });
+    expect(await listQuotationRows({ status: 'draft' })).toHaveLength(0);
+  });
+  it('does not use an archived version as active when a draft is the remaining work', async () => {
+    vi.spyOn(httpClient, 'get').mockResolvedValue({
+      data: [
+        { ...quotationHeader, status: 'ARCHIVED' },
+        { ...quotationHeader, id: 43, versionNumber: 2, status: 'DRAFT', appliedVersionId: 42 },
+      ],
+      meta: { totalPages: 1 },
+    });
+    const rows = await listQuotationRows();
+    expect(rows[0].quote).toMatchObject({ id: '43', status: 'draft' });
+    expect(rows[0].versionInfo?.appliedId).toBeUndefined();
+  });
   it('uses the saved applied selection even when a newer version is also confirmed', async () => {
     vi.spyOn(httpClient, 'get').mockResolvedValue({
       data: [
@@ -59,7 +104,7 @@ describe('real quotation list contract', () => {
       meta: { page: 1, totalPages: 1 },
     });
     expect((await listQuotationRows())[0]).toMatchObject({
-      quote: { id: '45' },
+      quote: { id: '43', status: 'confirmed' },
       versionInfo: { appliedId: 43, appliedNumber: 2 },
     });
   });
@@ -78,7 +123,7 @@ describe('real quotation list contract', () => {
     });
     expect((await listQuotationRows())[0].versionInfo?.appliedId).toBeUndefined();
   });
-  it('shows latest draft once while retaining the applied confirmed version', async () => {
+  it('represents the family with its applied approval and keeps the newer draft accessible', async () => {
     vi.spyOn(httpClient, 'get').mockResolvedValue({
       data: [
         { ...quotationHeader, status: 'CONFIRMED', confirmedAt: '2026-11-18T00:00:00Z' },
@@ -96,8 +141,15 @@ describe('real quotation list contract', () => {
     const rows = await listQuotationRows();
     expect(rows).toHaveLength(1);
     expect(rows[0]).toMatchObject({
-      quote: { id: '43', status: 'draft' },
-      versionInfo: { count: 2, appliedId: 42, appliedNumber: 1 },
+      quote: { id: '42', status: 'confirmed' },
+      versionInfo: {
+        count: 2,
+        appliedId: 42,
+        appliedNumber: 1,
+        latestId: 43,
+        latestNumber: 2,
+        latestStatus: 'DRAFT',
+      },
     });
   });
   it('maps numeric ids, statuses, dates and database totals into list rows', () => {

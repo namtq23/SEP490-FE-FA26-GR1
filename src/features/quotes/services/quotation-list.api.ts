@@ -134,27 +134,31 @@ export async function listQuotationRows(filter: QuotationFilter = {}): Promise<Q
       latest.set(q.quotationNumber, q);
   }
   const search = filter.search?.trim().toLocaleLowerCase();
-  return (
-    [...latest.values()]
-      // Archived records are outside the current work list (the UI has no archive tab).
-      .filter((q) => q.status !== 'ARCHIVED')
-      .map((q) => {
-        const family = headers.filter((v) => v.quotationNumber === q.quotationNumber);
-        return {
-          ...toQuotationRow(q),
-          versionInfo: {
-            count: family.length,
-            appliedId: q.appliedVersionId ?? undefined,
-            appliedNumber: q.appliedVersionNumber ?? undefined,
-          },
-        };
-      })
-      .filter(({ quote: q }) => !filter.ownerId || q.ownerId === filter.ownerId)
-      .filter(({ quote: q }) => !filter.status || q.status === filter.status)
-      .filter(({ quote: q }) => !filter.segmentId || q.segmentId === filter.segmentId)
-      .filter(
-        ({ quote: q }) =>
-          !search || `${q.code} ${q.partnerName} ${q.tourName}`.toLocaleLowerCase().includes(search),
-      )
-  );
+  return [...latest.values()]
+    .map((q) => {
+      const family = headers.filter((v) => v.quotationNumber === q.quotationNumber);
+      const applied = family.find((v) => v.id === q.appliedVersionId && v.status === 'CONFIRMED');
+      const displayed = applied ?? q;
+      // An active approval represents the quotation; a later draft remains a separate link.
+      if (displayed.status === 'ARCHIVED') return null;
+      return {
+        ...toQuotationRow(displayed),
+        versionInfo: {
+          count: family.length,
+          appliedId: applied?.id,
+          appliedNumber: applied?.versionNumber,
+          latestId: q.id,
+          latestNumber: q.versionNumber,
+          latestStatus: q.status,
+        },
+      };
+    })
+    .filter((row): row is NonNullable<typeof row> => row !== null)
+    .filter(({ quote: q }) => !filter.ownerId || q.ownerId === filter.ownerId)
+    .filter(({ quote: q }) => !filter.status || q.status === filter.status)
+    .filter(({ quote: q }) => !filter.segmentId || q.segmentId === filter.segmentId)
+    .filter(
+      ({ quote: q }) =>
+        !search || `${q.code} ${q.partnerName} ${q.tourName}`.toLocaleLowerCase().includes(search),
+    );
 }
