@@ -76,6 +76,14 @@ export function QuotationVersions({
         <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
           Lịch sử ({versions.length})
         </Button>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={versions.length < 2}
+          onClick={() => void navigate('/quotes/' + id + '/compare' + (program ? '?from=program' : ''))}
+        >
+          So sánh phiên bản
+        </Button>
         {createVersion && (
           <Button variant="outline" size="sm" disabled={pending} onClick={createVersion}>
             Tạo phiên bản mới

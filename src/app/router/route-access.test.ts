@@ -13,6 +13,12 @@ const afterLogin = (user: PermissionSubject, from: string | undefined) =>
   resolveReturnTo(from, landingPath(user), (path) => canOpenPath(routes, path, (p) => can(user, p)));
 
 describe('Mở được URL theo cây route + quyền', () => {
+  it('trang so sánh kế thừa quyền xem báo giá và giữ cặp phiên bản sau đăng nhập', () => {
+    const url = '/quotes/191/compare?left=191&right=192';
+    expect(canOpenPath(routes, url, (p) => can(thuHa, p))).toBe(true);
+    expect(canOpenPath(routes, url, () => false)).toBe(false);
+    expect(afterLogin(thuHa, url)).toBe(url);
+  });
   it('Sale không mở được Duyệt giá / Bảng giá; Quản lý mở được', () => {
     const sale = (path: string) => canOpenPath(routes, path, (p) => can(thuHa, p));
     expect(sale('/approvals')).toBe(false);

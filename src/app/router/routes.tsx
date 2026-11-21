@@ -176,6 +176,11 @@ export const routes: RouteObject[] = [
                 children: [{ index: true, element: <P.QuoteBuilder /> }],
               },
               { path: ':quoteId', handle: crumb('Trình tạo báo giá'), element: <P.QuoteBuilder /> },
+              {
+                path: ':quoteId/compare',
+                handle: crumb('So sánh phiên bản'),
+                element: <P.QuoteComparison />,
+              },
               { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
             ],
           },

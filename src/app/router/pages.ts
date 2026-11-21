@@ -34,6 +34,10 @@ export const P = {
   RateSearch: lazyPage(() => import('@/features/rates/pages/RateSearchPage'), 'RateSearchPage'),
   QuoteList: lazyPage(() => import('@/features/quotes/pages/QuoteListPage'), 'QuoteListPage'),
   QuoteBuilder: lazyPage(() => import('@/features/quotes/pages/QuoteBuilderPage'), 'QuoteBuilderPage'),
+  QuoteComparison: lazyPage(
+    () => import('@/features/quotes/pages/QuoteComparisonPage'),
+    'QuoteComparisonPage',
+  ),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
   Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
