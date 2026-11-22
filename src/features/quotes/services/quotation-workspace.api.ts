@@ -1,6 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import type { TourItemInput } from '@/features/tours/services/tours.types';
 import { toQuotationDetail, type BackendQuotationDetail } from './quotation-detail.api';
+import { versionCreationSchema } from '../utils/version-creation';
 
 export interface ApiQuotationHeaderPatch {
   startDate: string;
@@ -47,7 +48,8 @@ export type QuotationCommand =
   | { kind: 'select'; optionId: number }
   | { kind: 'option'; code: string; name: string; itemIds: number[] }
   | { kind: 'optionItems'; optionId: number; itemIds: number[] }
-  | { kind: 'versions' | 'apply' }
+  | { kind: 'apply' }
+  | { kind: 'versions'; reason?: string }
   // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
   | { kind: 'send' | 'review' | 'confirm'; reason?: string }
   | { kind: 'cancel'; reason: string };
@@ -104,6 +106,15 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
       break;
     case 'cancel':
       raw = await httpClient.post(`${path}/cancel`, { reason: command.reason });
+      break;
+    case 'versions':
+      raw =
+        command.reason === undefined
+          ? await httpClient.post(`${path}/versions`)
+          : await httpClient.post(
+              `${path}/versions`,
+              versionCreationSchema.parse({ reason: command.reason }),
+            );
       break;
     case 'send':
     case 'review':

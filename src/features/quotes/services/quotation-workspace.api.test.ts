@@ -42,6 +42,12 @@ describe('real quotation workspace endpoints', () => {
     [{ kind: 'confirm', reason: 'Đồng ý phương án A' }, 'post', '/confirm', { reason: 'Đồng ý phương án A' }],
     [{ kind: 'cancel', reason: 'Đổi lịch' }, 'post', '/cancel', { reason: 'Đổi lịch' }],
     [{ kind: 'versions' }, 'post', '/versions', undefined],
+    [
+      { kind: 'versions', reason: '  Khách đổi khách sạn  ' },
+      'post',
+      '/versions',
+      { reason: 'Khách đổi khách sạn' },
+    ],
   ])('routes $kind to the backend contract', async (command, method, suffix, body) => {
     const raw = { totalAmount: 579.6, totalCostAmount: 480 };
     const request = vi.spyOn(httpClient, method).mockResolvedValue(raw);
@@ -57,5 +63,11 @@ describe('real quotation workspace endpoints', () => {
     const error = new HttpError(409, 'Báo giá đã gửi, không thể sửa.');
     vi.spyOn(httpClient, 'patch').mockRejectedValue(error);
     await expect(executeQuotationCommand('12', { kind: 'item', itemId: 3, input: item })).rejects.toBe(error);
+  });
+
+  it.each(['   ', 'a'.repeat(2001)])('rejects invalid version reasons before sending', async (reason) => {
+    const post = vi.spyOn(httpClient, 'post');
+    await expect(executeQuotationCommand('12', { kind: 'versions', reason })).rejects.toThrow();
+    expect(post).not.toHaveBeenCalled();
   });
 });

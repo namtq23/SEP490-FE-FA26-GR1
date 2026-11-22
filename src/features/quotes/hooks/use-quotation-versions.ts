@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { httpClient } from '@/lib/http-client';
 
 export interface QuotationVersion {
+  versionReason?: string | null;
   id: number;
   versionNumber: number;
   status: string;

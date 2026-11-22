@@ -12,6 +12,8 @@ export function WorkspaceForm({
   submit,
   children,
   grouped = false,
+  submitLabel = 'Lưu thay đổi',
+  submitDisabled = false,
   aside,
   asideLabel,
 }: {
@@ -23,6 +25,8 @@ export function WorkspaceForm({
   submit: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
   grouped?: boolean;
+  submitLabel?: string;
+  submitDisabled?: boolean;
   /** Cột phụ bên phải (vd. nguồn giá) để đối chiếu trong lúc điền form. */
   aside?: ReactNode;
   asideLabel?: string;
@@ -69,8 +73,8 @@ export function WorkspaceForm({
             <Button type="button" variant="outline" disabled={pending} onClick={close}>
               Huỷ
             </Button>
-            <Button type="submit" disabled={pending}>
-              {pending ? 'Đang lưu…' : 'Lưu thay đổi'}
+            <Button type="submit" disabled={pending || submitDisabled}>
+              {pending ? 'Đang lưu…' : submitLabel}
             </Button>
           </div>
         </form>

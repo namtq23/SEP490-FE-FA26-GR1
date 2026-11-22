@@ -137,6 +137,10 @@ export function QuotationVersions({
                 <p className="text-sm text-ink-3">
                   {v.createdByName} · {new Date(v.createdAt).toLocaleString('vi-VN')}
                 </p>
+                <p className="text-sm break-words whitespace-pre-wrap">
+                  <strong>Lý do tạo phiên bản: </strong>
+                  {v.versionReason?.trim() || 'Chưa ghi lý do'}
+                </p>
                 <p className="text-sm">
                   Tổng bán: {new Intl.NumberFormat('vi-VN').format(v.totalAmount)} {v.currencyCode}
                 </p>

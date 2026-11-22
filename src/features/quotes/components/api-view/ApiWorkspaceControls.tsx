@@ -12,6 +12,7 @@ import { ApiHeaderForm } from './ApiHeaderForm';
 import { ApiItemForm } from './ApiItemForm';
 import { ApiOptionForm } from './ApiOptionForm';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
+import { VersionReasonForm } from './VersionReasonForm';
 
 type Editor =
   | { kind: 'header' | 'option' | 'cancel' | 'review' | 'confirm' }
@@ -119,7 +120,9 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
       </WorkspaceForm>
     );
   }
-  if (editor && ['remove', 'send', 'versions', 'apply'].includes(editor.kind)) {
+  if (editor?.kind === 'versions')
+    dialog = <VersionReasonForm {...props} save={(reason) => run({ kind: 'versions', reason })} />;
+  if (editor && ['remove', 'send', 'apply'].includes(editor.kind)) {
     const messages = {
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
       send: [
@@ -129,10 +132,6 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
       apply: [
         `Chọn v${detail.versionNumber} làm bản đang áp dụng?`,
         `${detail.appliedVersionNumber ? `Chuyển bản đang áp dụng từ v${detail.appliedVersionNumber} sang v${detail.versionNumber}.` : `Áp dụng phiên bản v${detail.versionNumber}.`} Giữ nguyên nội dung, giá và lịch sử chốt của các phiên bản; không tạo bản sao. Chỉ thực hiện khi đã thống nhất với đối tác dùng bản chốt này.`,
-      ],
-      versions: [
-        `Tạo bản Nháp mới từ nội dung v${detail.versionNumber}?`,
-        `Sao chép đúng nội dung v${detail.versionNumber} đang xem, dùng số phiên bản tiếp theo của báo giá. Bản nguồn và bản đang áp dụng được giữ nguyên. Giá sao chép cần được kiểm tra lại trước khi gửi/chốt.`,
       ],
     } as const;
     const key = editor.kind as keyof typeof messages;
@@ -144,19 +143,12 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         }}
         title={messages[key][0]}
         description={messages[key][1]}
-        confirmLabel={
-          key === 'versions'
-            ? 'Tạo bản Nháp mới'
-            : key === 'apply'
-              ? `Áp dụng v${detail.versionNumber}`
-              : 'Xác nhận'
-        }
+        confirmLabel={key === 'apply' ? `Áp dụng v${detail.versionNumber}` : 'Xác nhận'}
         pending={mutation.isPending}
         destructive={key === 'remove'}
         onConfirm={() => {
           if (editor.kind === 'remove') run({ kind: 'remove', itemId: editor.item.id });
-          else if (editor.kind === 'send' || editor.kind === 'versions' || editor.kind === 'apply')
-            run({ kind: editor.kind });
+          else if (editor.kind === 'send' || editor.kind === 'apply') run({ kind: editor.kind });
         }}
       >
         {mutation.error && <p role="alert">{mutation.error.message}</p>}
