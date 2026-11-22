@@ -1,8 +1,17 @@
 import type { ServiceType } from '@/types/common';
 import { addDays } from '@/lib/dates';
+import { formatDate } from '@/lib/format';
 import type { BackendQuotationDetail } from './quotation-detail.api';
+import type { QuotationPricing } from './quotation-pricing.api';
 import type { OptionCode, Quotation, QuotationItem } from './quotation.types';
-import type { ItemCalc, OptionTotals, QuotationCalculation, QuotationTotals } from '../utils/pricing.types';
+import type {
+  AdjustmentLine,
+  AppliedRuleSummary,
+  ItemCalc,
+  OptionTotals,
+  QuotationCalculation,
+  QuotationTotals,
+} from '../utils/pricing.types';
 
 const categories: Record<string, ServiceType> = {
   ACCOMMODATION: 'hotel',
@@ -23,8 +32,42 @@ function optionCode(value: string): OptionCode {
   throw new Error(`Phương án ${value} chưa nằm trong bộ phương án A/B/C của giao diện.`);
 }
 
-/** Adapt server amounts to the SAME table/summary as the mock. Never run mock pricing. */
-export function toApiBuilderModel(base: Quotation, raw: BackendQuotationDetail) {
+/** Dòng điều chỉnh của BE → dòng điều chỉnh của bảng dùng chung (chỉ phụ thu / giảm giá có số). */
+function adjustmentLines(
+  pricing: QuotationPricing | null | undefined,
+  itemId: number,
+  usd: (v: number) => number,
+  isHotel: boolean,
+): AdjustmentLine[] {
+  const line = pricing?.items.find((i) => i.itemId === itemId);
+  if (!line) return [];
+  const before = usd(line.baseCostUnitPrice);
+  return line.adjustments
+    .filter((a) => (a.kind === 'SURCHARGE' || a.kind === 'DISCOUNT') && a.unitDelta !== null)
+    .map((a) => ({
+      ruleId: String(a.ruleId),
+      ruleName: a.ruleName,
+      kind: a.kind === 'SURCHARGE' ? 'surcharge' : 'discount',
+      source: a.source === 'SUPPLIER' ? 'exception' : 'rule',
+      basis: a.serviceDates.map((d) => `${isHotel ? 'đêm ' : ''}${formatDate(d).slice(0, 5)}`).join(', '),
+      unitBeforeUsd: before,
+      unitAfterUsd: Math.round((before + usd(a.unitDelta!)) * 100) / 100,
+      units: line.costQuantity * a.hitOccurrences,
+      totalUsd: usd(a.totalDelta ?? 0),
+      enabled: a.isEnabled,
+      disabledReason: a.disabledReason ?? undefined,
+    }));
+}
+
+/**
+ * Adapt server amounts to the SAME table/summary as the mock. Never run mock pricing.
+ * `pricing` (GET /quotations/:id/pricing) bổ sung dòng điều chỉnh theo quy tắc và sàn lãi.
+ */
+export function toApiBuilderModel(
+  base: Quotation,
+  raw: BackendQuotationDetail,
+  pricing?: QuotationPricing | null,
+) {
   const usd = (value: number) =>
     raw.currencyCode === 'USD'
       ? value
@@ -53,6 +96,10 @@ export function toApiBuilderModel(base: Quotation, raw: BackendQuotationDetail) 
       const cost = usd(item.costUnitPrice),
         sell = usd(item.unitPrice);
       const dayNo = item.dayNumber ?? 0;
+      const adjustments = adjustmentLines(pricing, item.id, usd, type === 'hotel');
+      // Bảng dùng chung cộng riêng dòng điều chỉnh đang bật vào tổng vốn (như mock), còn thành tiền vốn
+      // của BE đã gồm điều chỉnh → tách phần gốc ra để không cộng hai lần.
+      const adjustedTotal = adjustments.filter((a) => a.enabled).reduce((t, a) => t + a.totalUsd, 0);
       const markupPct = cost > 0 ? (sell / cost - 1) * 100 : 0;
       const included =
         item.isApplied &&
@@ -103,14 +150,14 @@ export function toApiBuilderModel(base: Quotation, raw: BackendQuotationDetail) 
         quantity: item.quantity,
         focQty: item.supplierFocQuantity,
         chargeableQty: item.costQuantity,
-        costUnitUsd: cost,
+        costUnitUsd: usd(item.baseCostUnitPrice ?? item.costUnitPrice),
         adjustedCostUnitUsd: cost,
         markupPct,
         quotedUnitUsd: sell,
         extraKmCostUsd: 0,
-        subtotalCostUsd: usd(item.costTotalAmount ?? 0),
+        subtotalCostUsd: usd(item.costTotalAmount ?? 0) - adjustedTotal,
         subtotalUsd: usd(item.totalAmount ?? 0),
-        adjustments: [],
+        adjustments,
         flags:
           item.priceSource === 'REPOSITORY'
             ? []
@@ -167,16 +214,31 @@ export function toApiBuilderModel(base: Quotation, raw: BackendQuotationDetail) 
     selectedOption: selectedCode,
     options: raw.options.map((o) => ({ code: optionCode(o.code), name: o.name })),
   };
+  const floorGap = pricing?.warnings.find((w) => w.code === 'BELOW_MARGIN_FLOOR')?.data?.gapPerPerson;
   const calculation: QuotationCalculation = {
     items: calcs,
     totals: totals(raw.totalCostAmount, raw.totalAmount, raw.pricePerPerson),
     options,
     validOptionCount: options.length,
-    appliedRules: [],
+    appliedRules: (pricing?.rules ?? [])
+      .filter((r) => r.kind === 'SURCHARGE' || r.kind === 'DISCOUNT')
+      .map((r): AppliedRuleSummary => ({
+        ruleId: String(r.ruleId),
+        ruleName: r.ruleName,
+        kind: r.kind === 'SURCHARGE' ? 'surcharge' : 'discount',
+        source: 'rule',
+        lineCount: r.itemIds.length,
+        totalUsd: usd(r.totalDelta),
+        enabled: r.state !== 'OFF',
+      })),
     warnings: [],
     blockers: [],
     canSend: raw.items.some((i) => i.isApplied),
-    floorGapPerPaxUsd: null,
+    floorGapPerPaxUsd: floorGap === null || floorGap === undefined ? null : usd(floorGap),
   };
+  if (pricing) {
+    calculation.totals.adjustmentsUsd = usd(pricing.totals.adjustmentAmount);
+    calculation.totals.baseCostUsd = usd(pricing.totals.baseCostAmount);
+  }
   return { quote, calculation };
 }

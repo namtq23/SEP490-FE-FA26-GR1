@@ -28,13 +28,17 @@ export interface ApiQuotationItemInput {
   supplierFocQuantity: number;
   costQuantity: number;
   saleQuantity: number;
-  unitPrice: number;
+  /** Gửi thì dòng thành giá bán MANUAL (trừ khi salePriceMode = 'AUTO'). */
+  unitPrice?: number;
   isApplied: boolean;
   priceSource?: 'ESTIMATE' | 'REQUESTED' | 'REPOSITORY';
   sourceUnitPrice?: number;
   sourceCurrencyCode?: string;
   conversionRate?: number;
-  costUnitPrice?: number;
+  /** Giá vốn gốc (trước quy tắc). BE từ chối tên cũ costUnitPrice. */
+  baseCostUnitPrice?: number;
+  salePriceMode?: 'AUTO' | 'MANUAL';
+  focMode?: 'AUTO' | 'MANUAL';
 }
 
 export type QuotationCommand =
@@ -48,6 +52,10 @@ export type QuotationCommand =
   | { kind: 'option'; code: string; name: string; itemIds: number[] }
   | { kind: 'optionItems'; optionId: number; itemIds: number[] }
   | { kind: 'versions' | 'apply' }
+  // Giá theo quy tắc: áp lại, bật/tắt một quy tắc trên một dòng hoặc cả báo giá (tắt cần lý do).
+  | { kind: 'reprice'; itemIds?: number[] }
+  | { kind: 'paxTiers'; tiers: { minPayingGuests: number; maxPayingGuests: number }[] }
+  | { kind: 'rule'; ruleId: number; itemId?: number; enabled: boolean; reason?: string }
   // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
   | { kind: 'send' | 'review' | 'confirm'; reason?: string }
   | { kind: 'cancel'; reason: string };
@@ -68,9 +76,23 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
       const current = await httpClient.get<BackendQuotationDetail>(path);
       const item = current.items.find((i) => i.id === command.itemId);
       if (!item) throw new Error('Không tìm thấy dòng để nhân đôi.');
-      const { id: _id, itemOrder: _order, ...input } = item;
-      // Preserve source references, occurrences, quantities and option memberships.
-      raw = await httpClient.post(`${path}/items`, input);
+      const {
+        id: _id,
+        itemOrder: _order,
+        costUnitPrice,
+        baseCostUnitPrice,
+        markupPercent: _markup,
+        adjustmentCount: _adjustments,
+        unitPrice,
+        ...input
+      } = item;
+      // Preserve source references, occurrences, quantities, price modes and option memberships.
+      // Giá vốn gửi lại là giá gốc: gửi giá sau quy tắc sẽ cộng quy tắc hai lần.
+      raw = await httpClient.post(`${path}/items`, {
+        ...input,
+        baseCostUnitPrice: baseCostUnitPrice ?? costUnitPrice,
+        ...(item.salePriceMode === 'MANUAL' ? { unitPrice } : { salePriceMode: 'AUTO' }),
+      });
       break;
     }
     case 'header':
@@ -101,6 +123,20 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
       break;
     case 'optionItems':
       raw = await httpClient.put(`${path}/options/${command.optionId}/items`, { itemIds: command.itemIds });
+      break;
+    case 'paxTiers':
+      raw = await httpClient.put(`${path}/pax-tiers`, { tiers: command.tiers });
+      break;
+    case 'reprice':
+      raw = await httpClient.post(`${path}/pricing/reprice`, { itemIds: command.itemIds });
+      break;
+    case 'rule':
+      raw = await httpClient.patch(
+        command.itemId === undefined
+          ? `${path}/pricing/rules/${command.ruleId}`
+          : `${path}/items/${command.itemId}/adjustments/${command.ruleId}`,
+        { enabled: command.enabled, ...(command.reason && { reason: command.reason }) },
+      );
       break;
     case 'cancel':
       raw = await httpClient.post(`${path}/cancel`, { reason: command.reason });

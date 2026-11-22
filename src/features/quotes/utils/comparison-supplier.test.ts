@@ -30,7 +30,7 @@ describe('comparison supplier change', () => {
       sourceCurrencyCode: 'VND',
       sourceUnitPrice: 2600000,
       conversionRate: 1 / 26000,
-      costUnitPrice: 100,
+      baseCostUnitPrice: 100,
       unitPrice: 115,
       unit: 'ROOM',
       priceSource: 'REPOSITORY',
@@ -62,7 +62,7 @@ describe('comparison supplier change', () => {
     ).toMatchObject({
       servicePriceId: null,
       priceSource: 'ESTIMATE',
-      costUnitPrice: 80,
+      baseCostUnitPrice: 80,
       sourceUnitPrice: 80,
       sourceCurrencyCode: 'USD',
       conversionRate: 1,

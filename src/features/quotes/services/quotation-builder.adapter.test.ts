@@ -140,7 +140,8 @@ describe('shared quotation UI with stored data', () => {
 describe('shared inline controls → real API', () => {
   it('changes markup by setting the backend selling unit price', () => {
     expect(toApiItemPatch(row, { markupPct: 20, quotedUnitUsd: null }, raw)).toEqual({ unitPrice: 14.4 });
-    expect(toApiItemPatch(row, { markupPct: null }, raw)).toEqual({ unitPrice: 13.8 });
+    // Để trống markup → về giá bán theo quy tắc (BE tính).
+    expect(toApiItemPatch(row, { markupPct: null }, raw)).toEqual({ salePriceMode: 'AUTO' });
   });
   it('preserves independent sale/cost quantity policies and occurrence counts', () => {
     expect(toApiItemPatch(row, { quantity: 25, focQty: 2 }, raw)).toEqual({

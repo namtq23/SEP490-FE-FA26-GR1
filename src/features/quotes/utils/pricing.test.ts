@@ -250,7 +250,7 @@ describe('Quy tắc áp vào báo giá', () => {
     expect(calc.totals.adjustmentsUsd).toBe(0);
   });
 
-  it('ngoại lệ NCC ưu tiên hơn quy tắc chung cùng loại', () => {
+  it('quy tắc riêng NCC cộng dồn với quy tắc chung cùng loại (BE-RUL §10 Q1)', () => {
     const general: PricingRule = {
       ...WEEKEND_RULE,
       id: 'disc-5',
@@ -269,8 +269,9 @@ describe('Quy tắc áp vào báo giá', () => {
     };
     const calc = computeQuotation(baseQuote(), ctxWith([general, exception]));
     const ic = calc.items.find((c) => c.itemId === 'ic')!;
-    expect(ic.adjustments.map((a) => a.ruleId)).toEqual(['exc-ic']);
-    expect(ic.adjustments[0].unitAfterUsd).toBe(108.56); // 118 × 0,92
+    expect(ic.adjustments.map((a) => a.ruleId)).toEqual(['disc-5', 'exc-ic']);
+    // Mỗi quy tắc tính trên giá gốc 118: −5% → 112,10; −8% → 108,56.
+    expect(ic.adjustments.map((a) => a.unitAfterUsd)).toEqual([112.1, 108.56]);
     const novotel = calc.items.find((c) => c.itemId === 'novotel')!;
     expect(novotel.adjustments.map((a) => a.ruleId)).toEqual(['disc-5']);
   });

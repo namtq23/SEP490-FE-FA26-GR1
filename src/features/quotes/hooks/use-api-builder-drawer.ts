@@ -74,8 +74,10 @@ export function useApiBuilderDrawer(
             supplierFocQuantity: 0,
             costQuantity: input.quantity,
             saleQuantity: input.quantity,
-            costUnitPrice: cost,
-            unitPrice: Number((cost * (1 + (detail.markupPercent ?? 0) / 100)).toFixed(6)),
+            baseCostUnitPrice: cost,
+            // Giá bán theo quy tắc (markup); dòng giá ước tính không nhận phụ thu/giảm giá/FOC.
+            salePriceMode: 'AUTO',
+            focMode: 'AUTO',
             sourceUnitPrice: input.net,
             sourceCurrencyCode: input.currency,
             conversionRate: input.net > 0 ? cost / input.net : 1,
@@ -124,7 +126,9 @@ export function useApiBuilderDrawer(
                 supplierFocQuantity: 0,
                 costQuantity: quantity,
                 saleQuantity: quantity,
-                unitPrice: Number((cost * (1 + (detail.markupPercent ?? 0) / 100)).toFixed(6)),
+                // BE áp quy tắc giá (phụ thu, giảm giá, FOC, markup) rồi tính giá bán.
+                salePriceMode: 'AUTO',
+                focMode: 'AUTO',
                 isApplied: true,
               },
               selectedIds(),
