@@ -36,7 +36,15 @@ export function ApiItemForm({
   // AUTO = FOC theo ô giá / quy tắc FOC; MANUAL = Sale nhập FOC và số lượng tính vốn.
   const [autoFoc, setAutoFoc] = useState(item ? item.focMode !== 'MANUAL' : true);
   const [price, setPrice] = useState(item?.unitPrice ?? 0);
-  const [markup, setMarkup] = useState(cost > 0 ? (price / cost - 1) * 100 : (detail.markupPercent ?? 0));
+  // Markup tính trên giá vốn SAU quy tắc (BE). Giá vốn gốc còn nguyên thì dùng giá vốn sau quy tắc đã lưu;
+  // đổi giá gốc / nguồn giá thì chưa biết quy tắc mới → tạm tính trên giá gốc, BE tính lại khi lưu.
+  const saleBase = item && cost === itemBase ? item.costUnitPrice : cost;
+  const [markup, setMarkup] = useState(
+    item?.markupPercent ??
+      (item && item.costUnitPrice > 0
+        ? (item.unitPrice / item.costUnitPrice - 1) * 100
+        : (detail.markupPercent ?? 0)),
+  );
   const [quantity, setQuantity] = useState(item?.quantity ?? detail.payingGuestCount + detail.focGuestCount);
   const [foc, setFoc] = useState(item?.supplierFocQuantity ?? 0);
   const [validation, setValidation] = useState<Error | null>(null);
@@ -264,7 +272,7 @@ export function ApiItemForm({
             onChange={(e) => {
               const value = Number(e.target.value);
               setMarkup(value);
-              setPrice(Number((cost * (1 + value / 100)).toFixed(6)));
+              setPrice(Number((saleBase * (1 + value / 100)).toFixed(6)));
             }}
           />
         </FormField>
@@ -278,7 +286,7 @@ export function ApiItemForm({
             onChange={(e) => {
               const value = Number(e.target.value);
               setPrice(value);
-              if (cost > 0) setMarkup((value / cost - 1) * 100);
+              if (saleBase > 0) setMarkup((value / saleBase - 1) * 100);
             }}
             required
           />
