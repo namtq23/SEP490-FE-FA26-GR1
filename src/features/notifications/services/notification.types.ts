@@ -10,11 +10,18 @@ export type NotificationKind =
   | 'shared_rule_rejected'
   | 'survey_submitted'
   | 'survey_reviewed'
-  | 'contract_expiring';
+  | 'contract_expiring'
+  // UC-Q07 — thông báo cho saler, BE quét on-demand khi gọi GET /notifications.
+  | 'quotation_expiring'
+  | 'quotation_rule_drift'
+  | 'quotation_supplier_price_expiring'
+  | 'quotation_confirmed'
+  | 'quotation_cancelled';
 
 export interface Notification {
   id: Id;
-  recipientId: Id;
+  /** Chỉ có ở dữ liệu mock; BE trả thông báo của người gọi, không kèm recipientId. */
+  recipientId?: Id;
   kind: NotificationKind;
   /** "Lan gửi duyệt bảng giá Furama — Thu–Đông 2026". */
   title: string;
@@ -22,5 +29,5 @@ export interface Notification {
   at: ISODateTime;
   read: boolean;
   /** Đường dẫn tới đúng màn xử lý. */
-  link: string;
+  link: string | null;
 }
