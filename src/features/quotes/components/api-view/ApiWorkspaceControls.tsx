@@ -9,6 +9,7 @@ import type {
 } from '../../services/quotation-detail.api';
 import type { QuotationCommand } from '../../services/quotation-workspace.api';
 import { ApiHeaderForm } from './ApiHeaderForm';
+import { DayPlaceFormFields } from './DayPlaceFormFields';
 import { ApiItemForm } from './ApiItemForm';
 import { ApiOptionForm } from './ApiOptionForm';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
@@ -19,7 +20,14 @@ import { ApiSendCheckDialog } from './ApiSendCheckDialog';
 type Editor =
   | { kind: 'header' | 'option' | 'cancel' | 'review' | 'confirm' }
   | { kind: 'add'; dayNumber?: number; serviceCategory?: string }
-  | { kind: 'day'; dayNumber: number; title: string; description: string | null }
+  | {
+      kind: 'day';
+      dayNumber: number;
+      title: string;
+      description: string | null;
+      administrativeAreaId?: number | null;
+      nights?: number;
+    }
   | { kind: 'item' | 'remove'; item: BackendQuotationItem }
   | { kind: 'optionItems'; option: BackendQuotationOption }
   | { kind: 'send' | 'versions' | 'apply' };
@@ -87,12 +95,15 @@ export function useApiWorkspaceControls(
             dayNumber: editor.dayNumber,
             title: String(data.get('title')).trim(),
             description: String(data.get('description')).trim() || null,
+            administrativeAreaId: data.get('administrativeAreaId') ? Number(data.get('administrativeAreaId')) : null,
+            nights: Number(data.get('nights') || 0),
           });
         }}
       >
         <FormField label="Tên ngày / điểm đến">
           <input name="title" maxLength={200} defaultValue={editor.title} />
         </FormField>
+        <DayPlaceFormFields areaId={editor.administrativeAreaId ?? null} nights={editor.nights ?? 0} />
         <FormField label="Ghi chú ngày">
           <textarea name="description" defaultValue={editor.description ?? ''} />
         </FormField>

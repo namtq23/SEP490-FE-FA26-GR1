@@ -18,6 +18,7 @@ export const ZH: PrintLabels = {
   itinerary: '行程安排',
   day: (n) => `第${n}天`,
   overnight: '住宿',
+  overnightIn: (place) => `住宿于${place}`,
   option: (c) => `方案${c}`,
   or: '或',
   included: '费用包含',

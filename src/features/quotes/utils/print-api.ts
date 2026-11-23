@@ -1,5 +1,5 @@
 import { addDays, diffDays } from '@/lib/dates';
-import { artForDay, hasVietnameseMarks, properName, translateDayTitle } from '@/lib/places';
+import { artForDay, hasVietnameseMarks, properName, translateDayTitle, translatePlaces } from '@/lib/places';
 import type { ISODate } from '@/types/common';
 import type { ServiceType } from '@/types/common';
 import { SERVICE_TYPE_ORDER } from '@/lib/labels';
@@ -139,8 +139,11 @@ function dayLines(
   members: Map<OptionCode, Set<number>>,
   codes: OptionCode[],
   lang: PrintLanguage,
+  /** Khu vực của ngày khi có nghỉ đêm (UC-T04): "Nghỉ đêm tại Hạ Long". */
+  place?: string,
 ): DayLine[] {
   const L = PRINT_LABELS[lang];
+  const overnight = place ? L.overnightIn(place) : L.overnight;
   const order = (slot: BackendQuotationItem[]) =>
     (isHotel(slot[0]) ? 1000 : 0) + Math.min(...slot.map((m) => m.itemOrder));
   const lines: DayLine[] = [];
@@ -164,8 +167,10 @@ function dayLines(
         ? parts[0].names
         : parts.map((p) => `${p.names} (${p.codes.map(L.option).join(', ')})`).join(` ${L.or} `);
     const hotel = isHotel(slot[0]);
-    lines.push({ text: hotel ? `${L.overnight}: ${text}` : text, hotel });
+    lines.push({ text: hotel ? `${overnight}: ${text}` : text, hotel });
   }
+  // Có nghỉ đêm ở khu vực nhưng chưa có khách sạn: vẫn in "Nghỉ đêm tại …".
+  if (place && !lines.some((l) => l.hotel)) lines.push({ text: overnight, hotel: true });
   return lines;
 }
 
@@ -242,6 +247,15 @@ function missingTranslations(
   return [...out.values()];
 }
 
+/** Tên khu vực của ngày để in "Nghỉ đêm tại …" (chỉ khi ngày có nghỉ đêm); EN/中文 dịch địa danh, không dịch được thì bỏ dấu. */
+function placeName(day: { areaName?: string | null; nights?: number }, lang: PrintLanguage): string | undefined {
+  const name = day.areaName?.trim();
+  if (!name || (day.nights ?? 0) <= 0) return undefined;
+  if (lang === 'vi') return name;
+  const translated = translatePlaces(name, lang);
+  return hasVietnameseMarks(translated) ? properName(name, lang) : translated;
+}
+
 export function buildApiPrintModel(
   detail: BackendQuotationDetail,
   lang: PrintLanguage,
@@ -297,6 +311,7 @@ export function buildApiPrintModel(
         members,
         codes.length ? codes : ['A'],
         lang,
+        placeName(day, lang),
       );
       const note = day.description?.trim() || undefined;
       const parts = [...lines.map((l) => l.text), ...(note ? [note] : [])];

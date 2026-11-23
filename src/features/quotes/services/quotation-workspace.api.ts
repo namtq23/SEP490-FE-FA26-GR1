@@ -43,7 +43,15 @@ export interface ApiQuotationItemInput {
 }
 
 export type QuotationCommand =
-  | { kind: 'day'; dayNumber: number; title: string; description: string | null }
+  | {
+      kind: 'day';
+      dayNumber: number;
+      title: string;
+      description: string | null;
+      /** Khu vực / số đêm của ngày (UC-T04); bỏ qua = giữ nguyên, null = xoá khu vực. */
+      administrativeAreaId?: number | null;
+      nights?: number;
+    }
   | { kind: 'duplicate'; itemId: number }
   | { kind: 'header'; input: ApiQuotationHeaderPatch }
   | { kind: 'item'; itemId: number; input: Partial<ApiQuotationItemInput> }
@@ -72,6 +80,8 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
         dayNumber: command.dayNumber,
         title: command.title,
         description: command.description,
+        ...(command.administrativeAreaId !== undefined && { administrativeAreaId: command.administrativeAreaId }),
+        ...(command.nights !== undefined && { nights: command.nights }),
       });
       break;
     case 'duplicate': {

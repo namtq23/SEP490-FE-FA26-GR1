@@ -45,6 +45,8 @@ export interface RateQuery {
   /** Mặc định bật: chỉ giá còn hiệu lực tại ngày sử dụng. */
   onlyValid?: boolean;
   supplierId?: Id;
+  /** Khu vực (tỉnh/thành) của NCC — báo giá thật lọc theo khu vực của ngày (UC-T04). */
+  administrativeAreaId?: Id;
   starTierIds?: Id[];
   search?: string;
 }

@@ -47,6 +47,8 @@ export function PriceDrawerBody({
     useDate,
     onlyValid,
     regionId: scoped ? day?.regionId : undefined,
+    // Báo giá thật: lọc sẵn theo khu vực của ngày (UC-T04).
+    administrativeAreaId: scoped && day?.areaId ? String(day.areaId) : undefined,
     segmentId: scoped ? quote.segmentId : undefined,
   };
   const mockRates = useRateSearch(query, !quote.apiDetail);
@@ -115,9 +117,12 @@ export function PriceDrawerBody({
     );
   }
 
-  const context = [`Ngày ${dayNo}`, scoped && regionName, formatDate(useDate), scoped && segmentName].filter(
-    Boolean,
-  );
+  const context = [
+    `Ngày ${dayNo}`,
+    scoped && (day?.areaName ?? regionName),
+    formatDate(useDate),
+    scoped && segmentName,
+  ].filter(Boolean);
 
   return (
     <>

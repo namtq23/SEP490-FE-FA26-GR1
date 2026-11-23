@@ -3,7 +3,7 @@ import { addDays } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
 import type { BackendQuotationDetail } from './quotation-detail.api';
 import type { QuotationPricing } from './quotation-pricing.api';
-import type { OptionCode, Quotation, QuotationItem } from './quotation.types';
+import type { OptionCode, Quotation, QuotationDay, QuotationItem } from './quotation.types';
 import type {
   AdjustmentLine,
   AppliedRuleSummary,
@@ -201,9 +201,16 @@ export function toApiBuilderModel(
   ]);
   const days = [...dayNumbers]
     .sort((a, b) => a - b)
-    .map((dayNo) => {
+    .map((dayNo): QuotationDay => {
       const stored = raw.itinerary?.find((d) => d.dayNumber === dayNo);
-      return { dayNo, title: stored?.title ?? '', note: stored?.description ?? undefined };
+      return {
+        dayNo,
+        title: stored?.title ?? '',
+        note: stored?.description ?? undefined,
+        areaId: stored?.administrativeAreaId ?? undefined,
+        areaName: stored?.areaName ?? undefined,
+        nights: stored?.nights,
+      };
     });
   if (quoteItems.some((i) => i.dayNo === 0))
     days.push({ dayNo: 0, title: 'Chưa phân ngày', note: undefined });

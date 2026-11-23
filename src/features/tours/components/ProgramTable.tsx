@@ -5,6 +5,7 @@ import type {
   BackendQuotationDetail,
   BackendQuotationItem,
 } from '@/features/quotes/services/quotation-detail.api';
+import { dayPlace } from '@/features/quotes/utils/day-place';
 import s from './ProgramTable.module.css';
 
 /** Shared program view; never renders internal quotation-item notes or cost data. */
@@ -66,6 +67,12 @@ export function ProgramTable({
                   D{day.dayNumber}
                   <br />
                   {formatDate(addDays(detail.startDate, day.dayNumber - 1))}
+                  {dayPlace({ areaName: day.areaName ?? undefined, nights: day.nights }) && (
+                    <>
+                      <br />
+                      <small>{dayPlace({ areaName: day.areaName ?? undefined, nights: day.nights })}</small>
+                    </>
+                  )}
                 </td>
                 <td>{content(items.filter((i) => i.serviceCategory === 'ACCOMMODATION'))}</td>
                 <td>
