@@ -145,14 +145,14 @@ export function SupplierProfilePage() {
         <ConfirmDialog
           open={confirmDeactivate}
           onOpenChange={setConfirmDeactivate}
-          title={`Ngừng dùng ${data.supplier.name}?`}
+          title={`Ngừng ${data.supplier.name}?`}
           description={
             <>
               Giá của nhà cung cấp này sẽ ẩn khỏi Kho giá nên không chọn được khi lập báo giá mới. Hợp đồng,
               bảng giá và báo giá cũ giữ nguyên. Bấm “Dùng lại” bất cứ lúc nào để mở lại.
             </>
           }
-          confirmLabel="Ngừng dùng"
+          confirmLabel="Ngừng"
           pending={setStatus.isPending}
           onConfirm={() =>
             setStatus.mutate(
@@ -171,7 +171,7 @@ export function SupplierProfilePage() {
             <>
               Xoá hẳn nhà cung cấp <span className="font-medium text-ink">{data.supplier.code}</span> cùng
               liên hệ và danh mục dịch vụ chưa dùng. Không hoàn tác được. NCC đã có hợp đồng, bảng giá hoặc
-              quy tắc giá thì không xoá được — dùng “Ngừng dùng” để giữ lịch sử giá.
+              quy tắc giá thì không xoá được — dùng “Ngừng” để giữ lịch sử giá.
             </>
           }
           confirmLabel="Xoá nhà cung cấp"

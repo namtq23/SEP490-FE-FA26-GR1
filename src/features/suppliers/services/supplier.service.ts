@@ -25,9 +25,9 @@ export interface SupplierService {
   isCodeAvailable(code: string, excludeId?: Id): Promise<boolean>;
   create(input: SupplierInput): Promise<Supplier>;
   update(id: Id, input: SupplierInput): Promise<Supplier>;
-  /** Ngừng dùng (ẩn giá khỏi Kho giá, giữ lịch sử) / dùng lại NCC. */
+  /** Ngừng (ẩn giá khỏi Kho giá, giữ lịch sử) / dùng lại NCC. */
   setStatus(id: Id, status: SupplierStatus): Promise<void>;
-  /** Xoá NCC chưa có hợp đồng / bảng giá / quy tắc giá (đã có → lỗi, dùng Ngừng dùng). */
+  /** Xoá NCC chưa có hợp đồng / bảng giá / quy tắc giá (đã có → lỗi, dùng Ngừng). */
   remove(id: Id): Promise<void>;
   saveContacts(supplierId: Id, contacts: Omit<SupplierContact, 'id'>[]): Promise<Supplier>;
   /** Chi tiết một mục dịch vụ (sheet sửa luôn gọi theo id). */

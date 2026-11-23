@@ -20,6 +20,23 @@ export const SUPPLIER_GROUP_LABELS: Record<ServiceType, string> = {
 };
 
 export const parseView = (v: string | null): SupplierView => (v === 'list' ? 'list' : 'group');
+
+/** Cách xem lần trước của người dùng (giữ khi rời trang rồi quay lại). Trình duyệt chặn lưu trữ → null. */
+const VIEW_KEY = 'bbk:suppliers:view';
+export function storedView(): string | null {
+  try {
+    return localStorage.getItem(VIEW_KEY);
+  } catch {
+    return null;
+  }
+}
+export function storeView(view: SupplierView) {
+  try {
+    localStorage.setItem(VIEW_KEY, view);
+  } catch {
+    // Không lưu được (chế độ riêng tư…) → lần sau về mặc định.
+  }
+}
 export const parseSort = (v: string | null): SupplierSort =>
   v === 'updated-desc' || v === 'updated-asc' ? v : 'name';
 

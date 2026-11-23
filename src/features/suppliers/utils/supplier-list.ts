@@ -9,7 +9,7 @@ export interface SupplierListFilter {
   type: ServiceType | 'all';
   region: string;
   contract: ContractStatus | 'none' | 'all';
-  /** Đang dùng / Ngừng dùng. */
+  /** Đang dùng / Ngừng. */
   status?: SupplierStatus | 'all';
 }
 

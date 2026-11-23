@@ -71,7 +71,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     meta: { className: NARROW },
     accessorFn: (r) => r.currentContract?.daysLeft ?? -99999,
     cell: ({ row }) => {
-      // NCC ngừng dùng: tag "Ngừng dùng" thay trạng thái HĐ (giá đã ẩn khỏi Kho giá).
+      // NCC ngừng: tag "Ngừng" thay trạng thái HĐ (giá đã ẩn khỏi Kho giá).
       if (row.original.supplier.status === 'inactive')
         return <StatusBadge entity="supplier" status="inactive" />;
       const c = row.original.currentContract;

@@ -123,7 +123,7 @@ export const supplierMock: SupplierService = {
           db.exceptions.some((e) => e.supplierId === id);
         if (used)
           throw new MockError(
-            'Nhà cung cấp đã có hợp đồng, bảng giá hoặc quy tắc giá — không xoá được. Dùng "Ngừng dùng" để ẩn khỏi kho giá.',
+            'Nhà cung cấp đã có hợp đồng, bảng giá hoặc quy tắc giá — không xoá được. Dùng "Ngừng" để ẩn khỏi kho giá.',
           );
         db.serviceItems = db.serviceItems.filter((i) => i.supplierId !== id);
         db.suppliers = db.suppliers.filter((s) => s.id !== id);

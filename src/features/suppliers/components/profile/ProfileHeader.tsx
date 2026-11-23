@@ -17,7 +17,7 @@ interface ProfileHeaderProps {
   onEdit: () => void;
   /** Mở hộp xác nhận xoá NCC (chỉ hiện khi có quyền xoá). */
   onDelete: () => void;
-  /** Ngừng dùng (mở hộp xác nhận) hoặc dùng lại NCC — chỉ hiện khi có quyền sửa NCC. */
+  /** Ngừng (mở hộp xác nhận) hoặc dùng lại NCC — chỉ hiện khi có quyền sửa NCC. */
   onToggleStatus: () => void;
   /** Đang đổi trạng thái (khoá nút). */
   statusPending?: boolean;
@@ -25,7 +25,7 @@ interface ProfileHeaderProps {
   newSheetLink: string | null;
 }
 
-/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Xoá · Ngừng dùng · Sửa · Tạo bảng giá. */
+/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Xoá · Ngừng · Sửa · Tạo bảng giá. */
 export function ProfileHeader({
   profile,
   access,
@@ -111,7 +111,7 @@ export function ProfileHeader({
               ) : (
                 <>
                   <CirclePause aria-hidden />
-                  Ngừng dùng
+                  Ngừng
                 </>
               )}
             </Button>

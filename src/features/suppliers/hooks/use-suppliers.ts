@@ -103,7 +103,7 @@ export const useSetSupplierStatus = () =>
     {
       invalidate,
       successMessage: (status) =>
-        status === 'inactive' ? 'Đã ngừng dùng nhà cung cấp' : 'Đã dùng lại nhà cung cấp',
+        status === 'inactive' ? 'Đã ngừng nhà cung cấp' : 'Đã dùng lại nhà cung cấp',
     },
   );
 

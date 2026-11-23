@@ -16,7 +16,7 @@ import { GroupedSupplierTable } from '../components/list/GroupedSupplierTable';
 import { supplierColumns } from '../components/list/supplier-columns';
 import { SupplierViewControls } from '../components/list/SupplierViewControls';
 import type { SupplierSummary } from '../services/supplier-view.types';
-import { parseSort, parseView, sortSuppliers } from '../utils/supplier-list-view';
+import { parseSort, parseView, sortSuppliers, storeView, storedView } from '../utils/supplier-list-view';
 import { SupplierFilters } from '../components/list/SupplierFilters';
 import { SupplierFormSheet } from '../components/SupplierForm/SupplierFormSheet';
 import { useSupplierPage } from '../hooks/use-suppliers';
@@ -44,7 +44,8 @@ export function SupplierListPage() {
   const search = useDebouncedValue(filter.q.trim());
 
   const [params, setParams] = useSearchParams();
-  const view = parseView(params.get('view'));
+  // URL (?view=) trước, rồi cách xem lần trước; chưa từng chọn → Theo loại.
+  const view = parseView(params.get('view') ?? storedView());
   const sort = parseSort(params.get('sort'));
   const setParam = (key: string, value: string, fallback: string) =>
     setParams(
@@ -89,7 +90,17 @@ export function SupplierListPage() {
       </div>
       <SupplierViewControls
         view={view}
-        onViewChange={(v) => setParam('view', v, 'group')}
+        onViewChange={(v) => {
+          storeView(v);
+          setParams(
+            (prev) => {
+              const next = new URLSearchParams(prev);
+              next.set('view', v);
+              return next;
+            },
+            { replace: true },
+          );
+        }}
         sort={sort}
         onSortChange={(v) => setParam('sort', v, 'name')}
         groupDisabled={filter.type !== 'all'}

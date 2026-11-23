@@ -59,7 +59,7 @@ export interface SupplierFilter {
   regionId?: Id;
   /** "none" = chưa có HĐ hiện hành. */
   contractStatus?: ContractStatus | 'none';
-  /** Đang dùng / Ngừng dùng; bỏ trống = cả hai. */
+  /** Đang dùng / Ngừng; bỏ trống = cả hai. */
   status?: SupplierStatus;
 }
 
