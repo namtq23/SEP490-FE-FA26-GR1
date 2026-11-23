@@ -17,7 +17,7 @@ import { useRateSearch } from './use-rates';
 /** Bộ lọc (URL), chế độ xem và dữ liệu hai chế độ của trang Kho giá. */
 export function useRatePage(firstPickedSegment?: string) {
   const defaults = useMemo(
-    () => ({ q: '', type: ALL, region: ALL, date: today(), segment: ALL, valid: '1' }),
+    () => ({ q: '', type: ALL, region: ALL, date: today(), segment: ALL, valid: '1', star: ALL }),
     [],
   );
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
@@ -56,6 +56,7 @@ export function useRatePage(firstPickedSegment?: string) {
     segmentId: values.segment === ALL ? undefined : values.segment,
     useDate: values.date,
     search: values.q.trim() || undefined,
+    starTierIds: type === 'hotel' && values.star !== ALL ? values.star.split(',') : undefined,
   };
   const onlyValid = values.valid === '1';
   const flat = useRateSearch({ ...base, onlyValid }, view === 'cell');
