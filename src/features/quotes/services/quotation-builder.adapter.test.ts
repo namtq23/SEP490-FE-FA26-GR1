@@ -108,6 +108,20 @@ describe('shared quotation UI with stored data', () => {
     });
     expect(calculation.totals).toMatchObject({ totalCostUsd: 700, totalRevenueUsd: 900, pricePerPaxUsd: 45 });
   });
+  it('UC-Q05: phụ thu phòng đơn lấy số áp dụng của BE; chưa có thì dùng số đã lưu', () => {
+    const pricing = {
+      items: [],
+      rules: [],
+      warnings: [],
+      drift: [],
+      marginFloorPct: null,
+      totals: { baseCostAmount: 0, adjustmentAmount: 0 },
+      singleSupplement: { auto: 44.8, manual: null, effective: 44.8, source: 'AUTO', byOption: [] },
+    } as unknown as Parameters<typeof toApiBuilderModel>[2];
+    const withAuto = toApiBuilderModel(toQuotationDetail(raw), raw, pricing);
+    expect(withAuto.calculation.totals.singleSupplementPerPaxUsd).toBe(44.8);
+    expect(model().calculation.totals.singleSupplementPerPaxUsd).toBe(90);
+  });
   it('uses exact option membership for A/B selection and keeps shared rows singular', () => {
     const onlyB = { ...row, id: 2, serviceCategory: 'ACCOMMODATION', optionIds: [11] };
     const detail = {

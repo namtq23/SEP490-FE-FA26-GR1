@@ -6,19 +6,20 @@ import type { BackendQuotationDetail } from '../services/quotation-detail.api';
 import { toTierRows } from '../services/quotation-pax-tiers.adapter';
 import type { TierRow } from '../utils/pax-tiers';
 import type { ApiPrintContext } from '../utils/print-api';
-import { usePaxTierPricing } from './use-quotation-pricing';
+import { usePaxTierPricing, useQuotationPricing } from './use-quotation-pricing';
 
 /** Người lập (tên in ở "Prepared by") + ngày hôm nay cho bản gửi khách của báo giá thật. */
 export function useApiPrintContext(detail: BackendQuotationDetail): ApiPrintContext {
   const { user } = usePermissions();
   const users = useUsers().data;
+  const supplement = useQuotationPricing(String(detail.id)).data?.singleSupplement.effective;
   return useMemo(() => {
     const owner =
       Number(user?.id) === detail.createdBy
         ? user?.name
         : users?.data?.find((u) => Number(u.id) === detail.createdBy)?.name;
-    return { ownerName: owner ?? 'BBK Travel', today: today() };
-  }, [detail.createdBy, user, users]);
+    return { ownerName: owner ?? 'BBK Travel', today: today(), singleSupplement: supplement };
+  }, [detail.createdBy, user, users, supplement]);
 }
 
 /** Báo giá đã gửi: bảng bậc tính lại theo quy tắc hiện hành nên chưa được in cho tới khi bậc được chốt cùng bản gửi. */
