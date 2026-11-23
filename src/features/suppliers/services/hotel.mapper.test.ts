@@ -33,7 +33,7 @@ describe('hotel.mapper', () => {
 
   it('maps room types both ways with only the columns the BE stores', () => {
     const item = toRoomTypeItem(
-      { id: 7, hotelId: 1, name: 'Deluxe', maxOccupancy: 2, bedType: null, isRoh: true },
+      { id: 7, hotelId: 1, name: 'Deluxe', nameEn: null, nameZh: null, maxOccupancy: 2, bedType: null, isRoh: true },
       '3',
       2,
     );
@@ -44,7 +44,25 @@ describe('hotel.mapper', () => {
       capacity: 2,
       isRoh: true,
       active: true,
+      nameEn: undefined,
+      nameZh: undefined,
     });
-    expect(toRoomTypeBody(item)).toEqual({ name: 'Deluxe', maxOccupancy: 2, isRoh: true });
+    expect(toRoomTypeBody(item)).toEqual({ name: 'Deluxe', nameEn: undefined, nameZh: undefined, maxOccupancy: 2, isRoh: true });
+  });
+
+  it('maps room type nameEn/nameZh through both ways (issue #92)', () => {
+    const item = toRoomTypeItem(
+      { id: 8, hotelId: 1, name: 'Deluxe', nameEn: 'Deluxe EN', nameZh: '豪华房', maxOccupancy: 2, bedType: null, isRoh: false },
+      '3',
+      1,
+    );
+    expect(item).toMatchObject({ nameEn: 'Deluxe EN', nameZh: '豪华房' });
+    expect(toRoomTypeBody(item)).toEqual({
+      name: 'Deluxe',
+      nameEn: 'Deluxe EN',
+      nameZh: '豪华房',
+      maxOccupancy: 2,
+      isRoh: false,
+    });
   });
 });

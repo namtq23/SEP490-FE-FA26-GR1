@@ -19,6 +19,8 @@ export interface ApiRoomType {
   id: number;
   hotelId: number;
   name: string;
+  nameEn: string | null;
+  nameZh: string | null;
   maxOccupancy: number;
   bedType: string | null;
   isRoh: boolean;
@@ -29,8 +31,8 @@ export interface ApiHotelDetail extends ApiHotel {
 }
 
 /**
- * Hạng phòng BE → mục dịch vụ FE. BE (và DB 57 bảng) chưa có mã, tên EN/中文, diện tích, ngưng dùng,
- * thứ tự (BE-ACC-13 / gói schema đợt 2): mã hiển thị tạm `RT-<id>`, luôn đang dùng.
+ * Hạng phòng BE → mục dịch vụ FE. BE (và DB 57 bảng) chưa có mã, diện tích, ngưng dùng, thứ tự
+ * (BE-ACC-13 / gói schema đợt 2): mã hiển thị tạm `RT-<id>`, luôn đang dùng.
  */
 export function toRoomTypeItem(rt: ApiRoomType, supplierId: Id, sortOrder = 0): HotelRoomType {
   return {
@@ -39,6 +41,8 @@ export function toRoomTypeItem(rt: ApiRoomType, supplierId: Id, sortOrder = 0): 
     type: 'hotel',
     code: `RT-${rt.id}`,
     name: rt.name,
+    nameEn: rt.nameEn ?? undefined,
+    nameZh: rt.nameZh ?? undefined,
     active: true,
     sortOrder,
     isRoh: rt.isRoh,
@@ -47,8 +51,10 @@ export function toRoomTypeItem(rt: ApiRoomType, supplierId: Id, sortOrder = 0): 
 }
 
 /** Body tạo/sửa hạng phòng: chỉ các cột BE có. */
-export const toRoomTypeBody = (item: Pick<HotelRoomType, 'name' | 'capacity' | 'isRoh'>) => ({
+export const toRoomTypeBody = (item: Pick<HotelRoomType, 'name' | 'nameEn' | 'nameZh' | 'capacity' | 'isRoh'>) => ({
   name: item.name,
+  nameEn: item.nameEn?.trim() || undefined,
+  nameZh: item.nameZh?.trim() || undefined,
   maxOccupancy: item.capacity,
   isRoh: item.isRoh,
 });
