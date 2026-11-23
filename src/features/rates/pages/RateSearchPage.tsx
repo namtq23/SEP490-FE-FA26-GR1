@@ -100,6 +100,7 @@ export function RateSearchPage() {
           onChange={page.setFilter}
           regions={catalog.regions}
           segments={catalog.segments}
+          starTiers={catalog.starTiers}
           isFiltered={page.isFiltered}
           onClear={page.clear}
         />
