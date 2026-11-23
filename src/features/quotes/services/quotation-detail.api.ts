@@ -12,6 +12,12 @@ export interface BackendQuotationItem {
   serviceCategory?: string | null;
   supplierId?: number | null;
   supplierName?: string | null;
+  /** Tên NCC EN / 中文 (bản gửi khách song ngữ). */
+  supplierNameEn?: string | null;
+  supplierNameZh?: string | null;
+  /** Tên dịch vụ EN / 中文; null = chưa có bản dịch → in tiếng Việt. */
+  nameEn?: string | null;
+  nameZh?: string | null;
   validFrom?: string | null;
   validTo?: string | null;
   contractNumber?: string | null;

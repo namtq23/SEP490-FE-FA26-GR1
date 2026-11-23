@@ -42,6 +42,11 @@ export function PrintSheet({ model, code, lang }: PrintSheetProps) {
       )}
       aria-label={`${L.quotation} ${code}`}
     >
+      {model.draftNotice && (
+        <p role="alert" className="mb-4 border border-danger px-3 py-2 text-table font-semibold text-danger">
+          {model.draftNotice}
+        </p>
+      )}
       <header className="flex items-start justify-between gap-6 border-b border-rule-strong pb-5">
         <div>
           <p className="inline-block border border-gold px-3 py-1.5 font-print-serif text-title text-ink">

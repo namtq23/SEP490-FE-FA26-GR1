@@ -69,6 +69,8 @@ export interface PrintModel {
   identicalNights: boolean;
   terms: string[];
   missing: MissingTranslation[];
+  /** Báo giá thật chưa đủ giá: in dòng "BẢN NHÁP" đầu tờ. */
+  draftNotice?: string;
 }
 
 export interface PrintLookups extends DayLookups {
