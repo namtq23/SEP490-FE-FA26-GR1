@@ -1,0 +1,206 @@
+import { describe, expect, it } from 'vitest';
+import type { BackendQuotationDetail, BackendQuotationItem } from '../services/quotation-detail.api';
+import type { TierRow } from './pax-tiers';
+import { apiOptionChoices, buildApiPrintModel, exportBlockReason } from './print-api';
+
+const ctx = { ownerName: 'Nguyễn Văn Sale', today: '2026-11-22' };
+
+function item(over: Partial<BackendQuotationItem>): BackendQuotationItem {
+  return {
+    id: 1,
+    itemOrder: 1,
+    name: 'Ăn trưa trên tàu',
+    description: null,
+    quantity: 31,
+    unit: 'PAX',
+    occurrenceCount: 1,
+    supplierFocQuantity: 0,
+    costQuantity: 31,
+    saleQuantity: 30,
+    costUnitPrice: 777,
+    unitPrice: 20,
+    costTotalAmount: 24087,
+    totalAmount: 600,
+    priceSource: 'REPOSITORY',
+    isApplied: true,
+    optionIds: [],
+    dayNumber: 2,
+    serviceCategory: 'DINING',
+    supplierId: 5,
+    supplierName: 'Nhà hàng Hạ Long',
+    ...over,
+  };
+}
+
+const hotelA = item({
+  id: 10,
+  itemOrder: 5,
+  name: 'Sea Pearl · Deluxe',
+  nameEn: 'Sea Pearl Ha Long · Deluxe',
+  serviceCategory: 'ACCOMMODATION',
+  supplierName: 'Sea Pearl Hạ Long',
+  supplierNameEn: 'Sea Pearl Ha Long',
+  occurrenceCount: 2,
+  tourItemId: 100,
+  dayNumber: 1,
+});
+const hotelB = item({
+  ...hotelA,
+  id: 11,
+  name: 'Mường Thanh · Deluxe',
+  nameEn: null,
+  supplierName: 'Mường Thanh Hạ Long',
+  supplierNameEn: null,
+});
+const lunch = item({ id: 12, itemOrder: 6, nameEn: null, nameZh: '游船午餐' });
+
+const optionA = {
+  id: 1,
+  code: 'A',
+  name: '',
+  isSelected: true,
+  itemIds: [10, 12],
+  totalCostAmount: 1,
+  totalAmount: 1,
+  pricePerPerson: 171.43,
+};
+
+function detail(over: Partial<BackendQuotationDetail> = {}): BackendQuotationDetail {
+  return {
+    id: 7,
+    quotationNumber: 'BG-20261122-0001',
+    versionNumber: 1,
+    status: 'DRAFT',
+    tourName: 'Hà Nội – Hạ Long 3N2Đ',
+    partnerName: 'Seoul Travel',
+    marketSegmentId: 1,
+    createdBy: 3,
+    startDate: '2027-01-22',
+    endDate: '2027-01-24',
+    payingGuestCount: 30,
+    focGuestCount: 1,
+    currencyCode: 'USD',
+    exchangeRateBaseCurrency: 'USD',
+    exchangeRate: 1,
+    markupPercent: 12,
+    isNoShopping: true,
+    totalCostAmount: 99999,
+    totalAmount: 5000,
+    pricePerPerson: 171.43,
+    singleRoomSupplement: 25,
+    createdAt: '2026-11-20T00:00:00Z',
+    sentAt: null,
+    confirmedAt: null,
+    cancelledAt: null,
+    cancelReason: null,
+    validUntil: '2026-12-22',
+    itinerary: [
+      { dayNumber: 1, title: 'Hà Nội – Hạ Long', description: null },
+      { dayNumber: 2, title: 'Vịnh Hạ Long', description: null },
+    ],
+    items: [hotelA, lunch],
+    options: [optionA],
+    dailyTotals: [],
+    paxTiers: [],
+    terms: [],
+    ...over,
+  };
+}
+
+describe('buildApiPrintModel — song ngữ', () => {
+  it('VI in tên gốc, không có mục thiếu bản dịch', () => {
+    const m = buildApiPrintModel(detail(), 'vi', ctx);
+    expect(m.days[1].services).toEqual(['Ăn trưa trên tàu']);
+    expect(m.days[0].overnight).toBe('Nghỉ đêm: Sea Pearl Hạ Long');
+    expect(m.missing).toEqual([]);
+  });
+
+  it('EN: dịch vụ thiếu tên EN in tiếng Việt và được liệt kê; tên NCC có bản EN', () => {
+    const m = buildApiPrintModel(detail(), 'en', ctx);
+    expect(m.days[0].overnight).toBe('Overnight: Sea Pearl Ha Long');
+    expect(m.days[1].services).toEqual(['Ăn trưa trên tàu']);
+    expect(m.missing.filter((x) => x.kind === 'service').map((x) => x.label)).toEqual(['Ăn trưa trên tàu']);
+  });
+
+  it('中文: dịch vụ có tên 中文 thì không báo thiếu', () => {
+    const m = buildApiPrintModel(detail(), 'zh', ctx);
+    expect(m.days[1].services).toEqual(['游船午餐']);
+    expect(m.missing.filter((x) => x.kind === 'service')).toEqual([]);
+  });
+
+  it('khách sạn thiếu tên EN: bỏ dấu tên tiếng Việt, không tính là thiếu', () => {
+    const d = detail({ items: [hotelB, lunch], options: [{ ...optionA, itemIds: [11, 12] }] });
+    const m = buildApiPrintModel(d, 'en', ctx);
+    expect(m.days[0].overnight).toBe('Overnight: Muong Thanh Halong');
+    expect(m.missing.some((x) => x.label.includes('Mường'))).toBe(false);
+  });
+
+  it('hai phương án khác khách sạn: ghi rõ theo phương án', () => {
+    const d = detail({
+      items: [hotelA, hotelB, lunch],
+      options: [
+        { ...optionA, name: '4★' },
+        { ...optionA, id: 2, code: 'B', isSelected: false, itemIds: [11, 12], pricePerPerson: 160 },
+      ],
+    });
+    const m = buildApiPrintModel(d, 'en', ctx);
+    expect(m.options.map((o) => o.pricePerPaxUsd)).toEqual([171.43, 160]);
+    expect(m.days[0].overnight).toBe(
+      'Overnight: Sea Pearl Ha Long (Option A) or Muong Thanh Halong (Option B)',
+    );
+    expect(m.options[0].highlights).toEqual(['Sea Pearl Ha Long · 2 nights']);
+    const onlyB = buildApiPrintModel(d, 'en', ctx, { options: ['B'] });
+    expect(onlyB.options.map((o) => o.code)).toEqual(['B']);
+    expect(onlyB.days[0].overnight).toBe('Overnight: Muong Thanh Halong');
+  });
+
+  it('không rò giá vốn, lãi hay markup vào bản gửi khách', () => {
+    const json = JSON.stringify(buildApiPrintModel(detail(), 'en', ctx));
+    expect(json).not.toContain('777');
+    expect(json).not.toContain('99999');
+    expect(json).not.toMatch(/margin|markup|cost/i);
+  });
+
+  it('có bảng bậc thì in cột theo bậc', () => {
+    const rows: TierRow[] = [
+      {
+        tier: { min: 10, max: 14 },
+        paying: 10,
+        foc: 0,
+        cells: [{ code: 'A', pricePerPaxUsd: 190, marginPct: 12, belowFloor: false }],
+        notes: [],
+      },
+      {
+        tier: { min: 15, max: 19 },
+        paying: 15,
+        foc: 1,
+        cells: [{ code: 'A', pricePerPaxUsd: 175, marginPct: 12, belowFloor: false }],
+        notes: [],
+      },
+    ];
+    const m = buildApiPrintModel(detail(), 'en', ctx, { tiers: rows, focPerPaying: 15 });
+    expect(m.tierColumns).toHaveLength(2);
+    expect(m.options[0].tierPrices).toEqual([190, 175]);
+    expect(JSON.stringify(m)).not.toContain('marginPct');
+  });
+
+  it('báo giá còn dòng chờ giá: có dòng BẢN NHÁP và loại phương án chưa đủ giá', () => {
+    const d = detail({ unpricedItemIds: [12] });
+    expect(buildApiPrintModel(d, 'en', ctx).draftNotice).toMatch(/DRAFT/);
+    expect(apiOptionChoices(d)).toEqual([]);
+  });
+
+  it('điều khoản theo ngôn ngữ nếu có, không thì dùng điều khoản chuẩn của bản in', () => {
+    const d = detail({ terms: [{ termType: 'GENERAL', content: 'Pay 50% deposit.', languageCode: 'en' }] });
+    expect(buildApiPrintModel(d, 'en', ctx).terms).toEqual(['Pay 50% deposit.']);
+    expect(buildApiPrintModel(d, 'vi', ctx).terms.length).toBeGreaterThan(0);
+  });
+});
+
+describe('xuất khi không phải USD', () => {
+  it('chặn nếu không quy đổi được về USD', () => {
+    const d = detail({ currencyCode: 'VND', exchangeRateBaseCurrency: 'VND' });
+    expect(exportBlockReason(d)).toMatch(/USD/);
+    expect(apiOptionChoices(d)).toEqual([]);
+  });
+});

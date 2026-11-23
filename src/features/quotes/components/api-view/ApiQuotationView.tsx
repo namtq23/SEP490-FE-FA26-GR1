@@ -16,6 +16,7 @@ import { GroupInfoStrip } from '../header/GroupInfoStrip';
 import { ItineraryTable } from '../itinerary/ItineraryTable';
 import { BottomSummary } from '../summary/BottomSummary';
 import { useApiWorkspaceControls } from './ApiWorkspaceControls';
+import { jumpToIssue } from './send-check-jump';
 
 import { ApiOptionComparison } from './ApiOptionComparison';
 import { ApiStatusBanner } from './ApiStatusBanner';
@@ -76,8 +77,10 @@ function StoredQuoteBuilder({
   const segments = useSegments();
   const canManage = can('quotes.edit', { ownerId: quote.ownerId });
   const editable = canManage && !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
-  const controls = useApiWorkspaceControls(quote.id, detail);
   const view = useBuilderView(quote);
+  const controls = useApiWorkspaceControls(quote.id, detail, (issue) =>
+    jumpToIssue(view.jump, quote, detail, issue),
+  );
   const drawer = useApiBuilderDrawer(detail, controls.act);
   const rawItem = (id: string) => detail.items.find((i) => i.id === Number(id.split('@')[0]));
   const select = (code: string) => {

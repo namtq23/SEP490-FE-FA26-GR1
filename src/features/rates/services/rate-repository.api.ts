@@ -1,4 +1,4 @@
-import { HttpError, httpClient } from '@/lib/http-client';
+import { httpClient } from '@/lib/http-client';
 import { today } from '@/lib/clock';
 import { toServiceCategory, toServiceType, type ServiceCategory } from '@/lib/service-category';
 import type { Paginated } from '@/types/common';
@@ -34,6 +34,8 @@ export interface RepositoryPrice {
   extraKmPrice: number | null;
   validFrom: string;
   validTo: string;
+  /** Hạng sao KS khớp theo số sao + hạng tương đương (chỉ dòng lưu trú). */
+  starTierId: number | null;
 }
 
 export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: string): RateEntry {
@@ -61,6 +63,7 @@ export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: s
     regionId: row.countryId == null ? '' : String(row.countryId),
     vehicleRegionId: row.vehicleRegionId == null ? undefined : String(row.vehicleRegionId),
     segmentId: row.marketSegmentId == null ? (segmentId ?? 'all') : String(row.marketSegmentId),
+    starTierId: row.starTierId == null ? undefined : String(row.starTierId),
     seasonId: row.seasonId == null ? '' : String(row.seasonId),
     contractId: row.priceContractId == null ? '' : String(row.priceContractId),
     contractCode: row.contractNumber ?? '',
@@ -83,7 +86,6 @@ export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: s
 
 /** Fetch every page: client-side consumers must not silently lose prices after the first 100 rows. */
 export async function searchRepository(query: RateQuery = {}): Promise<RateEntry[]> {
-  if (query.starTierIds?.length) throw new HttpError(501, 'API Kho giá chưa hỗ trợ lọc hạng sao');
   const rows: RepositoryPrice[] = [];
   let page = 1;
   while (true) {
@@ -96,6 +98,7 @@ export async function searchRepository(query: RateQuery = {}): Promise<RateEntry
       supplierId: query.supplierId,
       date: query.onlyValid !== false ? (query.useDate ?? today()) : undefined,
       search: query.search,
+      starTierIds: query.starTierIds?.length ? query.starTierIds.join(',') : undefined,
     });
     if (!Array.isArray(result.data) || !Number.isInteger(result.meta?.totalPages))
       throw new Error('Dữ liệu Kho giá không đúng định dạng');
