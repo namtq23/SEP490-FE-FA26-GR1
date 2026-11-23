@@ -9,6 +9,7 @@ import { usePricingCalendar } from '../../hooks/use-quotation-pricing';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { QuotationPricing } from '../../services/quotation-pricing.api';
 import { ApiPaxTiers } from './ApiPaxTiers';
+import { ApiPriceAdvice } from './ApiPriceAdvice';
 import type { QuotationCommand } from '../../services/quotation-workspace.api';
 
 const KIND_LABEL: Record<string, string> = {
@@ -156,6 +157,15 @@ export function ApiPricingPanel({
         <ApiPaxTiers
           quotationId={quotationId}
           detail={detail}
+          editable={editable}
+          pending={pending}
+          run={run}
+        />
+        <ApiPriceAdvice
+          quotationId={quotationId}
+          detail={detail}
+          currency={pricing.currencyCode}
+          money={money}
           editable={editable}
           pending={pending}
           run={run}
