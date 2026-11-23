@@ -17,7 +17,7 @@ interface SupplierFiltersProps {
 
 const CONTRACT_OPTIONS = ['active', 'expiring', 'negotiating', 'expired'] as const;
 
-/** FilterBar danh sách NCC (S06): tìm · 5 loại dịch vụ · khu vực · trạng thái HĐ · Xoá lọc. */
+/** FilterBar danh sách NCC (S06): tìm · 5 loại dịch vụ · đang dùng / ngừng · khu vực · trạng thái HĐ · Xoá lọc. */
 export function SupplierFilters({
   values,
   regions,
@@ -45,6 +45,16 @@ export function SupplierFilters({
               Loại: {SERVICE_TYPE_LABELS[t]}
             </SelectItem>
           ))}
+        </SelectContent>
+      </Select>
+      <Select value={values.status ?? 'all'} onValueChange={(v) => onChange('status', v)}>
+        <SelectTrigger aria-label="Trạng thái nhà cung cấp" size="sm" className="min-w-40">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Trạng thái: Tất cả</SelectItem>
+          <SelectItem value="active">Trạng thái: Đang dùng</SelectItem>
+          <SelectItem value="inactive">Trạng thái: Ngừng</SelectItem>
         </SelectContent>
       </Select>
       {advanced && (

@@ -8,7 +8,7 @@ import { useAuth } from './use-auth';
  * Dùng cho menu, route, nút và phím tắt.
  */
 export function usePermissions() {
-  const { user, permissionMatrix } = useAuth();
+  const { user, permissionMatrix, permissionCodes } = useAuth();
   const matrix = permissionMatrix ?? undefined;
   const can = useCallback(
     (permission: Permission, ctx: Omit<PermissionContext, 'matrix'> = {}) =>
@@ -16,5 +16,5 @@ export function usePermissions() {
     [user, matrix],
   );
   const landing = useMemo(() => landingPath(user, matrix), [user, matrix]);
-  return { user, can, landing, matrix };
+  return { user, can, landing, matrix, codes: permissionCodes };
 }

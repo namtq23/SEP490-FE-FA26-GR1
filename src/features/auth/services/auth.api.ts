@@ -92,6 +92,7 @@ export const authApi: AuthService = {
         user,
         // Menu, route, nút theo quyền BE thật (quản trị chỉnh ở màn Vai trò & quyền).
         permissionMatrix: matrixFromCodes(user.role, me.permissions ?? []),
+        permissionCodes: me.permissions ?? [],
       };
     } catch {
       notifySessionExpired();

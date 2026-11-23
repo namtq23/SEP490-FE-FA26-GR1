@@ -136,7 +136,8 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
   },
   admin: {
     my_work: 'R',
-    suppliers: 'none',
+    // Xem NCC để xoá NCC tạo nhầm (quyền supplier.delete, BE migration 0021).
+    suppliers: 'R',
     surveys: 'none',
     price_entry: 'none',
     price_approval: 'none',

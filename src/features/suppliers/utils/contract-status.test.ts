@@ -13,7 +13,7 @@ import {
   toContractInput,
   toContractValues,
 } from './contract-schema';
-import { supplierScale } from './supplier-scale';
+import { formatApiScale, supplierScale } from './supplier-scale';
 
 describe('Trạng thái HĐ giá', () => {
   const today = '2026-10-06';
@@ -111,5 +111,34 @@ describe('Hạng / quy mô NCC', () => {
     expect(supplierScale('vehicle', [route(45), route(16), route(29), route(16)])).toBe('16/29/45 chỗ');
     expect(supplierScale('vehicle', [route(45, false)])).toBe('—');
     expect(supplierScale('hotel', [], '5★ quốc tế')).toBe('5★ quốc tế');
+  });
+});
+
+describe('Hạng / quy mô NCC từ API', () => {
+  const empty = {
+    starRating: null,
+    starTierName: null,
+    seatCapacities: [],
+    mealPrice: null,
+    ticketTypes: [],
+    visaTypes: [],
+  };
+  it('định dạng giống bản mock theo loại NCC', () => {
+    expect(formatApiScale('hotel', { ...empty, starRating: 5, starTierName: '5★ quốc tế' })).toBe(
+      '5★ quốc tế',
+    );
+    expect(formatApiScale('hotel', { ...empty, starRating: 4 })).toBe('4★');
+    expect(formatApiScale('vehicle', { ...empty, seatCapacities: [16, 29, 45] })).toBe('16/29/45 chỗ');
+    expect(
+      formatApiScale('restaurant', { ...empty, mealPrice: { min: 8, max: 25, currencyCode: 'USD' } }),
+    ).toBe('suất 8–25 US$');
+    expect(formatApiScale('attraction', { ...empty, ticketTypes: ['Người lớn', 'Trẻ em', 'Cao tuổi'] })).toBe(
+      'người lớn + trẻ em +1',
+    );
+    expect(formatApiScale('visa', { ...empty, visaTypes: ['Visa đoàn'] })).toBe('Visa đoàn');
+  });
+  it('chưa có dữ liệu → —', () => {
+    expect(formatApiScale('vehicle', empty)).toBe('—');
+    expect(formatApiScale('hotel', undefined)).toBe('—');
   });
 });

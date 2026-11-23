@@ -7,6 +7,8 @@ import type { LoginCredentials } from '../services/auth.service';
 export interface AuthContextValue {
   user: User | null;
   permissionMatrix: PermissionMatrix | null;
+  /** Mã quyền BE hiệu lực (gồm quyền riêng do Quản trị cấp/bớt); null ở chế độ mock. */
+  permissionCodes: string[] | null;
   isLoading: boolean;
   /** Phiên vừa kết thúc do bấm "Đăng xuất" (không nhớ trang đang mở cho lần đăng nhập sau). */
   signedOut: boolean;

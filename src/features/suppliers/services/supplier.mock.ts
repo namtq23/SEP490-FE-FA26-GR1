@@ -5,10 +5,7 @@ import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import type { Id } from '@/types/common';
-import {
-  CONTRACT_CODE_TAKEN,
-  suggestContractCode,
-} from '../utils/contract-schema';
+import { CONTRACT_CODE_TAKEN, suggestContractCode } from '../utils/contract-schema';
 import { filterSuppliers } from '../utils/supplier-list';
 import type { ServiceItem } from './service-item.types';
 import type { SupplierService } from './supplier.service';
@@ -41,13 +38,14 @@ const takenCodes = (db: MockDb, supplierId: Id, excludeId?: Id) =>
 export const supplierMock: SupplierService = {
   list: (filter) => respond(() => listAll(filter)),
   // Trang danh sách: lọc ở "server" như API thật, rồi cắt trang.
-  page: ({ page, pageSize, search, type, regionId, contractStatus }) =>
+  page: ({ page, pageSize, search, type, regionId, contractStatus, status }) =>
     respond(() => {
       const rows = filterSuppliers(listAll(), {
         q: search ?? '',
         type: type ?? 'all',
         region: regionId ?? 'all',
         contract: contractStatus ?? 'all',
+        status: status ?? 'all',
       });
       const start = (page - 1) * pageSize;
       return {
@@ -105,6 +103,30 @@ export const supplierMock: SupplierService = {
           updatedAt: now(),
         });
         return supplier;
+      }),
+    ),
+  setStatus: (id, status) =>
+    respond(() =>
+      mockStore.write(['suppliers'], (db) => {
+        const supplier = byId(db.suppliers, id, 'nhà cung cấp');
+        supplier.status = status;
+        supplier.updatedAt = now();
+      }),
+    ),
+  remove: (id) =>
+    respond(() =>
+      mockStore.write(['suppliers', 'serviceItems'], (db) => {
+        byId(db.suppliers, id, 'nhà cung cấp');
+        const used =
+          db.contracts.some((c) => c.supplierId === id) ||
+          db.priceSheets.some((s) => s.supplierId === id) ||
+          db.exceptions.some((e) => e.supplierId === id);
+        if (used)
+          throw new MockError(
+            'Nhà cung cấp đã có hợp đồng, bảng giá hoặc quy tắc giá — không xoá được. Dùng "Ngừng" để ẩn khỏi kho giá.',
+          );
+        db.serviceItems = db.serviceItems.filter((i) => i.supplierId !== id);
+        db.suppliers = db.suppliers.filter((s) => s.id !== id);
       }),
     ),
   saveContacts: (supplierId, contacts) =>

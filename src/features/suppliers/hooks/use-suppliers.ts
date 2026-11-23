@@ -9,6 +9,7 @@ import type {
   SupplierFilter,
   SupplierInput,
   SupplierPageQuery,
+  SupplierStatus,
 } from '../services/supplier.types';
 
 export const supplierKeys = {
@@ -94,6 +95,23 @@ export const useSaveSupplier = () =>
       id ? supplierService.update(id, input) : supplierService.create(input),
     { invalidate, fieldErrorsInForm: true },
   );
+
+export const useSetSupplierStatus = () =>
+  useServiceMutation(
+    ({ id, status }: { id: Id; status: SupplierStatus }) =>
+      supplierService.setStatus(id, status).then(() => status),
+    {
+      invalidate,
+      successMessage: (status) =>
+        status === 'inactive' ? 'Đã ngừng nhà cung cấp' : 'Đã dùng lại nhà cung cấp',
+    },
+  );
+
+export const useDeleteSupplier = () =>
+  useServiceMutation((id: Id) => supplierService.remove(id), {
+    invalidate,
+    successMessage: 'Đã xoá nhà cung cấp',
+  });
 
 export const useSaveContacts = () =>
   useServiceMutation(

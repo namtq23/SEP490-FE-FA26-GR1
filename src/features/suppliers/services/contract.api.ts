@@ -1,4 +1,4 @@
-import { httpClient } from '@/lib/http-client';
+import { HttpError, httpClient } from '@/lib/http-client';
 import type { Id, Paginated } from '@/types/common';
 import { pickCurrentContract } from '../utils/contract-status';
 import { contractQuery, toContractBody, toContractView, type ApiContract } from './contract.mapper';
@@ -53,7 +53,11 @@ export async function isContractCodeAvailable(
 
 /** Hồ sơ NCC: gắn danh sách HĐ, HĐ hiện hành và đếm theo trạng thái. */
 export async function withContracts(profile: SupplierProfile): Promise<SupplierProfile> {
-  const contracts = await listContracts(profile.supplier.id);
+  // Người chỉ xem NCC, không có quyền xem giá (vd Quản trị mở NCC để xoá): BE trả 403 → hồ sơ vẫn mở, HĐ trống.
+  const contracts = await listContracts(profile.supplier.id).catch((err: unknown) => {
+    if (err instanceof HttpError && err.status === 403) return [];
+    throw err;
+  });
   const contractCounts: SupplierProfile['contractCounts'] = {};
   contracts.forEach((c) => (contractCounts[c.status] = (contractCounts[c.status] ?? 0) + 1));
   return { ...profile, contracts, contractCounts, currentContract: pickCurrentContract(contracts) };

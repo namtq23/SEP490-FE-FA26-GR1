@@ -1,6 +1,7 @@
-import { useMemo } from 'react';
-import { useParams, useSearchParams } from 'react-router';
+import { useMemo, useState } from 'react';
+import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { today } from '@/lib/clock';
@@ -26,7 +27,7 @@ import { SheetsTab } from '../components/sheets/SheetsTab';
 import { SupplierFormSheet } from '../components/SupplierForm/SupplierFormSheet';
 import { useProfileSheet } from '../hooks/use-profile-sheet';
 import { useSupplierAccess } from '../hooks/use-supplier-access';
-import { useSupplier } from '../hooks/use-suppliers';
+import { useDeleteSupplier, useSetSupplierStatus, useSupplier } from '../hooks/use-suppliers';
 import { SUPPLIERS_API } from '../utils/api-mode';
 import { contractSelectable } from '../utils/contract-status';
 import { seasonSheetRows } from '../utils/profile-views';
@@ -56,6 +57,11 @@ export function SupplierProfilePage() {
   const seasons = useSeasons();
   const access = useSupplierAccess(data?.supplier.type);
   const { state: sheet, openSheet, setOpen, isOpen } = useProfileSheet();
+  const navigate = useNavigate();
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const remove = useDeleteSupplier();
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const setStatus = useSetSupplierStatus();
   const [params, setParams] = useSearchParams();
   useBreadcrumbLabel(data?.supplier.name);
 
@@ -126,8 +132,59 @@ export function SupplierProfilePage() {
         profile={data}
         access={access}
         onEdit={() => openSheet('supplier')}
+        onDelete={() => setConfirmDelete(true)}
+        onToggleStatus={() =>
+          data.supplier.status === 'inactive'
+            ? setStatus.mutate({ id: data.supplier.id, status: 'active' })
+            : setConfirmDeactivate(true)
+        }
+        statusPending={setStatus.isPending}
         newSheetLink={newSheetLink}
       />
+      {access.canEdit && (
+        <ConfirmDialog
+          open={confirmDeactivate}
+          onOpenChange={setConfirmDeactivate}
+          title={`Ngừng ${data.supplier.name}?`}
+          description={
+            <>
+              Giá của nhà cung cấp này sẽ ẩn khỏi Kho giá nên không chọn được khi lập báo giá mới. Hợp đồng,
+              bảng giá và báo giá cũ giữ nguyên. Bấm “Dùng lại” bất cứ lúc nào để mở lại.
+            </>
+          }
+          confirmLabel="Ngừng"
+          pending={setStatus.isPending}
+          onConfirm={() =>
+            setStatus.mutate(
+              { id: data.supplier.id, status: 'inactive' },
+              { onSettled: () => setConfirmDeactivate(false) },
+            )
+          }
+        />
+      )}
+      {access.canDelete && (
+        <ConfirmDialog
+          open={confirmDelete}
+          onOpenChange={setConfirmDelete}
+          title={`Xoá ${data.supplier.name}?`}
+          description={
+            <>
+              Xoá hẳn nhà cung cấp <span className="font-medium text-ink">{data.supplier.code}</span> cùng
+              liên hệ và danh mục dịch vụ chưa dùng. Không hoàn tác được. NCC đã có hợp đồng, bảng giá hoặc
+              quy tắc giá thì không xoá được — dùng “Ngừng” để giữ lịch sử giá.
+            </>
+          }
+          confirmLabel="Xoá nhà cung cấp"
+          destructive
+          pending={remove.isPending}
+          onConfirm={() =>
+            remove.mutate(data.supplier.id, {
+              onSuccess: () => navigate('/suppliers', { replace: true }),
+              onSettled: () => setConfirmDelete(false),
+            })
+          }
+        />
+      )}
       <ProfileTabs
         value={tab}
         onChange={setTab}

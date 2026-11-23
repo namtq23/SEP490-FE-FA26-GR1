@@ -16,7 +16,7 @@ import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppl
 import type { Supplier } from '../../services/supplier.types';
 import {
   SUPPLIER_CODE_PATTERN,
-  suggestSupplierCode,
+  nextSupplierCode,
   supplierSchema,
   toSupplierInput,
   toSupplierValues,
@@ -46,12 +46,6 @@ const SERVER_FIELDS: Record<string, string> = {
 };
 const ADDRESS_OUTSIDE_REGION = 'Địa chỉ không thuộc khu vực đã chọn — chọn lại địa chỉ hoặc khu vực';
 const CODE_TAKEN = 'Mã NCC đã tồn tại — chọn mã khác';
-
-function uniqueCode(base: string, taken: Set<string>): string {
-  if (!base || !taken.has(base)) return base;
-  for (let i = 2; i < 100; i += 1) if (!taken.has(`${base}${i}`)) return `${base}${i}`;
-  return base;
-}
 
 /** "Thêm nhà cung cấp" / "Sửa thông tin" (EXPERIENCE › SupplierForm). Lưu xong mở Hồ sơ NCC. */
 export function SupplierFormSheet({
@@ -86,12 +80,14 @@ export function SupplierFormSheet({
   const codeTaken = codeCheck.data === false;
   const err = (path: string) =>
     errorAt(formState.errors, path) ?? (path === 'code' && codeTaken ? CODE_TAKEN : undefined);
-  const nameField = register('name', {
-    onChange: (e) => {
-      if (!codeTouched.current)
-        setValue('code', uniqueCode(suggestSupplierCode(e.target.value), taken), { shouldDirty: true });
-    },
-  });
+  const nameField = register('name');
+  // NCC mới: tự điền mã theo chuẩn (KS-030…) theo loại dịch vụ đang chọn, tới khi người dùng tự sửa mã.
+  const type = form.watch('type');
+  useEffect(() => {
+    if (open && !supplier && !codeTouched.current && type) {
+      setValue('code', nextSupplierCode(type, taken), { shouldDirty: true });
+    }
+  }, [open, supplier, type, taken, setValue]);
   const codeField = register('code', {
     onChange: () => (codeTouched.current = true),
     setValueAs: (v: string) => v.toUpperCase(),

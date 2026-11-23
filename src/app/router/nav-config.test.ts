@@ -63,8 +63,10 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
     ]));
   it('Quản trị', () =>
     // Có Việc của tôi + Tour (chỉ xem tour dùng chung, gỡ chia sẻ); không có Báo giá/Bản nháp.
+    // Nhà cung cấp: chỉ xem, để xoá NCC tạo nhầm (quyền supplier.delete).
     expect(labels('admin')).toEqual([
       'Việc của tôi',
+      'Nhà cung cấp',
       'Đối tác đại lý',
       'Tour',
       'Cấu hình',

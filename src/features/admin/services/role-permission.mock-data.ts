@@ -1,6 +1,6 @@
 import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 
-/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012) cho chế độ mock. */
+/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012, 0021) cho chế độ mock. */
 export const SEED_PERMISSIONS: PermissionDef[] = [
   { id: 1, code: 'quotation.manage', name: 'Tạo/sửa/gửi/xác nhận/huỷ báo giá', module: 'QUOTATION' },
   { id: 2, code: 'quotation.view', name: 'Xem báo giá', module: 'QUOTATION' },
@@ -13,6 +13,7 @@ export const SEED_PERMISSIONS: PermissionDef[] = [
   { id: 14, code: 'rule.manage', name: 'Tạo/sửa/bật-tắt quy tắc giá', module: 'PRICING' },
   { id: 5, code: 'supplier.manage', name: 'Tạo/sửa nhà cung cấp và dịch vụ', module: 'SUPPLIER' },
   { id: 6, code: 'supplier.view', name: 'Xem nhà cung cấp và dịch vụ', module: 'SUPPLIER' },
+  { id: 15, code: 'supplier.delete', name: 'Xoá nhà cung cấp chưa có dữ liệu giá', module: 'SUPPLIER' },
   { id: 7, code: 'user.admin', name: 'Quản trị người dùng, vai trò, bộ phận', module: 'ADMIN' },
   { id: 8, code: 'catalog.manage', name: 'Quản lý danh mục nền (mùa, phân khúc)', module: 'CATALOG' },
   { id: 9, code: 'catalog.view', name: 'Xem danh mục nền', module: 'CATALOG' },
@@ -42,6 +43,7 @@ export const SEED_ROLES: RoleWithPermissions[] = [
       'price.view',
       'supplier.manage',
       'supplier.view',
+      'supplier.delete',
       'catalog.manage',
       'catalog.view',
       'price_sheet.view',
@@ -83,6 +85,6 @@ export const SEED_ROLES: RoleWithPermissions[] = [
     id: 5,
     code: 'QUAN_TRI',
     name: 'Quản trị',
-    permissions: ['user.admin', 'catalog.manage', 'catalog.view'],
+    permissions: ['user.admin', 'catalog.manage', 'catalog.view', 'supplier.view', 'supplier.delete'],
   },
 ];

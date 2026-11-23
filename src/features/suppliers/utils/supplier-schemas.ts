@@ -98,18 +98,25 @@ export function supplierSchema(allowedTypes: readonly ServiceType[] | null) {
 
 export type SupplierFormValues = z.infer<ReturnType<typeof supplierSchema>>;
 
-/** Gợi ý mã NCC từ tên: chữ cái đầu các từ (bỏ dấu), tối đa 4 ký tự, vd "Sơn Trà Transport" → "STT". */
-export function suggestSupplierCode(name: string): string {
-  const words = name
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/gi, 'D')
-    .toUpperCase()
-    .split(/[^A-Z0-9]+/)
-    .filter(Boolean);
-  if (!words.length) return '';
-  const initials = words.map((w) => w[0]).join('');
-  return (initials.length >= 2 ? initials : words[0].slice(0, 3)).slice(0, 4);
+/** Tiền tố mã NCC theo loại dịch vụ — chuẩn mã: tiền tố + số thứ tự 3 chữ số, vd KS-001, NH-012. */
+export const SUPPLIER_CODE_PREFIX: Record<ServiceType, string> = {
+  hotel: 'KS',
+  vehicle: 'XE',
+  restaurant: 'NH',
+  attraction: 'CD',
+  visa: 'VS',
+};
+
+/** Mã kế tiếp cho loại dịch vụ: lớn nhất trong các mã đã có cùng tiền tố + 1 ("KS-029" → "KS-030"). */
+export function nextSupplierCode(type: ServiceType, existing: Iterable<string>): string {
+  const prefix = SUPPLIER_CODE_PREFIX[type];
+  const pattern = new RegExp(`^${prefix}-(\\d+)$`);
+  let max = 0;
+  for (const code of existing) {
+    const m = pattern.exec(code);
+    if (m) max = Math.max(max, Number(m[1]));
+  }
+  return `${prefix}-${String(max + 1).padStart(3, '0')}`;
 }
 
 const blankToUndef = (v: string) => v.trim() || undefined;

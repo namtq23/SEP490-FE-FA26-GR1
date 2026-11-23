@@ -80,6 +80,11 @@ export const STATUS_MAP = {
     conditional: { label: 'Có điều kiện', variant: 'gold' },
     not_recommended: { label: 'Không khuyến nghị', variant: 'danger' },
   },
+  /** Nhà cung cấp: `inactive` = Ngừng (giá ẩn khỏi Kho giá, lịch sử giữ nguyên). */
+  supplier: {
+    active: { label: 'Đang dùng', variant: 'success' },
+    inactive: { label: 'Ngừng', variant: 'muted' },
+  },
   /** Mục dịch vụ của NCC (hạng phòng, món, tuyến…). */
   serviceItem: {
     active: { label: 'Đang dùng', variant: 'success' },
