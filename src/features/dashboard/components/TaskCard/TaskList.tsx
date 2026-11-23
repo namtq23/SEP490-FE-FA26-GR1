@@ -8,6 +8,7 @@ interface TaskListProps {
   /** Dòng phụ dưới tiêu đề, vd "sắp theo thời gian chờ". */
   description?: string;
   tasks: TaskItem[];
+  total?: number;
   /** Tiêu đề nhóm phụ chữ hoa (label), vd "HĐ chưa có giá mùa mới". */
   variant?: 'section' | 'label';
   /** Câu khi nhóm rỗng; bỏ trống = ẩn cả nhóm. */
@@ -15,7 +16,15 @@ interface TaskListProps {
 }
 
 /** Nhóm thẻ việc có tiêu đề serif + số mục. */
-export function TaskList({ id, title, description, tasks, variant = 'section', emptyText }: TaskListProps) {
+export function TaskList({
+  id,
+  title,
+  description,
+  tasks,
+  total,
+  variant = 'section',
+  emptyText,
+}: TaskListProps) {
   if (!tasks.length && !emptyText) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
@@ -32,7 +41,9 @@ export function TaskList({ id, title, description, tasks, variant = 'section', e
           )}
           {description && <p className="text-caption text-ink-3">{description}</p>}
         </div>
-        {variant === 'section' && <span className="text-caption text-ink-3">{tasks.length} mục</span>}
+        {variant === 'section' && (
+          <span className="text-caption text-ink-3">{total ?? tasks.length} mục</span>
+        )}
       </div>
       {tasks.length ? (
         <ul className="flex flex-col gap-2.5">

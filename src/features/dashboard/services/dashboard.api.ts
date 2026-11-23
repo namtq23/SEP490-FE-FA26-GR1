@@ -7,15 +7,12 @@ import { adminApi } from '@/features/admin/services/admin.api';
 import { approvalApi } from '@/features/approvals/services/approval.api';
 import { toursService } from '@/features/tours/services/tours.api';
 import { priceSheetApi } from '@/features/price-sheets/services/price-sheet.api';
-import { listQuotationRows } from '@/features/quotes/services/quotation-list.api';
 import { today } from '@/lib/clock';
 import { DEPARTMENT_LABELS } from '@/lib/labels';
 import { adminWork } from '../utils/admin-work';
 import { managerKpis } from '../utils/dept-kpis';
 import { approvalQueueItems } from '../utils/manager-work';
-import { departuresLink, sellerWork } from '../utils/seller-work';
-import { sellerKpis } from '../utils/work-kpis';
-import { tasksSubtitle } from '../utils/task-helpers';
+import { sellerWorkFromApi } from './seller-work.api';
 
 /**
  * Quản lý: BE chưa có `/me/work`, nên ghép từ API sẵn có — hàng đợi duyệt (`/approvals`, BE đã giới hạn theo
@@ -83,26 +80,12 @@ async function adminWorkFromApi(): Promise<AdminWork> {
 }
 
 export const dashboardApi: DashboardService = {
-  async myWork(period) {
+  async myWork(period, pages) {
     const session = await authApi.getSession();
     if (!session) throw new Error('Phiên đăng nhập đã hết — đăng nhập lại');
     if (session.user.role === 'manager') return managerWork(session.user);
     if (session.user.role === 'admin') return adminWorkFromApi();
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
-    const rows = await listQuotationRows({ ownerId: session.user.id });
-    const day = today();
-    const quotes = rows.map((row) => row.quote);
-    const { todo, departures } = sellerWork(
-      rows.map(({ quote, pricePerPaxUsd }) => ({ ...quote, pricePerPaxUsd })),
-      day,
-    );
-    return {
-      role: 'seller',
-      subtitle: tasksSubtitle(todo.length),
-      kpis: sellerKpis(quotes, day),
-      todo,
-      departures,
-      departuresLink: departuresLink(day),
-    };
+    return sellerWorkFromApi(pages);
   },
 };

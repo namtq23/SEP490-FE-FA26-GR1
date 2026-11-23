@@ -4,6 +4,7 @@ import { KpiRow } from '../../components/KpiRow';
 import { CoveragePanel } from '../../components/panels/HeadPanels';
 import { DeparturesPanel } from '../../components/panels/DeparturesPanel';
 import { TaskGroups, TaskList } from '../../components/TaskCard';
+import { SellerQueues } from '../../components/SellerQueues';
 
 /** S02 — Sale: số báo giá tháng · Cần xử lý (nháp, đã gửi chờ phản hồi) · Đoàn sắp khởi hành. */
 export function SellerWorkView({ work }: { work: SellerWork }) {
@@ -11,7 +12,9 @@ export function SellerWorkView({ work }: { work: SellerWork }) {
     <>
       <div className="grid items-start gap-section-gap xl:grid-cols-3">
         <div className="xl:col-span-2">
-          {work.todo.length ? (
+          {work.queues ? (
+            <SellerQueues queues={work.queues} />
+          ) : work.todo.length ? (
             <TaskGroups id="todo" title="Cần xử lý" tasks={work.todo} />
           ) : (
             <AllClear role="seller" description="Không có báo giá nháp hay báo giá chờ đối tác phản hồi." />

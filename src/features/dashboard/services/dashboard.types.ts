@@ -1,6 +1,6 @@
 import type { KpiUnit } from '@/components/common/KpiCard';
 import type { StatusOf } from '@/components/common/StatusBadge';
-import type { Department, Id, ISODate, ISODateTime } from '@/types/common';
+import type { Department, Id, ISODate, ISODateTime, Paginated } from '@/types/common';
 import type { SharedRuleStatus } from '@/features/rules/services/rule.types';
 
 /** Mức khẩn của thẻ việc: danger = bị trả/quá hạn · warning = sắp hạn/chờ · normal. */
@@ -159,6 +159,10 @@ export interface SellerWork extends WorkBase {
   todo: TaskItem[];
   departures: DepartureRow[];
   departuresLink: string;
+  queues?: {
+    drafts: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
+    waiting: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
+  };
 }
 
 export interface StaffWork extends WorkBase {

@@ -117,7 +117,19 @@ export function MyWorkPage() {
   const [params, setParams] = useSearchParams();
   const raw = params.get('period');
   const period: ReportPeriod = isPeriod(raw) ? raw : 'month';
-  const work = useMyWork(period);
+  const pageOf = (key: string) => {
+    const n = Number(params.get(key) ?? 1);
+    return Number.isSafeInteger(n) && n > 0 && n <= 100000 ? n : 1;
+  };
+  const work = useMyWork(
+    period,
+    user?.role === 'seller'
+      ? {
+          draftPage: pageOf('draftPage'),
+          waitingPage: pageOf('waitingPage'),
+        }
+      : {},
+  );
   const data = work.data;
   const setPeriod = (p: ReportPeriod) =>
     setParams(
