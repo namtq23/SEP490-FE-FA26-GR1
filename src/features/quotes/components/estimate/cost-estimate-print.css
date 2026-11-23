@@ -1,0 +1,21 @@
+/*
+ * In dự toán (UC-Q06): trang nằm trong khung app, nên khi in chỉ giữ tờ dự toán.
+ * Chỉ áp khi trang dự toán đang mở (class trên <body> do QuoteEstimatePage gắn/gỡ).
+ */
+@media print {
+  body.printing-cost-estimate * {
+    visibility: hidden;
+  }
+  body.printing-cost-estimate #cost-estimate-print,
+  body.printing-cost-estimate #cost-estimate-print * {
+    visibility: visible;
+  }
+  body.printing-cost-estimate #cost-estimate-print {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 100%;
+  }
+  body.printing-cost-estimate [data-print-hidden] {
+    display: none;
+  }
+}

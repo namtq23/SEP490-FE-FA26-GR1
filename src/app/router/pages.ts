@@ -39,6 +39,7 @@ export const P = {
     'QuoteComparisonPage',
   ),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
+  QuoteEstimate: lazyPage(() => import('@/features/quotes/pages/QuoteEstimatePage'), 'QuoteEstimatePage'),
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
   Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
   RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
