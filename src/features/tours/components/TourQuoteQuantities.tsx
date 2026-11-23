@@ -8,7 +8,7 @@ import type { QuantityErrors, QuantityRow, QuantityRows, QuoteService } from '..
 import { suggestRows } from '../utils/quote-rows';
 import { UNIT_OPTIONS, unitLabel } from '../utils/tour-items';
 import { TourNotice } from './TourUi';
-import type { PricePreviewRow } from '../services/tour-quotation.api';
+import type { PricePreviewRow, QuantitySuggestion } from '../services/tour-quotation.api';
 import { previewLabel, previewSummary } from '../utils/price-preview';
 import { QuotePriceChooser } from './QuotePriceChooser';
 import { addDays } from '@/lib/dates';
@@ -19,6 +19,7 @@ export function TourQuoteQuantities({
   rows,
   setRows,
   guests,
+  suggestions,
   errors,
   preview,
   pricing,
@@ -27,6 +28,8 @@ export function TourQuoteQuantities({
   rows: QuantityRows;
   setRows: (rows: QuantityRows) => void;
   guests: number;
+  /** Gợi ý theo đoàn từ BE (có loại xe đúng số chỗ) — dùng cho nút Điền theo đoàn và hiển thị. */
+  suggestions: ReadonlyMap<number, QuantitySuggestion>;
   errors: QuantityErrors;
   /** Xem trước giá: null khi chưa chọn ngày đi + phân khúc. */
   preview: { rows: PricePreviewRow[] | undefined; loading: boolean; error: Error | null } | null;
@@ -46,30 +49,24 @@ export function TourQuoteQuantities({
   const patch = (id: number, value: Partial<QuantityRow>) =>
     setRows({ ...rows, [id]: { ...rows[id]!, ...value } });
   const manualCount = services.filter((i) => rows[i.id]?.manual).length;
-  const transport = services.filter((i) => i.serviceCategory === 'TRANSPORT').length;
   return (
     <>
       <div className={s.toolbar}>
         <TourNotice>
-          Số lượng được gợi ý theo <strong>{guests} khách</strong> (trả tiền + FOC): phòng = khách ÷ 2 làm
-          tròn lên, suất ăn / vé / visa = số khách, bàn = khách ÷ 10. Ô bạn sửa tay được giữ nguyên khi đổi số
-          khách.
+          Số lượng được gợi ý theo <strong>{guests} khách</strong> (trả tiền + FOC): phòng đôi = khách ÷ 2 làm
+          tròn lên, suất ăn / vé / visa = số khách, bàn = khách ÷ 10, xe = loại ghế nhỏ nhất đủ chỗ (+1 HDV)
+          có giá cùng tuyến. Ô bạn sửa tay được giữ nguyên.
         </TourNotice>
         <Button
           type="button"
           variant="outline"
           disabled={!services.length}
-          onClick={() => setRows(suggestRows(services, guests, rows, true))}
+          onClick={() => setRows(suggestRows(services, guests, rows, false, suggestions))}
         >
           <RotateCcw aria-hidden />
-          Tính lại theo số khách{manualCount ? ` (bỏ ${manualCount} ô sửa tay)` : ''}
+          Điền theo đoàn{manualCount ? ` (${manualCount} ô đã sửa giữ nguyên)` : ''}
         </Button>
       </div>
-      {transport > 0 && (
-        <p role="note" className={s.warning}>
-          {transport} dòng xe để mặc định 1 — nhập số xe / chuyến đủ chỗ cho {guests} khách + hướng dẫn viên.
-        </p>
-      )}
       <p role="status" className={s.previewBar}>
         {!preview
           ? 'Chọn ngày khởi hành và thị trường khách để xem trước dịch vụ nào tự có giá.'
@@ -109,6 +106,11 @@ export function TourQuoteQuantities({
                 { serviceCategory: item.serviceCategory, unit: row.unit, quantity: item.quantity },
                 guests,
               );
+              // BE gợi ý theo đoàn (ưu tiên — biết cả loại xe đủ chỗ); null khi chưa chọn ngày/phân khúc.
+              const be = byItem.get(item.id)?.suggestion ?? null;
+              const reason = be?.quantity != null ? be.reason : hint.reason;
+              const isAuto = be?.quantity != null ? true : hint.auto;
+              const suggestedQty = be?.quantity ?? hint.quantity;
               const units = item.serviceCategory ? UNIT_OPTIONS[item.serviceCategory] : [];
               const legacy = row.unit && !units.some((u) => u.value === row.unit) ? row.unit : null;
               const error = errors[item.id] ?? {};
@@ -121,9 +123,9 @@ export function TourQuoteQuantities({
                     <small className={s.meta}>
                       {item.serviceCategory ? SERVICE_CATEGORIES[item.serviceCategory] : 'Chưa phân loại'} ·{' '}
                       {row.manual ? (
-                        <span className={s.manual}>Đã sửa tay (gợi ý: {hint.quantity})</span>
+                        <span className={s.manual}>Đã sửa tay (gợi ý: {suggestedQty})</span>
                       ) : (
-                        <span className={hint.auto ? s.auto : s.kept}>{hint.reason}</span>
+                        <span className={isAuto ? s.auto : s.kept}>{reason}</span>
                       )}
                     </small>
                   </td>

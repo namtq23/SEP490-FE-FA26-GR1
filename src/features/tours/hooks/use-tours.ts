@@ -60,12 +60,19 @@ export function useTourMutation(id?: string) {
   });
 }
 
-/** Xem trước trạng thái giá — chỉ chạy khi đã có ngày đi và phân khúc. */
-export function usePricePreview(tourId: string, startDate: string, segmentId: number | null) {
+/** Xem trước trạng thái giá + gợi ý số lượng theo đoàn — chỉ chạy khi đã có ngày đi và phân khúc. */
+export function usePricePreview(
+  tourId: string,
+  startDate: string,
+  segmentId: number | null,
+  paying: number | null,
+  foc: number | null,
+) {
   const { user } = usePermissions();
   return useQuery({
-    queryKey: ['tour-price-preview', user?.id, tourId, startDate, segmentId],
-    queryFn: () => tourQuotationService.preview(tourId, startDate, segmentId!),
+    queryKey: ['tour-price-preview', user?.id, tourId, startDate, segmentId, paying, foc],
+    queryFn: () =>
+      tourQuotationService.preview(tourId, startDate, segmentId!, paying ?? undefined, foc ?? undefined),
     enabled: !!user && !!tourId && /^\d{4}-\d{2}-\d{2}$/.test(startDate) && !!segmentId,
   });
 }

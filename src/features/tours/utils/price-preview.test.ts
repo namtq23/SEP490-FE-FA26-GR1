@@ -8,6 +8,7 @@ const base: PricePreviewRow = {
   date: '2027-02-02',
   status: 'NO_PRICE',
   price: null,
+  suggestion: null,
 };
 const priced: PricePreviewRow = {
   ...base,

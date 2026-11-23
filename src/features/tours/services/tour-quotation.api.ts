@@ -31,6 +31,13 @@ export interface TourQuotationRef {
   startDate: string;
 }
 export type PricePreviewStatus = 'PRICED' | 'NO_LINK' | 'NO_PRICE' | 'MULTIPLE' | 'INCOMPLETE';
+/** Số lượng gợi ý theo đoàn (BE): phòng = ⌈người/2⌉, suất ăn/vé = số người, xe = loại ghế đủ chỗ. */
+export interface QuantitySuggestion {
+  /** null khi không gợi ý được (đơn vị lạ, chưa phân loại…) — FE tự dùng công thức địa phương. */
+  quantity: number | null;
+  reason: string;
+  vehicle: { seats: number; neededSeats: number } | null;
+}
 export interface PricePreviewRow {
   tourItemId: number;
   dayNumber: number;
@@ -43,6 +50,8 @@ export interface PricePreviewRow {
     pricingUnit: string;
     supplierName: string | null;
   } | null;
+  /** null khi thiếu số khách hoặc không gợi ý được (đơn vị lạ, xe chưa có giá…). */
+  suggestion: QuantitySuggestion | null;
 }
 /** Trạng thái form "Tạo báo giá cho đoàn" lưu làm nháp (server chỉ lưu, không diễn giải). */
 export interface QuoteDraftPayload {
@@ -71,9 +80,23 @@ export const tourQuotationService = {
     httpClient.put<QuoteDraft>(`/tours/${id}/quotation-draft`, { payload }),
   removeDraft: (id: string) => httpClient.delete<void>(`/tours/${id}/quotation-draft`),
   drafts: () => httpClient.get<QuoteDraftSummary[]>('/quotation-drafts'),
-  /** Chỉ đọc: dịch vụ nào sẽ tự có giá khi tạo báo giá với ngày đi + phân khúc này. */
-  preview: (id: string, startDate: string, marketSegmentId: number) =>
-    httpClient.get<PricePreviewRow[]>(`/tours/${id}/price-preview`, { startDate, marketSegmentId }),
+  /**
+   * Chỉ đọc: dịch vụ nào sẽ tự có giá khi tạo báo giá với ngày đi + phân khúc này.
+   * Truyền thêm số khách (trả tiền + FOC) để BE gợi ý số lượng theo đoàn.
+   */
+  preview: (
+    id: string,
+    startDate: string,
+    marketSegmentId: number,
+    payingGuestCount?: number,
+    focGuestCount?: number,
+  ) =>
+    httpClient.get<PricePreviewRow[]>(`/tours/${id}/price-preview`, {
+      startDate,
+      marketSegmentId,
+      ...(payingGuestCount !== undefined ? { payingGuestCount } : {}),
+      ...(focGuestCount !== undefined ? { focGuestCount } : {}),
+    }),
   create: (id: string, input: TourQuoteInput) =>
     httpClient.post<BackendQuotationDetail>(`/tours/${id}/quotations`, input),
   list: (id: string) => httpClient.get<TourQuotationRef[]>(`/tours/${id}/quotations`),

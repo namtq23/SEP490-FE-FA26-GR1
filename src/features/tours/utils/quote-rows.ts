@@ -27,7 +27,14 @@ export type QuantityRowErrors = Partial<Record<'quantity' | 'unit' | 'times', st
 export type QuantityErrors = Record<number, QuantityRowErrors>;
 
 /** Dòng mới hoặc tính lại: số lượng theo công thức, đơn vị + số lần giữ nguyên nếu đã có. */
-export function suggestRows(services: QuoteService[], guests: number, old: QuantityRows = {}, force = false) {
+export function suggestRows(
+  services: QuoteService[],
+  guests: number,
+  old: QuantityRows = {},
+  force = false,
+  /** Gợi ý từ BE (có xe đúng số chỗ) — ưu tiên hơn công thức địa phương. */
+  suggestions?: ReadonlyMap<number, { quantity: number | null }>,
+) {
   const next: QuantityRows = {};
   for (const item of services) {
     const prev = old[item.id];
@@ -41,8 +48,9 @@ export function suggestRows(services: QuoteService[], guests: number, old: Quant
       manual: !!keepManual,
       quantity: keepManual
         ? prev!.quantity
-        : suggestQuantity({ serviceCategory: item.serviceCategory, unit, quantity: item.quantity }, guests)
-            .quantity,
+        : (suggestions?.get(item.id)?.quantity ??
+          suggestQuantity({ serviceCategory: item.serviceCategory, unit, quantity: item.quantity }, guests)
+            .quantity),
     };
   }
   return next;

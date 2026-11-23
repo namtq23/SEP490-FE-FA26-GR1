@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
+import { Banner } from '@/components/common/Banner/Banner';
 import { Button } from '@/components/ui/button';
 import { usePricePreview, useTour } from '../hooks/use-tours';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
@@ -11,7 +12,7 @@ import { TourQuoteFields } from '../components/TourQuoteFields';
 import { TourQuoteQuantities } from '../components/TourQuoteQuantities';
 import { suggestRows, validateRows, type QuantityRows, type QuoteService } from '../utils/quote-rows';
 import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
-import { tourQuotationService } from '../services/tour-quotation.api';
+import { tourQuotationService, type QuantitySuggestion } from '../services/tour-quotation.api';
 import { toQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
 import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
 import type { TourDetail } from '../services/tours.types';
@@ -91,9 +92,17 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const [paying, setPaying] = useState<number | null>(20);
   const [foc, setFoc] = useState<number | null>(1);
   const [segmentId, setSegmentId] = useState<number | null>(null);
-  const preview = usePricePreview(String(tour.id), startDate, segmentId);
+  const preview = usePricePreview(String(tour.id), startDate, segmentId, paying, foc);
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
+  /** Gợi ý theo đoàn từ BE (theo tourItemId) — có loại xe đúng số chỗ. */
+  const suggestions = useMemo(() => {
+    const map = new Map<number, QuantitySuggestion>();
+    for (const row of preview.data ?? []) if (row.suggestion) map.set(row.tourItemId, row.suggestion);
+    return map;
+  }, [preview.data]);
   const [rows, setRows] = useState<QuantityRows>(() => suggestRows(services, guests));
+  /** Tổng khách mới đang chờ seller xác nhận có điền lại số lượng hay không. */
+  const [refillPrompt, setRefillPrompt] = useState<number | null>(null);
   const [showErrors, setShowErrors] = useState(false);
   const [headerErrors, setHeaderErrors] = useState<QuoteHeaderErrors>({});
   /** Ô đã rời khỏi (blur) — báo lỗi ngay ô đó, không chờ bấm Tạo. */
@@ -121,12 +130,18 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   // Bảng số lượng được điền sẵn hợp lệ → lỗi chỉ xuất hiện khi seller sửa sai, hiện ngay.
   const errors = validateRows(services, rows);
   const invalid = showErrors && Object.keys(errors).length > 0;
-  /** Đổi số khách → gợi ý lại các ô chưa sửa tay. */
+  /** Đổi số khách → cập nhật state và hỏi có điền lại số lượng theo đoàn không. */
   function changeGuests(nextPaying: number | null, nextFoc: number | null) {
     setPaying(nextPaying);
     setFoc(nextFoc);
     const n = Math.max(0, nextPaying ?? 0) + Math.max(0, nextFoc ?? 0);
-    setRows((old) => suggestRows(services, n, old));
+    if (n !== guests) setRefillPrompt(n);
+  }
+  /** Điền lại theo tổng khách đang chờ — giữ nguyên các ô đã sửa tay. */
+  function applyRefill() {
+    if (refillPrompt === null) return;
+    setRows((old) => suggestRows(services, refillPrompt, old, false, suggestions));
+    setRefillPrompt(null);
   }
   const formRef = useRef<HTMLFormElement>(null);
   const draft = useQuoteDraft(String(tour.id), (): QuoteDraftPayload => ({
@@ -292,12 +307,30 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
               .
             </p>
           )}
+          {refillPrompt !== null && (
+            <Banner
+              variant="info"
+              title={`Đã đổi tổng khách thành ${refillPrompt} — điền lại số lượng theo đoàn?`}
+              detail="Các ô bạn đã sửa tay sẽ được giữ nguyên."
+              action={
+                <div className={s.draftActions}>
+                  <Button type="button" variant="outline" size="sm" onClick={() => setRefillPrompt(null)}>
+                    Giữ nguyên
+                  </Button>
+                  <Button type="button" size="sm" onClick={applyRefill}>
+                    Điền lại
+                  </Button>
+                </div>
+              }
+            />
+          )}
           <TourPanel title="Xác nhận số lượng dịch vụ">
             <TourQuoteQuantities
               services={services}
               rows={rows}
               setRows={setRows}
               guests={guests}
+              suggestions={suggestions}
               errors={errors}
               pricing={{ startDate, segmentId }}
               preview={
