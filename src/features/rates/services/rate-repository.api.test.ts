@@ -91,4 +91,63 @@ describe('real price repository adapter', () => {
     expect((await rateApi.itemRates(['visa:1'], '2026-12-01')).map((row) => row.cellId)).toEqual(['11']);
     expect((await rateApi.getEntries(['10'], '2026-12-01')).map((row) => row.cellId)).toEqual(['10']);
   });
+  describe('UC-K04: tra theo id, không tải cả Kho giá', () => {
+    it('getEntries chỉ hỏi đúng các ô cần, bỏ trùng và id sai dạng, không lọc ngày', async () => {
+      const get = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [price], meta: { totalPages: 1 } });
+      const rows = await rateApi.getEntries(['10', '10', 'abc', '0', ''], '2026-12-01');
+      expect(rows.map((row) => row.cellId)).toEqual(['10']);
+      expect(get).toHaveBeenCalledTimes(1);
+      const params = get.mock.calls[0]![1] as Record<string, unknown>;
+      expect(params).toMatchObject({ ids: '10', page: 1 });
+      expect(params).not.toHaveProperty('date');
+      expect(params).not.toHaveProperty('serviceCategory');
+    });
+
+    it('itemRates đổi serviceItemId sang định dạng LOẠI:id của API', async () => {
+      const get = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [price], meta: { totalPages: 1 } });
+      const rows = await rateApi.itemRates(['hotel:1', 'vehicle:3', 'bad', 'hotel:x'], '2026-12-01');
+      expect(rows.map((row) => row.cellId)).toEqual(['10']);
+      expect(get.mock.calls[0]![1]).toMatchObject({ serviceItemIds: 'ACCOMMODATION:1,TRANSPORT:3' });
+    });
+
+    it('không gọi API khi không có id hợp lệ', async () => {
+      const get = vi.spyOn(httpClient, 'get');
+      expect(await rateApi.getEntries([], '2026-12-01')).toEqual([]);
+      expect(await rateApi.getEntries(['x'], '2026-12-01')).toEqual([]);
+      expect(await rateApi.itemRates(['nope'], '2026-12-01')).toEqual([]);
+      expect(get).not.toHaveBeenCalled();
+    });
+
+    it('chia lô 100 id mỗi lần gọi và đọc đủ mọi trang', async () => {
+      const ids = Array.from({ length: 230 }, (_, i) => String(i + 1));
+      const get = vi.spyOn(httpClient, 'get').mockImplementation(async (_url, params) => {
+        const asked = String((params as { ids: string }).ids).split(',');
+        const page = (params as { page: number }).page;
+        return {
+          data: page === 1 ? asked.map((id) => ({ ...price, id: Number(id) })) : [],
+          meta: { totalPages: 2 },
+        };
+      });
+      const rows = await rateApi.getEntries(ids, '2026-12-01');
+      expect(rows).toHaveLength(230);
+      const sizes = get.mock.calls
+        .filter(([, p]) => (p as { page: number }).page === 1)
+        .map(([, p]) => String((p as { ids: string }).ids).split(',').length);
+      expect(sizes.sort((a, b) => a - b)).toEqual([30, 100, 100]);
+      expect(get).toHaveBeenCalledTimes(6);
+    });
+
+    it('vẫn đúng khi BE cũ bỏ qua tham số và trả cả Kho giá (lọc lại ở client)', async () => {
+      vi.spyOn(httpClient, 'get').mockResolvedValue({
+        data: [price, { ...price, id: 99 }],
+        meta: { totalPages: 1 },
+      });
+      expect((await rateApi.getEntries(['99'])).map((row) => row.cellId)).toEqual(['99']);
+    });
+
+    it('lỗi API vẫn hiện ra, không nuốt', async () => {
+      vi.spyOn(httpClient, 'get').mockRejectedValue(new Error('403'));
+      await expect(rateApi.getEntries(['10'])).rejects.toThrow('403');
+    });
+  });
 });
