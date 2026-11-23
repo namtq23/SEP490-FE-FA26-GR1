@@ -9,19 +9,20 @@ import { getQuotationSnapshot } from '../services/quotation-snapshot.api';
 import type { TierRow } from '../utils/pax-tiers';
 import type { ApiPrintContext } from '../utils/print-api';
 import { snapshotTierRows } from '../utils/print-pax-tiers';
-import { usePaxTierPricing } from './use-quotation-pricing';
+import { usePaxTierPricing, useQuotationPricing } from './use-quotation-pricing';
 
 /** Người lập (tên in ở "Prepared by") + ngày hôm nay cho bản gửi khách của báo giá thật. */
 export function useApiPrintContext(detail: BackendQuotationDetail): ApiPrintContext {
   const { user } = usePermissions();
   const users = useUsers().data;
+  const supplement = useQuotationPricing(String(detail.id)).data?.singleSupplement.effective;
   return useMemo(() => {
     const owner =
       Number(user?.id) === detail.createdBy
         ? user?.name
         : users?.data?.find((u) => Number(u.id) === detail.createdBy)?.name;
-    return { ownerName: owner ?? 'BBK Travel', today: today() };
-  }, [detail.createdBy, user, users]);
+    return { ownerName: owner ?? 'BBK Travel', today: today(), singleSupplement: supplement };
+  }, [detail.createdBy, user, users, supplement]);
 }
 
 /** Hệ số FOC đoàn (vd 15 khách trả tiền + 1 FOC → 15) suy từ bảng bậc BE; mặc định 15. */

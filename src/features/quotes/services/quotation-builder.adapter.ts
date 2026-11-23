@@ -183,7 +183,7 @@ export function toApiBuilderModel(
     marginPct: sales > 0 ? ((sales - cost) / sales) * 100 : 0,
     pricePerPaxUsd: usd(perPax),
     costPerPaxUsd: raw.payingGuestCount > 0 ? usd(cost) / raw.payingGuestCount : 0,
-    singleSupplementPerPaxUsd: usd(raw.singleRoomSupplement ?? 0),
+    singleSupplementPerPaxUsd: usd(pricing?.singleSupplement?.effective ?? raw.singleRoomSupplement ?? 0),
   });
   const options: OptionTotals[] = raw.options.map((o) => ({
     ...totals(o.totalCostAmount, o.totalAmount, o.pricePerPerson),

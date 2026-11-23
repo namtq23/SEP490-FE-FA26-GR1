@@ -197,6 +197,27 @@ describe('buildApiPrintModel — song ngữ', () => {
   });
 });
 
+describe('UC-Q05: phụ thu phòng đơn trên bản gửi khách', () => {
+  it('dùng số tự tính của BE khi Sale chưa nhập tay (số đã lưu null)', () => {
+    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'en', {
+      ...ctx,
+      singleSupplement: 44.8,
+    });
+    expect(m.singleSupplementUsd).toBe(44.8);
+    expect(m.options[0].singleSupplementUsd).toBe(44.8);
+  });
+
+  it('không có số của BE thì dùng số đã lưu trên báo giá', () => {
+    expect(buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', ctx).singleSupplementUsd).toBe(25);
+    expect(buildApiPrintModel(detail({ singleRoomSupplement: null }), 'en', ctx).singleSupplementUsd).toBe(0);
+  });
+
+  it('số áp dụng 0 vẫn là 0, không rơi về số đã lưu', () => {
+    const m = buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', { ...ctx, singleSupplement: 0 });
+    expect(m.singleSupplementUsd).toBe(0);
+  });
+});
+
 describe('xuất khi không phải USD', () => {
   it('chặn nếu không quy đổi được về USD', () => {
     const d = detail({ currencyCode: 'VND', exchangeRateBaseCurrency: 'VND' });

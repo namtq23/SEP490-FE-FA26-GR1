@@ -1,3 +1,4 @@
+import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
@@ -36,6 +37,11 @@ export function WorkspaceButtons({
           Xem bản in
         </a>
       </Button>
+      {detail.status === 'CONFIRMED' && (
+        <Button variant="outline" size="sm" asChild>
+          <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
+        </Button>
+      )}
       {editable && (
         <>
           {!hideHeaderEdit && button('header', 'Sửa thông tin đoàn')}
