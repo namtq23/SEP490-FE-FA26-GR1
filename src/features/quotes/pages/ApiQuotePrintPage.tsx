@@ -6,8 +6,7 @@ import { ExportComposer } from '../components/print/ExportComposer';
 import { MissingTranslationNote } from '../components/print/MissingTranslationNote';
 import { PrintSheet } from '../components/print/PrintSheet';
 import { PrintToolbar } from '../components/print/PrintToolbar';
-import { SENT_TIERS_REASON, useApiPrintContext, useApiTierRows } from '../hooks/use-api-export';
-import { useExportOptions } from '../hooks/use-export';
+import { useApiPrintContext, useApiTierRows } from '../hooks/use-api-export';import { useExportOptions } from '../hooks/use-export';
 import { useChinesePrintFonts } from '../hooks/use-print-fonts';
 import type { BackendQuotationDetail } from '../services/quotation-detail.api';
 import { buildChatText } from '../utils/chat-text';
@@ -39,9 +38,8 @@ export function ApiQuotePrintPage({ detail }: { detail: BackendQuotationDetail }
   useChinesePrintFonts(opts.lang === 'zh');
 
   const sent = !!detail.sentAt;
-  const tierReason = sent ? SENT_TIERS_REASON : undefined;
-  const wantTiers = opts.tiers && !tierReason && !blocked;
-  const tiers = useApiTierRows(quoteId, detail, wantTiers);
+  const wantTiers = opts.tiers && !blocked;
+  const tiers = useApiTierRows(quoteId, detail, wantTiers, sent);
 
   const model = useMemo(
     () =>
@@ -68,7 +66,6 @@ export function ApiQuotePrintPage({ detail }: { detail: BackendQuotationDetail }
           onChange={change}
           options={choices}
           tiersLoading={tiers.isLoading}
-          tiersDisabledReason={tierReason}
         />
         <div className="min-w-0 px-4 print:px-0">
           {blocked && (
@@ -97,7 +94,6 @@ export function ApiQuotePrintPage({ detail }: { detail: BackendQuotationDetail }
         options={choices}
         value={opts}
         onChange={change}
-        tiersDisabledReason={tierReason}
       />
     </div>
   );
