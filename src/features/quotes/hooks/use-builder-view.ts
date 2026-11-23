@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { useSearchParams } from 'react-router';
 import type { Id } from '@/types/common';
 import type { Quotation } from '../services/quotation.types';
 import type { QuoteWarning } from '../utils/pricing.types';
@@ -16,6 +17,9 @@ function focusDayBand(dayNo: number) {
  * (bấm cảnh báo → cuộn tới, focus và tô dòng gây ra trong 2,5 giây).
  */
 export function useBuilderView(quote: Quotation) {
+  const [searchParams] = useSearchParams();
+  const requestedItem = searchParams.get('item');
+  const focusedRequest = useRef<string | null>(null);
   const [selectedDay, setSelectedDay] = useState(1);
   const [collapsed, setCollapsed] = useState<Set<number>>(
     () => new Set(quote.itinerary.filter((d) => d.dayNo > 3).map((d) => d.dayNo)),
@@ -68,6 +72,23 @@ export function useBuilderView(quote: Quotation) {
     },
     [expand, quote.items],
   );
+
+  useEffect(() => {
+    if (!requestedItem) {
+      focusedRequest.current = null;
+      return;
+    }
+    if (!/^\d+$/.test(requestedItem)) return;
+    const requestKey = `${quote.id}:${requestedItem}`;
+    if (focusedRequest.current === requestKey) return;
+    const item = quote.items.find((i) => i.id === requestedItem || i.id.split('@')[0] === requestedItem);
+    if (!item) return;
+    const timer = window.setTimeout(() => {
+      focusedRequest.current = requestKey;
+      showItem(item.id);
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [requestedItem, quote.id, quote.items, showItem]);
 
   const jump = (w: QuoteWarning) => {
     if (w.itemId) return showItem(w.itemId);

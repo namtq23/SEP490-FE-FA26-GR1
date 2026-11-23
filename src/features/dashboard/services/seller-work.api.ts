@@ -5,11 +5,14 @@ import { formatDate, localDateOf } from '@/lib/format';
 import type { SellerWork, TaskItem } from './dashboard.types';
 import { departuresLink } from '../utils/seller-work';
 import { paxText, tasksSubtitle } from '../utils/task-helpers';
+import { WorkOverviewResponseFields, overviewToWork } from './work-overview.api';
 
 export interface SellerWorkPages {
   draftPage?: number;
   waitingPage?: number;
   pageSize?: number;
+  pendingPage?: number;
+  rulePage?: number;
 }
 const quotation = z.object({
   id: z.number(),
@@ -43,6 +46,7 @@ export const SellerWorkResponseSchema = z.object({
   drafts: page,
   waiting: page,
   departures: z.array(quotation),
+  ...WorkOverviewResponseFields,
 });
 type WorkQuotation = z.infer<typeof quotation>;
 
@@ -86,13 +90,16 @@ export async function sellerWorkFromApi(pages: SellerWorkPages = {}): Promise<Se
     draftPage: pages.draftPage ?? 1,
     waitingPage: pages.waitingPage ?? 1,
     pageSize: pages.pageSize ?? 10,
+    pendingPage: pages.pendingPage ?? 1,
+    rulePage: pages.rulePage ?? 1,
   });
   const data = SellerWorkResponseSchema.parse(raw);
   const drafts = { tasks: data.drafts.data.map((q) => task(q, false, data.asOf)), meta: data.drafts.meta };
   const waiting = { tasks: data.waiting.data.map((q) => task(q, true, data.asOf)), meta: data.waiting.meta };
+  const overview = overviewToWork(data);
   return {
     role: 'seller',
-    subtitle: tasksSubtitle(drafts.meta.total + waiting.meta.total),
+    subtitle: `${tasksSubtitle(drafts.meta.total + waiting.meta.total)} · ${data.pendingPrices.meta.total} dòng chờ giá · ${data.ruleAlerts.meta.total} báo giá cần kiểm tra`,
     kpis: [
       {
         key: 'quotes',
@@ -103,7 +110,9 @@ export async function sellerWorkFromApi(pages: SellerWorkPages = {}): Promise<Se
       },
     ],
     todo: [...drafts.tasks, ...waiting.tasks],
-    queues: { drafts, waiting },
+    queues: { drafts, waiting, pendingPrices: overview.pendingPrices, ruleAlerts: overview.ruleAlerts },
+    monthlyFinance: overview.monthlyFinance,
+    reminders: overview.reminders,
     departures: data.departures.map((q) => ({
       id: String(q.id),
       code: `${q.quotationNumber} · v${q.versionNumber}`,

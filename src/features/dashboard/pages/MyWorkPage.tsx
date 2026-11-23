@@ -127,6 +127,8 @@ export function MyWorkPage() {
       ? {
           draftPage: pageOf('draftPage'),
           waitingPage: pageOf('waitingPage'),
+          pendingPage: pageOf('pendingPage'),
+          rulePage: pageOf('rulePage'),
         }
       : {},
   );

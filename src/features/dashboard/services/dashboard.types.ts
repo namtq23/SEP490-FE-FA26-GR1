@@ -16,6 +16,8 @@ export type TaskKind =
   | 'shared_rule_pending'
   | 'quote_draft'
   | 'quote_waiting'
+  | 'quote_pending_price'
+  | 'quote_rule_alert'
   | 'tour_owner_inactive'
   | 'user_locked'
   | 'user_never_logged_in';
@@ -162,7 +164,23 @@ export interface SellerWork extends WorkBase {
   queues?: {
     drafts: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
     waiting: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
+    pendingPrices?: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
+    ruleAlerts?: { tasks: TaskItem[]; meta: Paginated<TaskItem>['meta'] };
   };
+  monthlyFinance?: {
+    from: string;
+    to: string;
+    confirmedCount: number;
+    currencies: {
+      currencyCode: string;
+      revenue: number;
+      cost: number;
+      grossProfit: number;
+      marginPct: number | null;
+      quotationCount: number;
+    }[];
+  };
+  reminders?: { expiredOffers: number; expiringOffers: number; overdueDrafts: number; departingSoon: number };
 }
 
 export interface StaffWork extends WorkBase {

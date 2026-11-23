@@ -14,6 +14,10 @@ const empty = {
   drafts: { data: [], meta },
   waiting: { data: [], meta },
   departures: [],
+  pendingPrices: { data: [], meta },
+  ruleAlerts: { data: [], meta },
+  reminders: { expiredOffers: 0, expiringOffers: 0, overdueDrafts: 0, departingSoon: 0 },
+  monthlyFinance: { from: '2026-11-01', to: '2026-11-30', confirmedCount: 0, currencies: [] },
 };
 const quote = {
   id: 7,
@@ -49,6 +53,8 @@ describe('seller dashboard real API', () => {
       draftPage: 2,
       waitingPage: 3,
       pageSize: 10,
+      pendingPage: 1,
+      rulePage: 1,
     });
     expect(work).toMatchObject({
       role: 'seller',

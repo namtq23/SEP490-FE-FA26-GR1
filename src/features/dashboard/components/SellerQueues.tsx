@@ -16,6 +16,30 @@ export function SellerQueues({ queues }: { queues: NonNullable<SellerWork['queue
   return (
     <div className="seller-quotation-queues flex flex-col gap-section-gap">
       {[
+        ...(queues.pendingPrices
+          ? [
+              {
+                key: 'pendingPage',
+                id: 'pending-prices',
+                title: 'Dịch vụ chờ giá NCC',
+                description:
+                  'Các dòng chưa có giá nguồn hoặc thiếu tỷ giá. Giá bằng 0 đã xác nhận vẫn được xem là có giá.',
+                queue: queues.pendingPrices,
+              },
+            ]
+          : []),
+        ...(queues.ruleAlerts
+          ? [
+              {
+                key: 'rulePage',
+                id: 'rule-alerts',
+                title: 'Báo giá cần kiểm tra quy tắc',
+                description:
+                  'Giá không còn khớp, lệch quy tắc hiện tại hoặc có cảnh báo về lãi gộp và markup.',
+                queue: queues.ruleAlerts,
+              },
+            ]
+          : []),
         {
           key: 'waitingPage',
           id: 'waiting-quotes',
