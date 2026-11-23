@@ -13,6 +13,8 @@ import { ApiItemForm } from './ApiItemForm';
 import { ApiOptionForm } from './ApiOptionForm';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
 import { VersionReasonForm } from './VersionReasonForm';
+import type { SendCheckIssue } from '../../services/quotation-send-check.api';
+import { ApiSendCheckDialog } from './ApiSendCheckDialog';
 
 type Editor =
   | { kind: 'header' | 'option' | 'cancel' | 'review' | 'confirm' }
@@ -22,7 +24,12 @@ type Editor =
   | { kind: 'optionItems'; option: BackendQuotationOption }
   | { kind: 'send' | 'versions' | 'apply' };
 
-export function useApiWorkspaceControls(id: string, detail: BackendQuotationDetail) {
+export function useApiWorkspaceControls(
+  id: string,
+  detail: BackendQuotationDetail,
+  /** UC-Q03: bấm một mục trong hộp kiểm tra trước khi gửi → cuộn tới dòng/ngày gây ra. */
+  onJump?: (issue: SendCheckIssue) => void,
+) {
   const [editor, setEditor] = useState<Editor | null>(null);
   const mutation = useApiQuotation(id);
   const navigate = useNavigate();
@@ -122,13 +129,24 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
   }
   if (editor?.kind === 'versions')
     dialog = <VersionReasonForm {...props} save={(reason) => run({ kind: 'versions', reason })} />;
-  if (editor && ['remove', 'send', 'apply'].includes(editor.kind)) {
+  if (editor?.kind === 'send')
+    dialog = (
+      <ApiSendCheckDialog
+        quotationId={id}
+        currency={detail.currencyCode}
+        pending={mutation.isPending}
+        error={mutation.error}
+        onClose={close}
+        onSend={() => run({ kind: 'send' })}
+        onJump={(issue) => {
+          close();
+          onJump?.(issue);
+        }}
+      />
+    );
+  if (editor && ['remove', 'apply'].includes(editor.kind)) {
     const messages = {
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
-      send: [
-        'Đánh dấu đã gửi báo giá?',
-        'Hệ thống lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Thao tác này không tự gửi email cho đối tác.',
-      ],
       apply: [
         `Chọn v${detail.versionNumber} làm bản đang áp dụng?`,
         `${detail.appliedVersionNumber ? `Chuyển bản đang áp dụng từ v${detail.appliedVersionNumber} sang v${detail.versionNumber}.` : `Áp dụng phiên bản v${detail.versionNumber}.`} Giữ nguyên nội dung, giá và lịch sử chốt của các phiên bản; không tạo bản sao. Chỉ thực hiện khi đã thống nhất với đối tác dùng bản chốt này.`,
@@ -148,7 +166,7 @@ export function useApiWorkspaceControls(id: string, detail: BackendQuotationDeta
         destructive={key === 'remove'}
         onConfirm={() => {
           if (editor.kind === 'remove') run({ kind: 'remove', itemId: editor.item.id });
-          else if (editor.kind === 'send' || editor.kind === 'apply') run({ kind: editor.kind });
+          else if (editor.kind === 'apply') run({ kind: 'apply' });
         }}
       >
         {mutation.error && <p role="alert">{mutation.error.message}</p>}
