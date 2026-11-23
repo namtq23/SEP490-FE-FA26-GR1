@@ -35,12 +35,13 @@ export function TourDayForm({
     description: day.description,
     administrativeAreaId: day.administrativeAreaId,
     nights: day.nights,
-    items: day.items.map(({ id, description, serviceCategory, quantity, unit }) => ({
+    items: day.items.map(({ id, description, serviceCategory, quantity, unit, meals }) => ({
       id,
       description,
       serviceCategory,
       quantity,
       unit,
+      meals,
     })),
   }));
   const [dirty, setDirty] = useState(false);

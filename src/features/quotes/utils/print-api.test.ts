@@ -259,6 +259,29 @@ describe('UC-T04: khu vực và số đêm của ngày trên bản gửi khách'
   });
 });
 
+describe('UC-T03: bữa ăn trên bản gửi khách', () => {
+  const breakfastHotel = { ...hotelA, meals: ['B'] };
+  const lunchDinner = { ...lunch, meals: ['L', 'D'], dayNumber: 2 };
+  const withMeals = () =>
+    detail({ items: [breakfastHotel, lunchDinner], options: [{ ...optionA, itemIds: [10, 12] }] });
+
+  it('gom bữa theo ngày: ăn sáng khách sạn các ngày sau đêm nghỉ + bữa nhà hàng', () => {
+    const m = buildApiPrintModel(withMeals(), 'vi', ctx);
+    // Ngày 1 nhận phòng (ở 2 đêm): chưa có bữa. Ngày 2: sáng (khách sạn) + trưa, tối (nhà hàng).
+    expect(m.days[0].meals).toBeUndefined();
+    expect(m.days[1].meals).toBe('Bữa ăn: Sáng · Trưa · Tối');
+  });
+
+  it('in đúng ngôn ngữ', () => {
+    expect(buildApiPrintModel(withMeals(), 'en', ctx).days[1].meals).toBe('Meals: B · L · D');
+    expect(buildApiPrintModel(withMeals(), 'zh', ctx).days[1].meals).toBe('餐食：早 · 午 · 晚');
+  });
+
+  it('không có bữa nào được đánh dấu thì không in dòng bữa ăn', () => {
+    expect(buildApiPrintModel(detail(), 'vi', ctx).days.every((d) => d.meals === undefined)).toBe(true);
+  });
+});
+
 describe('xuất khi không phải USD', () => {
   it('chặn nếu không quy đổi được về USD', () => {
     const d = detail({ currencyCode: 'VND', exchangeRateBaseCurrency: 'VND' });

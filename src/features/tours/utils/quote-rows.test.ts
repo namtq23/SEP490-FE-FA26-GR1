@@ -11,6 +11,7 @@ const base = {
   menuPackageId: null,
   ticketTypeId: null,
   servicePriceId: null,
+  meals: [],
   day: 1,
 };
 const services: QuoteService[] = [

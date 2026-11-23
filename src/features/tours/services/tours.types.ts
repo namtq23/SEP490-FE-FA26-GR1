@@ -13,9 +13,12 @@ export interface TourItemInput {
   serviceCategory: ServiceCategory | null;
   quantity: number | null;
   unit: string | null;
+  /** Bữa dịch vụ đảm nhận (B sáng · L trưa · D tối); bỏ qua = giữ nguyên (UC-T03). */
+  meals?: ('B' | 'L' | 'D')[];
 }
 export interface TourItem extends TourItemInput {
   id: number;
+  meals: ('B' | 'L' | 'D')[];
   itemOrder: number;
   roomTypeId: number | null;
   vehicleRouteId: number | null;

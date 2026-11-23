@@ -22,6 +22,8 @@ export interface PrintLabels {
   overnight: string;
   /** "Nghỉ đêm tại Hà Nội" (UC-T04). */
   overnightIn: (place: string) => string;
+  /** "Bữa ăn: Sáng · Trưa · Tối" / "Meals: B · L · D" (UC-T03). */
+  mealsLine: (meals: readonly ('B' | 'L' | 'D')[]) => string;
   option: (code: string) => string;
   or: string;
   included: string;
@@ -73,6 +75,8 @@ const VI: PrintLabels = {
   day: (n) => `Ngày ${n}`,
   overnight: 'Nghỉ đêm',
   overnightIn: (place) => `Nghỉ đêm tại ${place}`,
+  mealsLine: (meals) =>
+    `Bữa ăn: ${meals.map((m) => ({ B: 'Sáng', L: 'Trưa', D: 'Tối' })[m]).join(' · ')}`,
   option: (c) => `Phương án ${c}`,
   or: 'hoặc',
   included: 'Bao gồm',
@@ -136,6 +140,7 @@ const EN: PrintLabels = {
   day: (n) => `Day ${n}`,
   overnight: 'Overnight',
   overnightIn: (place) => `Overnight in ${place}`,
+  mealsLine: (meals) => `Meals: ${meals.join(' · ')}`,
   option: (c) => `Option ${c}`,
   or: 'or',
   included: 'Included',

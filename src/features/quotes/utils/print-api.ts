@@ -7,6 +7,7 @@ import type { BackendQuotationDetail, BackendQuotationItem } from '../services/q
 import { isOptionCode } from '../services/quotation-pax-tiers.adapter';
 import type { OptionCode, PrintLanguage } from '../services/quotation.types';
 import type { ExportDetail } from './export-options';
+import { dayMeals } from './day-meals';
 import { localISODate } from './local-date';
 import type { TierRow } from './pax-tiers';
 import { tierLabel } from './pax-tiers';
@@ -314,6 +315,7 @@ export function buildApiPrintModel(
         placeName(day, lang),
       );
       const note = day.description?.trim() || undefined;
+      const meals = dayMeals(items, day.dayNumber);
       const parts = [...lines.map((l) => l.text), ...(note ? [note] : [])];
       return {
         dayNo: day.dayNumber,
@@ -323,6 +325,7 @@ export function buildApiPrintModel(
         text: parts.length ? `${parts.join(lang === 'zh' ? '。' : '. ')}${end}` : '',
         overnight: lines.find((l) => l.hotel)?.text,
         services: lines.map((l) => l.text),
+        meals: meals.length ? L.mealsLine(meals) : undefined,
         note,
       };
     });

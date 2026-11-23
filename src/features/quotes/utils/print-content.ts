@@ -27,6 +27,8 @@ export interface PrintDay {
   overnight?: string;
   /** Danh sách dịch vụ (mức "Kèm dịch vụ theo ngày"). */
   services: string[];
+  /** "Bữa ăn: Sáng · Trưa · Tối" của ngày (UC-T03); chỉ có với báo giá thật. */
+  meals?: string;
   note?: string;
 }
 
