@@ -12,12 +12,23 @@ import { ALL } from '../components/RateFilters';
 import { DEFAULT_EXCHANGE_RATE } from '../utils/rate-compare';
 import { defaultRateView, groupRatesBySupplier, type RateView } from '../utils/rate-grouping';
 import { useRateCatalog } from './use-rate-catalog';
+import { parseGroupContext, useEffectiveRates } from './use-effective-rates';
 import { useRateSearch } from './use-rates';
 
 /** Bộ lọc (URL), chế độ xem và dữ liệu hai chế độ của trang Kho giá. */
 export function useRatePage(firstPickedSegment?: string) {
   const defaults = useMemo(
-    () => ({ q: '', type: ALL, region: ALL, date: today(), segment: ALL, valid: '1', star: ALL }),
+    () => ({
+      q: '',
+      type: ALL,
+      region: ALL,
+      date: today(),
+      segment: ALL,
+      valid: '1',
+      star: ALL,
+      nights: '',
+      pax: '',
+    }),
     [],
   );
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
@@ -63,6 +74,22 @@ export function useRatePage(firstPickedSegment?: string) {
   // Theo NCC: lấy cả mùa khác để NCC chưa có giá ngày dùng vẫn hiện (gắn cờ, giá gần nhất).
   const grouped = useRateSearch({ ...base, onlyValid: false }, view === 'supplier');
   const summaries = useSuppliers({ type, regionId: base.regionId });
+  // Giá thực (sau quy tắc giá) theo ngày dùng đang lọc + số đêm/số khách + phân khúc; chỉ ở chế độ "Theo ô giá".
+  const groupContext = parseGroupContext({
+    startDate: values.date,
+    nights: values.nights,
+    pax: values.pax,
+    segmentId: base.segmentId,
+  });
+  const flatIds = useMemo(() => (flat.data ?? []).map((e) => e.cellId), [flat.data]);
+  const effectiveQuery = useEffectiveRates(view === 'cell' ? flatIds : [], groupContext);
+  const effective = useMemo(
+    () =>
+      view === 'cell' && groupContext
+        ? { map: effectiveQuery.data ?? new Map(), loading: effectiveQuery.isFetching }
+        : undefined,
+    [view, groupContext, effectiveQuery.data, effectiveQuery.isFetching],
+  );
 
   const segments = useMemo(
     () =>
@@ -101,5 +128,7 @@ export function useRatePage(firstPickedSegment?: string) {
     segments,
     referenceSegment,
     summaryMap,
+    effective,
+    effectiveError: effectiveQuery.isError,
   };
 }

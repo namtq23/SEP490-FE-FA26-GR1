@@ -1,6 +1,7 @@
 import type { ServiceType } from '@/types/common';
 import { DatePicker } from '@/components/common/DatePicker';
 import { FilterBar } from '@/components/common/FilterBar';
+import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
@@ -19,6 +20,9 @@ export interface RateFilterValues {
   valid: string;
   /** Hạng sao KS, CSV id (chỉ áp khi type = hotel). ALL = chưa lọc. */
   star: string;
+  /** Ngữ cảnh đoàn (UC-K01): số đêm / số khách trả tiền; rỗng = chưa tính giá thực. */
+  nights: string;
+  pax: string;
 }
 
 interface RateFiltersProps {
@@ -106,6 +110,34 @@ export function RateFilters({
           onChange={(v) => onChange('star', v === null ? ALL : v.join(','))}
         />
       )}
+      <fieldset className="inline-flex items-center gap-2 text-table text-ink-2">
+        <legend className="sr-only">Ngữ cảnh đoàn để tính giá thực</legend>
+        <span aria-hidden>Đoàn:</span>
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={60}
+          step={1}
+          value={values.nights}
+          onChange={(e) => onChange('nights', e.target.value)}
+          placeholder="Số đêm"
+          aria-label="Số đêm (tính giá thực)"
+          className="w-24"
+        />
+        <Input
+          type="number"
+          inputMode="numeric"
+          min={1}
+          max={1000}
+          step={1}
+          value={values.pax}
+          onChange={(e) => onChange('pax', e.target.value)}
+          placeholder="Số khách"
+          aria-label="Số khách trả tiền (tính giá thực)"
+          className="w-28"
+        />
+      </fieldset>
       <label className="inline-flex items-center gap-2 text-table text-ink-2">
         <Switch checked={values.valid === '1'} onCheckedChange={(on) => onChange('valid', on ? '1' : '0')} />
         Chỉ còn hiệu lực

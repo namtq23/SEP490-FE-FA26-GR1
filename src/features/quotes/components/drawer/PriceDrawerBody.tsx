@@ -6,6 +6,7 @@ import { Switch } from '@/components/ui/switch';
 import { addDays } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
 import type { Id, ServiceType } from '@/types/common';
+import { useEffectiveRates } from '@/features/rates/hooks/use-effective-rates';
 import { useRateSearch } from '@/features/rates/hooks/use-rates';
 import { useApiQuotationRates } from '../../hooks/use-api-quotation-rates';
 import { Banner } from '@/components/common/Banner';
@@ -58,6 +59,22 @@ export function PriceDrawerBody({
     [rates.data, search],
   );
   const visible = type === 'all' ? found : found.filter((e) => e.serviceType === type);
+  // Giá thực theo ngữ cảnh của báo giá: ngày dùng của ngày đang thêm, số đêm còn lại, số khách, phân khúc.
+  const effectiveContext = quote.apiDetail
+    ? {
+        startDate: useDate,
+        nights: Math.max(1, quote.nights - (dayNo - 1)),
+        payingGuestCount: Math.max(1, quote.pax),
+        segmentId: quote.segmentId,
+      }
+    : null;
+  const effectiveQuery = useEffectiveRates(
+    useMemo(() => visible.map((e) => e.cellId), [visible]),
+    effectiveContext,
+  );
+  const effective = effectiveContext
+    ? { map: effectiveQuery.data ?? new Map<Id, never>(), loading: effectiveQuery.isFetching }
+    : undefined;
 
   const dayHotelOptions = new Set(
     quote.items.filter((i) => i.dayNo === dayNo && i.serviceType === 'hotel').map(optionOf),
@@ -175,6 +192,7 @@ export function PriceDrawerBody({
               exchangeRate={quote.exchangeRate}
               tiers={tiers}
               selected={selected.map((e) => e.cellId)}
+              effective={effective}
               onToggle={toggle}
               onRelax={scoped ? () => setScoped(false) : onlyValid ? () => setOnlyValid(false) : undefined}
             />

@@ -7,6 +7,8 @@ import type { Id, ISODate, ServiceType } from '@/types/common';
 import { formatFocPolicy } from '@/features/quotes/utils/foc';
 import type { RateEntry } from '../services/rate.types';
 import { approxOther } from '../utils/rate-compare';
+import type { EffectiveRate } from '../services/rate-effective.api';
+import { EffectivePrice } from './EffectivePrice';
 import { RateSelectCell } from './RateSelectCell';
 import { RateServiceCell } from './RateServiceCell';
 
@@ -28,6 +30,8 @@ export interface RateColumnContext {
   onVersions?: (entry: RateEntry) => void;
   /** Bấm tên NCC → xem nhanh (không rời trang). */
   onPeek?: (entry: RateEntry) => void;
+  /** Có ngữ cảnh đoàn → thêm cột "Giá thực" (giá sau quy tắc, UC-K01). */
+  effective?: { map: Map<Id, EffectiveRate>; loading: boolean };
 }
 
 const NOWRAP = { className: 'whitespace-nowrap' };
@@ -105,6 +109,23 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
           price
         );
       },
+      meta: NOWRAP_RIGHT,
+    },
+    !!ctx.effective && {
+      id: 'effective',
+      header: 'Giá thực',
+      // Sắp xếp theo US$ để không lẫn VND với USD; ô chưa có kết quả xếp cuối.
+      accessorFn: (e) => {
+        const r = ctx.effective?.map.get(e.cellId);
+        if (!r) return Number.POSITIVE_INFINITY;
+        return e.currency === 'VND' ? r.effective / ctx.exchangeRate : r.effective;
+      },
+      cell: ({ row }) => (
+        <EffectivePrice
+          rate={ctx.effective?.map.get(row.original.cellId)}
+          loading={!!ctx.effective?.loading}
+        />
+      ),
       meta: NOWRAP_RIGHT,
     },
     {
