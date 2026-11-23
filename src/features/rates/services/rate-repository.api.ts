@@ -36,6 +36,9 @@ export interface RepositoryPrice {
   validTo: string;
   /** Hạng sao KS khớp theo số sao + hạng tương đương (chỉ dòng lưu trú). */
   starTierId: number | null;
+  /** UC-K03: bảng giá đã duyệt sinh ra giá này; null = nhập trực tiếp (BE cũ không gửi). */
+  priceSheetId?: number | null;
+  sheetVersion?: number | null;
 }
 
 export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: string): RateEntry {
@@ -52,8 +55,8 @@ export function toRateEntry(row: RepositoryPrice, useDate: string, segmentId?: s
   if (itemId == null) throw new Error('Giá thiếu mã dịch vụ');
   return {
     cellId: String(row.id),
-    sheetId: '',
-    sheetVersion: 0,
+    sheetId: row.priceSheetId == null ? '' : String(row.priceSheetId),
+    sheetVersion: row.sheetVersion ?? 0,
     supplierId: String(row.supplierId),
     supplierName: row.supplierName,
     serviceItemId: serviceType + ':' + itemId,

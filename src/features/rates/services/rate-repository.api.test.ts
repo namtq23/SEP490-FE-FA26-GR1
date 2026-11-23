@@ -50,6 +50,16 @@ describe('real price repository adapter', () => {
     expect(toRateEntry(price, '2027-01-01').validity).toBe('expired');
     expect(toRateEntry({ ...price, starTierId: null }, '2026-12-01').starTierId).toBeUndefined();
   });
+  it('links a price to the approved sheet that produced it (UC-K03)', () => {
+    expect(toRateEntry({ ...price, priceSheetId: 42, sheetVersion: 3 }, '2026-12-01')).toMatchObject({
+      sheetId: '42',
+      sheetVersion: 3,
+    });
+    expect(toRateEntry({ ...price, priceSheetId: null, sheetVersion: null }, '2026-12-01')).toMatchObject({
+      sheetId: '',
+      sheetVersion: 0,
+    });
+  });
   it('fetches all pages and translates filters to the existing API', async () => {
     const get = vi
       .spyOn(httpClient, 'get')
