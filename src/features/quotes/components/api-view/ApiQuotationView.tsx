@@ -21,14 +21,19 @@ import { ApiOptionComparison } from './ApiOptionComparison';
 import { ApiStatusBanner } from './ApiStatusBanner';
 import { PriceDrawer } from '../drawer/PriceDrawer';
 import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
+import { useQuotationPricing } from '../../hooks/use-quotation-pricing';
+import { ApiPricingPanel } from './ApiPricingPanel';
+import { useApiRuleToggle } from './use-api-rule-toggle';
 import styles from '../QuoteBuilder.module.css';
 
 type Props = { quote: Quotation; detail: BackendQuotationDetail };
 
 /** Both environments share ItineraryTable, GroupInfoStrip and BottomSummary. */
 export function ApiQuotationView(props: Props) {
+  // Chuỗi giá theo quy tắc (BE); trong lúc tải, bảng vẫn hiện số tổng đã lưu.
+  const pricing = useQuotationPricing(props.quote.id);
   try {
-    const model = toApiBuilderModel(props.quote, props.detail);
+    const model = toApiBuilderModel(props.quote, props.detail, pricing.data);
     return <StoredQuoteBuilder {...props} model={model} />;
   } catch (error) {
     return (
@@ -80,6 +85,8 @@ function StoredQuoteBuilder({
     if (option) controls.run({ kind: 'select', optionId: option.id });
   };
   const [comparing, setComparing] = useState(false);
+  const pricing = useQuotationPricing(base.id);
+  const rules = useApiRuleToggle(controls.run);
   return (
     <div className={styles.root}>
       <ApiBuilderHeader
@@ -121,6 +128,16 @@ function StoredQuoteBuilder({
           </div>
         </>
       )}
+      <ApiPricingPanel
+        quotationId={base.id}
+        detail={detail}
+        startDate={detail.startDate}
+        pricing={pricing.data}
+        editable={editable}
+        pending={controls.pending}
+        run={controls.run}
+        toggle={(ruleId, enabled, name) => rules.toggle(ruleId, enabled, name)}
+      />
       {comparing ? (
         <ApiOptionComparison
           quote={quote}
@@ -134,7 +151,7 @@ function StoredQuoteBuilder({
         <ItineraryTable
           quote={quote}
           calculation={calculation}
-          floorPct={null}
+          floorPct={pricing.data?.marginFloorPct ?? null}
           editable={editable && !controls.pending}
           selectedDay={view.selectedDay}
           collapsed={view.collapsed}
@@ -184,13 +201,16 @@ function StoredQuoteBuilder({
             // Mở hồ sơ NCC ở tab mới để không rời báo giá đang soạn.
             if (item.supplierId) window.open(`/suppliers/${item.supplierId}`, '_blank', 'noopener');
           }}
-          onToggleRule={() => {}}
+          onToggleRule={(item, adjustment, enabled) => {
+            const raw = rawItem(item.id);
+            if (raw) rules.toggle(Number(adjustment.ruleId), enabled, adjustment.ruleName, raw.id, raw.name);
+          }}
         />
       )}
       <BottomSummary
         quote={quote}
         calculation={calculation}
-        floorPct={null}
+        floorPct={pricing.data?.marginFloorPct ?? null}
         editable={editable && !controls.pending}
         onSelect={select}
         onCompare={() => setComparing(true)}
@@ -223,6 +243,7 @@ function StoredQuoteBuilder({
         )}
       </BottomSummary>
       {controls.dialog}
+      {rules.dialog}
       <PriceDrawer
         open={drawer.drawer.open}
         onOpenChange={(open) => drawer.setDrawer((d) => ({ ...d, open }))}

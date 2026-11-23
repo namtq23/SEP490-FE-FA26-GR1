@@ -25,6 +25,8 @@ interface PaxTierEditorProps {
   tiers: PaxTier[];
   focPerPaying: number;
   onSave: (tiers: PaxTier[], focPerPaying: number) => Promise<unknown>;
+  /** Báo giá thật: FOC đoàn do máy chủ cố định (1/15), chỉ hiển thị. */
+  focLocked?: boolean;
 }
 
 type Row = { min: string; max: string };
@@ -40,7 +42,7 @@ export function PaxTierEditor(props: PaxTierEditorProps) {
   );
 }
 
-function EditorForm({ tiers, focPerPaying, onSave, onOpenChange }: PaxTierEditorProps) {
+function EditorForm({ tiers, focPerPaying, onSave, onOpenChange, focLocked }: PaxTierEditorProps) {
   const [rows, setRows] = useState<Row[]>(toRows(tiers));
   const [foc, setFoc] = useState(String(focPerPaying));
   const [error, setError] = useState<string | null>(null);
@@ -136,9 +138,12 @@ function EditorForm({ tiers, focPerPaying, onSave, onOpenChange }: PaxTierEditor
           inputMode="numeric"
           value={foc}
           onChange={(e) => setFoc(e.target.value)}
+          disabled={focLocked}
           className="w-20"
         />
-        <span className="text-caption text-ink-3">khách trả tiền (mặc định {DEFAULT_FOC_PER_PAYING})</span>
+        <span className="text-caption text-ink-3">
+          khách trả tiền {focLocked ? '(cố định)' : `(mặc định ${DEFAULT_FOC_PER_PAYING})`}
+        </span>
       </div>
       {error && (
         <p className="flex items-center gap-1.5 text-caption text-danger" role="alert">

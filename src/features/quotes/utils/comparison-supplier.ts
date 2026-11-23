@@ -50,7 +50,7 @@ export function supplierChangePatch(
     sourceUnitPrice: price?.netPrice ?? Number(cost),
     sourceCurrencyCode: price?.currencyCode ?? detail.currencyCode,
     conversionRate: conversion,
-    costUnitPrice: price ? Math.round(price.netPrice * conversion * 1e6) / 1e6 : Number(cost),
+    baseCostUnitPrice: price ? Math.round(price.netPrice * conversion * 1e6) / 1e6 : Number(cost),
     unitPrice: Number(sale),
   };
 }

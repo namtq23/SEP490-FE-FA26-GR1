@@ -1,7 +1,7 @@
 import { Input } from '@/components/ui/input';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { CONDITION_UNITS } from '../../services/rule.types';
-import { RULE_EVENTS } from '../../utils/rule-events';
+import { usePricingEvents } from '../../hooks/use-pricing-events';
 import { WEEKDAY_OPTIONS } from '../../utils/rule-format';
 import type { ConditionRowValues } from './rule-form';
 
@@ -36,6 +36,7 @@ interface ConditionValueProps {
 
 /** Ô giá trị của một dòng điều kiện: chip thứ (đêm của ngày đó), chip sự kiện, hoặc số / khoảng số. */
 export function ConditionValue({ id, row, onChange, invalid, describedBy, disabled }: ConditionValueProps) {
+  const events = usePricingEvents();
   if (row.attribute === 'weekday' || row.attribute === 'event') {
     const options =
       row.attribute === 'weekday'
@@ -44,7 +45,7 @@ export function ConditionValue({ id, row, onChange, invalid, describedBy, disabl
             label: DAY_LABEL[d],
             name: `Đêm ${DAY_NAME[d].toLowerCase()}`,
           }))
-        : RULE_EVENTS.map((e) => ({ value: e.id, label: e.name, name: e.name }));
+        : events.map((e) => ({ value: e.id, label: e.name, name: e.name }));
     return (
       <ToggleGroup
         id={id}

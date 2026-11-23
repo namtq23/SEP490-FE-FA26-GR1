@@ -15,6 +15,7 @@ export function useApiQuotation(id: string) {
         [...quoteKeys.all, 'list'],
         [...quoteKeys.all, 'partner-linked'],
         quoteKeys.statusHistory(next.id),
+        ['quotation-pricing', next.id],
         ['quotation-versions'],
 
         ['dashboard'],

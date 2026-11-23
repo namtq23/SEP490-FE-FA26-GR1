@@ -29,6 +29,8 @@ export function catalogNames(input: {
   regions?: Region[];
   /** Vùng miền xe (BE): id 101–103, gộp vào bản đồ tên Khu vực. */
   vehicleRegions?: Region[];
+  /** Sự kiện từ BE (id = mã sự kiện); không có thì dùng danh sách cố định. */
+  events?: { id: string; name: string }[];
 }): CatalogName {
   const named = (rows: { id: Id; name: string }[] | undefined) =>
     new Map((rows ?? []).map((s) => [s.id, s.name]));
@@ -47,7 +49,7 @@ export function catalogNames(input: {
     region: named([...SEED_REGIONS, ...SEED_VEHICLE_REGIONS]),
   };
   return (attribute, id) => {
-    if (attribute === 'event') return eventName(id);
+    if (attribute === 'event') return input.events?.find((e) => e.id === id)?.name ?? eventName(id);
     if (attribute === 'weekday') return weekdayShort(id);
     return maps[attribute]?.get(id) ?? seeds[attribute]?.get(id) ?? id;
   };

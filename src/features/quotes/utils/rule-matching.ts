@@ -92,16 +92,17 @@ export function ruleAppliesTo(
   return rule.conditions.every((c) => conditionMatches(c, item, date, ctx));
 }
 
-/** Quy tắc khớp (dòng, ngày). Ngoại lệ NCC ưu tiên hơn quy tắc chung CÙNG LOẠI. */
+/**
+ * Quy tắc khớp (dòng, ngày). Quy tắc riêng NCC **cộng dồn** với quy tắc chung, kể cả cùng loại
+ * (chốt BA 26/10/2026, giống BE — BE-RUL §10 Q1). Markup/FOC chỉ áp một: xem `pickByPriority`.
+ */
 export function matchingRules(
   rules: PricingRule[],
   item: RuleSubject,
   date: ISODate,
   ctx: RuleEvalContext,
 ): PricingRule[] {
-  const matched = rules.filter((r) => ruleAppliesTo(r, item, date, ctx));
-  const exceptionKinds = new Set(matched.filter((r) => r.source === 'exception').map((r) => r.kind));
-  return matched.filter((r) => r.source === 'exception' || !exceptionKinds.has(r.kind));
+  return rules.filter((r) => ruleAppliesTo(r, item, date, ctx));
 }
 
 const SOURCE_PRIORITY: Record<PricingRule['source'], number> = { exception: 3, shared: 2, rule: 1 };

@@ -28,9 +28,23 @@ export function ApiItemForm({
   close: () => void;
   save: (input: ApiQuotationItemInput, optionIds: number[]) => void;
 }) {
-  const [cost, setCost] = useState(item?.costUnitPrice ?? 0);
+  // Giá vốn gốc (trước quy tắc). BE cộng phụ thu/giảm giá rồi trả giá vốn sau quy tắc.
+  const itemBase = item ? (item.baseCostUnitPrice ?? item.costUnitPrice) : 0;
+  const [cost, setCost] = useState(itemBase);
+  // AUTO = giá bán theo quy tắc + markup, BE tính khi lưu; MANUAL = Sale nhập giá bán.
+  const [autoPrice, setAutoPrice] = useState(item ? item.salePriceMode !== 'MANUAL' : true);
+  // AUTO = FOC theo ô giá / quy tắc FOC; MANUAL = Sale nhập FOC và số lượng tính vốn.
+  const [autoFoc, setAutoFoc] = useState(item ? item.focMode !== 'MANUAL' : true);
   const [price, setPrice] = useState(item?.unitPrice ?? 0);
-  const [markup, setMarkup] = useState(cost > 0 ? (price / cost - 1) * 100 : (detail.markupPercent ?? 0));
+  // Markup tính trên giá vốn SAU quy tắc (BE). Giá vốn gốc còn nguyên thì dùng giá vốn sau quy tắc đã lưu;
+  // đổi giá gốc / nguồn giá thì chưa biết quy tắc mới → tạm tính trên giá gốc, BE tính lại khi lưu.
+  const saleBase = item && cost === itemBase ? item.costUnitPrice : cost;
+  const [markup, setMarkup] = useState(
+    item?.markupPercent ??
+      (item && item.costUnitPrice > 0
+        ? (item.unitPrice / item.costUnitPrice - 1) * 100
+        : (detail.markupPercent ?? 0)),
+  );
   const [quantity, setQuantity] = useState(item?.quantity ?? detail.payingGuestCount + detail.focGuestCount);
   const [foc, setFoc] = useState(item?.supplierFocQuantity ?? 0);
   const [validation, setValidation] = useState<Error | null>(null);
@@ -46,7 +60,7 @@ export function ApiItemForm({
     setSupplierSelection(null);
     setRepositoryPrice(null);
     setManualOverride(false);
-    setCost(item?.costUnitPrice ?? 0);
+    setCost(itemBase);
     setPrice(item?.unitPrice ?? 0);
     setName(item?.name ?? '');
     setUnit(item?.unit ?? 'PAX');
@@ -106,16 +120,19 @@ export function ApiItemForm({
           occurrenceCount: Number(data.get('occurrenceCount')),
           costQuantity: Number(data.get('costQuantity')),
           saleQuantity: Number(data.get('saleQuantity')),
-          unitPrice: price,
+          focMode: autoFoc ? 'AUTO' : 'MANUAL',
+          ...(autoPrice
+            ? { salePriceMode: 'AUTO' as const }
+            : { unitPrice: price, salePriceMode: 'MANUAL' as const }),
           isApplied: data.has('isApplied'),
-          ...(manual && (!item || awaitingPrice || manualOverride || cost !== item.costUnitPrice)
+          ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
             ? {
                 priceSource: 'ESTIMATE' as const,
                 servicePriceId: null,
                 sourceUnitPrice: cost,
                 sourceCurrencyCode: detail.currencyCode,
                 conversionRate: 1,
-                costUnitPrice: cost,
+                baseCostUnitPrice: cost,
               }
             : {}),
           ...(repositoryPrice
@@ -126,7 +143,7 @@ export function ApiItemForm({
                 sourceCurrencyCode: repositoryPrice.currencyCode,
                 conversionRate:
                   repositoryPrice.currencyCode === detail.currencyCode ? 1 : 1 / detail.exchangeRate,
-                costUnitPrice: cost,
+                baseCostUnitPrice: cost,
                 dayNumber,
                 serviceCategory: category,
               }
@@ -205,7 +222,7 @@ export function ApiItemForm({
                 setCost(net);
                 setPrice(Number((net * (1 + markup / 100)).toFixed(6)));
               } else if (!override) {
-                setCost(item.costUnitPrice);
+                setCost(itemBase);
                 setPrice(item.unitPrice);
                 setName(item.name);
                 setUnit(item.unit);
@@ -213,7 +230,7 @@ export function ApiItemForm({
             }}
           />
         )}
-        <FormField label={`Giá vốn / đơn vị (${detail.currencyCode})`}>
+        <FormField label={`Giá vốn gốc / đơn vị (${detail.currencyCode})`}>
           <input
             type="number"
             min="0"
@@ -228,17 +245,34 @@ export function ApiItemForm({
             required
           />
         </FormField>
+        <FormField label="Giá bán theo quy tắc giá">
+          <input
+            type="checkbox"
+            aria-label="Giá bán theo quy tắc giá"
+            checked={autoPrice}
+            onChange={(e) => setAutoPrice(e.target.checked)}
+          />
+        </FormField>
+        {item && (
+          <p className="col-span-full text-caption text-ink-3">
+            Sau quy tắc giá: giá vốn{' '}
+            {item.costUnitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
+            {' · '}giá bán {item.unitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
+            {item.adjustmentCount ? ` · ${item.adjustmentCount} quy tắc khớp` : ''}
+            {autoPrice ? '. Giá bán tính lại khi lưu.' : '. Giá bán giữ nguyên số nhập tay.'}
+          </p>
+        )}
         <FormField label="Markup dòng (%)">
           <input
             type="number"
             min="-100"
             step="any"
             value={Number(markup.toFixed(6))}
-            disabled={cost === 0}
+            disabled={cost === 0 || autoPrice}
             onChange={(e) => {
               const value = Number(e.target.value);
               setMarkup(value);
-              setPrice(Number((cost * (1 + value / 100)).toFixed(6)));
+              setPrice(Number((saleBase * (1 + value / 100)).toFixed(6)));
             }}
           />
         </FormField>
@@ -248,10 +282,11 @@ export function ApiItemForm({
             min="0"
             step="any"
             value={price}
+            disabled={autoPrice}
             onChange={(e) => {
               const value = Number(e.target.value);
               setPrice(value);
-              if (cost > 0) setMarkup((value / cost - 1) * 100);
+              if (saleBase > 0) setMarkup((value / saleBase - 1) * 100);
             }}
             required
           />
@@ -331,9 +366,18 @@ export function ApiItemForm({
             required
           />
         </FormField>
+        <FormField label="FOC theo ô giá / quy tắc">
+          <input
+            type="checkbox"
+            aria-label="FOC theo ô giá hoặc quy tắc"
+            checked={autoFoc}
+            onChange={(e) => setAutoFoc(e.target.checked)}
+          />
+        </FormField>
         <FormField label="FOC nhà cung cấp">
           <input
             name="supplierFocQuantity"
+            disabled={autoFoc}
             type="number"
             min="0"
             max={quantity}
@@ -346,6 +390,7 @@ export function ApiItemForm({
         <FormField label="Số lượng tính vốn">
           <input
             name="costQuantity"
+            readOnly={autoFoc}
             type="number"
             min="0"
             max={quantity}

@@ -9,6 +9,7 @@ import {
 } from '@/features/settings/hooks/use-catalog';
 import type { ExampleLookup } from '../utils/rule-example';
 import { catalogNames } from '../utils/rule-format';
+import { usePricingEvents } from './use-pricing-events';
 import { useRuleSamples } from './use-rules';
 
 /** Danh mục + dòng mẫu cho trình sửa quy tắc, bảng quy tắc và ví dụ trước/sau. */
@@ -19,6 +20,7 @@ export function useRuleLookup() {
   const regions = useRegions();
   const vehicleRegions = useVehicleRegions();
   const samples = useRuleSamples();
+  const events = usePricingEvents();
 
   const name = useMemo(
     () =>
@@ -28,8 +30,9 @@ export function useRuleLookup() {
         seasons: seasons.data,
         regions: regions.data,
         vehicleRegions: vehicleRegions.data,
+        events,
       }),
-    [starTiers.data, segments.data, seasons.data, regions.data, vehicleRegions.data],
+    [starTiers.data, segments.data, seasons.data, regions.data, vehicleRegions.data, events],
   );
   const lookup = useMemo<ExampleLookup>(
     () => ({

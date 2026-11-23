@@ -26,7 +26,15 @@ export interface BackendQuotationItem {
   supplierFocQuantity: number;
   costQuantity: number;
   saleQuantity: number;
+  /** Giá vốn/đv sau quy tắc giá (BE tính). */
   costUnitPrice: number;
+  /** Giá vốn/đv trước quy tắc giá. Thiếu ở dữ liệu BE cũ → dùng costUnitPrice. */
+  baseCostUnitPrice?: number;
+  markupPercent?: number | null;
+  /** AUTO = giá bán theo quy tắc; MANUAL = Sale nhập. */
+  salePriceMode?: 'AUTO' | 'MANUAL';
+  focMode?: 'AUTO' | 'MANUAL';
+  adjustmentCount?: number;
   unitPrice: number;
   costTotalAmount: number | null;
   totalAmount: number | null;
@@ -50,6 +58,8 @@ export interface BackendQuotationOption {
 export interface BackendQuotationDetail extends BackendQuotationHeader {
   versionReason?: string | null;
   sourceTourId?: number | null;
+  /** Mốc "đặt trước N ngày" của quy tắc giá (ngày tạo bản gốc). */
+  pricingDate?: string;
   unpricedItemIds?: number[];
   invalidPriceItemIds?: number[];
   itinerary?: { dayNumber: number; title: string | null; description: string | null }[];

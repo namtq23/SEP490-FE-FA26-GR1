@@ -16,6 +16,13 @@ export const inlineFields = [
 export type InlineField = (typeof inlineFields)[number];
 export type InlineDraft = Partial<Record<InlineField, string>>;
 export const inlineRowKey = (quotationId: number, itemId: number) => `${quotationId}:${itemId}`;
+function toNumber(raw: string) {
+  const value = Number(raw);
+  if (!raw.trim() || !Number.isFinite(value) || value < 0)
+    throw Error('Nhập số hợp lệ; số lượng và số lần/đêm phải lớn hơn 0.');
+  return value;
+}
+
 export function inlineItemPatch(
   item: Item,
   draft: InlineDraft,
@@ -32,6 +39,7 @@ export function inlineItemPatch(
       if (text.length > (field === 'name' ? 200 : 50)) throw Error('Tên dịch vụ hoặc đơn vị quá dài.');
       patch[field] = text;
     } else if (field === 'description') patch.description = raw.trim() || null;
+    else if (field === 'costUnitPrice') patch.baseCostUnitPrice = toNumber(raw);
     else {
       const value = Number(raw);
       if (
@@ -44,7 +52,10 @@ export function inlineItemPatch(
       patch[field] = value;
     }
   }
-  if (item.priceSource === 'REPOSITORY' && (patch.costUnitPrice !== undefined || patch.unit !== undefined))
+  if (
+    item.priceSource === 'REPOSITORY' &&
+    (patch.baseCostUnitPrice !== undefined || patch.unit !== undefined)
+  )
     throw Error('Giá vốn và đơn vị Kho giá phải được đổi cùng nguồn giá trong phiên bản báo giá.');
   const quantity = patch.quantity ?? item.quantity,
     foc = patch.supplierFocQuantity ?? item.supplierFocQuantity;
@@ -52,10 +63,10 @@ export function inlineItemPatch(
   if (patch.quantity !== undefined || patch.supplierFocQuantity !== undefined)
     patch.costQuantity ??= quantity - foc;
   if (patch.quantity !== undefined) patch.saleQuantity ??= quantity;
-  if (patch.costUnitPrice !== undefined) {
+  if (patch.baseCostUnitPrice !== undefined) {
     patch.priceSource = 'ESTIMATE';
     patch.servicePriceId = null;
-    patch.sourceUnitPrice = patch.costUnitPrice;
+    patch.sourceUnitPrice = patch.baseCostUnitPrice;
     patch.sourceCurrencyCode = currency;
     patch.conversionRate = 1;
   }

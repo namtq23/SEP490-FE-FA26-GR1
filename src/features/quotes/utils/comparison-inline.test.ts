@@ -32,8 +32,9 @@ describe('inline comparison patch', () => {
     });
   });
   it('normalizes manual source when changing cost', () => {
+    // Ô "Giá vốn" của dòng ước tính là giá vốn gốc (trước quy tắc).
     expect(inlineItemPatch(item, { costUnitPrice: '15' }, 'USD')).toMatchObject({
-      costUnitPrice: 15,
+      baseCostUnitPrice: 15,
       sourceUnitPrice: 15,
       sourceCurrencyCode: 'USD',
       conversionRate: 1,
