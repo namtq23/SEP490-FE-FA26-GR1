@@ -82,6 +82,8 @@ export interface CreateTourInput {
   description?: string | null;
   durationDays: number;
   dayTitles: string[];
+  /** Yêu cầu tour đối tác sinh ra tour này (UC-T02). */
+  tourRequestId?: number | null;
 }
 export interface TourDayInput {
   title: string;

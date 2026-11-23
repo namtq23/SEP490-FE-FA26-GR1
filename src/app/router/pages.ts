@@ -11,6 +11,14 @@ export const P = {
   GroupProgram: lazyPage(() => import('@/features/tours/pages/GroupProgramPage'), 'GroupProgramPage'),
   PartnerList: lazyPage(() => import('@/features/partners/pages/PartnerListPage'), 'PartnerListPage'),
   PartnerDetail: lazyPage(() => import('@/features/partners/pages/PartnerDetailPage'), 'PartnerDetailPage'),
+  TourRequestList: lazyPage(
+    () => import('@/features/tour-requests/pages/TourRequestListPage'),
+    'TourRequestListPage',
+  ),
+  TourRequestDetail: lazyPage(
+    () => import('@/features/tour-requests/pages/TourRequestDetailPage'),
+    'TourRequestDetailPage',
+  ),
   SupplierList: lazyPage(() => import('@/features/suppliers/pages/SupplierListPage'), 'SupplierListPage'),
   SupplierProfile: lazyPage(
     () => import('@/features/suppliers/pages/SupplierProfilePage'),

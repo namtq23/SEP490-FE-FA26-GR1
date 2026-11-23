@@ -15,6 +15,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Nhà cung cấp',
       'Kho giá',
       'Đối tác đại lý',
+      'Yêu cầu tour',
       'Tour',
       'Báo giá',
       'Trợ giúp', // mọi vai trò đều thấy
@@ -38,6 +39,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Duyệt giá',
       'Kho giá',
       'Đối tác đại lý',
+      'Yêu cầu tour',
       'Tour',
       'Báo giá',
       'Quy tắc giá',
@@ -53,6 +55,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Duyệt giá',
       'Kho giá',
       'Đối tác đại lý',
+      'Yêu cầu tour',
       'Tour',
       'Báo giá',
       'Quy tắc giá',
