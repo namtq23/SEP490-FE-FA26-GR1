@@ -1,4 +1,4 @@
-import { Lock, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
+import { CirclePause, CirclePlay, Lock, MapPin, Pencil, Plus, Star, Trash2 } from 'lucide-react';
 import { Link } from 'react-router';
 import { DestinationArt } from '@/components/common/DestinationArt';
 import { StatusBadge } from '@/components/common/StatusBadge';
@@ -17,12 +17,24 @@ interface ProfileHeaderProps {
   onEdit: () => void;
   /** Mở hộp xác nhận xoá NCC (chỉ hiện khi có quyền xoá). */
   onDelete: () => void;
+  /** Ngừng dùng (mở hộp xác nhận) hoặc dùng lại NCC — chỉ hiện khi có quyền sửa NCC. */
+  onToggleStatus: () => void;
+  /** Đang đổi trạng thái (khoá nút). */
+  statusPending?: boolean;
   /** Liên kết "Tạo bảng giá" (null khi chưa có HĐ dùng được). */
   newSheetLink: string | null;
 }
 
-/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Xoá · Sửa · Tạo bảng giá. */
-export function ProfileHeader({ profile, access, onEdit, onDelete, newSheetLink }: ProfileHeaderProps) {
+/** Dải điểm đến (chỉ khách sạn) + đầu hồ sơ: tên, loại, hạng sao, khu vực, HĐ hiện hành; Xoá · Ngừng dùng · Sửa · Tạo bảng giá. */
+export function ProfileHeader({
+  profile,
+  access,
+  onEdit,
+  onDelete,
+  onToggleStatus,
+  statusPending,
+  newSheetLink,
+}: ProfileHeaderProps) {
   const { supplier, currentContract } = profile;
   const art = lastPlaceIn(profile.regionName)?.art ?? 'generic';
   return (
@@ -38,6 +50,7 @@ export function ProfileHeader({ profile, access, onEdit, onDelete, newSheetLink 
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
             <h1 className="font-serif text-title text-ink">{supplier.name}</h1>
+            {supplier.status === 'inactive' && <StatusBadge entity="supplier" status="inactive" />}
             <Badge variant="outline" className="gap-1 border-rule-strong text-ink-2">
               <SupplierTypeLabel type={supplier.type} />
             </Badge>
@@ -86,6 +99,21 @@ export function ProfileHeader({ profile, access, onEdit, onDelete, newSheetLink 
             >
               <Trash2 aria-hidden />
               Xoá
+            </Button>
+          )}
+          {access.canEdit && (
+            <Button variant="ghost" onClick={onToggleStatus} disabled={statusPending}>
+              {supplier.status === 'inactive' ? (
+                <>
+                  <CirclePlay aria-hidden />
+                  Dùng lại
+                </>
+              ) : (
+                <>
+                  <CirclePause aria-hidden />
+                  Ngừng dùng
+                </>
+              )}
             </Button>
           )}
           {access.canEdit && (

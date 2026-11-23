@@ -27,7 +27,7 @@ import { SheetsTab } from '../components/sheets/SheetsTab';
 import { SupplierFormSheet } from '../components/SupplierForm/SupplierFormSheet';
 import { useProfileSheet } from '../hooks/use-profile-sheet';
 import { useSupplierAccess } from '../hooks/use-supplier-access';
-import { useDeleteSupplier, useSupplier } from '../hooks/use-suppliers';
+import { useDeleteSupplier, useSetSupplierStatus, useSupplier } from '../hooks/use-suppliers';
 import { SUPPLIERS_API } from '../utils/api-mode';
 import { contractSelectable } from '../utils/contract-status';
 import { seasonSheetRows } from '../utils/profile-views';
@@ -60,6 +60,8 @@ export function SupplierProfilePage() {
   const navigate = useNavigate();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const remove = useDeleteSupplier();
+  const [confirmDeactivate, setConfirmDeactivate] = useState(false);
+  const setStatus = useSetSupplierStatus();
   const [params, setParams] = useSearchParams();
   useBreadcrumbLabel(data?.supplier.name);
 
@@ -131,8 +133,35 @@ export function SupplierProfilePage() {
         access={access}
         onEdit={() => openSheet('supplier')}
         onDelete={() => setConfirmDelete(true)}
+        onToggleStatus={() =>
+          data.supplier.status === 'inactive'
+            ? setStatus.mutate({ id: data.supplier.id, status: 'active' })
+            : setConfirmDeactivate(true)
+        }
+        statusPending={setStatus.isPending}
         newSheetLink={newSheetLink}
       />
+      {access.canEdit && (
+        <ConfirmDialog
+          open={confirmDeactivate}
+          onOpenChange={setConfirmDeactivate}
+          title={`Ngừng dùng ${data.supplier.name}?`}
+          description={
+            <>
+              Giá của nhà cung cấp này sẽ ẩn khỏi Kho giá nên không chọn được khi lập báo giá mới. Hợp đồng,
+              bảng giá và báo giá cũ giữ nguyên. Bấm “Dùng lại” bất cứ lúc nào để mở lại.
+            </>
+          }
+          confirmLabel="Ngừng dùng"
+          pending={setStatus.isPending}
+          onConfirm={() =>
+            setStatus.mutate(
+              { id: data.supplier.id, status: 'inactive' },
+              { onSettled: () => setConfirmDeactivate(false) },
+            )
+          }
+        />
+      )}
       {access.canDelete && (
         <ConfirmDialog
           open={confirmDelete}

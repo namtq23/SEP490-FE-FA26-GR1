@@ -16,6 +16,7 @@ describe('Bảng ánh xạ trạng thái (DESIGN.md)', () => {
     expect(statusMeta('serviceItem', 'inactive')).toMatchObject({ label: 'Đã ngưng', variant: 'muted' });
     expect(statusMeta('season', 'disabled')).toMatchObject({ label: 'Đã tắt', variant: 'muted' });
     expect(statusMeta('segment', 'active')).toMatchObject({ label: 'Đang dùng', variant: 'success' });
-    expect(Object.keys(STATUS_MAP)).toHaveLength(12);
+    expect(statusMeta('supplier', 'inactive')).toMatchObject({ label: 'Ngừng dùng', variant: 'muted' });
+    expect(Object.keys(STATUS_MAP)).toHaveLength(13);
   });
 });

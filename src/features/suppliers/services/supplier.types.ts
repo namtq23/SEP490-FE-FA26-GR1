@@ -59,6 +59,8 @@ export interface SupplierFilter {
   regionId?: Id;
   /** "none" = chưa có HĐ hiện hành. */
   contractStatus?: ContractStatus | 'none';
+  /** Đang dùng / Ngừng dùng; bỏ trống = cả hai. */
+  status?: SupplierStatus;
 }
 
 /** Trang danh sách NCC (paging phía server). */

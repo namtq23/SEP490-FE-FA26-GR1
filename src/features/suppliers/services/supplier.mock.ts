@@ -38,13 +38,14 @@ const takenCodes = (db: MockDb, supplierId: Id, excludeId?: Id) =>
 export const supplierMock: SupplierService = {
   list: (filter) => respond(() => listAll(filter)),
   // Trang danh sách: lọc ở "server" như API thật, rồi cắt trang.
-  page: ({ page, pageSize, search, type, regionId, contractStatus }) =>
+  page: ({ page, pageSize, search, type, regionId, contractStatus, status }) =>
     respond(() => {
       const rows = filterSuppliers(listAll(), {
         q: search ?? '',
         type: type ?? 'all',
         region: regionId ?? 'all',
         contract: contractStatus ?? 'all',
+        status: status ?? 'all',
       });
       const start = (page - 1) * pageSize;
       return {
@@ -102,6 +103,14 @@ export const supplierMock: SupplierService = {
           updatedAt: now(),
         });
         return supplier;
+      }),
+    ),
+  setStatus: (id, status) =>
+    respond(() =>
+      mockStore.write(['suppliers'], (db) => {
+        const supplier = byId(db.suppliers, id, 'nhà cung cấp');
+        supplier.status = status;
+        supplier.updatedAt = now();
       }),
     ),
   remove: (id) =>

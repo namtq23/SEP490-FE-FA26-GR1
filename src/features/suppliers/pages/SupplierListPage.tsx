@@ -64,6 +64,7 @@ export function SupplierListPage() {
     type: filter.type === 'all' ? undefined : filter.type,
     regionId: filter.region === 'all' ? undefined : filter.region,
     contractStatus: filter.contract === 'all' ? undefined : filter.contract,
+    status: !filter.status || filter.status === 'all' ? undefined : filter.status,
   });
 
   const scoped = useMemo(() => (user ? editableServiceTypes(user) : []), [user]);

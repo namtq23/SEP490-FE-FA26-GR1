@@ -33,6 +33,7 @@ const listQuery = (filter: SupplierFilter = {}) => ({
   search: filter.search?.trim() || undefined,
   serviceCategory: filter.type ? toServiceCategory(filter.type) : undefined,
   countryId: filter.regionId ? Number(filter.regionId) : undefined,
+  status: filter.status ? toApiStatus(filter.status) : undefined,
 });
 
 export const supplierApi: SupplierService = {
@@ -51,6 +52,9 @@ export const supplierApi: SupplierService = {
       pageSize,
     });
     return { data: res.data.map(toSummary), meta: res.meta };
+  },
+  setStatus: async (id, status) => {
+    await httpClient.post(`/suppliers/${id}/${status === 'active' ? 'activate' : 'deactivate'}`);
   },
   remove: async (id) => {
     await httpClient.delete(`/suppliers/${id}`);

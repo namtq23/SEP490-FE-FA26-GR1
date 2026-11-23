@@ -9,6 +9,7 @@ import type {
   SupplierFilter,
   SupplierInput,
   SupplierPageQuery,
+  SupplierStatus,
 } from './supplier.types';
 import { supplierApi } from './supplier.api';
 import { supplierMock } from './supplier.mock';
@@ -24,6 +25,8 @@ export interface SupplierService {
   isCodeAvailable(code: string, excludeId?: Id): Promise<boolean>;
   create(input: SupplierInput): Promise<Supplier>;
   update(id: Id, input: SupplierInput): Promise<Supplier>;
+  /** Ngừng dùng (ẩn giá khỏi Kho giá, giữ lịch sử) / dùng lại NCC. */
+  setStatus(id: Id, status: SupplierStatus): Promise<void>;
   /** Xoá NCC chưa có hợp đồng / bảng giá / quy tắc giá (đã có → lỗi, dùng Ngừng dùng). */
   remove(id: Id): Promise<void>;
   saveContacts(supplierId: Id, contacts: Omit<SupplierContact, 'id'>[]): Promise<Supplier>;
