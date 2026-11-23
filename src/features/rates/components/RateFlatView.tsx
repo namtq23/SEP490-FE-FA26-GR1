@@ -4,6 +4,7 @@ import type { Id, ISODate, ServiceType } from '@/types/common';
 import type { RateEntry } from '../services/rate.types';
 import { MAX_BOARD } from '../utils/compare-board';
 import { DEFAULT_EXCHANGE_RATE } from '../utils/rate-compare';
+import type { EffectiveRate } from '../services/rate-effective.api';
 import { rateColumns } from './rate-columns';
 
 interface RateFlatViewProps {
@@ -20,6 +21,8 @@ interface RateFlatViewProps {
   onVersions: (entry: RateEntry) => void;
   onPeek: (entry: RateEntry) => void;
   onOpenSource: (entry: RateEntry) => void;
+  /** Giá thực theo ngữ cảnh đoàn (cột "Giá thực"); không có = ẩn cột. */
+  effective?: { map: Map<Id, EffectiveRate>; loading: boolean };
   empty: ReactNode;
 }
 
@@ -42,8 +45,20 @@ export function RateFlatView(p: RateFlatViewProps) {
         showSegment,
         onVersions,
         onPeek,
+        effective: p.effective,
       }),
-    [pickedIds, onToggle, useDate, type, showSegment, segmentName, starTierName, onVersions, onPeek],
+    [
+      pickedIds,
+      onToggle,
+      useDate,
+      type,
+      showSegment,
+      segmentName,
+      starTierName,
+      onVersions,
+      onPeek,
+      p.effective,
+    ],
   );
   const selection = useMemo(
     () =>

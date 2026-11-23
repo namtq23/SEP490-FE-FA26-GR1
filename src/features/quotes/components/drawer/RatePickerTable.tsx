@@ -7,6 +7,8 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import type { Id } from '@/types/common';
+import { EffectivePrice } from '@/features/rates/components/EffectivePrice';
+import type { EffectiveRate } from '@/features/rates/services/rate-effective.api';
 import type { RateEntry } from '@/features/rates/services/rate.types';
 import { NET_UNITS, typeLabel, usdOf } from './rate-display';
 
@@ -16,6 +18,8 @@ interface RatePickerTableProps {
   exchangeRate: number;
   tiers: Map<Id, string>;
   selected: Id[];
+  /** Giá thực theo ngữ cảnh của báo giá (UC-K01); không có = ẩn cột. */
+  effective?: { map: Map<Id, EffectiveRate>; loading: boolean };
   onToggle: (cellId: Id) => void;
   /** Rỗng: gợi ý nới lọc (bỏ ngữ cảnh / tắt "Chỉ còn hiệu lực"). */
   onRelax?: () => void;
@@ -30,6 +34,7 @@ export function RatePickerTable({
   exchangeRate,
   tiers,
   selected,
+  effective,
   onToggle,
   onRelax,
 }: RatePickerTableProps) {
@@ -66,6 +71,7 @@ export function RatePickerTable({
         <col />
         <col className="w-28" />
         <col className="w-28" />
+        {effective && <col className="w-28" />}
         <col className="w-20" />
         <col className="w-32" />
       </colgroup>
@@ -77,6 +83,7 @@ export function RatePickerTable({
           <th className={cn(TH, 'text-left')}>Dịch vụ / NCC</th>
           <th className={cn(TH, 'text-left')}>Loại</th>
           <th className={cn(TH, 'text-right')}>NET</th>
+          {effective && <th className={cn(TH, 'text-right')}>Giá thực</th>}
           <th className={cn(TH, 'text-right')}>≈ US$</th>
           <th className={cn(TH, 'text-left')}>Hiệu lực</th>
         </tr>
@@ -107,6 +114,11 @@ export function RatePickerTable({
               <td className="px-2 text-right">
                 <MoneyText value={e.net} currency={e.currency} unit={NET_UNITS[e.serviceType]} />
               </td>
+              {effective && (
+                <td className="px-2 text-right">
+                  <EffectivePrice rate={effective.map.get(e.cellId)} loading={effective.loading} />
+                </td>
+              )}
               <td className="px-2 text-right">
                 <MoneyText value={usdOf(e, exchangeRate)} currency="USD" hideSymbol />
               </td>

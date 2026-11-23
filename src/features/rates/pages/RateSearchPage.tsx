@@ -122,6 +122,13 @@ export function RateSearchPage() {
           }
         />
       )}
+      {page.effectiveError && (
+        <Banner
+          variant="warning"
+          title="Chưa tính được giá thực"
+          detail="Cột Giá thực tạm trống; thử lại sau hoặc bỏ số đêm/số khách."
+        />
+      )}
       {!active.isError &&
         (page.view === 'supplier' && ctx ? (
           <SupplierGroupTable
@@ -137,6 +144,7 @@ export function RateSearchPage() {
             isLoading={page.flat.isLoading}
             pickedIds={pickedIds}
             onToggle={picks.toggleEntry}
+            effective={page.effective}
             useDate={values.date}
             type={page.type}
             showSegment={values.segment === 'all'}
