@@ -68,7 +68,14 @@ export interface BackendQuotationDetail extends BackendQuotationHeader {
   pricingDate?: string;
   unpricedItemIds?: number[];
   invalidPriceItemIds?: number[];
-  itinerary?: { dayNumber: number; title: string | null; description: string | null }[];
+  itinerary?: {
+    dayNumber: number;
+    title: string | null;
+    description: string | null;
+    administrativeAreaId?: number | null;
+    areaName?: string | null;
+    nights?: number;
+  }[];
   validUntil: string;
   items: BackendQuotationItem[];
   options: BackendQuotationOption[];

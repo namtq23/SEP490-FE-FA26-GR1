@@ -218,6 +218,47 @@ describe('UC-Q05: phụ thu phòng đơn trên bản gửi khách', () => {
   });
 });
 
+describe('UC-T04: khu vực và số đêm của ngày trên bản gửi khách', () => {
+  const withPlace = (areaName: string | null, nights: number) =>
+    detail({
+      itinerary: [
+        {
+          dayNumber: 1,
+          title: 'Hà Nội – Hạ Long',
+          description: null,
+          administrativeAreaId: 1,
+          areaName,
+          nights,
+        },
+        { dayNumber: 2, title: 'Vịnh Hạ Long', description: null },
+      ],
+    });
+
+  it('có khách sạn: "Nghỉ đêm tại <khu vực>: <khách sạn>"', () => {
+    const m = buildApiPrintModel(withPlace('Hạ Long', 1), 'vi', ctx);
+    expect(m.days[0].overnight).toBe('Nghỉ đêm tại Hạ Long: Sea Pearl Hạ Long');
+    expect(buildApiPrintModel(withPlace('Hạ Long', 1), 'en', ctx).days[0].overnight).toMatch(
+      /^Overnight in .+: Sea Pearl Ha Long$/,
+    );
+    expect(buildApiPrintModel(withPlace('Hạ Long', 1), 'zh', ctx).days[0].overnight).toMatch(/^住宿于.+: /);
+  });
+
+  it('nghỉ đêm ở khu vực nhưng chưa có khách sạn: vẫn in "Nghỉ đêm tại …"', () => {
+    const d = { ...withPlace('Hà Nội', 1), items: [lunch], options: [{ ...optionA, itemIds: [12] }] };
+    expect(buildApiPrintModel(d, 'vi', ctx).days[0].overnight).toBe('Nghỉ đêm tại Hà Nội');
+  });
+
+  it('không nghỉ đêm hoặc chưa chọn khu vực thì giữ cách in cũ', () => {
+    expect(buildApiPrintModel(withPlace('Hạ Long', 0), 'vi', ctx).days[0].overnight).toBe(
+      'Nghỉ đêm: Sea Pearl Hạ Long',
+    );
+    expect(buildApiPrintModel(withPlace(null, 1), 'vi', ctx).days[0].overnight).toBe(
+      'Nghỉ đêm: Sea Pearl Hạ Long',
+    );
+    expect(buildApiPrintModel(detail(), 'vi', ctx).days[0].overnight).toBe('Nghỉ đêm: Sea Pearl Hạ Long');
+  });
+});
+
 describe('xuất khi không phải USD', () => {
   it('chặn nếu không quy đổi được về USD', () => {
     const d = detail({ currencyCode: 'VND', exchangeRateBaseCurrency: 'VND' });

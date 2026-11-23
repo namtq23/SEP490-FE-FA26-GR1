@@ -6,6 +6,7 @@ import { useUnsavedGuard } from '@/features/price-sheets/hooks/use-unsaved-guard
 import { TourError, TourField, TourNotice } from './TourUi';
 import { TourItemEditor } from './TourItemEditor';
 import { AddTourServiceButton } from './AddTourServiceButton';
+import { DayPlaceFields } from './DayPlaceFields';
 import { defaultUnit } from '../utils/tour-items';
 import { useTourMutation } from '../hooks/use-tours';
 import type { TourDay, TourDayInput } from '../services/tours.types';
@@ -32,6 +33,8 @@ export function TourDayForm({
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
     description: day.description,
+    administrativeAreaId: day.administrativeAreaId,
+    nights: day.nights,
     items: day.items.map(({ id, description, serviceCategory, quantity, unit }) => ({
       id,
       description,
@@ -88,6 +91,11 @@ export function TourDayForm({
                   onChange={(e) => change({ title: e.target.value })}
                 />
               </TourField>
+              <DayPlaceFields
+                areaId={input.administrativeAreaId ?? null}
+                nights={input.nights ?? 0}
+                onChange={change}
+              />
               <TourField label="Nội dung lịch trình">
                 <Textarea
                   rows={5}

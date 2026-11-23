@@ -9,6 +9,7 @@ import { ItineraryDayBlock } from './ItineraryDayBlock';
 import type { RowHandlers } from './ItineraryRow';
 import { ITINERARY_COLUMNS } from './item-meta';
 import { formatPercent } from '@/lib/format';
+import { needsLodging, nightsConfigured } from '../../utils/lodging-night';
 import styles from './QuotationTable.module.css';
 
 interface ItineraryTableProps extends RowHandlers {
@@ -34,6 +35,8 @@ const HEAD = 'h-row bg-sheet-2 px-2 text-label tracking-[0.06em] text-ink-3 uppe
 export function ItineraryTable(props: ItineraryTableProps) {
   const { quote, calculation, editable, collapsed } = props;
   const calcs = new Map(calculation.items.map((c) => [c.itemId, c]));
+  // Số đêm theo từng ngày (UC-T04). Tour cũ chưa nhập số đêm nào thì dùng quy tắc cũ: mọi ngày trừ ngày cuối.
+  const configured = nightsConfigured(quote.itinerary);
   const persons = quote.pax + quote.groupFoc;
   const includedCount = calculation.items.filter((c) => c.included).length;
   const allCollapsed = quote.itinerary.every((d) => collapsed.has(d.dayNo));
@@ -121,8 +124,7 @@ export function ItineraryTable(props: ItineraryTableProps) {
                 day={day}
                 departureDate={quote.departureDate}
                 lodging={
-                  day.dayNo > 0 &&
-                  day.dayNo <= quote.nights &&
+                  needsLodging(day, configured, quote.nights) &&
                   !(
                     quote.apiDetail &&
                     quote.items.some(

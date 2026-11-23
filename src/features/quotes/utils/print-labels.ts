@@ -20,6 +20,8 @@ export interface PrintLabels {
   itinerary: string;
   day: (n: number) => string;
   overnight: string;
+  /** "Nghỉ đêm tại Hà Nội" (UC-T04). */
+  overnightIn: (place: string) => string;
   option: (code: string) => string;
   or: string;
   included: string;
@@ -70,6 +72,7 @@ const VI: PrintLabels = {
   itinerary: 'Lịch trình',
   day: (n) => `Ngày ${n}`,
   overnight: 'Nghỉ đêm',
+  overnightIn: (place) => `Nghỉ đêm tại ${place}`,
   option: (c) => `Phương án ${c}`,
   or: 'hoặc',
   included: 'Bao gồm',
@@ -132,6 +135,7 @@ const EN: PrintLabels = {
   itinerary: 'Itinerary',
   day: (n) => `Day ${n}`,
   overnight: 'Overnight',
+  overnightIn: (place) => `Overnight in ${place}`,
   option: (c) => `Option ${c}`,
   or: 'or',
   included: 'Included',

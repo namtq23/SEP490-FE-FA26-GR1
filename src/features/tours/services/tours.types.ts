@@ -30,6 +30,11 @@ export interface TourDay {
   dayNumber: number;
   title: string | null;
   description: string | null;
+  /** Khu vực (tỉnh/thành) của ngày; null = chưa chọn. */
+  administrativeAreaId: number | null;
+  areaName: string | null;
+  /** Số đêm nghỉ lại cuối ngày (0 = không nghỉ đêm). */
+  nights: number;
   items: TourItem[];
 }
 export interface Tour {
@@ -78,6 +83,9 @@ export interface CreateTourInput {
 export interface TourDayInput {
   title: string;
   description: string | null;
+  /** Bỏ qua = giữ nguyên; null = xoá khu vực. */
+  administrativeAreaId?: number | null;
+  nights?: number;
   items: TourItemInput[];
 }
 export interface ToursService {

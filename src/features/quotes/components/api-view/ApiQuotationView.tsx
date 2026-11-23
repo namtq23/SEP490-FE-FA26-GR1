@@ -174,6 +174,8 @@ function StoredQuoteBuilder({
               dayNumber: day.dayNo,
               title: day.title,
               description: day.note ?? null,
+              administrativeAreaId: day.areaId ?? null,
+              nights: day.nights ?? 0,
             })
           }
           onEdit={(id, patch) => {

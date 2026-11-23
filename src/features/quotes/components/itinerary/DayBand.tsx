@@ -9,6 +9,8 @@ import styles from './DayBand.module.css';
 interface DayBandProps {
   dayNo: number;
   title: string;
+  /** "Hà Nội · nghỉ 1 đêm" (UC-T04); bỏ trống khi ngày chưa có khu vực/số đêm. */
+  place?: string;
   date: ISODate;
   serviceCount: number;
   costUsd: number;
@@ -59,6 +61,7 @@ export function DayBand(props: DayBandProps) {
         <span className={styles.dayDate}>
           {dayNo > 0 ? `${formatWeekdayDate(date)} · ` : ''}
           {serviceCount} dịch vụ
+          {props.place && ` · ${props.place}`}
         </span>
       </button>
       {props.editable && (

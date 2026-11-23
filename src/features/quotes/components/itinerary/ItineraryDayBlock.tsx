@@ -8,6 +8,7 @@ import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { groupSlots, optionOf } from '../../utils/tour-options';
 import type { ItemCalc } from '../../utils/pricing.types';
 import type { ArtKey } from '@/lib/places';
+import { dayPlace } from '../../utils/day-place';
 import { DayBand } from './DayBand';
 import { ITINERARY_COLUMNS } from './item-meta';
 import styles from './QuotationTable.module.css';
@@ -78,6 +79,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
           <DayBand
             dayNo={day.dayNo}
             title={day.title}
+            place={dayPlace(day)}
             date={date}
             serviceCount={included.length}
             costUsd={cost}

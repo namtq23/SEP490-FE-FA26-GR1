@@ -46,6 +46,7 @@ export async function quotationRepositoryPrices(
         marketSegmentId: query.segmentId,
         serviceCategory: query.serviceType ? backendCategory[query.serviceType] : undefined,
         supplierId: query.supplierId,
+        administrativeAreaId: query.administrativeAreaId,
         search: query.search,
       },
     );

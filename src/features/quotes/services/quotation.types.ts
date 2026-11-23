@@ -38,6 +38,11 @@ export interface QuotationDay {
   /** Khu vực lọc sẵn cho ngăn Kho giá. */
   regionId?: Id;
   note?: string;
+  /** Khu vực (tỉnh/thành) của ngày trong báo giá thật (UC-T04). */
+  areaId?: number;
+  areaName?: string;
+  /** Số đêm nghỉ lại cuối ngày; chỉ có với báo giá thật. */
+  nights?: number;
 }
 
 /** Snapshot giá vốn tại thời điểm thêm dòng — đổi Kho giá không làm đổi báo giá cũ. */
