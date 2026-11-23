@@ -30,6 +30,7 @@ const price: RepositoryPrice = {
   extraKmPrice: null,
   validFrom: '2026-11-01',
   validTo: '2026-12-31',
+  starTierId: 3,
 };
 afterEach(() => vi.restoreAllMocks());
 describe('real price repository adapter', () => {
@@ -43,9 +44,11 @@ describe('real price repository adapter', () => {
       focPolicy: { paid: 15, free: 1 },
       sheetId: '',
       sheetVersion: 0,
+      starTierId: '3',
     });
     expect(toRateEntry(price, '2026-10-27', '3')).toMatchObject({ segmentId: '3', validity: 'upcoming' });
     expect(toRateEntry(price, '2027-01-01').validity).toBe('expired');
+    expect(toRateEntry({ ...price, starTierId: null }, '2026-12-01').starTierId).toBeUndefined();
   });
   it('fetches all pages and translates filters to the existing API', async () => {
     const get = vi
@@ -73,6 +76,11 @@ describe('real price repository adapter', () => {
       }),
     );
     expect(get).toHaveBeenNthCalledWith(2, '/prices/repository', expect.objectContaining({ page: 2 }));
+  });
+  it('sends starTierIds as CSV instead of throwing', async () => {
+    const get = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [price], meta: { totalPages: 1 } });
+    await searchRepository({ starTierIds: ['1', '2'] });
+    expect(get).toHaveBeenCalledWith('/prices/repository', expect.objectContaining({ starTierIds: '1,2' }));
   });
   it('omits date filtering when showing expired/upcoming prices', async () => {
     const get = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [], meta: { totalPages: 0 } });

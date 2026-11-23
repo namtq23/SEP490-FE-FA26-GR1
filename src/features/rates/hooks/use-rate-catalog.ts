@@ -22,6 +22,7 @@ export function useRateCatalog() {
   return {
     segments: segments.data ?? [],
     regions: regions.data ?? [],
+    starTiers: starTiers.data ?? [],
     segmentName,
     regionName,
     starTierName,
