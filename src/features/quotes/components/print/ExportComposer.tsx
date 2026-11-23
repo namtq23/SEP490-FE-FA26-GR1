@@ -1,17 +1,23 @@
 import { ShieldCheck } from 'lucide-react';
 import type { ExportOptions } from '../../utils/export-options';
-import type { OptionTotals } from '../../utils/pricing.types';
-import { ExportFields } from '../export/ExportFields';
+import { ExportFields, type ExportOptionChoice } from '../export/ExportFields';
 
 interface ExportComposerProps {
   value: ExportOptions;
   onChange: (patch: Partial<ExportOptions>) => void;
-  options: OptionTotals[];
+  options: ExportOptionChoice[];
   tiersLoading: boolean;
+  tiersDisabledReason?: string;
 }
 
 /** Trình xuất (CAP-24): chọn phương án, mức chi tiết, bảng bậc, ngôn ngữ — nhớ theo báo giá. Không in ra. */
-export function ExportComposer({ value, onChange, options, tiersLoading }: ExportComposerProps) {
+export function ExportComposer({
+  value,
+  onChange,
+  options,
+  tiersLoading,
+  tiersDisabledReason,
+}: ExportComposerProps) {
   return (
     <aside
       aria-labelledby="composer-title"
@@ -23,7 +29,13 @@ export function ExportComposer({ value, onChange, options, tiersLoading }: Expor
         </h2>
         <p className="text-caption text-ink-3">Tuỳ chọn được nhớ cho báo giá này.</p>
       </div>
-      <ExportFields value={value} onChange={onChange} options={options} idPrefix="composer" />
+      <ExportFields
+        value={value}
+        onChange={onChange}
+        options={options}
+        idPrefix="composer"
+        tiersDisabledReason={tiersDisabledReason}
+      />
       {value.tiers && tiersLoading && <p className="text-caption text-ink-3">Đang tính giá theo bậc…</p>}
       <p className="flex items-start gap-1.5 border-t border-rule pt-3 text-caption text-ink-3">
         <ShieldCheck aria-hidden className="mt-0.5 size-3.5 shrink-0" />
