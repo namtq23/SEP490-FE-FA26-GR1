@@ -119,8 +119,8 @@ function EstimateView({
           <h2 className="font-serif text-section text-ink">Chưa có dự toán</h2>
           <p className="max-w-prose text-body text-ink-2">
             Dự toán lấy giá vốn của {selected ? `phương án ${selected.code}` : 'báo giá'} cho{' '}
-            {detail.payingGuestCount} khách + {detail.focGuestCount} FOC, chia theo nhà cung cấp, để kế toán
-            và điều hành đặt dịch vụ.
+            {detail.payingGuestCount} khách + {detail.focGuestCount} FOC, chia theo nhà cung cấp, làm căn cứ
+            đặt dịch vụ và thanh toán nhà cung cấp.
           </p>
           <Button onClick={() => setConfirming(true)}>Lập dự toán</Button>
         </section>
@@ -130,7 +130,7 @@ function EstimateView({
         open={confirming}
         onOpenChange={(open) => !generate.isPending && setConfirming(open)}
         title="Lập dự toán từ báo giá này?"
-        description="Dự toán là bản chốt: không sửa, không xoá và không lập lại. Báo giá cũng bị khoá sau khi có dự toán."
+        description="Dự toán là bản chốt: không sửa, không xoá và không lập lại. Chi phí lấy đúng theo báo giá đã xác nhận."
         confirmLabel="Lập dự toán"
         pending={generate.isPending}
         onConfirm={() =>
