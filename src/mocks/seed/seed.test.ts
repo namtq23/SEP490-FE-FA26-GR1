@@ -62,7 +62,7 @@ describe('Seed — phủ đủ trạng thái để demo (mock-data.md)', () => {
     db.contracts.forEach((c) => expect(suppliers.has(c.supplierId)).toBe(true));
     db.priceSheets.forEach((s) => expect(users.has(s.createdBy)).toBe(true));
     db.quotations.forEach((q) => expect(users.has(q.ownerId)).toBe(true));
-    db.notifications.forEach((n) => expect(users.has(n.recipientId)).toBe(true));
+    db.notifications.forEach((n) => expect(n.recipientId !== undefined && users.has(n.recipientId)).toBe(true));
   });
 });
 

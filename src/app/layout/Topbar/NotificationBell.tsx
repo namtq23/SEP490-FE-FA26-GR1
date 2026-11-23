@@ -19,14 +19,14 @@ export function NotificationBell() {
   const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { data, unread } = useNotifications();
+  const { data, unread, isError } = useNotifications();
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
 
   const openItem = (n: Notification) => {
     if (!n.read) markRead.mutate(n.id);
     setOpen(false);
-    navigate(n.link);
+    if (n.link) navigate(n.link);
   };
 
   return (
@@ -53,7 +53,11 @@ export function NotificationBell() {
             <CheckCheck aria-hidden /> Đánh dấu đã đọc hết
           </Button>
         </div>
-        {data && data.length > 0 ? (
+        {isError ? (
+          <p className="px-3 py-6 text-center text-caption text-danger">
+            Không tải được thông báo — thử lại.
+          </p>
+        ) : data && data.length > 0 ? (
           <ScrollArea className="max-h-96">
             <ul>
               {data.slice(0, 10).map((n) => (
