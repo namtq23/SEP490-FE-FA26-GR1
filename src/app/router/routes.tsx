@@ -182,6 +182,7 @@ export const routes: RouteObject[] = [
                 element: <P.QuoteComparison />,
               },
               { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
+              { path: ':quoteId/estimate', handle: crumb('Dự toán'), element: <P.QuoteEstimate /> },
             ],
           },
           {
