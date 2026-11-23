@@ -14,16 +14,21 @@ interface ExportFieldsProps {
   value: ExportOptions;
   onChange: (patch: Partial<ExportOptions>) => void;
   /** Phương án đủ KS mọi đêm (đưa được cho khách). */
-  options: OptionTotals[];
+  options: ExportOptionChoice[];
   idPrefix: string;
+  /** Có lý do thì khoá công tắc bảng bậc và hiện lý do (vd báo giá đã gửi). */
+  tiersDisabledReason?: string;
 }
+
+/** Phương án chọn được trong Trình xuất (báo giá mock hay báo giá thật đều cung cấp được). */
+export type ExportOptionChoice = Pick<OptionTotals, 'code' | 'name' | 'pricePerPaxUsd'>;
 
 const LEGEND = 'mb-1.5 text-label tracking-[0.06em] text-ink-3 uppercase';
 
 /** Tuỳ chọn bản gửi khách: ngôn ngữ · phương án (1–3) · mức chi tiết · bảng bậc pax. */
-export function ExportFields({ value, onChange, options, idPrefix }: ExportFieldsProps) {
+export function ExportFields({ value, onChange, options, idPrefix, tiersDisabledReason }: ExportFieldsProps) {
   const names = new Map(options.filter((o) => o.name).map((o) => [o.code, o.name as string]));
-  const toggle = (code: OptionTotals['code'], on: boolean) => {
+  const toggle = (code: ExportOptionChoice['code'], on: boolean) => {
     const next = on ? [...value.options, code] : value.options.filter((c) => c !== code);
     if (next.length) onChange({ options: options.map((o) => o.code).filter((c) => next.includes(c)) });
   };
@@ -94,13 +99,15 @@ export function ExportFields({ value, onChange, options, idPrefix }: ExportField
       <div className="flex items-center gap-2">
         <Switch
           id={`${idPrefix}-tiers`}
-          checked={value.tiers}
+          checked={value.tiers && !tiersDisabledReason}
+          disabled={!!tiersDisabledReason}
           onCheckedChange={(v) => onChange({ tiers: v })}
         />
         <Label htmlFor={`${idPrefix}-tiers`} className="text-table font-normal">
           Kèm bảng giá theo bậc số khách
         </Label>
       </div>
+      {tiersDisabledReason && <p className="-mt-2 text-caption text-ink-3">{tiersDisabledReason}</p>}
     </div>
   );
 }

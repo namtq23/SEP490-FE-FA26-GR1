@@ -19,7 +19,7 @@ import type { ExportOptions } from '../utils/export-options';
 import { buildPrintModel } from '../utils/print-content';
 import { isPrintLanguage } from '../utils/print-labels';
 import { formatQuoteCode } from '../utils/revision';
-import { ApiQuotationPrint } from '../components/api-view/ApiQuotationPrint';
+import { ApiQuotePrintPage } from './ApiQuotePrintPage';
 
 export function QuotePrintPage() {
   const { quoteId = '' } = useParams();
@@ -29,7 +29,7 @@ export function QuotePrintPage() {
   if (error) return <Banner variant="danger" title="Chưa tải được báo giá" detail={error.message} />;
   if (isLoading || !quote) return <Skeleton className="h-96 w-full" />;
   if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
-  return quote.apiDetail ? <ApiQuotationPrint detail={quote.apiDetail} /> : <MockQuotePrintPage />;
+  return quote.apiDetail ? <ApiQuotePrintPage detail={quote.apiDetail} /> : <MockQuotePrintPage />;
 }
 
 /**
