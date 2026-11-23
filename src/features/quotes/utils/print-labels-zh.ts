@@ -19,6 +19,7 @@ export const ZH: PrintLabels = {
   day: (n) => `第${n}天`,
   overnight: '住宿',
   overnightIn: (place) => `住宿于${place}`,
+  mealsLine: (meals) => `餐食：${meals.map((m) => ({ B: '早', L: '午', D: '晚' })[m]).join(' · ')}`,
   option: (c) => `方案${c}`,
   or: '或',
   included: '费用包含',

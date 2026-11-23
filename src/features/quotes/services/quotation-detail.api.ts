@@ -10,6 +10,8 @@ export interface BackendQuotationItem {
   servicePriceId?: number | null;
   dayNumber?: number | null;
   serviceCategory?: string | null;
+  /** Bữa dịch vụ đảm nhận: B sáng, L trưa, D tối (UC-T03). */
+  meals?: string[];
   supplierId?: number | null;
   supplierName?: string | null;
   /** Tên NCC EN / 中文 (bản gửi khách song ngữ). */

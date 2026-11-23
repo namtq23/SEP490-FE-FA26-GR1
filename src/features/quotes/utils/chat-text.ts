@@ -28,7 +28,8 @@ function dayLine(model: PrintModel, index: number, input: ChatTextInput): string
   const date = formatPrintDate(addDays(input.departureDate, day.dayNo - 1), input.lang);
   const short = input.lang === 'zh' ? date.replace(/^\d+年/, '') : date.slice(0, 5);
   const title = day.heading.split(' · ').slice(1).join(' · ');
-  const body = model.detail === 'itinerary' ? (day.overnight ?? '') : day.services.join('; ');
+  const base = model.detail === 'itinerary' ? (day.overnight ?? '') : day.services.join('; ');
+  const body = [base, day.meals].filter(Boolean).join('; ');
   const head = `${L.dayShort(day.dayNo)} ${short}${title ? ` ${title}` : ''}`;
   return body ? `${head}: ${body}` : head;
 }

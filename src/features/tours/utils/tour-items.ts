@@ -1,3 +1,4 @@
+import { normalizeMeals } from './meals';
 import type { ServiceCategory, TourItemInput } from '../services/tours.types';
 
 export interface UnitOption {
@@ -53,6 +54,8 @@ export function changeCategory(item: TourItemInput, category: ServiceCategory): 
     ...item,
     serviceCategory: category,
     unit: isUnitAllowed(category, item.unit) ? item.unit : defaultUnit(category),
+    // Đổi loại thì bữa không còn hợp lệ tự rơi (khách sạn chỉ giữ bữa sáng, loại khác bỏ hết).
+    meals: normalizeMeals(category, item.meals),
   };
 }
 

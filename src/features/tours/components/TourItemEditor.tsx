@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { SERVICE_CATEGORIES, type ServiceCategory, type TourItemInput } from '../services/tours.types';
 import { changeCategory, UNIT_OPTIONS, type ItemErrors } from '../utils/tour-items';
 import { dropIndex, moveItem } from '../utils/reorder';
+import { MealPicker } from './MealPicker';
 import s from './TourItemEditor.module.css';
 
 export function TourItemEditor({
@@ -154,6 +155,13 @@ export function TourItemEditor({
                     onChange={(e) => patch(index, { description: e.target.value })}
                   />
                   <FieldError message={error.description} />
+                  <MealPicker
+                    category={item.serviceCategory}
+                    meals={item.meals ?? []}
+                    disabled={disabled}
+                    index={index + 1}
+                    onChange={(meals) => patch(index, { meals })}
+                  />
                 </td>
                 <td>
                   <select

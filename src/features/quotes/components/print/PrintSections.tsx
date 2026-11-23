@@ -33,12 +33,13 @@ export function PrintItinerary({ model, L, heading }: SectionProps) {
                     {d.services.map((s) => (
                       <li key={s}>{s}</li>
                     ))}
+                    {d.meals && <li>{d.meals}</li>}
                     {d.note && <li>{d.note}</li>}
                   </ul>
                 )
-              : (d.overnight || d.note) && (
+              : (d.overnight || d.meals || d.note) && (
                   <p className="px-3 pt-2 text-table leading-relaxed text-ink-2">
-                    {[d.overnight, d.note].filter(Boolean).join(' · ')}
+                    {[d.overnight, d.meals, d.note].filter(Boolean).join(' · ')}
                   </p>
                 )}
           </div>
