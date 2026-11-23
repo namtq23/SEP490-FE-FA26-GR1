@@ -1,0 +1,115 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-5, 20px);
+  min-width: 0;
+}
+.panel {
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  padding: 20px;
+}
+.filters {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+  min-width: 0;
+}
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+}
+.search {
+  flex: 1;
+  min-width: 220px;
+}
+.table {
+  overflow-x: auto;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.table table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 760px;
+  font-size: 14px;
+}
+.table th,
+.table td {
+  padding: 14px 16px;
+  text-align: left;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+.table th {
+  font-size: 12px;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--sheet-2);
+}
+.table a {
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.subtle {
+  color: var(--ink-3);
+  font-size: 13px;
+  margin-top: 4px;
+}
+.footer,
+.actions {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.footer {
+  justify-content: space-between;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.fieldset {
+  border: 0;
+  min-width: 0;
+  padding: 0;
+}
+.dialog {
+  width: min(640px, calc(100vw - 32px));
+  max-height: 90dvh;
+  overflow-y: auto;
+}
+.empty {
+  text-align: center;
+  padding: 40px 16px;
+}
+.error {
+  color: var(--danger);
+  font-size: 13px;
+}
+.requirements {
+  white-space: pre-wrap;
+}
+@media (max-width: 600px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+  .panel {
+    padding: 16px;
+  }
+}

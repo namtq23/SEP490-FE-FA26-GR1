@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,8 +55,11 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
 
 function TourForm({ tour }: { tour?: TourDetail }) {
   const navigate = useNavigate();
+  const [params] = useSearchParams();
+  // Mở từ "Tạo tour từ yêu cầu" (UC-T02): điền sẵn tên và gắn tour với yêu cầu đối tác.
+  const tourRequestId = tour ? null : Number(params.get('tourRequestId')) || null;
   const mutation = useTourMutation(tour ? String(tour.id) : undefined);
-  const [name, setName] = useState(tour?.name ?? '');
+  const [name, setName] = useState(tour?.name ?? params.get('name') ?? '');
   const [description, setDescription] = useState(tour?.description ?? '');
   const [daysText, setDaysText] = useState(String(tour?.durationDays ?? 3));
   const [titles, setTitles] = useState<string[]>([]);
@@ -108,6 +111,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                   input: {
                     ...input,
                     dayTitles: Array.from({ length: days }, (_, i) => titles[i]?.trim() ?? ''),
+                    tourRequestId,
                   },
                 },
             {
@@ -121,6 +125,12 @@ function TourForm({ tour }: { tour?: TourDetail }) {
       >
         <fieldset disabled={mutation.isPending} className={s.fieldset}>
           <TourPanel title="Thông tin cơ bản">
+            {tourRequestId && (
+              <TourNotice>
+                Đang lập tour từ <Link to={`/tour-requests/${tourRequestId}`}>yêu cầu tour #{tourRequestId}</Link>
+                . Tour tạo xong sẽ được gắn với yêu cầu này.
+              </TourNotice>
+            )}
             <TourField label="Tên tour *">
               <Input
                 autoFocus={!tour}

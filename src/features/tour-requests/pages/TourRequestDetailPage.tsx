@@ -1,0 +1,128 @@
+import { useState } from 'react';
+import { Link, useNavigate, useParams } from 'react-router';
+import { toast } from 'sonner';
+import { PageHeader } from '@/components/common/PageHeader';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { Button } from '@/components/ui/button';
+import { NotFoundPage } from '@/app/pages/NotFoundPage';
+import { isNotFound } from '@/lib/query';
+import { USE_MOCK } from '@/lib/config';
+import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
+import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
+import { useTourRequest, useTourRequestAccess, useTourRequestMutation } from '../hooks/use-tour-requests';
+import { TourRequestFormDialog } from '../components/TourRequestFormDialog';
+import { TourRequestError } from '../components/TourRequestError';
+import s from '../components/TourRequestUi.module.css';
+
+export function TourRequestDetailPage() {
+  const { requestId } = useParams();
+  const id = Number(requestId);
+  const query = useTourRequest(Number.isInteger(id) && id > 0 ? id : undefined);
+  const remove = useTourRequestMutation(id);
+  const navigate = useNavigate();
+  const { canWrite } = useTourRequestAccess();
+  const [editing, setEditing] = useState(false),
+    [deleting, setDeleting] = useState(false);
+  useBreadcrumbLabel(query.data?.requestCode ?? null);
+  if (USE_MOCK) return <p>Yêu cầu tour sử dụng tài khoản và dữ liệu API.</p>;
+  if (!Number.isInteger(id) || id <= 0 || isNotFound(query.error))
+    return <NotFoundPage message="Không tìm thấy yêu cầu tour." listTo="/tour-requests" />;
+  if (query.error) return <TourRequestError error={query.error} retry={() => void query.refetch()} />;
+  if (!query.data) return <p role="status">Đang tải yêu cầu tour…</p>;
+  const r = query.data,
+    used = r.tourCount > 0;
+  const tourHref = `/tours/new?tourRequestId=${r.id}&name=${encodeURIComponent(`Tour ${r.partnerName} ${r.requestCode}`)}`;
+  const cell = (label: string, value: string | null) => (
+    <div className={s.field}>
+      <span className={s.subtle}>{label}</span>
+      <p>{value || '—'}</p>
+    </div>
+  );
+  return (
+    <div className={s.page}>
+      <PageHeader
+        code={r.requestCode}
+        title={r.partnerName}
+        description={`Yêu cầu tour của đối tác ${r.partnerCode} · ghi nhận ${formatDateTime(r.createdAt)}`}
+        actions={
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/tour-requests">← Danh sách</Link>
+            </Button>
+            {canWrite && <Button onClick={() => setEditing(true)}>Sửa yêu cầu</Button>}
+            {canWrite && (
+              <Button asChild>
+                <Link to={tourHref}>Tạo tour từ yêu cầu →</Link>
+              </Button>
+            )}
+          </>
+        }
+      />
+      <section className={`${s.panel} ${s.grid}`} aria-label="Thông tin yêu cầu">
+        {cell('Đối tác', `${r.partnerCode} · ${r.partnerName}`)}
+        {cell('Khởi hành dự kiến', r.startDate ? formatDate(r.startDate) : null)}
+        {cell(
+          'Số khách',
+          `${formatNumber(r.guestCount)} khách (${formatNumber(r.adultCount ?? 0)} NL · ${formatNumber(r.childCount ?? 0)} TE)`,
+        )}
+        {cell('Ngày ghi nhận', formatDateTime(r.createdAt))}
+      </section>
+      <section className={s.panel} aria-label="Yêu cầu cụ thể">
+        <h2>Yêu cầu cụ thể</h2>
+        <p className={s.requirements}>{r.requirements || 'Đối tác chưa ghi yêu cầu riêng.'}</p>
+      </section>
+      <section className={s.panel} aria-label="Tour đã lập">
+        <h2>Tour đã lập từ yêu cầu</h2>
+        <p>
+          {used
+            ? `${r.tourCount} tour đã lập. ${r.latestTourId ? 'Mở tour mới nhất để soạn dịch vụ và báo giá.' : ''}`
+            : 'Chưa lập tour nào từ yêu cầu này.'}
+        </p>
+        {r.latestTourId && (
+          <Button variant="outline" asChild>
+            <Link to={`/tours/${r.latestTourId}`}>Xem tour mới nhất →</Link>
+          </Button>
+        )}
+        {used && <p className={s.subtle}>Yêu cầu đang được dùng; bản ghi được giữ để bảo toàn lịch sử.</p>}
+      </section>
+      {canWrite && (
+        <div className={s.actions}>
+          <Button
+            variant="outline"
+            disabled={used}
+            title={used ? 'Không xoá yêu cầu đã lập tour' : undefined}
+            onClick={() => setDeleting(true)}
+          >
+            Xoá yêu cầu chưa lập tour
+          </Button>
+        </div>
+      )}
+      {editing && <TourRequestFormDialog request={r} close={() => setEditing(false)} />}
+      <ConfirmDialog
+        open={deleting}
+        onOpenChange={(open) => {
+          if (!remove.isPending) setDeleting(open);
+        }}
+        title={`Xoá yêu cầu ${r.requestCode}?`}
+        description="Chỉ xoá được yêu cầu chưa lập tour. Thao tác này không thể hoàn tác."
+        confirmLabel="Xoá yêu cầu"
+        destructive
+        pending={remove.isPending}
+        onConfirm={() =>
+          remove.mutate(
+            { kind: 'delete' },
+            {
+              onSuccess: () => {
+                setDeleting(false);
+                toast.success('Đã xoá yêu cầu tour');
+                void navigate('/tour-requests');
+              },
+            },
+          )
+        }
+      >
+        <TourRequestError error={remove.error} />
+      </ConfirmDialog>
+    </div>
+  );
+}

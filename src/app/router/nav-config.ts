@@ -4,6 +4,7 @@ import {
   Building2,
   CircleHelp,
   ClipboardCheck,
+  ClipboardList,
   Database,
   FileSpreadsheet,
   FileText,
@@ -111,6 +112,14 @@ export const NAV_GROUPS: NavGroup[] = [
         to: () => '/partners',
         visible: (c) => c('quotes.view') || c('rates.view') || c('admin.view'),
         match: ['/partners'],
+      },
+      {
+        key: 'tour-requests',
+        label: 'Yêu cầu tour',
+        icon: ClipboardList,
+        to: () => '/tour-requests',
+        visible: (c) => c('quotes.view'),
+        match: ['/tour-requests'],
       },
       {
         key: 'tours',

@@ -65,6 +65,14 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            path: 'tour-requests',
+            ...guarded(['quotes.view'], 'Yêu cầu tour'),
+            children: [
+              { index: true, element: <P.TourRequestList /> },
+              { path: ':requestId', handle: crumb('Chi tiết yêu cầu'), element: <P.TourRequestDetail /> },
+            ],
+          },
+          {
             path: 'suppliers',
             ...guarded(['suppliers.view'], 'Nhà cung cấp'),
             children: [
