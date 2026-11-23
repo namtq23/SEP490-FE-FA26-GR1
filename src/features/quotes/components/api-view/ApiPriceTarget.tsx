@@ -45,6 +45,8 @@ export function ApiPriceTarget({
   const input = parseTargetInput(mode, value, roundTo);
   const plan = target.data;
   const pct = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  // Markup lưu tới 4 chữ số lẻ: hiện đủ để không "làm tròn" khác với số sẽ áp dụng.
+  const markup = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
   const stale = () => target.reset();
 
   return (
@@ -126,7 +128,7 @@ export function ApiPriceTarget({
               <p className="text-table text-ink">
                 Markup{' '}
                 <b>
-                  {pct(plan.current.markupPercent)}% → {pct(plan.proposed.markupPercent)}%
+                  {markup(plan.current.markupPercent)}% → {markup(plan.proposed.markupPercent)}%
                 </b>{' '}
                 · lãi gộp {pct(plan.current.marginPct)}% → <b>{pct(plan.proposed.marginPct)}%</b>
               </p>
@@ -157,7 +159,7 @@ export function ApiPriceTarget({
                     target.reset();
                   }}
                 >
-                  Áp dụng markup {pct(plan.proposed.markupPercent)}%
+                  Áp dụng markup {markup(plan.proposed.markupPercent)}%
                 </Button>
               )}
             </div>
