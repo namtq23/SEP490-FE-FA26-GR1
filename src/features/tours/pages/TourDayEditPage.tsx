@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { TourError, TourField, TourHeading, TourNotice, TourPage, TourPanel } from '../components/TourUi';
 import { TourItemEditor } from '../components/TourItemEditor';
 import { AddTourServiceButton } from '../components/AddTourServiceButton';
+import { DayPlaceFields } from '../components/DayPlaceFields';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { isTourOwner } from '../utils/ownership';
 import { useTour, useTourMutation } from '../hooks/use-tours';
@@ -46,7 +47,7 @@ export function TourDayEditPage() {
     );
   if (!isTourOwner(query.data, user?.id)) return <NotOwnerNotice tour={query.data} />;
   // Khoá theo cả nội dung: đổi thứ tự / xoá ngày chuyển nội dung giữa các dòng ngày, form phải nạp lại.
-  const contentKey = `${day.id}:${day.title ?? ''}:${day.items.map((i) => i.id).join(',')}`;
+  const contentKey = `${day.id}:${day.title ?? ''}:${day.administrativeAreaId ?? ''}:${day.nights}:${day.items.map((i) => i.id).join(',')}`;
   return <DayForm key={contentKey} tour={query.data} day={day} />;
 }
 function NotOwnerNotice({ tour }: { tour: TourDetail }) {
@@ -68,6 +69,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
     description: day.description,
+    administrativeAreaId: day.administrativeAreaId,
+    nights: day.nights,
     items: day.items.map(({ id, description, serviceCategory, quantity, unit }) => ({
       id,
       description,
@@ -296,6 +299,11 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                 onChange={(e) => change({ title: e.target.value })}
               />
             </TourField>
+            <DayPlaceFields
+              areaId={input.administrativeAreaId ?? null}
+              nights={input.nights ?? 0}
+              onChange={change}
+            />
             <TourField label="Nội dung lịch trình">
               <Textarea
                 rows={5}
