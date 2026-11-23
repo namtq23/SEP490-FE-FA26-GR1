@@ -72,6 +72,19 @@ export interface PricingRuleSummary {
   state: 'ON' | 'OFF' | 'PARTIAL';
 }
 
+/** Phụ thu phòng đơn/khách (UC-Q05): BE tự tính từ ô giá khách sạn của phương án đang chọn. */
+export interface SingleSupplement {
+  /** Tự tính = Σ phụ thu các đêm × (1 + markup), theo tiền báo giá. */
+  auto: number;
+  /** Sale nhập tay; null = dùng số tự tính. */
+  manual: number | null;
+  /** Số áp dụng. */
+  effective: number;
+  /** LOCKED: báo giá đã gửi, số đã chốt lúc gửi. */
+  source: 'AUTO' | 'MANUAL' | 'LOCKED';
+  byOption: { optionId: number; code: string; isSelected: boolean; auto: number }[];
+}
+
 export interface QuotationPricing {
   quotationId: number;
   currencyCode: string;
@@ -79,6 +92,7 @@ export interface QuotationPricing {
   marginFloorPct: number | null;
   items: PricingItem[];
   totals: PricingTotals;
+  singleSupplement: SingleSupplement;
   rules: PricingRuleSummary[];
   warnings: PricingWarning[];
   drift: {
@@ -101,7 +115,7 @@ export interface PricingPreviewInput {
 }
 
 type FromTo = { from: number; to: number };
-export interface PricingPreview extends Omit<QuotationPricing, 'drift'> {
+export interface PricingPreview extends Omit<QuotationPricing, 'drift' | 'singleSupplement'> {
   compare: { pricePerPerson: FromTo; marginPct: FromTo; totalAmount: FromTo; changedItemIds: number[] };
 }
 

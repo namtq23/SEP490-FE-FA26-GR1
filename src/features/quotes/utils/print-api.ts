@@ -23,6 +23,8 @@ import { tourLabel, type MissingTranslation } from './print-translation';
 export interface ApiPrintContext {
   ownerName: string;
   today: ISODate;
+  /** Phụ thu phòng đơn áp dụng (tiền báo giá) từ BE; thiếu thì dùng số đã lưu trên báo giá. */
+  singleSupplement?: number | null;
 }
 
 export interface ApiPrintSelection {
@@ -248,6 +250,7 @@ export function buildApiPrintModel(
 ): PrintModel {
   const L = PRINT_LABELS[lang];
   const end = lang === 'zh' ? '。' : '.';
+  const singleSupplement = ctx.singleSupplement ?? detail.singleRoomSupplement ?? 0;
   const choices = apiOptionChoices(detail).filter(
     (o) => !selection.options || selection.options.includes(o.code),
   );
@@ -279,7 +282,7 @@ export function buildApiPrintModel(
       hotels: h.text,
       highlights: h.lines,
       pricePerPaxUsd: o.pricePerPaxUsd,
-      singleSupplementUsd: toUsd(detail, detail.singleRoomSupplement ?? 0) ?? 0,
+      singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
       tierPrices: (tiers ?? []).map((t) => t.cells.find((c) => c.code === o.code)?.pricePerPaxUsd ?? 0),
     };
   });
@@ -325,7 +328,7 @@ export function buildApiPrintModel(
     options,
     tierColumns: tiers ? tiers.map((t) => ({ label: L.paxRange(tierLabel(t.tier)) })) : null,
     tierBasis: L.tierBasis(selection.focPerPaying ?? 15),
-    singleSupplementUsd: toUsd(detail, detail.singleRoomSupplement ?? 0) ?? 0,
+    singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
     basedOn: L.basedOn(detail.payingGuestCount, detail.focGuestCount),
     identicalNights,
     terms: termsForLang.length ? termsForLang : L.terms(validUntil),
