@@ -114,8 +114,12 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
     !!ctx.effective && {
       id: 'effective',
       header: 'Giá thực',
-      // Ô chưa có kết quả xếp cuối khi sắp xếp.
-      accessorFn: (e) => ctx.effective?.map.get(e.cellId)?.effective ?? Number.POSITIVE_INFINITY,
+      // Sắp xếp theo US$ để không lẫn VND với USD; ô chưa có kết quả xếp cuối.
+      accessorFn: (e) => {
+        const r = ctx.effective?.map.get(e.cellId);
+        if (!r) return Number.POSITIVE_INFINITY;
+        return e.currency === 'VND' ? r.effective / ctx.exchangeRate : r.effective;
+      },
       cell: ({ row }) => (
         <EffectivePrice
           rate={ctx.effective?.map.get(row.original.cellId)}
