@@ -1,7 +1,11 @@
+import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
+import { usePaxTierPricing } from '../../hooks/use-quotation-pricing';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
+import { getQuotationSnapshot } from '../../services/quotation-snapshot.api';
+import { fromPricing, fromSnapshot } from '../../utils/print-pax-tiers';
 import styles from './ApiQuotationPrint.module.css';
 import { ProgramTable } from '@/features/tours/components/ProgramTable';
 
@@ -20,6 +24,18 @@ export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetai
           minimumFractionDigits: 2,
           maximumFractionDigits: 2,
         }).format(value);
+  // UC-Q02: bản đã gửi in bảng bậc đã chốt trong export_snapshot; bản nháp tính theo quy tắc hiện tại.
+  const sent = !!d.sentAt;
+  const snapshotQuery = useQuery({
+    queryKey: ['quotation-snapshot', d.id],
+    queryFn: () => getQuotationSnapshot(d.id),
+    enabled: sent,
+    staleTime: 30_000,
+  });
+  const draftTiers = usePaxTierPricing(String(d.id), !sent);
+  const tierTable = sent
+    ? fromSnapshot(snapshotQuery.data?.snapshot?.paxTierPrices)
+    : fromPricing(draftTiers.data, d);
   return (
     <div className={styles.root}>
       <nav className={styles.toolbar}>
@@ -86,6 +102,42 @@ export function ApiQuotationPrint({ detail: d }: { detail: BackendQuotationDetai
             ))}
           </tbody>
         </table>
+        {tierTable && tierTable.rows.length > 0 && (
+          <>
+            <h2>Giá/khách theo số khách · Price per person by group size</h2>
+            <table>
+              <thead>
+                <tr>
+                  <th>Số khách</th>
+                  {tierTable.options.map((option) => (
+                    <th key={option.code}>
+                      Phương án {option.code}
+                      {option.name ? ` · ${option.name}` : ''}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {tierTable.rows.map((row) => (
+                  <tr key={`${row.min}-${row.max}`}>
+                    <td>
+                      {row.min}–{row.max}
+                      {row.foc > 0 ? ` (+${row.foc} FOC)` : ''}
+                    </td>
+                    {tierTable.options.map((option) => {
+                      const cell = row.cells.find((item) => item.code === option.code);
+                      return (
+                        <td key={option.code}>
+                          {cell ? `${money(cell.pricePerPerson)} ${tierTable.currency}` : '—'}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </>
+        )}
         <div className={styles.totals}>
           <p>
             Tổng báo giá:{' '}
