@@ -4,7 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { tourResourcesService } from '../services/tour-resources.api';
-import { SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
+import { PICKABLE_SERVICE_CATEGORIES, SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
 import {
   hasSampleSupplierArea,
   matchesSupplierArea,
@@ -94,7 +94,7 @@ export function TourResourcePicker({
             }}
           >
             <option value="">Tất cả loại</option>
-            {Object.entries(SERVICE_CATEGORIES).map(([key, value]) => (
+            {Object.entries(PICKABLE_SERVICE_CATEGORIES).map(([key, value]) => (
               <option key={key} value={key}>
                 {value}
               </option>

@@ -15,7 +15,7 @@ import { TourError, TourHeading, TourNotice, TourPage, TourPanel } from '../comp
 import { tourQuotationService, type QuantitySuggestion } from '../services/tour-quotation.api';
 import { toQuotationDetail } from '@/features/quotes/services/quotation-detail.api';
 import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
-import type { TourDetail } from '../services/tours.types';
+import { isVisaCategory, type TourDetail } from '../services/tours.types';
 import s from './TourQuotePage.module.css';
 import { useQuoteDraft } from '../hooks/use-quote-draft';
 import {
@@ -82,7 +82,11 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const [partnerId, setPartnerId] = useState<number>();
   const [startDate, setStartDate] = useState('');
   const services = useMemo<QuoteService[]>(
-    () => tour.days.flatMap((d) => d.items.map((i) => ({ ...i, day: d.dayNumber }))),
+    () =>
+      tour.days.flatMap((d) =>
+        // UC-D09: dòng visa cũ của tour không vào báo giá.
+        d.items.filter((i) => !isVisaCategory(i.serviceCategory)).map((i) => ({ ...i, day: d.dayNumber })),
+      ),
     [tour.days],
   );
   // Tour riêng có thể còn ngày trống: vẫn cho báo giá, chỉ nhắc để seller không bỏ sót.

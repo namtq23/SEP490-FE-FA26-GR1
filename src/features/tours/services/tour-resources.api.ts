@@ -34,7 +34,10 @@ export const tourResourcesService = {
         supplierPage(category, page + 2),
       ),
     );
-    return first.data.concat(remaining.flatMap((result) => result.data));
+    // UC-D09: NCC visa không ghép vào tour / báo giá.
+    return first.data
+      .concat(remaining.flatMap((result) => result.data))
+      .filter((s) => s.serviceCategory !== 'VISA');
   },
   resources: (supplierId: number) => httpClient.get<SupplierResources>('/tours/resources', { supplierId }),
 };

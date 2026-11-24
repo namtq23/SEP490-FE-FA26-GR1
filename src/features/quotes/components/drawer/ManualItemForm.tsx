@@ -7,7 +7,8 @@ import { Input } from '@/components/ui/input';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import { QUOTE_SERVICE_TYPES } from '@/features/tours/services/tours.types';
 import type { ManualItemInput } from '../../services/quotation.types';
 import { manualItemSchema, toManualInput, type ManualItemValues } from '../../utils/manual-item-schema';
 
@@ -68,7 +69,7 @@ export function ManualItemForm({ dayNo, persons, onBack, onSubmit }: ManualItemF
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {SERVICE_TYPE_ORDER.map((t) => (
+                  {QUOTE_SERVICE_TYPES.map((t) => (
                     <SelectItem key={t} value={t}>
                       {SERVICE_TYPE_LABELS[t]}
                     </SelectItem>

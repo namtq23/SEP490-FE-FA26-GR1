@@ -1,4 +1,5 @@
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import { QUOTE_SERVICE_TYPES } from '@/features/tours/services/tours.types';
 import { cn } from '@/lib/utils';
 import type { ServiceType } from '@/types/common';
 import type { RateEntry } from '@/features/rates/services/rate.types';
@@ -13,7 +14,7 @@ interface TypeChipsProps {
 export function TypeChips({ entries, value, onChange }: TypeChipsProps) {
   const options: { value: ServiceType | 'all'; label: string; count: number }[] = [
     { value: 'all', label: 'Tất cả', count: entries.length },
-    ...SERVICE_TYPE_ORDER.map((t) => ({
+    ...QUOTE_SERVICE_TYPES.map((t) => ({
       value: t,
       label: SERVICE_TYPE_LABELS[t],
       count: entries.filter((e) => e.serviceType === t).length,

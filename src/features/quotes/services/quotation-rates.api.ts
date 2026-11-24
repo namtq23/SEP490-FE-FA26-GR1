@@ -50,7 +50,8 @@ export async function quotationRepositoryPrices(
         search: query.search,
       },
     );
-    rows.push(...response.data);
+    // UC-D09: giá visa không thêm vào báo giá (visa xử lý ở bước đoàn khách).
+    rows.push(...response.data.filter((r) => r.serviceCategory !== 'VISA'));
     if (page >= response.meta.totalPages) break;
   }
   return rows.map((r) => {
