@@ -14,6 +14,8 @@ import { QuoteListFilters } from '../components/QuoteList/QuoteListFilters';
 import { QuoteStatusTabs } from '../components/QuoteList/QuoteStatusTabs';
 import { QuoteFormDrafts } from '../components/QuoteList/QuoteFormDrafts';
 import { quoteColumns } from '../components/QuoteList/quote-columns';
+import { QuoteBoard } from '../components/QuoteList/QuoteBoard';
+import { QuoteViewToggle } from '../components/QuoteList/QuoteViewToggle';
 import { useQuoteListParams } from '../hooks/use-quote-list-params';
 import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
@@ -26,7 +28,7 @@ export function QuoteListPage() {
   const { can, user } = usePermissions();
   const viewAll = can('quotes.view_all');
   const canCreate = can('quotes.edit');
-  const { filter, tab, update, clear, isFiltered } = useQuoteListParams();
+  const { filter, tab, mode, update, clear, isFiltered } = useQuoteListParams();
   const list = useQuotations(viewAll ? {} : { ownerId: user?.id }, !!user);
   const floorPct = usePricingContext(today()).data?.marginFloorPct ?? null;
 
@@ -92,61 +94,97 @@ export function QuoteListPage() {
                 <a href={QUOTATION_DEMO_URL}>Xem báo giá mẫu</a>
               </Button>
             )}
+            <QuoteViewToggle
+              value={mode}
+              onChange={(m) => update({ mode: m, ...(m === 'board' ? { status: 'all' } : {}) })}
+            />
             {createButton}
           </>
         }
       />
-      <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
-        {tab === 'draft' && canCreate && !USE_MOCK && <QuoteFormDrafts />}
-        {tab === 'draft' && (
-          <div>
-            <h2 className="font-serif text-lg text-ink">Báo giá chưa gửi</h2>
-            <p className="text-sm text-ink-3">
-              Đã có mã báo giá, có thể mở để chỉnh sửa. Bộ lọc bên dưới áp dụng cho nhóm này.
+      {mode === 'board' ? (
+        <div className="flex flex-col gap-4">
+          <QuoteListFilters
+            values={filter}
+            partners={partners}
+            isFiltered={isFiltered}
+            onChange={update}
+            onClear={clear}
+          />
+          {list.error ? (
+            <Banner
+              variant="danger"
+              title="Chưa tải được danh sách báo giá"
+              detail={list.error.message}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+                  Thử lại
+                </Button>
+              }
+            />
+          ) : (
+            <QuoteBoard rows={filtered ?? []} floorPct={floorPct} showOwner={viewAll} />
+          )}
+          {floorPct !== null && anyBelowFloor && (
+            <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
+              <TriangleAlert aria-hidden className="size-3.5 text-gold" strokeWidth={1.75} />
+              Lãi gộp dưới sàn {formatPercent(floorPct, 0)} hiển thị màu vàng
             </p>
-          </div>
-        )}
+          )}
+        </div>
+      ) : (
+        <QuoteStatusTabs value={tab} counts={counts} onChange={(status) => update({ status })}>
+          {tab === 'draft' && canCreate && !USE_MOCK && <QuoteFormDrafts />}
+          {tab === 'draft' && (
+            <div>
+              <h2 className="font-serif text-lg text-ink">Báo giá chưa gửi</h2>
+              <p className="text-sm text-ink-3">
+                Đã có mã báo giá, có thể mở để chỉnh sửa. Bộ lọc bên dưới áp dụng cho nhóm này.
+              </p>
+            </div>
+          )}
 
-        {list.error ? (
-          <Banner
-            variant="danger"
-            title="Chưa tải được danh sách báo giá"
-            detail={list.error.message}
-            action={
-              <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
-                Thử lại
-              </Button>
-            }
-          />
-        ) : (
-          <DataTable
-            columns={columns}
-            data={rows}
-            isLoading={list.isLoading}
-            getRowId={(r) => r.quote.id}
-            onRowClick={(r) => navigate(`/quotes/${r.quote.id}`)}
-            initialSorting={[]}
-            empty={empty}
-            caption="Danh sách báo giá"
-            density="comfort"
-            toolbar={
-              <QuoteListFilters
-                values={filter}
-                partners={partners}
-                isFiltered={isFiltered}
-                onChange={update}
-                onClear={clear}
-              />
-            }
-          />
-        )}
-        {floorPct !== null && anyBelowFloor && (
-          <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
-            <TriangleAlert aria-hidden className="size-3.5 text-gold" strokeWidth={1.75} />
-            Lãi gộp dưới sàn {formatPercent(floorPct, 0)} hiển thị màu vàng
-          </p>
-        )}
-      </QuoteStatusTabs>
+          {list.error ? (
+            <Banner
+              variant="danger"
+              title="Chưa tải được danh sách báo giá"
+              detail={list.error.message}
+              action={
+                <Button variant="outline" size="sm" onClick={() => void list.refetch()}>
+                  Thử lại
+                </Button>
+              }
+            />
+          ) : (
+            <DataTable
+              columns={columns}
+              data={rows}
+              isLoading={list.isLoading}
+              getRowId={(r) => r.quote.id}
+              onRowClick={(r) => navigate(`/quotes/${r.quote.id}`)}
+              initialSorting={[]}
+              empty={empty}
+              caption="Danh sách báo giá"
+              density="comfort"
+              toolbar={
+                <QuoteListFilters
+                  values={filter}
+                  partners={partners}
+                  isFiltered={isFiltered}
+                  onChange={update}
+                  onClear={clear}
+                />
+              }
+            />
+          )}
+          {floorPct !== null && anyBelowFloor && (
+            <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
+              <TriangleAlert aria-hidden className="size-3.5 text-gold" strokeWidth={1.75} />
+              Lãi gộp dưới sàn {formatPercent(floorPct, 0)} hiển thị màu vàng
+            </p>
+          )}
+        </QuoteStatusTabs>
+      )}
     </div>
   );
 }
