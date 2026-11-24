@@ -95,6 +95,7 @@ export function GuestPhotoFields({
               {label}
               <select
                 name={key}
+                aria-label={label}
                 disabled={readOnly || pending || busy}
                 value={ids[key] ?? ''}
                 onChange={(e) => setIds((v) => ({ ...v, [key]: Number(e.target.value) || null }))}
@@ -115,6 +116,7 @@ export function GuestPhotoFields({
                 Tải ảnh mới (JPG/JPEG, dưới 2 MB)
                 <input
                   type="file"
+                  aria-label={'Tải mới ' + label.toLowerCase()}
                   accept=".jpg,.jpeg"
                   disabled={pending || busy}
                   onChange={(e) => {

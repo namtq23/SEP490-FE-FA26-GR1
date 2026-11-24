@@ -150,7 +150,7 @@ export const routes: RouteObject[] = [
           },
           {
             path: 'visa-transport',
-            ...guarded(['price_sheets.edit', 'rates.view'], 'Yêu cầu Xe–Visa'),
+            ...guarded(['price_sheets.edit', 'rates.view'], 'Yêu cầu Visa'),
             children: [{ index: true, element: <P.VisaTransport /> }],
           },
           {

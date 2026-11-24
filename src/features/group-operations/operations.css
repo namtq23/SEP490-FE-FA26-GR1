@@ -204,7 +204,16 @@
 }
 @media (max-width: 800px) {
   .bbk-group-page {
+    padding: 0;
+  }
+  .bbk-group-card {
     padding: 14px;
+  }
+  .bbk-group-card .bbk-group-card {
+    padding: 10px;
+  }
+  .bbk-group-section {
+    padding: 12px;
   }
   .bbk-group-grid,
   .bbk-group-form {

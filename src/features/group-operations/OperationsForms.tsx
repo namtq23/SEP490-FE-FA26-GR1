@@ -1,7 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
-import type { Detail, Rate, Staff, TransportAssignment } from './types';
-import { TransportPicker } from './TransportPicker';
+import type { Detail, Rate, Staff } from './types';
 import s from './operations-styles';
 import { GuestEditor } from './GuestEditor';
 type Save = (path: string, input: object) => Promise<unknown>;
@@ -48,27 +47,19 @@ export function RequestForm({
   save: Save;
   pending: boolean;
 }) {
-  const [kind, setKind] = useState(group.requests.some((r) => r.kind === 'VISA') ? 'TRANSPORT' : 'VISA');
-  const [transportAssignments, setTransportAssignments] = useState<TransportAssignment[]>([]);
-  if (group.requests.length >= 2)
-    return (
-      <p className={s.muted}>
-        Đoàn đã có yêu cầu visa và xe. Theo dõi hoặc đề nghị thay đổi trong từng phiếu bên dưới.
-      </p>
-    );
+  if (group.requests.some((r) => r.kind === 'VISA')) return null;
   return (
-    <details className={s.card}>
-      <summary>Chuyển hồ sơ / yêu cầu dịch vụ</summary>
+    <>
+      <p>Chọn người phụ trách và lưu nháp. Sau đó bấm Gửi yêu cầu trên phiếu.</p>
       <form
         className={s.form}
         onSubmit={async (e) => {
           const form = e.currentTarget;
           const f = values(e);
           const result = await save(`/group-operations/${group.id}/requests`, {
-            kind,
+            kind: 'VISA',
             assignedTo: Number(f.get('assigned')),
             details: {
-              transportAssignments: kind === 'TRANSPORT' ? transportAssignments : [],
               title: f.get('title'),
               deadline: f.get('deadline'),
               requirements: f.get('requirements'),
@@ -79,28 +70,13 @@ export function RequestForm({
               passengerCount: Number(f.get('count')) || 1,
             },
           });
-          if (result) {
-            form.reset();
-            setTransportAssignments([]);
-            setKind(kind === 'TRANSPORT' ? 'VISA' : 'TRANSPORT');
-          }
+          if (result) form.reset();
         }}
       >
         <label>
-          Loại phiếu
-          <select name="kind" value={kind} onChange={(e) => setKind(e.target.value)}>
-            <option value="VISA" disabled={group.requests.some((r) => r.kind === 'VISA')}>
-              Visa
-            </option>
-            <option value="TRANSPORT" disabled={group.requests.some((r) => r.kind === 'TRANSPORT')}>
-              Xe
-            </option>
-          </select>
-        </label>
-        <label>
           Người phụ trách
           <select name="assigned" required>
-            <option value="">Chọn nhân viên Xe/Visa</option>
+            <option value="">Chọn nhân viên visa</option>
             {staff.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.lastName} {v.firstName} · {v.employeeCode}
@@ -110,7 +86,7 @@ export function RequestForm({
         </label>
         <label>
           Tiêu đề
-          <input name="title" required maxLength={200} />
+          <input name="title" defaultValue={`Visa · ${group.name}`} required maxLength={200} />
         </label>
         <label>
           Hạn cần hoàn thành
@@ -120,19 +96,9 @@ export function RequestForm({
           Yêu cầu cụ thể
           <textarea name="requirements" maxLength={4000} />
         </label>
-        {kind === 'TRANSPORT' && (
-          <TransportPicker
-            groupId={group.id}
-            value={transportAssignments}
-            onChange={setTransportAssignments}
-            pending={pending}
-          />
-        )}
-        <Button disabled={pending || (kind === 'TRANSPORT' && !transportAssignments.length)}>
-          Lưu phiếu nháp
-        </Button>
+        <Button disabled={pending}>Lưu phiếu nháp</Button>
       </form>
-    </details>
+    </>
   );
 }
 export function RateForm({ save, pending }: { save: Save; pending: boolean }) {

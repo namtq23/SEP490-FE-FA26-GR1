@@ -2,12 +2,22 @@ import type { Detail, Guest } from './types';
 import { normalizeProfile } from './guest-profile';
 import { evisaSections } from './evisa-fields';
 import s from './operations-styles';
-export function GuestProfileFields({ profile, group }: { profile?: Guest['profile']; group: Detail }) {
+export function GuestProfileFields({
+  profile,
+  group,
+  useGroupDates = true,
+}: {
+  profile?: Guest['profile'];
+  group: Detail;
+  useGroupDates?: boolean;
+}) {
   const p = normalizeProfile(profile);
-  p.entryDate ||= group.startDate;
-  p.exitDate ||= group.endDate;
-  p.visaValidFrom ||= group.startDate;
-  p.visaValidUntil ||= group.endDate;
+  if (useGroupDates) {
+    p.entryDate ||= group.startDate;
+    p.exitDate ||= group.endDate;
+    p.visaValidFrom ||= group.startDate;
+    p.visaValidUntil ||= group.endDate;
+  }
   return (
     <>
       {evisaSections.map((section) => (
