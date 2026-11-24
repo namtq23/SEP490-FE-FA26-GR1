@@ -16,7 +16,10 @@ export type NotificationKind =
   | 'quotation_rule_drift'
   | 'quotation_supplier_price_expiring'
   | 'quotation_confirmed'
-  | 'quotation_cancelled';
+  | 'quotation_cancelled'
+  // UC-D08 — nhắc việc sau chốt báo giá (Sale: thiếu feedback; nhân viên visa: đoàn sắp đi chưa xong visa).
+  | 'feedback_missing'
+  | 'group_visa_pending';
 
 export interface Notification {
   id: Id;
