@@ -64,6 +64,7 @@ export function ApiBuilderHeader({
             </Button>
           )}
           <WorkspaceButtons
+            quote={quote}
             editable={editable}
             canManage={canManage}
             detail={detail}
@@ -80,7 +81,7 @@ export function ApiBuilderHeader({
         pending={controls.pending}
       />
       {quote.status === 'confirmed' && quote.fulfilmentStage && (
-        <StageProgress stage={quote.fulfilmentStage} />
+        <StageProgress stage={quote.fulfilmentStage} quoteId={quote.id} />
       )}
       <ApiStatusBanner quote={quote} detail={detail} />
       {controls.error && (
