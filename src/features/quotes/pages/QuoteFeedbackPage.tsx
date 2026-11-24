@@ -13,6 +13,7 @@ import { FeedbackSummaryView } from '../components/feedback/FeedbackSummaryView'
 import { useFeedbackQuestions, useQuotationFeedback } from '../hooks/use-quotation-feedback';
 import { useQuotation } from '../hooks/use-quotes';
 import type { BackendQuotationDetail } from '../services/quotation-detail.api';
+import type { FulfilmentStage } from '../services/quotation.types';
 
 /** UC-D04 + UC-D06 — Feedback của khách sau tour: link form của tour, nhập CSV, điểm trung bình. */
 export function QuoteFeedbackPage() {
@@ -29,6 +30,7 @@ export function QuoteFeedbackPage() {
     <FeedbackView
       quoteId={quoteId}
       detail={quote.apiDetail}
+      stage={quote.fulfilmentStage}
       canManage={can('quotes.edit', { ownerId: quote.ownerId })}
     />
   );
@@ -37,15 +39,18 @@ export function QuoteFeedbackPage() {
 function FeedbackView({
   quoteId,
   detail,
+  stage,
   canManage,
 }: {
   quoteId: string;
   detail: BackendQuotationDetail;
+  /** Bước vận hành (UC-D01): chỉ nhập feedback ở bước "Chờ feedback". */
+  stage?: FulfilmentStage;
   canManage: boolean;
 }) {
   const summary = useQuotationFeedback(quoteId);
   const questions = useFeedbackQuestions();
-  const confirmed = detail.status === 'CONFIRMED';
+  const awaitingFeedback = detail.status === 'CONFIRMED' && stage === 'AWAITING_FEEDBACK';
 
   return (
     <div className="flex flex-col gap-section-gap">
@@ -62,11 +67,15 @@ function FeedbackView({
 
       <FeedbackLinksCard quoteId={quoteId} tourCode={detail.quotationNumber} />
 
-      {!confirmed ? (
+      {!awaitingFeedback ? (
         <Banner
           variant="info"
-          title="Chưa nhập được feedback"
-          detail="Feedback được nhập sau khi khách xác nhận báo giá và tour đã chạy xong."
+          title={stage === 'DONE' ? 'Báo giá đã hoàn tất' : 'Chưa nhập được feedback'}
+          detail={
+            stage === 'DONE'
+              ? 'Báo giá đã hoàn tất nên không nhập thêm feedback. Mở lại báo giá về bước “Chờ feedback” nếu cần.'
+              : 'Feedback được nhập khi báo giá ở bước “Chờ feedback” (tour đã chạy xong). Chuyển bước ở màn báo giá.'
+          }
         />
       ) : canManage ? (
         <FeedbackImportPanel quoteId={quoteId} />
