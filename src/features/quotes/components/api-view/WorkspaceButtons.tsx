@@ -44,6 +44,9 @@ export function WorkspaceButtons({
       {detail.status === 'CONFIRMED' && (
         <>
           <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/guide-print`}>PDF cho HDV</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
             <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
