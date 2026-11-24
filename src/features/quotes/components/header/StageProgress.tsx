@@ -1,13 +1,28 @@
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { statusMeta } from '@/components/common/StatusBadge';
+import { useQuotationFeedback } from '../../hooks/use-quotation-feedback';
+import type { Id } from '@/types/common';
 import type { FulfilmentStage } from '../../services/quotation.types';
 import { STAGE_ORDER } from '../../utils/fulfilment-stage';
-import { StageChecklist } from './StageChecklist';
+import { StageChecklist, type StageConditionItem } from './StageChecklist';
 
 /** UC-D01: tiến trình bước vận hành sau xác nhận, hiển thị trên trang chi tiết báo giá Đã xác nhận. */
-export function StageProgress({ stage }: { stage: FulfilmentStage }) {
+export function StageProgress({ stage, quoteId }: { stage: FulfilmentStage; quoteId: Id }) {
   const current = STAGE_ORDER.indexOf(stage);
+  const feedback = useQuotationFeedback(quoteId);
+  const feedbackCount = feedback.data?.count ?? 0;
+  const conditions: StageConditionItem[] | undefined =
+    stage === 'AWAITING_FEEDBACK'
+      ? [
+          {
+            id: 'feedback',
+            label: 'Import feedback khách hàng',
+            met: feedbackCount > 0,
+            hint: feedbackCount > 0 ? `Đã có ${feedbackCount} phản hồi` : 'Chưa có phản hồi nào được nhập (UC-D06)',
+          },
+        ]
+      : undefined;
   return (
     <div className="flex flex-col gap-1">
       <ol className="flex flex-wrap items-center gap-2 py-1" aria-label="Tiến trình vận hành">
@@ -38,7 +53,7 @@ export function StageProgress({ stage }: { stage: FulfilmentStage }) {
           );
         })}
       </ol>
-      <StageChecklist stage={stage} />
+      <StageChecklist stage={stage} conditions={conditions} />
     </div>
   );
 }
