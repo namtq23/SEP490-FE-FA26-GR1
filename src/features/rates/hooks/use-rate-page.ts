@@ -16,7 +16,7 @@ import { parseGroupContext, useEffectiveRates } from './use-effective-rates';
 import { useRateSearch } from './use-rates';
 
 /** Bộ lọc (URL), chế độ xem và dữ liệu hai chế độ của trang Kho giá. */
-export function useRatePage(firstPickedSegment?: string) {
+export function useRatePage(firstPickedSegment?: string, transportOnly = false) {
   const defaults = useMemo(
     () => ({
       q: '',
@@ -35,7 +35,11 @@ export function useRatePage(firstPickedSegment?: string) {
   const [params, setParams] = useSearchParams();
   const catalog = useRateCatalog();
   const { user } = useAuth();
-  const allowedTypes = user ? (editableServiceTypes(user) ?? SERVICE_TYPE_ORDER) : [];
+  const allowedTypes = transportOnly
+    ? (['vehicle'] as ServiceType[])
+    : user
+      ? (editableServiceTypes(user) ?? SERVICE_TYPE_ORDER)
+      : [];
   const requestedType = values.type === ALL ? undefined : (values.type as ServiceType);
   const type =
     requestedType && allowedTypes.includes(requestedType)

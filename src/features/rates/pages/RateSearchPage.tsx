@@ -4,6 +4,8 @@ import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { isVisaTransport } from '@/features/group-operations/role-access';
+import { TransportPricingWorkspace } from '@/features/transport-pricing/TransportPricingWorkspace';
 import { VersionHistorySheet } from '@/features/price-sheets/components/VersionHistory';
 import { CompareBoard } from '../components/board/CompareBoard';
 import { CompareTray } from '../components/CompareTray';
@@ -29,8 +31,18 @@ type SourceTarget = { sheetId: Id; focus: { serviceItemId: Id; segmentId: Id } }
  * Sheet phải; so sánh ≤4 mục (khay đáy → bảng so sánh) và thêm thẳng vào báo giá Nháp.
  */
 export function RateSearchPage() {
+  const { user } = usePermissions();
+  return isVisaTransport(user) ? (
+    <TransportPricingWorkspace section="catalog">
+      <RateSearchContent transportOnly />
+    </TransportPricingWorkspace>
+  ) : (
+    <RateSearchContent />
+  );
+}
+function RateSearchContent({ transportOnly = false }: { transportOnly?: boolean }) {
   const picks = useComparePicks();
-  const page = useRatePage(picks.firstSegment);
+  const page = useRatePage(picks.firstSegment, transportOnly);
   const { values, catalog } = page;
   const { can } = usePermissions();
   const peek = usePricePeek();
@@ -89,10 +101,12 @@ export function RateSearchPage() {
 
   return (
     <div className="flex min-h-[calc(100dvh-var(--size-topbar)-3rem)] flex-col gap-4">
-      <PageHeader
-        title="Kho giá"
-        description="Giá NET đã duyệt theo ngày dùng — so ngay tại chỗ theo NCC, xem nhanh và so sánh tối đa 4 mục."
-      />
+      {!transportOnly && (
+        <PageHeader
+          title="Kho giá"
+          description="Giá NET đã duyệt theo ngày dùng — so ngay tại chỗ theo NCC, xem nhanh và so sánh tối đa 4 mục."
+        />
+      )}
       <div className="flex">
         <RateFilters
           values={values}
