@@ -4,7 +4,6 @@ import type { Detail, Request, Rate } from './types';
 import { labels } from './types';
 import s from './operations-styles';
 import { RequestHistory } from './RequestHistory';
-import { TransportPicker } from './TransportPicker';
 import { TransportSummary } from './TransportSummary';
 const actionLabels: Record<string, string> = {
   SUBMITTED: 'Gửi yêu cầu',
@@ -34,6 +33,15 @@ export function RequestPanel({
   const staff = actor === req.assignedTo;
   const seller = group.canSell;
   const closed = ['COMPLETED', 'CANCELLED'].includes(req.status);
+  if (String(req.kind) === 'TRANSPORT')
+    return (
+      <details className={s.card}>
+        <summary>Lịch sử xe · {req.details.title}</summary>
+        <p>{labels[req.status]}</p>
+        <TransportSummary details={req.details} />
+        <RequestHistory messages={group.messages.filter((m) => m.requestId === req.id)} />
+      </details>
+    );
   const send = async (input: {
     action: string;
     status?: string;
@@ -57,7 +65,6 @@ export function RequestPanel({
     return result;
   };
   const buttons: string[] = [];
-  if (seller && req.status === 'DRAFT') buttons.push('SUBMITTED');
   if (staff && ['SUBMITTED', 'NEEDS_INFO'].includes(req.status)) buttons.push('ACCEPTED');
   if (staff && ['SUBMITTED', 'ACCEPTED', 'PROCESSING'].includes(req.status)) buttons.push('NEEDS_INFO');
   if (staff && req.status === 'ACCEPTED') buttons.push('PROCESSING');
@@ -78,6 +85,13 @@ export function RequestPanel({
       <p className={s.muted}>
         Người phụ trách #{req.assignedTo} · Lần cập nhật {req.revision}
       </p>
+      {seller && req.status === 'DRAFT' && (
+        <div className={s.actions}>
+          <Button disabled={pending} onClick={() => void send({ action: 'STATUS', status: 'SUBMITTED' })}>
+            Gửi yêu cầu visa
+          </Button>
+        </div>
+      )}
       {req.kind === 'VISA' ? (
         req.details.rateId ? (
           <p>
@@ -211,24 +225,8 @@ export function RequestPanel({
               onChange={(e) => setDetails({ ...details, requirements: e.target.value })}
             />
           </label>
-          {req.kind === 'TRANSPORT' && (
-            <TransportPicker
-              groupId={group.id}
-              value={details.transportAssignments ?? []}
-              onChange={(transportAssignments) => setDetails({ ...details, transportAssignments })}
-              pending={pending}
-            />
-          )}
           <Button
-            disabled={
-              pending ||
-              !body.trim() ||
-              (req.kind === 'TRANSPORT' &&
-                (!details.transportAssignments?.length ||
-                  details.transportAssignments.some(
-                    (a) => !a.pickupTime || !a.pickupPoint.trim() || !a.dropoffPoint.trim(),
-                  )))
-            }
+            disabled={pending || !body.trim()}
             onClick={() =>
               void send({ action: 'AMEND', details }).then((result) => {
                 if (result) setEditing(false);

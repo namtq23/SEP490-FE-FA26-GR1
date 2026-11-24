@@ -73,7 +73,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         key: 'visa-transport',
-        label: 'Yêu cầu Xe–Visa',
+        label: 'Yêu cầu Visa',
         icon: ClipboardList,
         to: () => '/visa-transport',
         visible: (c, user) => isVisaTransport(user) && (c('price_sheets.edit') || c('rates.view')),
