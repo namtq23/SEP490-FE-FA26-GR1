@@ -6,6 +6,7 @@ import { GuestPhotoFields } from './GuestPhotoFields';
 import { normalizeProfile, profileFromForm, profileProblems } from './guest-profile';
 import type { Detail, Guest } from './types';
 import s from './operations-styles';
+import { GuestDetails } from './GuestDetails';
 export function GuestEditor({
   group,
   guest,
@@ -28,6 +29,7 @@ export function GuestEditor({
   const profile = normalizeProfile(guest?.profile);
   const [verification, setVerification] = useState(readOnly ? profile.verification : '');
   const busy = pending || uploading;
+  if (readOnly && guest) return <GuestDetails group={group} guest={guest} onClose={onCancel} />;
   return (
     <form
       className={`${s.card} ${s.form}`}

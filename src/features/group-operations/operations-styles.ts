@@ -2,6 +2,14 @@ import './operations.css';
 
 // Keep class names stable when the stylesheet is refreshed in an already-open tab.
 const styles = {
+  detailLayout: 'bbk-group-detail-layout',
+  detailImages: 'bbk-group-detail-images',
+  detailInfo: 'bbk-group-detail-info',
+  description: 'bbk-group-description',
+  imageCard: 'bbk-group-image-card',
+  guestImage: 'bbk-group-guest-image',
+  pasteTarget: 'bbk-group-paste-target',
+  imageThumb: 'bbk-group-image-thumb',
   page: 'bbk-group-page',
   header: 'bbk-group-header',
   toolbar: 'bbk-group-toolbar',

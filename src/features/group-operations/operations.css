@@ -167,6 +167,68 @@
   align-items: center;
   gap: 8px;
 }
+.bbk-group-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 38%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.bbk-group-detail-images,
+.bbk-group-detail-info {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bbk-group-image-card {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.bbk-group-image-card figcaption {
+  font-weight: 600;
+  font-size: 14px;
+}
+.bbk-group-guest-image {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--c-sheet-2);
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
+}
+.bbk-group-description {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bbk-group-description dt {
+  color: var(--c-ink-3);
+  font-size: 13px;
+}
+.bbk-group-description dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bbk-group-paste-target {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--c-rule);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.bbk-group-paste-target:focus-visible {
+  outline: 2px solid var(--c-accent, #127b82);
+  outline-offset: 2px;
+}
+.bbk-group-image-thumb {
+  display: block;
+  width: 100px;
+  height: 70px;
+  object-fit: contain;
+}
 .bbk-group-section {
   border: 1px solid var(--c-rule);
   border-radius: 8px;
@@ -203,6 +265,10 @@
   opacity: 0.5;
 }
 @media (max-width: 800px) {
+  .bbk-group-detail-layout,
+  .bbk-group-description {
+    grid-template-columns: 1fr;
+  }
   .bbk-group-page {
     padding: 0;
   }

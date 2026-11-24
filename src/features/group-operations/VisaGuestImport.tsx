@@ -1,8 +1,9 @@
 import { useState } from 'react';
-import { readXlsx, readFileBuffer } from '@/lib/xlsx';
+import { readFileBuffer } from '@/lib/xlsx';
 import { Button } from '@/components/ui/button';
-import { parseGuestGrid } from './guest-import';
+import { readGuestWorkbook, guestImportPayload, type WorkbookGuest } from './guest-workbook';
 import s from './operations-styles';
+import { guestExtraFields } from './guest-import-fields';
 export function VisaGuestImport({
   groupId,
   revision,
@@ -14,7 +15,7 @@ export function VisaGuestImport({
   save: (path: string, input: object) => Promise<unknown>;
   pending: boolean;
 }) {
-  const [rows, setRows] = useState<ReturnType<typeof parseGuestGrid>>([]);
+  const [rows, setRows] = useState<WorkbookGuest[]>([]);
   const [error, setError] = useState('');
   const [sourceRevision, setSourceRevision] = useState(revision);
   const [reading, setReading] = useState(false);
@@ -22,9 +23,6 @@ export function VisaGuestImport({
     <details className={s.card}>
       <summary>Nhập danh sách từ Excel</summary>
       <div className={s.actions}>
-        <a className="text-primary underline" href="/demo/group-operations/MAU_KHACH_VISA.xlsx" download>
-          Tải mẫu Excel
-        </a>
         <label>
           Chọn file chuẩn hoá
           <input
@@ -39,8 +37,7 @@ export function VisaGuestImport({
               setReading(true);
               setSourceRevision(revision);
               try {
-                if (file.size > 5242880) throw new Error('Tệp tối đa 5 MB');
-                setRows(parseGuestGrid(await readXlsx(await readFileBuffer(file))));
+                setRows(await readGuestWorkbook(await readFileBuffer(file)));
               } catch (err) {
                 setError(err instanceof Error ? err.message : 'Không đọc được tệp');
               } finally {
@@ -51,6 +48,10 @@ export function VisaGuestImport({
           />
         </label>
       </div>
+      <p className={s.muted}>XLSX tối đa 20 MB · Tổng ảnh tối đa 12 MB · Mỗi ảnh dưới 2 MB.</p>
+      <a className="text-primary underline" href="/demo/group-operations/MAU_KHACH_VISA.xlsx" download>
+        Tải mẫu Excel
+      </a>
       {reading && <p role="status">Đang đọc danh sách…</p>}
       {error && (
         <p role="alert" className={s.error}>
@@ -68,6 +69,9 @@ export function VisaGuestImport({
                   <th>Hộ chiếu</th>
                   <th>Ngày sinh</th>
                   <th>Hồ sơ</th>
+                  <th>Ảnh hộ chiếu</th>
+                  <th>Ảnh chân dung</th>
+                  <th>Thông tin bổ sung</th>
                 </tr>
               </thead>
               <tbody>
@@ -78,6 +82,47 @@ export function VisaGuestImport({
                     <td>{r.profile.passportNumber || 'Thiếu'}</td>
                     <td>{r.profile.dateOfBirth || 'Thiếu'}</td>
                     <td>{r.documentNote}</td>
+                    <td>
+                      {r.images?.passport ? (
+                        <img
+                          className={s.imageThumb}
+                          src={r.images.passport.dataUrl}
+                          alt={`Hộ chiếu ${r.fullName}`}
+                        />
+                      ) : (
+                        'Chưa có'
+                      )}
+                    </td>
+                    <td>
+                      {r.images?.portrait ? (
+                        <img
+                          className={s.imageThumb}
+                          src={r.images.portrait.dataUrl}
+                          alt={`Chân dung ${r.fullName}`}
+                        />
+                      ) : (
+                        'Chưa có'
+                      )}
+                    </td>
+                    <td>
+                      <details>
+                        <summary>
+                          {guestExtraFields.filter((f) => r.profile[f.key]).length} mục đã nhập
+                        </summary>
+                        <dl>
+                          {guestExtraFields
+                            .filter((f) => r.profile[f.key])
+                            .map((f) => (
+                              <div key={f.key}>
+                                <dt>{f.label}</dt>
+                                <dd>
+                                  {f.options?.find(([v]) => v === r.profile[f.key])?.[1] || r.profile[f.key]}
+                                </dd>
+                              </div>
+                            ))}
+                        </dl>
+                      </details>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -92,7 +137,7 @@ export function VisaGuestImport({
               if (
                 await save(`/group-operations/${groupId}/guests/import`, {
                   revision: sourceRevision,
-                  guests: rows,
+                  guests: guestImportPayload(rows),
                 })
               )
                 setRows([]);

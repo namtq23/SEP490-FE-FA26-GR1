@@ -7,6 +7,25 @@ export type EvisaField = {
 };
 export const evisaSections: { title: string; open?: boolean; fields: EvisaField[] }[] = [
   {
+    title: 'Thông tin phục vụ tour',
+    fields: [
+      { key: 'preferredLanguage', label: 'Ngôn ngữ giao tiếp' },
+      { key: 'arrivalFlight', label: 'Chuyến bay đến' },
+      { key: 'arrivalTime', label: 'Ngày giờ đến (giờ địa phương)' },
+      { key: 'departureFlight', label: 'Chuyến bay về' },
+      { key: 'departureTime', label: 'Ngày giờ về (giờ địa phương)' },
+      { key: 'pickupPoint', label: 'Điểm đón / trả khách', type: 'textarea' },
+      { key: 'roomPreference', label: 'Yêu cầu phòng / giường' },
+      { key: 'roomingWith', label: 'Ở cùng phòng với' },
+      { key: 'mealPreference', label: 'Chế độ ăn / yêu cầu bữa ăn' },
+      { key: 'foodAllergies', label: 'Dị ứng thực phẩm cần lưu ý', type: 'textarea' },
+      { key: 'mobilityNeeds', label: 'Nhu cầu hỗ trợ di chuyển', type: 'textarea' },
+      { key: 'careNotes', label: 'Lưu ý chăm sóc do khách cung cấp', type: 'textarea' },
+      { key: 'accompanyingGuest', label: 'Người đi cùng / người giám hộ' },
+      { key: 'tourNotes', label: 'Yêu cầu khác khi đi tour', type: 'textarea' },
+    ],
+  },
+  {
     title: 'Thông tin cá nhân',
     open: true,
     fields: [

@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { httpClient } from '@/lib/http-client';
-import { downloadBlob } from '@/lib/xlsx';
+import { prepareGuestPhoto } from './guest-photo';
+import { GuestImage } from './GuestImage';
 import { Button } from '@/components/ui/button';
 import type { EvisaProfile } from './guest-profile';
 import s from './operations-styles';
@@ -47,18 +48,11 @@ export function GuestPhotoFields({
     setBusy(true);
     onBusyChange(true);
     try {
-      if (!/\.jpe?g$/i.test(file.name) || file.size >= 2 * 1024 * 1024)
-        throw new Error('Chọn ảnh JPG/JPEG dưới 2 MB');
-      const contentBase64 = await new Promise<string>((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result).split(',')[1]);
-        reader.onerror = () => reject(new Error('Không đọc được ảnh'));
-        reader.readAsDataURL(file);
-      });
+      const prepared = await prepareGuestPhoto(file, file.name);
       const saved = await httpClient.post<{ id: number }>(`/group-operations/${groupId}/documents`, {
-        name: file.name,
+        name: prepared.name,
         kind: 'SUPPLEMENT',
-        contentBase64,
+        contentBase64: prepared.contentBase64,
       });
       await cache.invalidateQueries({ queryKey: ['group-operations'] });
       setIds((v) => ({ ...v, [key]: saved.id }));
@@ -69,17 +63,21 @@ export function GuestPhotoFields({
       onBusyChange(false);
     }
   }
-  async function download(id: number) {
+  async function paste(key: (typeof slots)[number][0]) {
     try {
-      const doc = await httpClient.get<Photo & { contentBase64: string }>(
-        `/group-operations/${groupId}/documents/${id}`,
-      );
-      downloadBlob(
-        new Blob([Uint8Array.from(atob(doc.contentBase64), (c) => c.charCodeAt(0))], { type: doc.mimeType }),
-        doc.name,
-      );
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Không tải được ảnh');
+      if (!navigator.clipboard?.read) throw new Error('Nhấp vùng dán rồi nhấn Ctrl+V để dán ảnh.');
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((t) => ['image/png', 'image/jpeg'].includes(t));
+        if (type) {
+          const blob = await item.getType(type);
+          await upload(key, new File([blob], 'anh-dan.png', { type }));
+          return;
+        }
+      }
+      setError('Clipboard chưa có ảnh. Sao chép ảnh trước khi dán.');
+    } catch {
+      setError('Không đọc được clipboard. Nhấp vùng dán rồi nhấn Ctrl+V, hoặc tải ảnh từ máy.');
     }
   }
   const photos = (docs.data ?? []).filter(
@@ -113,11 +111,11 @@ export function GuestPhotoFields({
             </label>
             {!readOnly && (
               <label>
-                Tải ảnh mới (JPG/JPEG, dưới 2 MB)
+                Tải ảnh mới (JPG/PNG)
                 <input
                   type="file"
                   aria-label={'Tải mới ' + label.toLowerCase()}
-                  accept=".jpg,.jpeg"
+                  accept=".jpg,.jpeg,.png"
                   disabled={pending || busy}
                   onChange={(e) => {
                     const file = e.target.files?.[0];
@@ -127,16 +125,37 @@ export function GuestPhotoFields({
                 />
               </label>
             )}
-            {!!ids[key] && (
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => void download(ids[key]!)}
+            <GuestImage groupId={groupId} documentId={ids[key]} label={label} />
+            {!readOnly && (
+              <div
+                role="region"
+                aria-label={key === 'passportDocumentId' ? 'Dán ảnh hộ chiếu' : 'Dán ảnh chân dung'}
+                tabIndex={pending || busy ? -1 : 0}
+                className={s.pasteTarget}
+                onPaste={(e) => {
+                  if (pending || busy) return;
+                  const files = Array.from(e.clipboardData.files).filter((f) => f.type.startsWith('image/'));
+                  if (files.length) {
+                    e.preventDefault();
+                    if (files.length !== 1) {
+                      setError('Chỉ dán một ảnh vào mỗi ô.');
+                      return;
+                    }
+                    void upload(key, files[0]);
+                  }
+                }}
               >
-                Tải ảnh đã chọn
-              </Button>
+                <span>Nhấp vào đây và Ctrl+V để dán ảnh</span>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={pending || busy}
+                  onClick={() => void paste(key)}
+                >
+                  Dán ảnh từ clipboard
+                </Button>
+              </div>
             )}
           </div>
         ))}

@@ -28,7 +28,7 @@ export function VisaWorkspace({
   );
   return (
     <section className={s.card} aria-label="Chuẩn hoá hồ sơ visa">
-      <h2>Hồ sơ khách · E-visa</h2>
+      <h2>Hồ sơ khách · Visa và thông tin đi tour</h2>
       <GuestList
         group={group}
         pending={pending}

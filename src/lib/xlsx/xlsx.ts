@@ -49,6 +49,9 @@ const textOf = (el: Element) =>
 
 export async function readXlsx(buffer: ArrayBuffer): Promise<string[][]> {
   const files = await readZip(buffer);
+  return readXlsxEntries(files);
+}
+export function readXlsxEntries(files: Map<string, Uint8Array>): string[][] {
   const sharedDoc = parseXml(files, 'xl/sharedStrings.xml');
   const shared = sharedDoc ? byTag(sharedDoc, 'si').map(textOf) : [];
 

@@ -5,6 +5,8 @@ import type { Detail, Guest } from './types';
 import { labels } from './types';
 import s from './operations-styles';
 import { GuestEditor } from './GuestEditor';
+import { exportGuestWorkbook } from './guest-export';
+import { downloadBlob } from '@/lib/xlsx';
 const signature = (guests: Guest[]) =>
   JSON.stringify(
     guests.map((g) => [
@@ -32,6 +34,8 @@ export function GuestList({
   const [readOnly, setReadOnly] = useState(false);
   const [deleting, setDeleting] = useState<Guest | null>(null);
   const [error, setError] = useState('');
+  const [exporting, setExporting] = useState(false);
+  const [exportError, setExportError] = useState('');
   const [notice, setNotice] = useState<{ text: string; signature: string } | null>(null);
   const setMessage = (text: string, result?: unknown) => {
     if (!text) {
@@ -49,7 +53,32 @@ export function GuestList({
   const editable = (g: Guest) => !blocked && ['MISSING', 'READY'].includes(g.visaStatus);
   return (
     <section aria-label="Danh sách khách của đoàn" id="group-guest-list">
-      <h3>Danh sách khách của đoàn ({group.guests.length})</h3>
+      <div className={s.toolbar}>
+        <h3>Danh sách khách của đoàn ({group.guests.length})</h3>
+        <Button
+          variant="outline"
+          size="sm"
+          disabled={pending || exporting || !group.guests.length}
+          onClick={async () => {
+            setExporting(true);
+            setExportError('');
+            try {
+              downloadBlob(await exportGuestWorkbook(group.id, group.guests), `khach-doan-${group.id}.xlsx`);
+            } catch (e) {
+              setExportError(e instanceof Error ? e.message : 'Không xuất được Excel');
+            } finally {
+              setExporting(false);
+            }
+          }}
+        >
+          {exporting ? 'Đang xuất…' : 'Xuất Excel'}
+        </Button>
+      </div>
+      {exportError && (
+        <p role="alert" className={s.error}>
+          {exportError}
+        </p>
+      )}
       {notice && notice.signature === signature(group.guests) && (
         <p role="status" className={s.notice}>
           {notice.text}
