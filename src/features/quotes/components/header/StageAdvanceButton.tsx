@@ -1,13 +1,12 @@
-import { ArrowRightCircle } from 'lucide-react';
+import { ArrowRightCircle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Button } from '@/components/ui/button';
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
-import { useQuotationFeedback } from '../../hooks/use-quotation-feedback';
 import { useAdvanceQuotationStage } from '../../hooks/use-quotes';
 import type { Quotation } from '../../services/quotation.types';
 import { NEXT_STAGE, STAGE_ACTION_LABEL } from '../../utils/fulfilment-stage';
 import { ReasonDialog } from '../dialogs/ReasonDialog';
+import { CompleteQuotationDialog } from './CompleteQuotationDialog';
 
 /**
  * UC-D01: nút chuyển bước vận hành kế tiếp (Chuẩn bị đoàn/Đang chạy/Chờ feedback/Hoàn tất).
@@ -22,50 +21,42 @@ export function StageAdvanceButton({ quote, canAct }: { quote: Quotation; canAct
   const currentStage = quote.status === 'confirmed' && live && canAct ? quote.fulfilmentStage : undefined;
   const nextStage = currentStage ? NEXT_STAGE[currentStage] : undefined;
 
-  const feedback = useQuotationFeedback(quote.id);
-  const stageBlockedReason =
-    nextStage === 'DONE' && (feedback.data?.count ?? 0) === 0
-      ? 'Chưa có feedback khách hàng — nhập feedback trước khi Hoàn tất.'
-      : undefined;
-
-  if (!nextStage) return null;
-
-  const advanceButton = (
-    <Button
-      size="sm"
-      onClick={() => setOpen(true)}
-      disabled={stage.isPending || !!stageBlockedReason}
-    >
-      <ArrowRightCircle aria-hidden /> {STAGE_ACTION_LABEL[nextStage]}
-    </Button>
-  );
-
-  return (
-    <>
-      {stageBlockedReason ? (
-        <Tooltip>
-          <TooltipTrigger asChild>
-            <span tabIndex={0} className="rounded-md focus-visible:outline-2 focus-visible:outline-ring">
-              {advanceButton}
-            </span>
-          </TooltipTrigger>
-          <TooltipContent className="max-w-72">{stageBlockedReason}</TooltipContent>
-        </Tooltip>
-      ) : (
-        advanceButton
-      )}
-      {nextStage === 'DONE' ? (
+  if (currentStage === 'DONE') {
+    return (
+      <>
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)} disabled={stage.isPending}>
+          <RotateCcw aria-hidden /> Mở lại chờ feedback
+        </Button>
         <ReasonDialog
           open={open}
           onOpenChange={setOpen}
-          title={`Hoàn tất ${quote.code}?`}
-          description="Đánh dấu đã nhập feedback và kết thúc vận hành đoàn."
-          label="Căn cứ hoàn tất"
-          placeholder="Vd: Đã nhập feedback khách ngày 20/11"
-          confirmLabel="Hoàn tất"
+          title={`Mở lại chờ feedback cho ${quote.code}?`}
+          description="Mở lại bản đã Hoàn tất để chờ thêm feedback khách."
+          label="Lý do mở lại"
+          placeholder="Vd: Khách báo thiếu feedback trưởng đoàn"
+          confirmLabel="Mở lại"
           onConfirm={async (reason) => {
-            await stage.mutateAsync({ id: quote.id, to: nextStage, reason });
+            await stage.mutateAsync({ id: quote.id, to: 'AWAITING_FEEDBACK', reason });
           }}
+        />
+      </>
+    );
+  }
+
+  if (!nextStage) return null;
+
+  return (
+    <>
+      <Button size="sm" onClick={() => setOpen(true)} disabled={stage.isPending}>
+        <ArrowRightCircle aria-hidden /> {STAGE_ACTION_LABEL[nextStage]}
+      </Button>
+      {nextStage === 'DONE' ? (
+        <CompleteQuotationDialog
+          open={open}
+          onOpenChange={setOpen}
+          quote={quote}
+          pending={stage.isPending}
+          onConfirm={(reason) => stage.mutateAsync({ id: quote.id, to: nextStage, reason })}
         />
       ) : (
         <ConfirmDialog
