@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { CompleteQuotationDialog } from './CompleteQuotationDialog';
 import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatMoney, formatPercent } from '@/lib/format';
@@ -211,18 +212,13 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           }}
         />
       )}
-      {stageTo === 'DONE' && (
-        <ReasonDialog
-          open={dialog === 'stage'}
+      {stageTo === 'DONE' && dialog === 'stage' && (
+        <CompleteQuotationDialog
+          open
           onOpenChange={close}
-          title={`Hoàn tất ${quote.code}?`}
-          description="Đánh dấu đã nhập feedback và kết thúc vận hành đoàn."
-          label="Căn cứ hoàn tất"
-          placeholder="Vd: Đã nhập feedback khách ngày 20/11"
-          confirmLabel="Hoàn tất"
-          onConfirm={async (reason) => {
-            await onAdvanceStage(reason);
-          }}
+          quote={quote}
+          pending={stage.isPending}
+          onConfirm={onAdvanceStage}
         />
       )}
       <ReasonDialog
