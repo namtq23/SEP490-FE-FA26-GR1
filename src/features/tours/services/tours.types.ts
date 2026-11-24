@@ -6,6 +6,18 @@ export const SERVICE_CATEGORIES = {
   ATTRACTION: 'Cảnh điểm',
 } as const;
 export type ServiceCategory = keyof typeof SERVICE_CATEGORIES;
+
+/**
+ * UC-D09: visa không còn chọn khi tạo tour hay báo giá — xử lý ở bước đoàn khách sau khi chốt.
+ * Dòng visa cũ vẫn hiện (chỉ đọc) nên nhãn VISA giữ trong SERVICE_CATEGORIES.
+ */
+export const PICKABLE_SERVICE_CATEGORIES = Object.fromEntries(
+  Object.entries(SERVICE_CATEGORIES).filter(([key]) => key !== 'VISA'),
+) as Record<Exclude<ServiceCategory, 'VISA'>, string>;
+export const isVisaCategory = (category: string | null | undefined) => category === 'VISA';
+export const VISA_MOVED_HINT = 'Visa xử lý ở bước đoàn khách';
+/** Loại dịch vụ (kiểu FE) thêm được vào báo giá — bỏ visa (UC-D09). */
+export const QUOTE_SERVICE_TYPES = (['hotel', 'vehicle', 'restaurant', 'attraction'] as const).slice();
 export interface TourItemInput {
   resource?: { category: ServiceCategory; id: number; vehicleTypeId?: number };
   id?: number;

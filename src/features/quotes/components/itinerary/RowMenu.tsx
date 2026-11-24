@@ -11,6 +11,8 @@ interface RowMenuProps {
   item: QuotationItem;
   days: QuotationDay[];
   editable: boolean;
+  /** Xoá được dù dòng không sửa được (vd dòng visa cũ — UC-D09). Mặc định = editable. */
+  removable?: boolean;
   onMove: (dayNo: number) => void;
   onDuplicate: () => void;
   onRemove: () => void;
@@ -28,6 +30,7 @@ export function RowMenu({
   item,
   days,
   editable,
+  removable = editable,
   onMove,
   onDuplicate,
   onRemove,
@@ -88,7 +91,7 @@ export function RowMenu({
             label: 'Xoá dòng',
             icon: Trash2,
             destructive: true,
-            hidden: !editable,
+            hidden: !removable,
             separatorBefore: true,
             onSelect: () => setConfirm(true),
           },

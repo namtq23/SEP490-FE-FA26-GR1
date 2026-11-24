@@ -2,7 +2,14 @@ import { useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { ArrowDown, ArrowUp, Trash2, Building2, GripVertical } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { SERVICE_CATEGORIES, type ServiceCategory, type TourItemInput } from '../services/tours.types';
+import {
+  PICKABLE_SERVICE_CATEGORIES,
+  SERVICE_CATEGORIES,
+  VISA_MOVED_HINT,
+  isVisaCategory,
+  type ServiceCategory,
+  type TourItemInput,
+} from '../services/tours.types';
 import { changeCategory, UNIT_OPTIONS, type ItemErrors } from '../utils/tour-items';
 import { dropIndex, moveItem } from '../utils/reorder';
 import { MealPicker } from './MealPicker';
@@ -135,13 +142,20 @@ export function TourItemEditor({
                     }}
                   >
                     {!item.serviceCategory && <option value="">Chọn loại…</option>}
-                    {Object.entries(SERVICE_CATEGORIES).map(([value, label]) => (
+                    {Object.entries(PICKABLE_SERVICE_CATEGORIES).map(([value, label]) => (
                       <option key={value} value={value}>
                         {label}
                       </option>
                     ))}
+                    {/* Dòng visa cũ (trước UC-D09): hiện để đọc, không chọn mới được. */}
+                    {isVisaCategory(item.serviceCategory) && (
+                      <option value="VISA" disabled>
+                        {SERVICE_CATEGORIES.VISA}
+                      </option>
+                    )}
                   </select>
                   {locked && <p className={s.hint}>Liên kết NCC</p>}
+                  {isVisaCategory(item.serviceCategory) && <p className={s.hint}>{VISA_MOVED_HINT}</p>}
                   <FieldError message={error.serviceCategory} />
                 </td>
                 <td>
