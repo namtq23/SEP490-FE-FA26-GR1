@@ -1,7 +1,9 @@
 import { ChevronRight, CircleCheck, TriangleAlert, X } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
@@ -12,8 +14,11 @@ import {
 } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useSendCheck } from '../../hooks/use-send-check';
+import { useEmailPreview, useSendQuotationEmail } from '../../hooks/use-quotation-email';
 import type { SendCheckIssue } from '../../services/quotation-send-check.api';
 import { MARGIN_CODES } from './send-check-jump';
+import { QuotationEmailFields } from './QuotationEmailFields';
+import { emailDraftError, emptyEmailDraft, toEmailInput, type EmailDraft } from '../../utils/email-draft';
 
 /** Mục có đích để cuộn tới: một dòng, một ngày, hoặc khối tổng tiền (lãi/vốn). */
 const canJump = (i: SendCheckIssue) => !!i.itemId || !!i.dayNumber || MARGIN_CODES.has(i.code);
@@ -89,6 +94,7 @@ function IssueList({
 /**
  * UC-Q03 "Kiểm tra trước khi gửi": thay hộp xác nhận gửi. Còn mục chặn thì khoá nút gửi; chỉ còn
  * cảnh báo thì cho gửi. Bấm một mục → đóng hộp, cuộn tới dòng/ngày gây ra.
+ * UC-Q09: bật "Gửi email cho đối tác" để hệ thống gửi email và chuyển Đã gửi cùng lúc (lỗi email thì không đổi gì).
  */
 export function ApiSendCheckDialog({
   quotationId,
@@ -109,6 +115,14 @@ export function ApiSendCheckDialog({
 }) {
   const check = useSendCheck(quotationId, true);
   const { refetch } = check;
+  const preview = useEmailPreview(quotationId, 'vi');
+  const email = useSendQuotationEmail(quotationId);
+  const [draft, setDraft] = useState<EmailDraft>(emptyEmailDraft);
+  // Mặc định bật khi đối tác có email và máy chủ đã cấu hình SMTP; Sale tự tắt/bật được.
+  const [emailChoice, setEmailChoice] = useState<boolean | null>(null);
+  const emailOn = emailChoice ?? (!!preview.data?.to && !!preview.data.smtpConfigured);
+  const busy = pending || email.isPending;
+  const draftError = emailOn ? emailDraftError(draft) : null;
   // Gửi thật vẫn bị BE chặn (dữ liệu đổi giữa lúc kiểm tra và lúc gửi) → kiểm tra lại để hiện lý do mới.
   useEffect(() => {
     if (error) void refetch();
@@ -121,8 +135,8 @@ export function ApiSendCheckDialog({
         <DialogHeader>
           <DialogTitle className="font-serif text-section text-ink">Kiểm tra trước khi gửi</DialogTitle>
           <DialogDescription>
-            Đánh dấu đã gửi sẽ lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Hệ thống không tự gửi email
-            cho đối tác.
+            Gửi sẽ lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Bật &ldquo;Gửi email cho đối tác&rdquo;
+            để hệ thống gửi email luôn; tắt nếu bạn đã gửi ngoài hệ thống.
           </DialogDescription>
         </DialogHeader>
 
@@ -162,18 +176,38 @@ export function ApiSendCheckDialog({
           </div>
         )}
 
-        {error && (
+        <div className="flex items-center gap-2">
+          <Checkbox
+            id="send-check-email"
+            checked={emailOn}
+            disabled={busy}
+            onCheckedChange={(v) => {
+              setEmailChoice(v === true);
+              email.reset();
+            }}
+          />
+          <Label htmlFor="send-check-email">Gửi email cho đối tác</Label>
+        </div>
+        {emailOn && (
+          <QuotationEmailFields quotationId={quotationId} draft={draft} onChange={setDraft} disabled={busy} />
+        )}
+
+        {(emailOn ? email.error : error) && (
           <p role="alert" className="text-caption text-danger">
-            {error.message}
+            {(emailOn ? email.error : error)?.message}
           </p>
         )}
 
         <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={pending}>
+          <Button variant="outline" onClick={onClose} disabled={busy}>
             Để sau
           </Button>
-          <Button disabled={!ready || !data.canSend || pending} onClick={onSend}>
-            {pending ? 'Đang gửi…' : 'Đánh dấu đã gửi'}
+          <Button
+            disabled={!ready || !data.canSend || busy || !!draftError}
+            title={draftError ?? undefined}
+            onClick={() => (emailOn ? email.mutate(toEmailInput(draft), { onSuccess: onClose }) : onSend())}
+          >
+            {busy ? 'Đang gửi…' : emailOn ? 'Gửi email' : 'Đánh dấu đã gửi'}
           </Button>
         </DialogFooter>
       </DialogContent>

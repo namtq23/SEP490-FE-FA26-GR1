@@ -16,6 +16,7 @@ import { FormField, WorkspaceForm } from './WorkspaceForm';
 import { VersionReasonForm } from './VersionReasonForm';
 import type { SendCheckIssue } from '../../services/quotation-send-check.api';
 import { ApiSendCheckDialog } from './ApiSendCheckDialog';
+import { ApiEmailDialog } from './ApiEmailDialog';
 
 type Editor =
   | { kind: 'header' | 'option' | 'cancel' | 'review' | 'confirm' }
@@ -30,7 +31,7 @@ type Editor =
     }
   | { kind: 'item' | 'remove'; item: BackendQuotationItem }
   | { kind: 'optionItems'; option: BackendQuotationOption }
-  | { kind: 'send' | 'versions' | 'apply' };
+  | { kind: 'send' | 'versions' | 'apply' | 'email' };
 
 export function useApiWorkspaceControls(
   id: string,
@@ -155,6 +156,7 @@ export function useApiWorkspaceControls(
         }}
       />
     );
+  if (editor?.kind === 'email') dialog = <ApiEmailDialog quotationId={id} onClose={close} />;
   if (editor && ['remove', 'apply'].includes(editor.kind)) {
     const messages = {
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
