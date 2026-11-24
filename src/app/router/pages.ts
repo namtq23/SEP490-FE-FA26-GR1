@@ -68,6 +68,7 @@ export const P = {
   MarkupAnalysis: lazyPage(() => import('@/features/rules/pages/MarkupAnalysisPage'), 'MarkupAnalysisPage'),
   SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),
   Reports: lazyPage(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage'),
+  FeedbackReport: lazyPage(() => import('@/features/reports/pages/FeedbackReportPage'), 'FeedbackReportPage'),
   Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
   Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),
   StarTiers: lazyPage(() => import('@/features/settings/pages/StarTiersPage'), 'StarTiersPage'),

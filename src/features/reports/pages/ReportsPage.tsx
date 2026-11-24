@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { statusMeta } from '@/components/common/StatusBadge/status-map';
@@ -74,18 +75,23 @@ export function ReportsPage() {
         title="Báo cáo"
         description={`${data?.periodLabel ?? ''} · ${scopeLabel} · số liệu từ tổng chốt của báo giá đã gửi/xác nhận`}
         actions={
-          <ReportToolbar
-            period={params.period}
-            periodLabel={data?.periodLabel ?? '…'}
-            onPeriod={(period) => params.update({ period, month: null })}
-            onPrev={() =>
-              params.update({ anchor: previousAnchor(params.period, params.anchor), month: null })
-            }
-            onNext={() => params.update({ anchor: nextAnchor(params.period, params.anchor), month: null })}
-            canNext={nextAnchor(params.period, params.anchor) <= today()}
-            onExport={exportCsv}
-            exportDisabled={!data}
-          />
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/reports/feedback">Feedback</Link>
+            </Button>
+            <ReportToolbar
+              period={params.period}
+              periodLabel={data?.periodLabel ?? '…'}
+              onPeriod={(period) => params.update({ period, month: null })}
+              onPrev={() =>
+                params.update({ anchor: previousAnchor(params.period, params.anchor), month: null })
+              }
+              onNext={() => params.update({ anchor: nextAnchor(params.period, params.anchor), month: null })}
+              canNext={nextAnchor(params.period, params.anchor) <= today()}
+              onExport={exportCsv}
+              exportDisabled={!data}
+            />
+          </>
         }
       >
         {scoped && (
