@@ -1,6 +1,6 @@
 import { RouteTabs } from '@/components/common/RouteTabs';
 
-/** Cấu hình: Mùa · Phân khúc thị trường · Hạng sao · Loại hợp đồng · Loại xe · Loại visa · Miễn visa. */
+/** Cấu hình: Mùa · Phân khúc thị trường · Hạng sao · Loại hợp đồng · Loại xe · Loại visa · Miễn visa · Feedback. */
 export function SettingsTabs() {
   return (
     <RouteTabs
@@ -13,6 +13,7 @@ export function SettingsTabs() {
         { to: '/settings/vehicle-types', label: 'Loại xe' },
         { to: '/settings/visa-types', label: 'Loại visa' },
         { to: '/settings/visa-exemptions', label: 'Miễn visa' },
+        { to: '/settings/feedback', label: 'Feedback' },
       ]}
     />
   );
