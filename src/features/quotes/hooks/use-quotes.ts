@@ -6,6 +6,7 @@ import { ruleKeys } from '@/features/rules/hooks/use-rules';
 import { ruleService } from '@/features/rules/services/rule.service';
 import { quotationService, type QuotationItemPatch } from '../services/quotation.service';
 import type {
+  FulfilmentStage,
   ManualItemInput,
   OptionCode,
   Quotation,
@@ -170,6 +171,12 @@ export const useCancelQuotation = () =>
     invalidate,
     successMessage: 'Đã huỷ báo giá',
   });
+export const useAdvanceQuotationStage = () =>
+  useServiceMutation(
+    ({ id, to, reason }: { id: Id; to: FulfilmentStage; reason?: string }) =>
+      quotationService.advanceStage(id, to, reason),
+    { invalidate, successMessage: 'Đã chuyển bước vận hành' },
+  );
 export const useDuplicateQuotation = () =>
   useServiceMutation(quotationService.duplicate, {
     invalidate,

@@ -17,7 +17,15 @@ import { nextRevisionNumber } from '../utils/revision';
 import { quotationItemsMock } from './quotation-items.mock';
 import { quotationOptionsMock } from './quotation-options.mock';
 import type { QuotationRow, QuotationService } from './quotation.service';
-import type { Quotation } from './quotation.types';
+import type { FulfilmentStage, Quotation } from './quotation.types';
+
+/** UC-D01: thứ tự bước vận hành sau xác nhận (khớp BE set_quotation_fulfilment_stage). */
+const NEXT_STAGE: Record<string, FulfilmentStage> = {
+  CONFIRMED: 'PREPARING',
+  PREPARING: 'RUNNING',
+  RUNNING: 'AWAITING_FEEDBACK',
+  AWAITING_FEEDBACK: 'DONE',
+};
 
 function toRow(db: Readonly<MockDb>, quote: Quotation): QuotationRow {
   const totals = quote.totalsSnapshot ?? calculate(db, quote).totals;
@@ -189,6 +197,7 @@ export const quotationMock: QuotationService = {
         const previous = quote.status === 'sent' ? 'Đã gửi' : 'Đang xem xét';
         quote.status = 'confirmed';
         quote.confirmedAt = now();
+        quote.fulfilmentStage = 'CONFIRMED';
         quote.statusReason = reason?.trim() || undefined;
         quote.totalsSnapshot ??= totalsSnapshot(calculate(db, quote));
         logAudit(db, {
@@ -223,6 +232,34 @@ export const quotationMock: QuotationService = {
           target: quote.code,
           before,
           after: 'Huỷ',
+        });
+        return touch(quote);
+      }),
+    ),
+  advanceStage: (id, to, reason) =>
+    respond(() =>
+      mockStore.write([...WRITE], (db) => {
+        const quote = findQuote(db, id);
+        if (quote.status !== 'confirmed' || !quote.fulfilmentStage)
+          throw new MockError('Chỉ đổi bước vận hành khi báo giá đã được khách xác nhận.');
+        const isReopen = quote.fulfilmentStage === 'DONE' && to === 'AWAITING_FEEDBACK';
+        const isForward = NEXT_STAGE[quote.fulfilmentStage] === to;
+        if (!isForward && !isReopen)
+          throw new MockError(`Không thể chuyển bước vận hành từ ${quote.fulfilmentStage} sang ${to}`);
+        if ((to === 'DONE' || isReopen) && !reason?.trim())
+          throw new MockError(
+            isReopen ? 'Phải ghi lý do khi mở lại báo giá đã hoàn tất.' : 'Phải ghi lý do khi hoàn tất báo giá.',
+          );
+        const before = statusMeta('quotationStage', quote.fulfilmentStage).label;
+        quote.fulfilmentStage = to;
+        quote.completedAt = to === 'DONE' ? now() : isReopen ? undefined : quote.completedAt;
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'quotes',
+          action: 'đổi bước vận hành',
+          target: quote.code,
+          before,
+          after: statusMeta('quotationStage', to).label,
         });
         return touch(quote);
       }),

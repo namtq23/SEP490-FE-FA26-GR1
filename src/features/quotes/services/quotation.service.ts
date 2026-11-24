@@ -1,6 +1,7 @@
 import { USE_MOCK } from '@/lib/config';
 import type { Id } from '@/types/common';
 import type {
+  FulfilmentStage,
   ManualItemInput,
   OptionCode,
   PaxTier,
@@ -89,6 +90,8 @@ export interface QuotationService {
   reopen(id: Id): Promise<Quotation>;
   confirm(id: Id, reason?: string): Promise<Quotation>;
   cancel(id: Id, reason: string): Promise<Quotation>;
+  /** UC-D01: đổi bước vận hành sau xác nhận, hoặc mở lại bản Hoàn tất (lý do bắt buộc khi đến/mở lại Hoàn tất). */
+  advanceStage(id: Id, to: FulfilmentStage, reason?: string): Promise<Quotation>;
   /** Nhân bản → báo giá Nháp mới, mã mới, giữ snapshot. */
   duplicate(id: Id): Promise<Quotation>;
   /** Gợi ý đối tác từ báo giá trước. */

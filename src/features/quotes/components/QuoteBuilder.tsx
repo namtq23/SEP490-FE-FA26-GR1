@@ -28,6 +28,7 @@ import { EditableTitle } from './header/EditableTitle';
 import { GroupInfoStrip } from './header/GroupInfoStrip';
 import { QuoteActions } from './header/QuoteActions';
 import { QuoteStateBanner } from './header/QuoteStateBanner';
+import { StageProgress } from './header/StageProgress';
 import { useRuleToggle } from './use-rule-toggle';
 
 /** S18 — Trình tạo báo giá (khuôn Lịch trình + panel): sửa tại chỗ, tự lưu 2 giây, panel tổng dính phải. */
@@ -118,6 +119,9 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
         }
       >
         <QuoteStateBanner quote={quote} revisions={revisions} canAct={canAct} ownerName={ownerName} />
+        {quote.status === 'confirmed' && quote.fulfilmentStage && (
+          <StageProgress stage={quote.fulfilmentStage} />
+        )}
       </PageHeader>
       <GroupInfoStrip
         quote={draft}
