@@ -46,7 +46,7 @@ export function NotificationBell() {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="end" className="w-[360px] p-0">
+      <PopoverContent align="end" className="w-[360px] overflow-hidden p-0">
         <div className="flex items-center justify-between border-b border-rule px-3 py-2">
           <span className="text-body font-semibold">Thông báo</span>
           <Button variant="ghost" size="xs" disabled={!unread} onClick={() => markAll.mutate()}>
