@@ -4,6 +4,7 @@ import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SaveIndicator } from '@/components/common/SaveIndicator';
 import { StatusStamp } from '@/components/common/StatusBadge';
+import { ApprovalBadge } from '../QuoteList/ApprovalBadge';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
@@ -41,6 +42,10 @@ export function ApiBuilderHeader({
             <Link to={`/quotes/${detail.id}/program`}>← Chương trình đoàn</Link>
           </Button>
           <StatusStamp entity="quotation" status={quote.status} />
+          <ApprovalBadge
+            quote={{ status: quote.status, approvalStatus: detail.approvalStatus ?? 'NONE' }}
+            className="inline-flex"
+          />
           {editable && (
             <SaveIndicator
               state={controls.saveState}

@@ -1,5 +1,6 @@
 import { httpClient } from '@/lib/http-client';
 import type { BackendQuotationHeader } from './quotation-list.api';
+import { needsSellerAction } from '../utils/approval-badge';
 
 /** Duyệt báo giá tùy chọn (BE: /quotations/:id/approval/*). Thao tác ghi đi qua `executeQuotationCommand`. */
 export type QuotationApprovalAction = 'SUBMIT' | 'WITHDRAW' | 'APPROVE' | 'REJECT' | 'RESET';
@@ -32,4 +33,14 @@ export async function listPendingApprovalQuotations() {
     pageSize: 100,
   });
   return page.data;
+}
+
+/** Bản nháp của Sale đang gọi có kết quả duyệt cần xử lý (đã duyệt / bị trả về). */
+export async function listMyApprovalUpdates() {
+  const page = await httpClient.get<{ data: BackendQuotationHeader[] }>('/quotations', {
+    createdBy: 'me',
+    status: 'DRAFT',
+    pageSize: 100,
+  });
+  return page.data.filter(needsSellerAction);
 }

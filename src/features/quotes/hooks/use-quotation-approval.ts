@@ -6,6 +6,7 @@ import { canApproveQuotation, canSendQuotationDirect } from '@/lib/permissions';
 import type { Id } from '@/types/common';
 import {
   getQuotationApprovalHistory,
+  listMyApprovalUpdates,
   listPendingApprovalQuotations,
 } from '../services/quotation-approval.api';
 import { quoteKeys } from './use-quotes';
@@ -49,4 +50,15 @@ export const usePendingApprovalQuotations = (enabled: boolean) =>
     queryKey: [...quoteKeys.all, 'list', 'pending-approval'],
     queryFn: listPendingApprovalQuotations,
     enabled,
+    // Cùng nhịp với chuông thông báo.
+    refetchInterval: 60_000,
+  });
+
+/** Bản nháp của tôi đã được duyệt hoặc bị trả về — số trên mục menu Báo giá của Sale. */
+export const useMyApprovalUpdates = (enabled: boolean) =>
+  useQuery({
+    queryKey: [...quoteKeys.all, 'list', 'my-approval-updates'],
+    queryFn: listMyApprovalUpdates,
+    enabled,
+    refetchInterval: 60_000,
   });

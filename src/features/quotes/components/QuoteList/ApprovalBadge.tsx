@@ -1,21 +1,21 @@
 import { Badge } from '@/components/ui/badge';
-import type { Quotation, QuotationApprovalStatus } from '../../services/quotation.types';
+import { cn } from '@/lib/utils';
+import type { Quotation } from '../../services/quotation.types';
+import { APPROVAL_BADGE } from '../../utils/approval-badge';
 
-const META: Partial<
-  Record<QuotationApprovalStatus, { label: string; variant: 'gold' | 'success' | 'danger' }>
-> = {
-  PENDING: { label: 'Chờ duyệt', variant: 'gold' },
-  APPROVED: { label: 'Đã duyệt', variant: 'success' },
-  REJECTED: { label: 'Bị trả về', variant: 'danger' },
-};
-
-/** Trạng thái duyệt của bản nháp (Sale cần Quản lý duyệt trước khi gửi). Bản đã gửi không hiện. */
-export function ApprovalBadge({ quote }: { quote: Pick<Quotation, 'status' | 'approvalStatus'> }) {
+/** Trạng thái duyệt của bản nháp (Sale cần Tổng quản duyệt trước khi gửi). Bản đã gửi không hiện. */
+export function ApprovalBadge({
+  quote,
+  className,
+}: {
+  quote: Pick<Quotation, 'status' | 'approvalStatus'>;
+  className?: string;
+}) {
   if (quote.status !== 'draft') return null;
-  const meta = quote.approvalStatus ? META[quote.approvalStatus] : undefined;
+  const meta = quote.approvalStatus ? APPROVAL_BADGE[quote.approvalStatus] : undefined;
   if (!meta) return null;
   return (
-    <Badge variant={meta.variant} className="block w-fit">
+    <Badge variant={meta.variant} className={cn('block w-fit', className)}>
       {meta.label}
     </Badge>
   );

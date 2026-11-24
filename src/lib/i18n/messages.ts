@@ -28,6 +28,8 @@ const vi = {
       help: 'Trợ giúp',
     } as Record<string, string>,
     pending: (n: number) => `${n} bảng giá chờ duyệt`,
+    quotesToApprove: (n: number) => `${n} báo giá chờ bạn duyệt`,
+    quotesToAct: (n: number) => `${n} báo giá đã duyệt hoặc bị trả về`,
   },
   roles: {
     department_head: 'Tổng quản',
@@ -123,6 +125,8 @@ const zh: Messages = {
       help: '帮助',
     },
     pending: (n) => `${n} 份价格表待审批`,
+    quotesToApprove: (n) => `${n} 份报价待您审批`,
+    quotesToAct: (n) => `${n} 份报价已审批或被退回`,
   },
   roles: {
     department_head: '总经理',
