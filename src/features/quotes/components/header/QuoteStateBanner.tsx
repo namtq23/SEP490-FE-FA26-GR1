@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
+import { statusMeta } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { formatLocalDate } from '../../utils/local-date';
 import { useQuotation } from '../../hooks/use-quotes';
@@ -79,10 +80,13 @@ export function QuoteStateBanner({ quote, revisions, canAct, ownerName }: QuoteS
     );
   }
   if (quote.status === 'confirmed') {
+    const stageLabel = quote.fulfilmentStage
+      ? statusMeta('quotationStage', quote.fulfilmentStage).label
+      : undefined;
     return (
       <Banner
         variant="success"
-        title={`Đã xác nhận ngày ${formatLocalDate(quote.confirmedAt)}`}
+        title={`Đã xác nhận ngày ${formatLocalDate(quote.confirmedAt)}${stageLabel ? ` — ${stageLabel}` : ''}`}
         detail={
           quote.statusReason
             ? `${quote.statusReason} — chỉ đọc, tổng đã chốt dùng cho báo cáo.`

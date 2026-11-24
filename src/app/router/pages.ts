@@ -60,6 +60,7 @@ export const P = {
   ),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   QuoteEstimate: lazyPage(() => import('@/features/quotes/pages/QuoteEstimatePage'), 'QuoteEstimatePage'),
+  QuoteFeedback: lazyPage(() => import('@/features/quotes/pages/QuoteFeedbackPage'), 'QuoteFeedbackPage'),
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
   Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
   RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
@@ -75,6 +76,10 @@ export const P = {
   VisaExemptions: lazyPage(
     () => import('@/features/settings/pages/VisaExemptionsPage'),
     'VisaExemptionsPage',
+  ),
+  FeedbackSettings: lazyPage(
+    () => import('@/features/settings/pages/FeedbackSettingsPage'),
+    'FeedbackSettingsPage',
   ),
   Users: lazyPage(() => import('@/features/admin/pages/UsersPage'), 'UsersPage'),
   RolesPermissions: lazyPage(

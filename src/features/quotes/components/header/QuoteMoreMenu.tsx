@@ -1,4 +1,4 @@
-import { Ban, Copy, Ellipsis, History } from 'lucide-react';
+import { Ban, Copy, Ellipsis, History, RotateCcw } from 'lucide-react';
 import { useNavigate } from 'react-router';
 import { STATUS_MAP } from '@/components/common/StatusBadge/status-map';
 import { Button } from '@/components/ui/button';
@@ -21,14 +21,16 @@ interface QuoteMoreMenuProps {
   quote: Quotation;
   onDuplicate?: () => void;
   onCancel?: () => void;
+  /** UC-D01: mở lại báo giá Hoàn tất về Chờ feedback (lý do bắt buộc ở hộp thoại gọi nơi dùng). */
+  onReopenStage?: () => void;
 }
 
-/** Menu ⋯ ở đầu trang: Nhân bản · Huỷ báo giá · "Các bản" (bản gốc và các bản sửa, chỉ đọc). */
-export function QuoteMoreMenu({ quote, onDuplicate, onCancel }: QuoteMoreMenuProps) {
+/** Menu ⋯ ở đầu trang: Nhân bản · Huỷ báo giá · Mở lại chờ feedback · "Các bản" (chỉ đọc). */
+export function QuoteMoreMenu({ quote, onDuplicate, onCancel, onReopenStage }: QuoteMoreMenuProps) {
   const navigate = useNavigate();
   const { data: revisions = [] } = useQuotationRevisions(quote.id);
   const others = revisions.length > 1 ? revisions : [];
-  if (!onDuplicate && !onCancel && others.length === 0) return null;
+  if (!onDuplicate && !onCancel && !onReopenStage && others.length === 0) return null;
 
   return (
     <DropdownMenu>
@@ -64,6 +66,11 @@ export function QuoteMoreMenu({ quote, onDuplicate, onCancel }: QuoteMoreMenuPro
               ))}
             </DropdownMenuSubContent>
           </DropdownMenuSub>
+        )}
+        {onReopenStage && (
+          <DropdownMenuItem onSelect={onReopenStage}>
+            <RotateCcw aria-hidden /> Mở lại chờ feedback
+          </DropdownMenuItem>
         )}
         {onCancel && (
           <>

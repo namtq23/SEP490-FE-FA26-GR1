@@ -149,6 +149,9 @@ export function quoteColumns({
       cell: ({ row }) => (
         <div className="space-y-1">
           <StatusBadge entity="quotation" status={row.original.quote.status} />
+          {row.original.quote.status === 'confirmed' && row.original.quote.fulfilmentStage && (
+            <StatusBadge entity="quotationStage" status={row.original.quote.fulfilmentStage} />
+          )}
           {row.original.versionInfo?.appliedId && (
             <Link
               to={`/quotes/${row.original.versionInfo.appliedId}`}

@@ -8,6 +8,9 @@ import type { BackendQuotationDetail } from './quotation-detail.api';
  */
 export type QuotationStatus = 'draft' | 'sent' | 'under_review' | 'confirmed' | 'cancelled';
 
+/** UC-D01: bước vận hành sau xác nhận. Khớp enum BE, chỉ có giá trị khi status = confirmed. */
+export type FulfilmentStage = 'CONFIRMED' | 'PREPARING' | 'RUNNING' | 'AWAITING_FEEDBACK' | 'DONE';
+
 /** Nguồn giá của dòng: Kho giá (đã duyệt) hoặc nhập tay rủi ro. */
 export type PriceSource = 'repository' | 'estimate' | 'pending_supplier';
 
@@ -177,6 +180,9 @@ export interface Quotation {
   cancelReason?: string;
   /** Lý do của trạng thái hiện tại (vì sao đang ở trạng thái này). */
   statusReason?: string;
+  /** UC-D01: bước vận hành sau xác nhận; chỉ có khi status = confirmed. */
+  fulfilmentStage?: FulfilmentStage;
+  completedAt?: ISODateTime;
   totalsSnapshot?: QuotationTotalsSnapshot;
 }
 
