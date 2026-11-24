@@ -21,6 +21,7 @@ import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
 import { USE_MOCK } from '@/lib/config';
+import { QuoteApprovalQueue } from '../components/approval/QuoteApprovalQueue';
 
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
@@ -102,6 +103,7 @@ export function QuoteListPage() {
           </>
         }
       />
+      {!USE_MOCK && <QuoteApprovalQueue />}
       {mode === 'board' ? (
         <div className="flex flex-col gap-4">
           <QuoteListFilters

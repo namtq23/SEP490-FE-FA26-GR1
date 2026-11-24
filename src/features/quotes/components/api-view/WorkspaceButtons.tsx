@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
 import { StageAdvanceButton } from '../header/StageAdvanceButton';
+import type { ApprovalRights } from '../../utils/approval-banner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
 export function WorkspaceButtons({
@@ -11,6 +12,7 @@ export function WorkspaceButtons({
   canManage,
   detail,
   controls,
+  rights,
   hideHeaderEdit = false,
 }: {
   quote: Quotation;
@@ -18,10 +20,27 @@ export function WorkspaceButtons({
   canManage: boolean;
   detail: BackendQuotationDetail;
   controls: ReturnType<typeof useApiWorkspaceControls>;
+  /** Quyền gửi thẳng / duyệt (duyệt báo giá tùy chọn). */
+  rights: ApprovalRights;
   hideHeaderEdit?: boolean;
 }) {
+  const approval = detail.approvalStatus ?? 'NONE';
+  const unsent = !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
+  // Gửi thẳng được khi có quyền, hoặc bản đã được Quản lý duyệt.
+  const maySend = rights.canSendDirect || approval === 'APPROVED';
   const button = (
-    kind: 'header' | 'send' | 'cancel' | 'review' | 'confirm' | 'versions' | 'email',
+    kind:
+      | 'header'
+      | 'send'
+      | 'cancel'
+      | 'review'
+      | 'confirm'
+      | 'versions'
+      | 'email'
+      | 'submitApproval'
+      | 'withdrawApproval'
+      | 'approve'
+      | 'reject',
     label: string,
     primary = false,
   ) => (
@@ -54,7 +73,19 @@ export function WorkspaceButtons({
       {editable && (
         <>
           {!hideHeaderEdit && button('header', 'Sửa thông tin đoàn')}
-          {button('send', 'Gửi báo giá', true)}
+          {maySend ? button('send', 'Gửi báo giá', true) : button('submitApproval', 'Gửi duyệt', true)}
+        </>
+      )}
+      {canManage && unsent && approval === 'PENDING' && (
+        <>
+          {button('withdrawApproval', 'Rút yêu cầu duyệt')}
+          {rights.canSendDirect && button('send', 'Gửi báo giá', true)}
+        </>
+      )}
+      {rights.canApprove && !rights.isOwner && unsent && approval === 'PENDING' && (
+        <>
+          {button('reject', 'Trả về')}
+          {button('approve', 'Duyệt', true)}
         </>
       )}
       {canManage &&

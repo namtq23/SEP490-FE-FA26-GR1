@@ -9,6 +9,7 @@ import { formatMarginPct } from '../../utils/margin-format';
 import { countryName } from '@/lib/places';
 import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
+import { ApprovalBadge } from './ApprovalBadge';
 
 const versionStatus: Record<string, string> = {
   DRAFT: 'Nháp',
@@ -59,6 +60,7 @@ export function quoteColumns({
                 ? ` · v${q.revision + 1} · ${row.original.versionInfo.count} phiên bản`
                 : q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
             </span>
+            <ApprovalBadge quote={q} />
             {!showStatus && row.original.versionInfo?.appliedId && (
               <Link
                 to={`/quotes/${row.original.versionInfo.appliedId}`}

@@ -1,0 +1,51 @@
+import { describe, expect, it } from 'vitest';
+import { canApproveQuotation, canSendQuotationDirect } from '@/lib/permissions';
+import { approvalBannerConfig } from './approval-banner';
+
+const seller = { id: '2', role: 'seller' as const };
+const manager = { id: '7', role: 'manager' as const };
+
+describe('quotation approval rights', () => {
+  it('follows BE permission codes when present', () => {
+    expect(canSendQuotationDirect(seller, ['quotation.manage', 'quotation.send_direct'])).toBe(true);
+    expect(canSendQuotationDirect(seller, ['quotation.manage'])).toBe(false);
+    expect(canApproveQuotation(manager, ['quotation.view', 'quotation.approve'])).toBe(true);
+    expect(canApproveQuotation(manager, ['quotation.view'])).toBe(false);
+  });
+
+  it('falls back to roles in mock mode (no codes)', () => {
+    expect(canSendQuotationDirect(seller, null)).toBe(true);
+    expect(canApproveQuotation(manager, null)).toBe(true);
+    expect(canApproveQuotation(seller, null)).toBe(false);
+  });
+});
+
+describe('approvalBannerConfig', () => {
+  const owner = { canSendDirect: false, canApprove: false, isOwner: true };
+
+  it('tells a direct-send seller they need no approval', () => {
+    expect(approvalBannerConfig('NONE', { ...owner, canSendDirect: true })?.title).toMatch(/trực tiếp/);
+  });
+
+  it('walks a seller who needs approval through each state', () => {
+    expect(approvalBannerConfig('NONE', owner)?.title).toMatch(/cần Quản lý duyệt/);
+    expect(approvalBannerConfig('PENDING', owner)?.variant).toBe('warning');
+    expect(approvalBannerConfig('APPROVED', owner)?.variant).toBe('success');
+    const rejected = approvalBannerConfig('REJECTED', owner, {
+      id: 1,
+      action: 'REJECT',
+      comment: 'Tăng markup',
+      actorId: 7,
+      actorName: 'Lê Minh',
+      at: '2026-11-24T00:00:00Z',
+    });
+    expect(rejected).toMatchObject({ variant: 'danger', title: expect.stringContaining('Lê Minh') });
+    expect(rejected?.detail).toContain('Tăng markup');
+  });
+
+  it('asks the approver to act on a pending quotation, shows nothing otherwise', () => {
+    const approver = { canSendDirect: false, canApprove: true, isOwner: false };
+    expect(approvalBannerConfig('PENDING', approver)?.title).toMatch(/chờ bạn duyệt/);
+    expect(approvalBannerConfig('NONE', approver)).toBeNull();
+  });
+});

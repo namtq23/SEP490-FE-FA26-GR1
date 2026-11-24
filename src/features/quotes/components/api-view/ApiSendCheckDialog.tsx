@@ -97,6 +97,7 @@ function IssueList({
  * UC-Q09: bật "Gửi email cho đối tác" để hệ thống gửi email và chuyển Đã gửi cùng lúc (lỗi email thì không đổi gì).
  */
 export function ApiSendCheckDialog({
+  mode = 'send',
   quotationId,
   currency,
   pending,
@@ -105,6 +106,8 @@ export function ApiSendCheckDialog({
   onSend,
   onJump,
 }: {
+  /** 'approval' = kiểm tra trước khi gửi duyệt: bỏ mục chặn "cần duyệt", không gửi email, nút "Gửi duyệt". */
+  mode?: 'send' | 'approval';
   quotationId: string;
   currency: string;
   pending: boolean;
@@ -122,21 +125,37 @@ export function ApiSendCheckDialog({
   const [emailChoice, setEmailChoice] = useState<boolean | null>(null);
   const emailOn = emailChoice ?? (!!preview.data?.to && !!preview.data.smtpConfigured);
   const busy = pending || email.isPending;
+  const useEmail = mode !== 'approval' && emailOn;
   const draftError = emailOn ? emailDraftError(draft) : null;
   // Gửi thật vẫn bị BE chặn (dữ liệu đổi giữa lúc kiểm tra và lúc gửi) → kiểm tra lại để hiện lý do mới.
   useEffect(() => {
     if (error) void refetch();
   }, [error, refetch]);
-  const data = check.data;
+  const forApproval = mode === 'approval';
+  const data =
+    check.data && forApproval
+      ? (() => {
+          const blockers = check.data.blockers.filter((b) => b.code !== 'APPROVAL_REQUIRED');
+          return { ...check.data, blockers, canSend: blockers.length === 0 };
+        })()
+      : check.data;
   const ready = !!data && !check.isFetching;
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
-          <DialogTitle className="font-serif text-section text-ink">Kiểm tra trước khi gửi</DialogTitle>
+          <DialogTitle className="font-serif text-section text-ink">
+            {forApproval ? 'Kiểm tra trước khi gửi duyệt' : 'Kiểm tra trước khi gửi'}
+          </DialogTitle>
           <DialogDescription>
-            Gửi sẽ lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Bật &ldquo;Gửi email cho đối tác&rdquo;
-            để hệ thống gửi email luôn; tắt nếu bạn đã gửi ngoài hệ thống.
+            {forApproval ? (
+              'Quản lý sẽ nhận thông báo để duyệt. Trong lúc chờ, báo giá bị khoá sửa; sau khi được duyệt bạn gửi khách như thường.'
+            ) : (
+              <>
+                Gửi sẽ lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Bật &ldquo;Gửi email cho đối
+                tác&rdquo; để hệ thống gửi email luôn; tắt nếu bạn đã gửi ngoài hệ thống.
+              </>
+            )}
           </DialogDescription>
         </DialogHeader>
 
@@ -176,25 +195,27 @@ export function ApiSendCheckDialog({
           </div>
         )}
 
-        <div className="flex items-center gap-2">
-          <Checkbox
-            id="send-check-email"
-            checked={emailOn}
-            disabled={busy}
-            onCheckedChange={(v) => {
-              setEmailChoice(v === true);
-              email.reset();
-            }}
-          />
-          <Label htmlFor="send-check-email">Gửi email cho đối tác</Label>
-        </div>
-        {emailOn && (
+        {!forApproval && (
+          <div className="flex items-center gap-2">
+            <Checkbox
+              id="send-check-email"
+              checked={emailOn}
+              disabled={busy}
+              onCheckedChange={(v) => {
+                setEmailChoice(v === true);
+                email.reset();
+              }}
+            />
+            <Label htmlFor="send-check-email">Gửi email cho đối tác</Label>
+          </div>
+        )}
+        {!forApproval && emailOn && (
           <QuotationEmailFields quotationId={quotationId} draft={draft} onChange={setDraft} disabled={busy} />
         )}
 
-        {(emailOn ? email.error : error) && (
+        {(useEmail ? email.error : error) && (
           <p role="alert" className="text-caption text-danger">
-            {(emailOn ? email.error : error)?.message}
+            {(useEmail ? email.error : error)?.message}
           </p>
         )}
 
@@ -203,11 +224,11 @@ export function ApiSendCheckDialog({
             Để sau
           </Button>
           <Button
-            disabled={!ready || !data.canSend || busy || !!draftError}
-            title={draftError ?? undefined}
-            onClick={() => (emailOn ? email.mutate(toEmailInput(draft), { onSuccess: onClose }) : onSend())}
+            disabled={!ready || !data.canSend || busy || (useEmail && !!draftError)}
+            title={(useEmail && draftError) || undefined}
+            onClick={() => (useEmail ? email.mutate(toEmailInput(draft), { onSuccess: onClose }) : onSend())}
           >
-            {busy ? 'Đang gửi…' : emailOn ? 'Gửi email' : 'Đánh dấu đã gửi'}
+            {busy ? 'Đang gửi…' : forApproval ? 'Gửi duyệt' : emailOn ? 'Gửi email' : 'Đánh dấu đã gửi'}
           </Button>
         </DialogFooter>
       </DialogContent>

@@ -16,7 +16,11 @@ export type NotificationKind =
   | 'quotation_rule_drift'
   | 'quotation_supplier_price_expiring'
   | 'quotation_confirmed'
-  | 'quotation_cancelled';
+  | 'quotation_cancelled'
+  // Duyệt báo giá: Quản lý nhận khi Sale gửi duyệt; Sale nhận khi được duyệt / bị trả về.
+  | 'quotation_approval_requested'
+  | 'quotation_approved'
+  | 'quotation_rejected';
 
 export interface Notification {
   id: Id;

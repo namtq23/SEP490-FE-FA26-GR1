@@ -9,6 +9,8 @@ import type { BackendQuotationDetail } from '../../services/quotation-detail.api
 import type { Quotation } from '../../services/quotation.types';
 import { QuotationVersions } from './QuotationVersions';
 import { ApiStatusBanner } from './ApiStatusBanner';
+import { ApiApprovalBanner } from './ApiApprovalBanner';
+import type { ApprovalRights } from '../../utils/approval-banner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
 import { StageProgress } from '../header/StageProgress';
@@ -19,12 +21,14 @@ export function ApiBuilderHeader({
   controls,
   editable,
   canManage,
+  rights,
 }: {
   quote: Quotation;
   detail: BackendQuotationDetail;
   controls: ReturnType<typeof useApiWorkspaceControls>;
   editable: boolean;
   canManage: boolean;
+  rights: ApprovalRights;
 }) {
   return (
     <PageHeader
@@ -69,6 +73,7 @@ export function ApiBuilderHeader({
             canManage={canManage}
             detail={detail}
             controls={controls}
+            rights={rights}
             hideHeaderEdit
           />
         </>
@@ -84,6 +89,7 @@ export function ApiBuilderHeader({
         <StageProgress stage={quote.fulfilmentStage} quoteId={quote.id} />
       )}
       <ApiStatusBanner quote={quote} detail={detail} />
+      <ApiApprovalBanner detail={detail} rights={rights} />
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
       )}
@@ -94,7 +100,7 @@ export function ApiBuilderHeader({
           detail={`${detail.invalidPriceItemIds.length} dòng có giá không phù hợp ngày dùng, phân khúc, đơn vị hoặc dịch vụ. Mở Sửa dịch vụ để chọn lại NCC và giá.`}
         />
       )}
-      {!editable && (
+      {!editable && !(detail.approvalStatus === 'PENDING' && !detail.sentAt) && (
         <Banner
           variant="info"
           title="Chế độ xem báo giá"

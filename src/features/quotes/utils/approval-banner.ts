@@ -1,0 +1,72 @@
+import type { BannerVariant } from '@/components/common/Banner';
+import type { QuotationApprovalEvent } from '../services/quotation-approval.api';
+
+export interface ApprovalRights {
+  canSendDirect: boolean;
+  canApprove: boolean;
+  /** Người đang xem là người tạo báo giá. */
+  isOwner: boolean;
+}
+
+interface Config {
+  variant: BannerVariant;
+  title: string;
+  detail?: string;
+}
+
+/**
+ * Chế độ gửi của Sale và trạng thái duyệt — chỉ cho bản chưa gửi khách.
+ * `latestReject` = lý do trả về gần nhất (hiện khi đang bị trả về).
+ */
+export function approvalBannerConfig(
+  status: string,
+  rights: ApprovalRights,
+  latestReject?: QuotationApprovalEvent,
+): Config | null {
+  if (!rights.isOwner) {
+    if (status === 'PENDING' && rights.canApprove)
+      return {
+        variant: 'warning',
+        title: 'Báo giá đang chờ bạn duyệt',
+        detail: 'Kiểm tra giá và lịch trình, rồi bấm “Duyệt” hoặc “Trả về” kèm lý do.',
+      };
+    if (status === 'PENDING') return { variant: 'info', title: 'Báo giá đang chờ Quản lý duyệt' };
+    return null;
+  }
+  if (rights.canSendDirect && status !== 'PENDING')
+    return {
+      variant: 'info',
+      title: 'Bạn được gửi báo giá trực tiếp cho khách',
+      detail: 'Không cần Quản lý duyệt. Quản trị có thể thay đổi quyền này.',
+    };
+  switch (status) {
+    case 'PENDING':
+      return {
+        variant: 'warning',
+        title: 'Đang chờ Quản lý duyệt',
+        detail: rights.canSendDirect
+          ? 'Báo giá bị khoá sửa trong lúc chờ. Bạn vẫn gửi thẳng cho khách được (yêu cầu duyệt sẽ tự rút).'
+          : 'Báo giá bị khoá sửa trong lúc chờ. Rút yêu cầu duyệt nếu cần sửa tiếp.',
+      };
+    case 'APPROVED':
+      return {
+        variant: 'success',
+        title: 'Quản lý đã duyệt — có thể gửi khách',
+        detail: 'Nếu sửa báo giá, bạn sẽ phải gửi duyệt lại.',
+      };
+    case 'REJECTED':
+      return {
+        variant: 'danger',
+        title: `Quản lý đã trả về${latestReject?.actorName ? ` — ${latestReject.actorName}` : ''}`,
+        detail: latestReject?.comment
+          ? `Lý do: ${latestReject.comment}. Sửa theo góp ý rồi gửi duyệt lại.`
+          : 'Sửa theo góp ý rồi gửi duyệt lại.',
+      };
+    default:
+      return {
+        variant: 'info',
+        title: 'Báo giá cần Quản lý duyệt trước khi gửi khách',
+        detail: 'Hoàn thiện báo giá rồi bấm “Gửi duyệt”.',
+      };
+  }
+}

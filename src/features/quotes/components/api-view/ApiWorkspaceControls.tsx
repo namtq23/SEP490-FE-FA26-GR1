@@ -31,7 +31,8 @@ type Editor =
     }
   | { kind: 'item' | 'remove'; item: BackendQuotationItem }
   | { kind: 'optionItems'; option: BackendQuotationOption }
-  | { kind: 'send' | 'versions' | 'apply' | 'email' };
+  | { kind: 'send' | 'versions' | 'apply' | 'email' }
+  | { kind: 'submitApproval' | 'withdrawApproval' | 'approve' | 'reject' };
 
 export function useApiWorkspaceControls(
   id: string,
@@ -156,9 +157,53 @@ export function useApiWorkspaceControls(
         }}
       />
     );
+  if (editor?.kind === 'submitApproval')
+    dialog = (
+      <ApiSendCheckDialog
+        mode="approval"
+        quotationId={id}
+        currency={detail.currencyCode}
+        pending={mutation.isPending}
+        error={mutation.error}
+        onClose={close}
+        onSend={() => run({ kind: 'submitApproval' })}
+        onJump={(issue) => {
+          close();
+          onJump?.(issue);
+        }}
+      />
+    );
+  if (editor?.kind === 'approve' || editor?.kind === 'reject') {
+    const reject = editor.kind === 'reject';
+    dialog = (
+      <WorkspaceForm
+        title={reject ? 'Trả về báo giá' : 'Duyệt báo giá'}
+        submitLabel={reject ? 'Trả về' : 'Duyệt'}
+        description={
+          reject
+            ? 'Sale sẽ thấy lý do, sửa báo giá rồi gửi duyệt lại.'
+            : 'Sau khi duyệt, Sale gửi báo giá cho khách. Sale sửa báo giá thì phải duyệt lại.'
+        }
+        {...props}
+        submit={(event) => {
+          event.preventDefault();
+          const comment = String(new FormData(event.currentTarget).get('comment') ?? '').trim();
+          run(reject ? { kind: 'reject', comment } : { kind: 'approve', comment: comment || undefined });
+        }}
+      >
+        <FormField label={reject ? 'Lý do trả về' : 'Ghi chú (không bắt buộc)'}>
+          <textarea name="comment" required={reject} maxLength={2000} />
+        </FormField>
+      </WorkspaceForm>
+    );
+  }
   if (editor?.kind === 'email') dialog = <ApiEmailDialog quotationId={id} onClose={close} />;
-  if (editor && ['remove', 'apply'].includes(editor.kind)) {
+  if (editor && ['remove', 'apply', 'withdrawApproval'].includes(editor.kind)) {
     const messages = {
+      withdrawApproval: [
+        'Rút yêu cầu duyệt?',
+        'Báo giá về lại bản nháp để bạn sửa tiếp. Muốn gửi khách thì phải gửi duyệt lại.',
+      ],
       remove: ['Xoá dịch vụ?', 'Dòng dịch vụ sẽ bị xoá khỏi các phương án và tổng tiền được tính lại.'],
       apply: [
         `Chọn v${detail.versionNumber} làm bản đang áp dụng?`,
@@ -174,12 +219,19 @@ export function useApiWorkspaceControls(
         }}
         title={messages[key][0]}
         description={messages[key][1]}
-        confirmLabel={key === 'apply' ? `Áp dụng v${detail.versionNumber}` : 'Xác nhận'}
+        confirmLabel={
+          key === 'apply'
+            ? `Áp dụng v${detail.versionNumber}`
+            : key === 'withdrawApproval'
+              ? 'Rút yêu cầu'
+              : 'Xác nhận'
+        }
         pending={mutation.isPending}
         destructive={key === 'remove'}
         onConfirm={() => {
           if (editor.kind === 'remove') run({ kind: 'remove', itemId: editor.item.id });
           else if (editor.kind === 'apply') run({ kind: 'apply' });
+          else if (editor.kind === 'withdrawApproval') run({ kind: 'withdrawApproval' });
         }}
       >
         {mutation.error && <p role="alert">{mutation.error.message}</p>}

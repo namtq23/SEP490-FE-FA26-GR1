@@ -23,6 +23,8 @@ import { isVisaTransport } from '@/features/group-operations/role-access';
 import { TransportPricingWorkspace } from '@/features/transport-pricing/TransportPricingWorkspace';
 import { queueColumns } from '../components/queue-columns';
 import { useApprovalQueue } from '../hooks/use-approvals';
+import { USE_MOCK } from '@/lib/config';
+import { QuoteApprovalQueue } from '@/features/quotes/components/approval/QuoteApprovalQueue';
 
 const ALL = 'all';
 const DEFAULTS = { q: '', dept: ALL, type: ALL };
@@ -67,6 +69,7 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
           description="Bảng giá chờ duyệt — sắp theo thời gian chờ, lâu nhất ở trên."
         />
       )}
+      {!USE_MOCK && !transportOnly && <QuoteApprovalQueue />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar
           search={values.q}
