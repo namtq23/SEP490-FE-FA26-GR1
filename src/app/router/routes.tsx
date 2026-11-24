@@ -53,6 +53,20 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        path: '/quotes/:quoteId/guide-print',
+        ...guarded(['quotes.view']),
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<AppLoading />}>
+                <P.GuidePrint />
+              </Suspense>
+            ),
+          },
+        ],
+      },
+      {
         element: <AppShell />,
         children: [
           { index: true, handle: crumb('Việc của tôi'), element: <LandingRedirect /> },
@@ -235,7 +249,10 @@ export const routes: RouteObject[] = [
           {
             path: 'reports',
             ...guarded(['reports.view'], 'Báo cáo'),
-            children: [{ index: true, element: <P.Reports /> }],
+            children: [
+              { index: true, element: <P.Reports /> },
+              { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackReport /> },
+            ],
           },
           {
             path: 'settings',

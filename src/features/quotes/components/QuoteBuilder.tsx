@@ -119,7 +119,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
         }
       >
         {quote.status === 'confirmed' && quote.fulfilmentStage && (
-          <StageProgress stage={quote.fulfilmentStage} />
+          <StageProgress stage={quote.fulfilmentStage} quoteId={quote.id} />
         )}
         <QuoteStateBanner quote={quote} revisions={revisions} canAct={canAct} ownerName={ownerName} />
       </PageHeader>
