@@ -28,15 +28,11 @@ export function SurveyFormPage() {
   if (!template.data || !supplier.data || !user) return <SurveySkeleton />;
 
   const s = supplier.data;
-  if (s.supplier.type !== 'hotel' || !can('surveys.edit', { serviceType: 'hotel' }))
+  if (!can('surveys.edit', { serviceType: s.supplier.type }))
     return (
       <EmptyState
         icon={ClipboardX}
-        title={
-          s.supplier.type !== 'hotel'
-            ? 'Chỉ khảo sát khách sạn.'
-            : 'Bạn không lập được phiếu khảo sát cho khách sạn này.'
-        }
+        title="Bạn không lập được phiếu đánh giá cho nhà cung cấp này."
         action={
           <Button asChild variant="outline">
             <Link to={`/suppliers/${s.supplier.id}`}>Về hồ sơ {s.supplier.name}</Link>

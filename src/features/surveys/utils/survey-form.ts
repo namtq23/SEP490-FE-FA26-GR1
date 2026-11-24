@@ -46,6 +46,9 @@ export function draftToInput(draft: SurveyDraft, supplierId: Id, criteria: Surve
       criterionId: c.id,
       score: draft.scores[c.id] ?? null,
       note: draft.notes[c.id]?.trim() || undefined,
+      criterionName: c.name,
+      criterionDetail: c.detail,
+      isCustom: c.isCustom,
     })),
   };
 }

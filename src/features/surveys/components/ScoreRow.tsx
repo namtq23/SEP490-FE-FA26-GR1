@@ -1,4 +1,6 @@
 import type { KeyboardEvent } from 'react';
+import { X } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
 import type { SurveyCriterion, SurveyScoreValue } from '../services/survey.types';
@@ -13,6 +15,7 @@ interface ScoreRowProps {
   readOnly: boolean;
   onScore: (score: SurveyScoreValue) => void;
   onNote: (note: string) => void;
+  onRemove?: () => void;
 }
 
 /** Chuyển focus sang nhóm chấm điểm của dòng trên/dưới (↑/↓ đổi tiêu chí). */
@@ -25,7 +28,16 @@ function moveFocus(from: HTMLElement, dir: -1 | 1) {
  * Dòng chấm điểm (score-row): tên + trọng số · 5 ô điểm 32px (radiogroup) · lần trước + ▲▼ · ghi chú.
  * Khi nhóm điểm có focus: phím 1–5 chấm, ←/→ đổi điểm, ↑/↓ sang tiêu chí khác (không chạy khi đang gõ ghi chú).
  */
-export function ScoreRow({ criterion, score, previous, note, readOnly, onScore, onNote }: ScoreRowProps) {
+export function ScoreRow({
+  criterion,
+  score,
+  previous,
+  note,
+  readOnly,
+  onScore,
+  onNote,
+  onRemove,
+}: ScoreRowProps) {
   const labelId = `crit-${criterion.id}`;
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
@@ -46,10 +58,22 @@ export function ScoreRow({ criterion, score, previous, note, readOnly, onScore, 
   return (
     <tr className="border-b border-rule last:border-b-0 focus-within:bg-primary-wash focus-within:shadow-[inset_2px_0_0_var(--primary)]">
       <th scope="row" className="px-5 py-2 text-left font-normal">
-        <span id={labelId} className="block text-body font-semibold text-ink">
-          {criterion.name}
-        </span>
-        <span className="text-caption text-ink-3">Trọng số {criterion.weight}%</span>
+        <div className="flex items-center gap-1.5">
+          <span id={labelId} className="block text-body font-semibold text-ink">
+            {criterion.name}
+          </span>
+          {criterion.isCustom && (
+            <span className="rounded-xs bg-sheet-2 px-1 py-0.5 text-caption text-ink-3">
+              Tự thêm
+            </span>
+          )}
+        </div>
+        {criterion.detail && (
+          <span className="block text-caption text-ink-3">{criterion.detail}</span>
+        )}
+        {criterion.weight ? (
+          <span className="text-caption text-ink-3">Trọng số {criterion.weight}%</span>
+        ) : null}
       </th>
       <td className="px-3 py-2">
         <div
@@ -94,17 +118,32 @@ export function ScoreRow({ criterion, score, previous, note, readOnly, onScore, 
         )}
       </td>
       <td className="px-5 py-2">
-        {readOnly ? (
-          <span className="text-table text-ink-2">{note || '—'}</span>
-        ) : (
-          <Input
-            value={note}
-            onChange={(e) => onNote(e.target.value)}
-            placeholder="Thêm ghi chú…"
-            aria-label={`Ghi chú ${criterion.name}`}
-            className="h-8 min-w-40"
-          />
-        )}
+        <div className="flex items-center gap-2">
+          {readOnly ? (
+            <span className="text-table text-ink-2">{note || '—'}</span>
+          ) : (
+            <Input
+              value={note}
+              onChange={(e) => onNote(e.target.value)}
+              placeholder="Thêm ghi chú…"
+              aria-label={`Ghi chú ${criterion.name}`}
+              className="h-8 min-w-40"
+            />
+          )}
+          {!readOnly && onRemove && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              onClick={onRemove}
+              className="size-8 shrink-0 text-ink-3 hover:text-danger"
+              title="Xoá tiêu chí"
+              aria-label={`Xoá tiêu chí ${criterion.name}`}
+            >
+              <X className="size-4" />
+            </Button>
+          )}
+        </div>
       </td>
     </tr>
   );

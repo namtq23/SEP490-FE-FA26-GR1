@@ -1,8 +1,12 @@
+import { useState } from 'react';
+import { Plus } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import { KeyboardHint } from '@/components/common/KeyboardHint';
 import { formatDate, formatNumber } from '@/lib/format';
 import type { Survey, SurveyCriterion, SurveyScoreValue } from '../services/survey.types';
 import { previousScoreOf, type SurveyDraft } from '../utils/survey-form';
 import { VERDICT_LABELS, verdictOf } from '../utils/survey-score';
+import { AddCriterionDialog } from './AddCriterionDialog';
 import { ScoreRow } from './ScoreRow';
 
 interface ScoreTableProps {
@@ -14,9 +18,11 @@ interface ScoreTableProps {
   readOnly: boolean;
   onScore: (criterionId: string, score: SurveyScoreValue) => void;
   onNote: (criterionId: string, note: string) => void;
+  onAddCriterion?: (criterion: { name: string; detail?: string }) => void;
+  onRemoveCriterion?: (criterionId: string) => void;
 }
 
-/** Khối "Chấm điểm 8 tiêu chí" (S09): bảng ScoreRow + gợi ý phím + dòng lần trước. */
+/** Khối "Chấm điểm các tiêu chí": bảng ScoreRow + gợi ý phím + nút thêm tiêu chí tuỳ chọn. */
 export function ScoreTable({
   criteria,
   draft,
@@ -26,7 +32,11 @@ export function ScoreTable({
   readOnly,
   onScore,
   onNote,
+  onAddCriterion,
+  onRemoveCriterion,
 }: ScoreTableProps) {
+  const [openAddDialog, setOpenAddDialog] = useState(false);
+
   return (
     <section
       aria-labelledby="score-title"
@@ -74,16 +84,39 @@ export function ScoreTable({
                 readOnly={readOnly}
                 onScore={(s) => onScore(c.id, s)}
                 onNote={(n) => onNote(c.id, n)}
+                onRemove={onRemoveCriterion ? () => onRemoveCriterion(c.id) : undefined}
               />
             ))}
           </tbody>
         </table>
       </div>
+      {!readOnly && onAddCriterion && (
+        <div className="border-t border-rule px-5 py-2.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={() => setOpenAddDialog(true)}
+            className="h-8 gap-1.5 px-2 text-caption font-medium text-primary hover:bg-primary-wash hover:text-primary"
+          >
+            <Plus className="size-3.5" />
+            Thêm tiêu chí
+          </Button>
+        </div>
+      )}
       <p className="border-t border-rule px-5 py-2.5 text-caption text-ink-3">
         {previous && previousScore !== null
           ? `Lần trước: ${formatDate(previous.surveyDate)}${previousSurveyor ? ` · ${previousSurveyor}` : ''} · ${formatNumber(previousScore, 2)} — ${VERDICT_LABELS[verdictOf(previousScore)]}`
           : 'Chưa có lần khảo sát trước để so sánh.'}
       </p>
+
+      {onAddCriterion && (
+        <AddCriterionDialog
+          open={openAddDialog}
+          onOpenChange={setOpenAddDialog}
+          onAdd={onAddCriterion}
+        />
+      )}
     </section>
   );
 }

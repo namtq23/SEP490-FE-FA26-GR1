@@ -27,7 +27,7 @@ export function useSupplierAccess(type: ServiceType | undefined): SupplierAccess
     canEdit,
     canDelete: canDeleteSupplier(user, codes, type),
     canSheets: can('price_sheets.edit', { serviceType: type }),
-    canSurvey: type === 'hotel' && can('surveys.edit', { serviceType: 'hotel' }),
+    canSurvey: can('surveys.edit', { serviceType: type }),
     readOnlyNote: scopedOut
       ? `Thuộc bộ phận ${DEPARTMENT_LABELS[departmentOfServiceType(type)]} — chỉ xem`
       : null,

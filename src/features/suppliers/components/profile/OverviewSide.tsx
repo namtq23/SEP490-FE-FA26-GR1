@@ -83,12 +83,21 @@ export function PrimaryContactsCard({ profile }: { profile: SupplierProfile }) {
   );
 }
 
-/** Khảo sát gần nhất (khách sạn): điểm /5, kết luận, ▲▼ so với lần trước. */
-export function LatestSurveyCard({ supplierId, surveys }: { supplierId: string; surveys: SurveyRow[] }) {
+/** Đánh giá / Khảo sát gần nhất: điểm /5, kết luận, ▲▼ so với lần trước. */
+export function LatestSurveyCard({
+  supplierId,
+  surveys,
+  supplierType,
+}: {
+  supplierId: string;
+  surveys: SurveyRow[];
+  supplierType?: string;
+}) {
   const done = surveys.filter((s) => s.survey.status !== 'draft');
   const latest = done[0];
+  const title = supplierType === 'hotel' ? 'Khảo sát gần nhất' : 'Đánh giá gần nhất';
   return (
-    <ProfileCard id="ov-survey" title="Khảo sát gần nhất">
+    <ProfileCard id="ov-survey" title={title}>
       {latest && latest.score !== null ? (
         <div className="flex flex-col gap-1.5">
           <div className="flex items-start justify-between gap-2">
@@ -117,7 +126,7 @@ export function LatestSurveyCard({ supplierId, surveys }: { supplierId: string; 
             </span>
           )}
           <div className="mt-2 flex items-center justify-between border-t border-rule pt-2 text-caption text-ink-3">
-            <span>{done.length} lần khảo sát</span>
+            <span>{done.length} lần đánh giá</span>
             <Link
               to={`/suppliers/${supplierId}/surveys/${latest.survey.id}`}
               className="text-table font-medium text-primary hover:underline focus-visible:outline-2 focus-visible:outline-ring"
@@ -128,8 +137,8 @@ export function LatestSurveyCard({ supplierId, surveys }: { supplierId: string; 
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-caption text-ink-3">Chưa khảo sát lần nào.</p>
-          <TabLink tab="surveys">Mở tab Khảo sát</TabLink>
+          <p className="text-caption text-ink-3">Chưa có đánh giá nào.</p>
+          <TabLink tab="surveys">Mở tab Khảo sát & Đánh giá</TabLink>
         </div>
       )}
     </ProfileCard>

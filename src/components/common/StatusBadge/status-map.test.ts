@@ -10,7 +10,7 @@ describe('Bảng ánh xạ trạng thái (DESIGN.md)', () => {
     expect(statusMeta('contract', 'negotiating').variant).toBe('info');
     expect(statusMeta('contract', 'expiring').variant).toBe('gold');
     expect(statusMeta('sharedRule', 'rejected').variant).toBe('danger');
-    expect(statusMeta('survey', 'reviewed').label).toBe('Đã nhận xét');
+    expect(statusMeta('survey', 'reviewed').label).toBe('Hoàn thành');
     expect(statusMeta('surveyVerdict', 'conditional').variant).toBe('gold');
     expect(statusMeta('user', 'inactive').variant).toBe('muted');
     expect(statusMeta('serviceItem', 'inactive')).toMatchObject({ label: 'Đã ngưng', variant: 'muted' });

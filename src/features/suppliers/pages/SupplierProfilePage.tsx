@@ -122,7 +122,7 @@ export function SupplierProfilePage() {
     { tab: 'contracts', count: data.contracts.length },
     ...(USE_MOCK ? [] : [{ tab: 'prices' as const }]),
     ...(SUPPLIERS_API ? [] : [{ tab: 'sheets' as const, count: sheets.data?.length }]),
-    ...(isHotel ? [{ tab: 'surveys' as const, count: surveys.data?.length }] : []),
+    { tab: 'surveys' as const, count: surveys.data?.length },
     { tab: 'contacts', count: data.supplier.contacts.length },
   ];
 

@@ -70,10 +70,10 @@ export function SupplierSurveysTab({ supplierId, rows, isLoading, canCreate }: S
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h2 id="surveys-title" className="font-serif text-section text-ink">
-            Khảo sát khách sạn
+            Lịch sử khảo sát & Đánh giá
           </h2>
           <p className="text-caption text-ink-3">
-            8 tiêu chí có trọng số · ≥ 4 khuyến nghị · 3–3,99 có điều kiện · &lt; 3 không khuyến nghị
+            Ghi nhận trải nghiệm và điểm đánh giá theo thời gian · ≥ 4 khuyến nghị · 3–3,99 có điều kiện · &lt; 3 không khuyến nghị
           </p>
         </div>
         {canCreate && (

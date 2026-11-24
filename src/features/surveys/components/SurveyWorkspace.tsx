@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SaveIndicator } from '@/components/common/SaveIndicator';
 import { StatusStamp } from '@/components/common/StatusBadge';
@@ -16,7 +16,6 @@ import {
   type SurveyDraft,
 } from '../utils/survey-form';
 import { GeneralNoteCard, SurveyDateField } from './SurveyFields';
-import { ReviewPanel } from './ReviewPanel';
 import { ScoreTable } from './ScoreTable';
 import { SurveyStatusBanner } from './SurveyStatusBanner';
 import { SurveySummaryCard } from './SurveySummaryCard';
@@ -43,14 +42,15 @@ export interface SurveyWorkspaceProps {
   onCreated?: (survey: Survey, latest: { draft: SurveyDraft; dirty: boolean }) => void;
 }
 
-/** Phiếu khảo sát KS (S09): 8 ScoreRow, ghi chú, thẻ tóm tắt dính; tự lưu nháp; Nháp → Đã nộp → Đã nhận xét. */
+/** Phiếu khảo sát KS (S09): ScoreRow, tiêu chí tuỳ biến, ghi chú, thẻ tóm tắt dính; tự lưu nháp; Nháp → Đã nộp → Đã nhận xét. */
 export function SurveyWorkspace(props: SurveyWorkspaceProps) {
-  const { supplierId, criteria, previous, survey, canEdit } = props;
+  const { supplierId, previous, survey, canEdit } = props;
+  const [activeCriteria, setActiveCriteria] = useState<SurveyCriterion[]>(props.criteria);
   const day = today();
   const { draft, dirty, update, beginSave } = useSurveyDraft(props.initialDraft, props.initiallyDirty);
-  const editable = canEdit && (!survey || survey.status === 'draft');
+  const editable = (canEdit && (!survey || survey.status === 'draft')) || props.canReview;
   const dateError = surveyDateError(draft.surveyDate, day);
-  const summary = summarize(draft, criteria, previous);
+  const summary = summarize(draft, activeCriteria, previous);
   const blocker = submitBlocker(summary, dateError);
   const idRef = useRef(survey?.id);
   const deferCreated = useRef(false);
@@ -68,6 +68,39 @@ export function SurveyWorkspace(props: SurveyWorkspaceProps) {
   const submitMutation = useSubmitSurvey();
   const { onCreated } = props;
 
+  const handleAddCriterion = (item: { name: string; detail?: string }) => {
+    const newId = `crit-custom-${Date.now()}`;
+    const newCriterion: SurveyCriterion = {
+      id: newId,
+      code: `CUSTOM_${activeCriteria.length + 1}`,
+      name: item.name,
+      detail: item.detail,
+      sortOrder: 100 + activeCriteria.length,
+      isCustom: true,
+    };
+    setActiveCriteria((prev) => [...prev, newCriterion]);
+    update((d) => ({
+      ...d,
+      scores: { ...d.scores, [newId]: null },
+      notes: { ...d.notes, [newId]: '' },
+    }));
+  };
+
+  const handleRemoveCriterion = (criterionId: string) => {
+    setActiveCriteria((prev) => prev.filter((c) => c.id !== criterionId));
+    update((d) => {
+      const nextScores = { ...d.scores };
+      const nextNotes = { ...d.notes };
+      delete nextScores[criterionId];
+      delete nextNotes[criterionId];
+      return {
+        ...d,
+        scores: nextScores,
+        notes: nextNotes,
+      };
+    });
+  };
+
   const { status, savedAt, saveNow } = useAutosave({
     value: draft,
     dirty,
@@ -81,7 +114,7 @@ export function SurveyWorkspace(props: SurveyWorkspaceProps) {
       const done = beginSave();
       const saved = await autosave.mutateAsync({
         id: idRef.current,
-        input: draftToInput(value, supplierId, criteria),
+        input: draftToInput(value, supplierId, activeCriteria),
       });
       done();
       if (!idRef.current) {
@@ -143,7 +176,7 @@ export function SurveyWorkspace(props: SurveyWorkspaceProps) {
             />
           )}
           <ScoreTable
-            criteria={criteria}
+            criteria={activeCriteria}
             draft={draft}
             previous={previous}
             previousScore={summary.previousScore}
@@ -151,6 +184,8 @@ export function SurveyWorkspace(props: SurveyWorkspaceProps) {
             readOnly={!editable}
             onScore={(id, score) => update((d) => ({ ...d, scores: { ...d.scores, [id]: score } }))}
             onNote={(id, note) => update((d) => ({ ...d, notes: { ...d.notes, [id]: note } }))}
+            onAddCriterion={editable ? handleAddCriterion : undefined}
+            onRemoveCriterion={editable ? handleRemoveCriterion : undefined}
           />
           <GeneralNoteCard
             value={draft.generalNote}
@@ -167,15 +202,10 @@ export function SurveyWorkspace(props: SurveyWorkspaceProps) {
                   onSaveDraft: () => void saveNow(),
                   blocker,
                   busy: submitMutation.isPending || status === 'saving',
-                  reviewerNote: 'Quản lý Lưu trú',
                 }
               : undefined
           }
-        >
-          {survey && (
-            <ReviewPanel survey={survey} reviewerName={props.reviewerName} canReview={props.canReview} />
-          )}
-        </SurveySummaryCard>
+        />
       </div>
     </div>
   );

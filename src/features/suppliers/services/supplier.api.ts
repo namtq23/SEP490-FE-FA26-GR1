@@ -39,19 +39,38 @@ const listQuery = (filter: SupplierFilter = {}) => ({
 export const supplierApi: SupplierService = {
   // Màn khác (tìm nhanh, bảng giá, kho giá) cần danh sách gọn: lấy 1 trang tối đa 100.
   list: async (filter) => {
-    const res = await httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
-      ...listQuery(filter),
-      pageSize: 100,
+    const [res, latest] = await Promise.all([
+      httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
+        ...listQuery(filter),
+        pageSize: 100,
+      }),
+      httpClient
+        .get<Record<string, { id: string; date: string; score: number | null; verdict: 'recommended' | 'conditional' | 'not_recommended' | null }>>('/surveys/latest')
+        .catch(() => ({}) as Record<string, { id: string; date: string; score: number | null; verdict: 'recommended' | 'conditional' | 'not_recommended' | null }>),
+    ]);
+    return res.data.map((item) => {
+      const summary = toSummary(item);
+      return { ...summary, latestSurvey: latest[summary.supplier.id] ?? null };
     });
-    return res.data.map(toSummary);
   },
   page: async ({ page, pageSize, ...filter }) => {
-    const res = await httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
-      ...listQuery(filter),
-      page,
-      pageSize,
-    });
-    return { data: res.data.map(toSummary), meta: res.meta };
+    const [res, latest] = await Promise.all([
+      httpClient.get<Paginated<ApiSupplier>>('/suppliers', {
+        ...listQuery(filter),
+        page,
+        pageSize,
+      }),
+      httpClient
+        .get<Record<string, { id: string; date: string; score: number | null; verdict: 'recommended' | 'conditional' | 'not_recommended' | null }>>('/surveys/latest')
+        .catch(() => ({}) as Record<string, { id: string; date: string; score: number | null; verdict: 'recommended' | 'conditional' | 'not_recommended' | null }>),
+    ]);
+    return {
+      data: res.data.map((item) => {
+        const summary = toSummary(item);
+        return { ...summary, latestSurvey: latest[summary.supplier.id] ?? null };
+      }),
+      meta: res.meta,
+    };
   },
   setStatus: async (id, status) => {
     await httpClient.post(`/suppliers/${id}/${status === 'active' ? 'activate' : 'deactivate'}`);

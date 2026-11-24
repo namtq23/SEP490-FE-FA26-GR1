@@ -12,15 +12,23 @@ export interface SurveyCriterion {
   id: Id;
   code: string;
   name: string;
-  /** Trọng số %, tổng 100 (dữ liệu mẫu, chỉnh được). */
-  weight: number;
+  /** Trọng số %, tổng 100 đối với tiêu chí hệ thống, tuỳ chọn với tiêu chí tự thêm. */
+  weight?: number;
   sortOrder: number;
+  /** Mô tả chi tiết tiêu chí (hướng dẫn chấm điểm) */
+  detail?: string;
+  /** Tiêu chí do nhân viên tự thêm linh hoạt cho phiếu này */
+  isCustom?: boolean;
 }
 
 export interface SurveyScore {
   criterionId: Id;
   score: SurveyScoreValue | null;
   note?: string;
+  /** Snapshot tên & mô tả tiêu chí khi lưu (đặc biệt hữu ích cho custom criteria) */
+  criterionName?: string;
+  criterionDetail?: string;
+  isCustom?: boolean;
 }
 
 export interface Survey {

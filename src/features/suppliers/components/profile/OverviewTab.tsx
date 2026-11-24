@@ -17,7 +17,6 @@ interface OverviewTabProps {
 
 /** Tab Tổng quan (S07): HĐ hiện hành, dịch vụ + giá NET, bảng giá theo mùa | thông tin, liên hệ, khảo sát gần nhất. */
 export function OverviewTab({ profile, access, seasonRows, surveys, onAddContract }: OverviewTabProps) {
-  const hotel = profile.supplier.type === 'hotel';
   return (
     <div className="grid items-start gap-section-gap xl:grid-cols-3">
       <div className="flex flex-col gap-4 xl:col-span-2">
@@ -31,7 +30,7 @@ export function OverviewTab({ profile, access, seasonRows, surveys, onAddContrac
       <div className="flex flex-col gap-4">
         <InfoCard profile={profile} />
         <PrimaryContactsCard profile={profile} />
-        {hotel && <LatestSurveyCard supplierId={profile.supplier.id} surveys={surveys} />}
+        <LatestSurveyCard supplierId={profile.supplier.id} surveys={surveys} supplierType={profile.supplier.type} />
       </div>
     </div>
   );

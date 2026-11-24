@@ -15,20 +15,12 @@ export function SurveyStatusBanner({
   canEdit: boolean;
 }) {
   if (!survey) return null;
-  if (survey.status === 'submitted')
-    return (
-      <Banner
-        variant="warning"
-        title="Chờ Quản lý nhận xét"
-        detail={`${surveyorName} nộp${survey.submittedAt ? ` ${formatDateTime(survey.submittedAt)}` : ''} · phiếu chỉ đọc`}
-      />
-    );
-  if (survey.status === 'reviewed')
+  if (survey.status === 'submitted' || survey.status === 'reviewed')
     return (
       <Banner
         variant="success"
-        title="Đã nhận xét"
-        detail={`${reviewerName ?? 'Quản lý'}${survey.reviewedAt ? ` · ${formatDateTime(survey.reviewedAt)}` : ''} · phiếu chỉ đọc`}
+        title="Đã hoàn thành"
+        detail={`${surveyorName} hoàn thành${survey.submittedAt ? ` ${formatDateTime(survey.submittedAt)}` : ''}`}
       />
     );
   if (!canEdit)
