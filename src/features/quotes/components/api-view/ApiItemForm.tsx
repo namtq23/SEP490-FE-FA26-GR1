@@ -337,7 +337,7 @@ export function ApiItemForm({
             <option value="TRANSPORT">Xe</option>
             <option value="DINING">Nhà hàng</option>
             <option value="ATTRACTION">Cảnh điểm</option>
-            <option value="VISA">Visa</option>
+            {/* UC-D09: không thêm visa vào báo giá — visa xử lý ở bước đoàn khách. */}
           </select>
         </FormField>
       </FormSection>

@@ -10,6 +10,7 @@ import { LineNotesCell } from './LineNotesCell';
 import { TriangleAlert } from 'lucide-react';
 import styles from './ItineraryRow.module.css';
 import { RowMenu } from './RowMenu';
+import { VISA_MOVED_HINT } from '@/features/tours/services/tours.types';
 import { SwapPopover } from '../swap/SwapPopover';
 
 export interface RowHandlers {
@@ -38,7 +39,10 @@ interface ItineraryRowProps extends RowHandlers {
  * · Bán/đv · Thành tiền · ⋯. Dòng KS không thuộc phương án đang chọn: thành tiền trong ngoặc, mờ.
  */
 export function ItineraryRow(props: ItineraryRowProps) {
-  const { item, calc, days, editable, asOption, highlighted } = props;
+  const { item, calc, days, editable: canEdit, asOption, highlighted } = props;
+  // UC-D09: dòng visa cũ chỉ còn xem hoặc xoá — visa xử lý ở bước đoàn khách.
+  const legacyVisa = item.serviceType === 'visa';
+  const editable = canEdit && !legacyVisa;
   const { primary, secondary } = itemNames(item);
   const isHotel = item.serviceType === 'hotel';
   const selected = asOption && calc.included;
@@ -79,6 +83,11 @@ export function ItineraryRow(props: ItineraryRowProps) {
               <span className={calc.flags.length ? 'text-gold-ink' : undefined}>{primary}</span>
               {secondary && <span> · {secondary}</span>}
             </span>
+            {legacyVisa && (
+              <span className="shrink-0 rounded bg-sheet-2 px-1 text-caption text-ink-3">
+                {VISA_MOVED_HINT}
+              </span>
+            )}
             {calc.flags.length > 0 && (
               <TriangleAlert aria-label="Có cảnh báo" className="size-3 shrink-0 text-gold" />
             )}
@@ -162,6 +171,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             item={item}
             days={days}
             editable={editable}
+            removable={canEdit}
             onMove={(dayNo) => props.onMove(item.id, dayNo)}
             onDuplicate={() => props.onDuplicate(item.id)}
             onRemove={() => props.onRemove(item.id)}
