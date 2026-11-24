@@ -17,10 +17,8 @@ import {
   departmentOfServiceType,
 } from '@/lib/labels';
 import { editableServiceTypes } from '@/lib/permissions';
-import type { Department, ServiceType } from '@/types/common';
+import type { Department } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { isVisaTransport } from '@/features/group-operations/role-access';
-import { TransportPricingWorkspace } from '@/features/transport-pricing/TransportPricingWorkspace';
 import { queueColumns } from '../components/queue-columns';
 import { useApprovalQueue } from '../hooks/use-approvals';
 
@@ -29,19 +27,9 @@ const DEFAULTS = { q: '', dept: ALL, type: ALL };
 
 /** Hàng đợi duyệt (S14): Quản lý chỉ thấy bảng của bộ phận mình; Tổng quản thấy tất cả. */
 export function ApprovalQueuePage() {
-  const { user } = usePermissions();
-  return isVisaTransport(user) ? (
-    <TransportPricingWorkspace section="approvals">
-      <ApprovalQueueContent transportOnly />
-    </TransportPricingWorkspace>
-  ) : (
-    <ApprovalQueueContent />
-  );
-}
-function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boolean }) {
   const navigate = useNavigate();
   const { user } = usePermissions();
-  const scoped = transportOnly ? (['vehicle'] as ServiceType[]) : user ? editableServiceTypes(user) : null;
+  const scoped = user ? editableServiceTypes(user) : null;
   const queue = useApprovalQueue(scoped ? { serviceTypes: scoped } : {});
   const { values, setFilter, clear, isFiltered } = useUrlFilters(DEFAULTS);
   const [nowMs] = useState(() => Date.now());
@@ -49,24 +37,18 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
   const types = scoped ?? SERVICE_TYPE_ORDER;
   const q = values.q.trim().toLowerCase();
   const rows = (queue.data ?? [])
-    .filter((r) => !transportOnly || r.sheet.serviceType === 'vehicle')
-    .filter(
-      (r) =>
-        transportOnly || values.dept === ALL || departmentOfServiceType(r.sheet.serviceType) === values.dept,
-    )
-    .filter((r) => transportOnly || values.type === ALL || r.sheet.serviceType === values.type)
+    .filter((r) => values.dept === ALL || departmentOfServiceType(r.sheet.serviceType) === values.dept)
+    .filter((r) => values.type === ALL || r.sheet.serviceType === values.type)
     .filter((r) => !q || `${r.supplierName} ${r.contractCode}`.toLowerCase().includes(q));
   const deptChip =
     scoped && user?.department ? [`Bộ phận: ${DEPARTMENT_LABELS[user.department]}`] : undefined;
 
   return (
     <div className="flex flex-col gap-4">
-      {!transportOnly && (
-        <PageHeader
-          title="Duyệt giá"
-          description="Bảng giá chờ duyệt — sắp theo thời gian chờ, lâu nhất ở trên."
-        />
-      )}
+      <PageHeader
+        title="Duyệt giá"
+        description="Bảng giá chờ duyệt — sắp theo thời gian chờ, lâu nhất ở trên."
+      />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar
           search={values.q}

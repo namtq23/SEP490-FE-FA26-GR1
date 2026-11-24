@@ -47,6 +47,9 @@ export function WorkspaceButtons({
             <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/group`}>Đoàn khách</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
             <Link to={`/quotes/${detail.id}/feedback`}>Feedback</Link>
           </Button>
         </>

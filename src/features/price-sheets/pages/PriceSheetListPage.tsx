@@ -13,8 +13,6 @@ import { DEPARTMENT_LABELS, SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/li
 import { editableServiceTypes } from '@/lib/permissions';
 import type { ServiceType } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { isVisaTransport } from '@/features/group-operations/role-access';
-import { TransportPricingWorkspace } from '@/features/transport-pricing/TransportPricingWorkspace';
 import { useSeasons } from '@/features/settings/hooks/use-catalog';
 import { pickable } from '@/features/settings/utils/pickable';
 import { priceSheetColumns } from '../components/PriceSheetList/columns';
@@ -27,19 +25,9 @@ const ALL = 'all';
 
 /** Bảng giá — danh sách (S10): tab trạng thái có đếm, lọc mùa/loại, tiến độ x/y, "Tạo bảng giá". */
 export function PriceSheetListPage() {
-  const { user } = usePermissions();
-  return isVisaTransport(user) ? (
-    <TransportPricingWorkspace section="sheets">
-      <PriceSheetListContent transportOnly />
-    </TransportPricingWorkspace>
-  ) : (
-    <PriceSheetListContent />
-  );
-}
-function PriceSheetListContent({ transportOnly = false }: { transportOnly?: boolean }) {
   const navigate = useNavigate();
   const { user, can } = usePermissions();
-  const scoped = transportOnly ? (['vehicle'] as ServiceType[]) : user ? editableServiceTypes(user) : null;
+  const scoped = user ? editableServiceTypes(user) : null;
   // Mặc định lọc theo bộ phận của người dùng khi bộ phận chỉ có một loại (vd Lan → Khách sạn).
   const scopedKey = scoped?.join(',') ?? '';
   const defaults = useMemo(
@@ -48,27 +36,22 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
   );
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
   const sheets = usePriceSheets();
-  const direct = useDirectPriceSheets(!transportOnly);
+  const direct = useDirectPriceSheets();
   const seasons = useSeasons();
   // Cảnh điểm dùng giá vé trực tiếp nên bảng HĐ/mùa thử cũ của cảnh điểm chỉ giữ trong DB. Giá nhập trực tiếp
   // (visa, cảnh điểm) hiện thành dòng "Đã duyệt" cùng danh sách.
   const contractSheets = useMemo(
-    () => [
-      ...(sheets.data ?? []).filter((r) =>
-        transportOnly ? r.sheet.serviceType === 'vehicle' : r.sheet.serviceType !== 'attraction',
-      ),
-      ...(transportOnly ? [] : (direct.data ?? [])),
-    ],
-    [sheets.data, direct.data, transportOnly],
+    () => [...(sheets.data ?? []).filter((r) => r.sheet.serviceType !== 'attraction'), ...(direct.data ?? [])],
+    [sheets.data, direct.data],
   );
   const base = useMemo(
     () =>
       filterSheetRows(contractSheets, {
         q: values.q,
         season: values.season === ALL ? '' : values.season,
-        type: transportOnly ? 'vehicle' : values.type === ALL ? '' : (values.type as ServiceType),
+        type: values.type === ALL ? '' : (values.type as ServiceType),
       }),
-    [contractSheets, values.q, values.season, values.type, transportOnly],
+    [contractSheets, values.q, values.season, values.type],
   );
   const rows = values.status ? base.filter((r) => r.sheet.status === values.status) : base;
   const counts = countByStatus(base);
@@ -77,22 +60,20 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
 
   return (
     <div className="flex flex-col gap-4">
-      {!transportOnly && (
-        <PageHeader
-          title="Bảng giá"
-          description={`Giá visa và vé cảnh điểm nhập trực tiếp (tính là đã duyệt); các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
-          actions={
-            canCreate && (
-              <Button asChild>
-                <Link to="/price-sheets/new">
-                  <Plus aria-hidden />
-                  Tạo bảng giá
-                </Link>
-              </Button>
-            )
-          }
-        />
-      )}
+      <PageHeader
+        title="Bảng giá"
+        description={`Giá visa và vé cảnh điểm nhập trực tiếp (tính là đã duyệt); các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
+        actions={
+          canCreate && (
+            <Button asChild>
+              <Link to="/price-sheets/new">
+                <Plus aria-hidden />
+                Tạo bảng giá
+              </Link>
+            </Button>
+          )
+        }
+      />
       <StatusTabs
         value={values.status as PriceSheetStatus | ''}
         counts={counts}
@@ -126,7 +107,7 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-              {(transportOnly ? (['vehicle'] as ServiceType[]) : SERVICE_TYPE_ORDER).map((t) => (
+              {SERVICE_TYPE_ORDER.map((t) => (
                 <SelectItem key={t} value={t}>
                   Loại: {SERVICE_TYPE_LABELS[t]}
                 </SelectItem>
@@ -136,7 +117,7 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
         </FilterBar>
         <span className="text-caption text-ink-3">{rows.length} bảng giá</span>
       </div>
-      {(sheets.isError || (!transportOnly && direct.isError)) && (
+      {(sheets.isError || direct.isError) && (
         <Banner variant="danger" title="Chưa tải được danh sách bảng giá — Thử lại" />
       )}
       <DataTable

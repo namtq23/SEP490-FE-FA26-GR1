@@ -3,11 +3,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useLanguage } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useApprovalQueue } from '@/features/approvals/hooks/use-approvals';
-import { useQuery } from '@tanstack/react-query';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { isVisaTransport } from '@/features/group-operations/role-access';
-import { httpClient } from '@/lib/http-client';
-import type { VisaPrice } from '@/features/transport-pricing/visa-price.types';
 import { isNavActive, type NavItem } from '../../router/nav-config';
 
 interface SidebarNavItemProps {
@@ -18,20 +13,9 @@ interface SidebarNavItemProps {
 
 /** Số bảng giá chờ duyệt. Chỉ mount trong mục Duyệt giá, mục này chỉ hiện với người có quyền xem hàng đợi. */
 function PendingApprovals({ collapsed }: { collapsed: boolean }) {
-  const { user } = usePermissions();
-  const scoped = isVisaTransport(user);
-  const visa = useQuery({
-    queryKey: ['internal-visa-rates', user?.id],
-    queryFn: () => httpClient.get<VisaPrice[]>('/internal-visa-rates'),
-    enabled: scoped,
-    refetchInterval: 15000,
-  });
   const { data } = useApprovalQueue();
   const { t } = useLanguage();
-  const n = scoped
-    ? (data?.filter((r) => r.sheet.serviceType === 'vehicle').length ?? 0) +
-      (visa.data?.filter((r) => r.status === 'PENDING').length ?? 0)
-    : (data?.length ?? 0);
+  const n = data?.length ?? 0;
   if (!n) return null;
   const label = t.nav.pending(n);
   if (collapsed) {

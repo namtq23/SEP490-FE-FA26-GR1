@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { editableServiceTypes } from '@/lib/permissions';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
-import { isVisaTransport } from '@/features/group-operations/role-access';
 import { useSeasons, useSegments } from '@/features/settings/hooks/use-catalog';
 import {
   useAddenda,
@@ -46,11 +45,7 @@ export function useNewSheet() {
   const uploading = uploadingSheet || uploadingContract;
 
   const supplierOptions = useMemo(
-    () =>
-      wizardSuppliers(
-        suppliers.data ?? [],
-        isVisaTransport(user) ? ['vehicle'] : user ? editableServiceTypes(user) : [],
-      ),
+    () => wizardSuppliers(suppliers.data ?? [], user ? editableServiceTypes(user) : []),
     [suppliers.data, user],
   );
   const contractOptions = useMemo(
@@ -90,7 +85,6 @@ export function useNewSheet() {
   }, [addendumOptions, addendumId]);
 
   const ready =
-    (!isVisaTransport(user) || supplier.data?.supplier.type === 'vehicle') &&
     !!supplier.data &&
     supplier.data?.supplier.type !== 'attraction' &&
     !!supplierId &&
@@ -118,7 +112,6 @@ export function useNewSheet() {
   const prefilled = params.has('supplierId') && params.has('contractId') && params.has('seasonId');
   const existingId = prefilled ? seasonOption?.existingSheetId : undefined;
   useEffect(() => {
-    if (isVisaTransport(user) && supplier.data?.supplier.type !== 'vehicle') return;
     if (supplier.data?.supplier.type === 'attraction') return;
     if (autoCreated.current) return;
     if (existingId) {
@@ -167,7 +160,7 @@ export function useNewSheet() {
     addendumOptions,
     seasonOptions,
     suggestedSeason: firstFreeSeason(seasonOptions),
-    supplier: isVisaTransport(user) && supplier.data?.supplier.type !== 'vehicle' ? undefined : supplier.data,
+    supplier: supplier.data,
     contract,
     needsAddendum: isPrinciple,
     addendum,

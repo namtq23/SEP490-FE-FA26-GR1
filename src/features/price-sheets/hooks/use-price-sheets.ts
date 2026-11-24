@@ -24,11 +24,11 @@ export const usePriceSheets = (filter: PriceSheetFilter = {}) =>
   useQuery({ queryKey: priceSheetKeys.list(filter), queryFn: () => priceSheetService.list(filter) });
 
 /** Giá visa/cảnh điểm nhập trực tiếp, hiện trong danh sách Bảng giá như dòng đã duyệt. Chỉ có ở API thật. */
-export const useDirectPriceSheets = (enabled = true) =>
+export const useDirectPriceSheets = () =>
   useQuery({
     queryKey: [...priceSheetKeys.all, 'direct'] as const,
     queryFn: directSheetsApi.list,
-    enabled: !USE_MOCK && enabled,
+    enabled: !USE_MOCK,
   });
 
 export const usePriceSheet = (id: Id | undefined) =>

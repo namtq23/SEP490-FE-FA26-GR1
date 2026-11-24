@@ -139,21 +139,6 @@ export const routes: RouteObject[] = [
             children: [{ index: true, element: <P.Drafts /> }],
           },
           {
-            path: 'group-operations',
-            ...guarded(['quotes.edit', 'price_sheets.edit', 'rates.view'], 'Đoàn · Visa & Xe'),
-            children: [{ index: true, element: <P.GroupOperations /> }],
-          },
-          {
-            path: 'customer-groups',
-            ...guarded(['quotes.edit'], 'Đoàn khách'),
-            children: [{ index: true, element: <P.CustomerGroups /> }],
-          },
-          {
-            path: 'visa-transport',
-            ...guarded(['price_sheets.edit', 'rates.view'], 'Yêu cầu Visa'),
-            children: [{ index: true, element: <P.VisaTransport /> }],
-          },
-          {
             path: 'tours',
             ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),
             children: [
@@ -207,6 +192,7 @@ export const routes: RouteObject[] = [
               { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
               { path: ':quoteId/estimate', handle: crumb('Dự toán'), element: <P.QuoteEstimate /> },
               { path: ':quoteId/feedback', handle: crumb('Feedback'), element: <P.QuoteFeedback /> },
+              { path: ':quoteId/group', handle: crumb('Đoàn khách'), element: <P.QuoteGroup /> },
             ],
           },
           {
@@ -236,6 +222,15 @@ export const routes: RouteObject[] = [
             path: 'reports',
             ...guarded(['reports.view'], 'Báo cáo'),
             children: [{ index: true, element: <P.Reports /> }],
+          },
+          {
+            // UC-D03: nhân viên visa (bộ phận Xe–Visa) — hàng việc và màn đoàn khách không cần quyền xem báo giá.
+            path: 'visa-work',
+            ...guarded(['suppliers.edit'], 'Việc visa'),
+            children: [
+              { index: true, element: <P.VisaWork /> },
+              { path: ':quoteId', handle: crumb('Đoàn khách'), element: <P.QuoteGroup /> },
+            ],
           },
           {
             path: 'settings',

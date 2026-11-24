@@ -14,13 +14,9 @@ import {
   Settings,
   ShieldCheck,
   UsersRound,
+  Stamp,
 } from 'lucide-react';
 import type { Permission } from '@/lib/permissions';
-import {
-  isGroupSeller,
-  isVisaTransport,
-  type OperationsAudience,
-} from '@/features/group-operations/role-access';
 
 type CanFn = (permission: Permission) => boolean;
 
@@ -31,7 +27,7 @@ export interface NavItem {
   /** Đích theo quyền (vd Quản trị: Tổng quản chỉ có Nhật ký). */
   to: (can: CanFn) => string;
   /** Hiện khi có ít nhất quyền R ở khu vực. */
-  visible: (can: CanFn, user?: OperationsAudience | null) => boolean;
+  visible: (can: CanFn) => boolean;
   /** Tiền tố đường dẫn được coi là "đang chọn". */
   match: string[];
   /** Phím tắt chuỗi `g x`. */
@@ -63,28 +59,20 @@ export const NAV_GROUPS: NavGroup[] = [
         match: ['/'],
         shortcut: 'h',
       },
-      {
-        key: 'customer-groups',
-        label: 'Đoàn khách',
-        icon: UsersRound,
-        to: () => '/customer-groups',
-        visible: (c, user) => isGroupSeller(user) && c('quotes.edit'),
-        match: ['/customer-groups'],
-      },
-      {
-        key: 'visa-transport',
-        label: 'Yêu cầu Visa',
-        icon: ClipboardList,
-        to: () => '/visa-transport',
-        visible: (c, user) => isVisaTransport(user) && (c('price_sheets.edit') || c('rates.view')),
-        match: ['/visa-transport'],
-      },
     ],
   },
   {
     key: 'data',
     label: 'Dữ liệu giá',
     items: [
+      {
+        key: 'visa-work',
+        label: 'Việc visa',
+        icon: Stamp,
+        to: () => '/visa-work',
+        visible: (c) => c('suppliers.edit'),
+        match: ['/visa-work'],
+      },
       {
         key: 'suppliers',
         label: 'Nhà cung cấp',
@@ -216,8 +204,8 @@ export function isNavActive(item: NavItem, pathname: string): boolean {
 }
 
 /** Nhóm/mục hiển thị cho người dùng hiện tại. */
-export function visibleNav(can: CanFn, user?: OperationsAudience | null): NavGroup[] {
-  return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.visible(can, user)) })).filter(
+export function visibleNav(can: CanFn): NavGroup[] {
+  return NAV_GROUPS.map((g) => ({ ...g, items: g.items.filter((i) => i.visible(can)) })).filter(
     (g) => g.items.length > 0,
   );
 }

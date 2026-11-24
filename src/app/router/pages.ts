@@ -2,18 +2,6 @@ import { lazyPage } from './lazy-page';
 
 /** Trang theo feature — tải lười. Agent sau chỉ thay thân trang trong thư mục feature. */
 export const P = {
-  CustomerGroups: lazyPage(
-    () => import('@/features/group-operations/GroupOperationsPage'),
-    'CustomerGroupsPage',
-  ),
-  VisaTransport: lazyPage(
-    () => import('@/features/group-operations/GroupOperationsPage'),
-    'VisaTransportPage',
-  ),
-  GroupOperations: lazyPage(
-    () => import('@/features/group-operations/GroupOperationsPage'),
-    'GroupOperationsPage',
-  ),
   TourList: lazyPage(() => import('@/features/tours/pages/TourListPage'), 'TourListPage'),
   TourForm: lazyPage(() => import('@/features/tours/pages/TourFormPage'), 'TourFormPage'),
   TourDetail: lazyPage(() => import('@/features/tours/pages/TourDetailPage'), 'TourDetailPage'),
@@ -61,6 +49,8 @@ export const P = {
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   QuoteEstimate: lazyPage(() => import('@/features/quotes/pages/QuoteEstimatePage'), 'QuoteEstimatePage'),
   QuoteFeedback: lazyPage(() => import('@/features/quotes/pages/QuoteFeedbackPage'), 'QuoteFeedbackPage'),
+  QuoteGroup: lazyPage(() => import('@/features/quotes/pages/QuoteGroupPage'), 'QuoteGroupPage'),
+  VisaWork: lazyPage(() => import('@/features/quotes/pages/VisaWorkPage'), 'VisaWorkPage'),
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
   Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
   RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
