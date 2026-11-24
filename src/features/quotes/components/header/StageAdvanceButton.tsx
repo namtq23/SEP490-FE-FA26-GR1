@@ -1,10 +1,11 @@
-import { ArrowRightCircle } from 'lucide-react';
+import { ArrowRightCircle, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Button } from '@/components/ui/button';
 import { useAdvanceQuotationStage } from '../../hooks/use-quotes';
 import type { Quotation } from '../../services/quotation.types';
 import { NEXT_STAGE, STAGE_ACTION_LABEL } from '../../utils/fulfilment-stage';
+import { ReasonDialog } from '../dialogs/ReasonDialog';
 import { CompleteQuotationDialog } from './CompleteQuotationDialog';
 
 /**
@@ -19,6 +20,28 @@ export function StageAdvanceButton({ quote, canAct }: { quote: Quotation; canAct
   const live = !quote.supersededById;
   const currentStage = quote.status === 'confirmed' && live && canAct ? quote.fulfilmentStage : undefined;
   const nextStage = currentStage ? NEXT_STAGE[currentStage] : undefined;
+
+  if (currentStage === 'DONE') {
+    return (
+      <>
+        <Button variant="outline" size="sm" onClick={() => setOpen(true)} disabled={stage.isPending}>
+          <RotateCcw aria-hidden /> Mở lại chờ feedback
+        </Button>
+        <ReasonDialog
+          open={open}
+          onOpenChange={setOpen}
+          title={`Mở lại chờ feedback cho ${quote.code}?`}
+          description="Mở lại bản đã Hoàn tất để chờ thêm feedback khách."
+          label="Lý do mở lại"
+          placeholder="Vd: Khách báo thiếu feedback trưởng đoàn"
+          confirmLabel="Mở lại"
+          onConfirm={async (reason) => {
+            await stage.mutateAsync({ id: quote.id, to: 'AWAITING_FEEDBACK', reason });
+          }}
+        />
+      </>
+    );
+  }
 
   if (!nextStage) return null;
 
