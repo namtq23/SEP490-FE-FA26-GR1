@@ -171,7 +171,7 @@ export function canDeleteSupplier(
 export type { PermissionArea, PermissionLevel, PermissionMatrix };
 
 /**
- * Gửi báo giá thẳng cho khách, không cần Quản lý duyệt: mã quyền BE `quotation.send_direct` — mặc định
+ * Gửi báo giá thẳng cho khách, không cần Tổng quản duyệt: mã quyền BE `quotation.send_direct` — mặc định
  * Sale; Quản trị bớt cho từng Sale ở màn Vai trò & quyền. Mock (không có mã quyền): mọi Sale.
  */
 export function canSendQuotationDirect(
@@ -182,11 +182,11 @@ export function canSendQuotationDirect(
   return codes ? codes.includes('quotation.send_direct') : user.role === 'seller';
 }
 
-/** Duyệt / trả về báo giá trước khi gửi: mã quyền BE `quotation.approve` — mặc định Quản lý. */
+/** Duyệt / trả về báo giá trước khi gửi: mã quyền BE `quotation.approve` — mặc định Tổng quản. */
 export function canApproveQuotation(
   user: PermissionSubject | null | undefined,
   codes: readonly string[] | null,
 ): boolean {
   if (!user) return false;
-  return codes ? codes.includes('quotation.approve') : user.role === 'manager';
+  return codes ? codes.includes('quotation.approve') : user.role === 'department_head';
 }

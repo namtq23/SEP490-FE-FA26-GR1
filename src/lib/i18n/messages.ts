@@ -55,7 +55,7 @@ const vi = {
     resetDone: 'Đã khôi phục dữ liệu mẫu',
     logout: 'Đăng xuất',
     sendDirect: 'Gửi báo giá: trực tiếp cho khách',
-    sendNeedsApproval: 'Gửi báo giá: cần Quản lý duyệt',
+    sendNeedsApproval: 'Gửi báo giá: cần Tổng quản duyệt',
   },
   topbar: {
     search: 'Đi tới trang…',
@@ -150,7 +150,7 @@ const zh: Messages = {
     resetDone: '已恢复示例数据',
     logout: '退出登录',
     sendDirect: '发送报价：直接发给客户',
-    sendNeedsApproval: '发送报价：需经理审批',
+    sendNeedsApproval: '发送报价：需总经理审批',
   },
   topbar: {
     search: '前往页面…',

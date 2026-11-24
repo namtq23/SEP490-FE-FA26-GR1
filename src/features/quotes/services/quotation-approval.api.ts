@@ -25,7 +25,7 @@ export const APPROVAL_ACTION_LABELS: Record<QuotationApprovalAction, string> = {
 export const getQuotationApprovalHistory = (id: string | number) =>
   httpClient.get<QuotationApprovalEvent[]>(`/quotations/${id}/approval`);
 
-/** Hàng chờ duyệt của Quản lý: báo giá chưa gửi đang PENDING (BE lọc `approvalStatus`). */
+/** Hàng chờ duyệt của Tổng quản: báo giá chưa gửi đang PENDING (BE lọc `approvalStatus`). */
 export async function listPendingApprovalQuotations() {
   const page = await httpClient.get<{ data: BackendQuotationHeader[] }>('/quotations', {
     approvalStatus: 'PENDING',

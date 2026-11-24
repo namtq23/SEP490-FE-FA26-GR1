@@ -30,20 +30,20 @@ export function approvalBannerConfig(
         title: 'Báo giá đang chờ bạn duyệt',
         detail: 'Kiểm tra giá và lịch trình, rồi bấm “Duyệt” hoặc “Trả về” kèm lý do.',
       };
-    if (status === 'PENDING') return { variant: 'info', title: 'Báo giá đang chờ Quản lý duyệt' };
+    if (status === 'PENDING') return { variant: 'info', title: 'Báo giá đang chờ Tổng quản duyệt' };
     return null;
   }
   if (rights.canSendDirect && status !== 'PENDING')
     return {
       variant: 'info',
       title: 'Bạn được gửi báo giá trực tiếp cho khách',
-      detail: 'Không cần Quản lý duyệt. Quản trị có thể thay đổi quyền này.',
+      detail: 'Không cần Tổng quản duyệt. Quản trị có thể thay đổi quyền này.',
     };
   switch (status) {
     case 'PENDING':
       return {
         variant: 'warning',
-        title: 'Đang chờ Quản lý duyệt',
+        title: 'Đang chờ Tổng quản duyệt',
         detail: rights.canSendDirect
           ? 'Báo giá bị khoá sửa trong lúc chờ. Bạn vẫn gửi thẳng cho khách được (yêu cầu duyệt sẽ tự rút).'
           : 'Báo giá bị khoá sửa trong lúc chờ. Rút yêu cầu duyệt nếu cần sửa tiếp.',
@@ -51,13 +51,13 @@ export function approvalBannerConfig(
     case 'APPROVED':
       return {
         variant: 'success',
-        title: 'Quản lý đã duyệt — có thể gửi khách',
+        title: 'Tổng quản đã duyệt — có thể gửi khách',
         detail: 'Nếu sửa báo giá, bạn sẽ phải gửi duyệt lại.',
       };
     case 'REJECTED':
       return {
         variant: 'danger',
-        title: `Quản lý đã trả về${latestReject?.actorName ? ` — ${latestReject.actorName}` : ''}`,
+        title: `Tổng quản đã trả về${latestReject?.actorName ? ` — ${latestReject.actorName}` : ''}`,
         detail: latestReject?.comment
           ? `Lý do: ${latestReject.comment}. Sửa theo góp ý rồi gửi duyệt lại.`
           : 'Sửa theo góp ý rồi gửi duyệt lại.',
@@ -65,7 +65,7 @@ export function approvalBannerConfig(
     default:
       return {
         variant: 'info',
-        title: 'Báo giá cần Quản lý duyệt trước khi gửi khách',
+        title: 'Báo giá cần Tổng quản duyệt trước khi gửi khách',
         detail: 'Hoàn thiện báo giá rồi bấm “Gửi duyệt”.',
       };
   }

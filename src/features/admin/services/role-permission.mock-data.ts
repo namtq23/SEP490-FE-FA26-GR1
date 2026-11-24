@@ -33,6 +33,7 @@ export const SEED_ROLES: RoleWithPermissions[] = [
     name: 'Tổng quản',
     permissions: [
       'quotation.view',
+      'quotation.approve',
       'price.view',
       'supplier.view',
       'catalog.view',
@@ -46,7 +47,6 @@ export const SEED_ROLES: RoleWithPermissions[] = [
     name: 'Quản lý',
     permissions: [
       'quotation.view',
-      'quotation.approve',
       'price.manage',
       'price.view',
       'supplier.manage',

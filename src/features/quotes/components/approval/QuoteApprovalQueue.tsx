@@ -10,7 +10,7 @@ const money = (n: number, currency: string) =>
   `${n.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${currency}`;
 
 /**
- * Báo giá chờ Quản lý duyệt (duyệt báo giá tùy chọn). Chỉ hiện với người có quyền `quotation.approve`
+ * Báo giá chờ Tổng quản duyệt (duyệt báo giá tùy chọn). Chỉ hiện với người có quyền `quotation.approve`
  * và khi có báo giá đang chờ; bấm một dòng để mở báo giá và Duyệt / Trả về.
  */
 export function QuoteApprovalQueue() {

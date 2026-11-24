@@ -43,7 +43,7 @@ export function useQuotationApprovalRights(quotationId?: Id) {
   };
 }
 
-/** Báo giá đang chờ duyệt (cho Quản lý); làm mới cùng danh sách báo giá. */
+/** Báo giá đang chờ duyệt (cho Tổng quản); làm mới cùng danh sách báo giá. */
 export const usePendingApprovalQuotations = (enabled: boolean) =>
   useQuery({
     queryKey: [...quoteKeys.all, 'list', 'pending-approval'],

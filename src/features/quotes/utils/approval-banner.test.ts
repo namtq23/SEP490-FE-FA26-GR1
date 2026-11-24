@@ -3,20 +3,21 @@ import { canApproveQuotation, canSendQuotationDirect } from '@/lib/permissions';
 import { approvalBannerConfig } from './approval-banner';
 
 const seller = { id: '2', role: 'seller' as const };
-const manager = { id: '7', role: 'manager' as const };
+const director = { id: '7', role: 'department_head' as const };
 
 describe('quotation approval rights', () => {
   it('follows BE permission codes when present', () => {
     expect(canSendQuotationDirect(seller, ['quotation.manage', 'quotation.send_direct'])).toBe(true);
     expect(canSendQuotationDirect(seller, ['quotation.manage'])).toBe(false);
-    expect(canApproveQuotation(manager, ['quotation.view', 'quotation.approve'])).toBe(true);
-    expect(canApproveQuotation(manager, ['quotation.view'])).toBe(false);
+    expect(canApproveQuotation(director, ['quotation.view', 'quotation.approve'])).toBe(true);
+    expect(canApproveQuotation(director, ['quotation.view'])).toBe(false);
   });
 
   it('falls back to roles in mock mode (no codes)', () => {
     expect(canSendQuotationDirect(seller, null)).toBe(true);
-    expect(canApproveQuotation(manager, null)).toBe(true);
+    expect(canApproveQuotation(director, null)).toBe(true);
     expect(canApproveQuotation(seller, null)).toBe(false);
+    expect(canApproveQuotation({ id: '8', role: 'manager' }, null)).toBe(false);
   });
 });
 
@@ -28,7 +29,7 @@ describe('approvalBannerConfig', () => {
   });
 
   it('walks a seller who needs approval through each state', () => {
-    expect(approvalBannerConfig('NONE', owner)?.title).toMatch(/cần Quản lý duyệt/);
+    expect(approvalBannerConfig('NONE', owner)?.title).toMatch(/cần Tổng quản duyệt/);
     expect(approvalBannerConfig('PENDING', owner)?.variant).toBe('warning');
     expect(approvalBannerConfig('APPROVED', owner)?.variant).toBe('success');
     const rejected = approvalBannerConfig('REJECTED', owner, {
