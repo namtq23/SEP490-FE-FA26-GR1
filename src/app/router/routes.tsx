@@ -191,6 +191,7 @@ export const routes: RouteObject[] = [
               },
               { path: ':quoteId/program', handle: crumb('Chương trình đoàn'), element: <P.GroupProgram /> },
               { path: ':quoteId/estimate', handle: crumb('Dự toán'), element: <P.QuoteEstimate /> },
+              { path: ':quoteId/feedback', handle: crumb('Feedback'), element: <P.QuoteFeedback /> },
             ],
           },
           {
@@ -241,6 +242,7 @@ export const routes: RouteObject[] = [
               },
               { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
               { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
+              { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackSettings /> },
             ],
           },
           {

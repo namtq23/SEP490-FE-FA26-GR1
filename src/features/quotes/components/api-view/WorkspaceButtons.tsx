@@ -38,9 +38,14 @@ export function WorkspaceButtons({
         </a>
       </Button>
       {detail.status === 'CONFIRMED' && (
-        <Button variant="outline" size="sm" asChild>
-          <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
-        </Button>
+        <>
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/feedback`}>Feedback</Link>
+          </Button>
+        </>
       )}
       {editable && (
         <>
