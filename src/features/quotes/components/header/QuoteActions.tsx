@@ -1,4 +1,4 @@
-import { ArrowRightCircle, CheckCheck, Copy, Hourglass, PencilLine, Save, Send } from 'lucide-react';
+import { CheckCheck, Copy, Hourglass, PencilLine, Save, Send } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router';
 import { toast } from 'sonner';
@@ -15,15 +15,15 @@ import {
   useMarkQuotationUnderReview,
   useReopenQuotation,
 } from '../../hooks/use-quotes';
-import type { FulfilmentStage, Quotation } from '../../services/quotation.types';
-import { NEXT_STAGE, STAGE_ACTION_LABEL, isReopenToAwaitingFeedback } from '../../utils/fulfilment-stage';
+import type { Quotation } from '../../services/quotation.types';
 import { nextRevisionNumber } from '../../utils/revision';
 import type { QuotationCalculation } from '../../utils/pricing.types';
 import { ReasonDialog } from '../dialogs/ReasonDialog';
 import { PrintLinks } from './PrintLinks';
 import { QuoteMoreMenu } from './QuoteMoreMenu';
+import { StageAdvanceButton } from './StageAdvanceButton';
 
-type DialogKind = 'send' | 'review' | 'confirm' | 'reopen' | 'cancel' | 'stage' | 'stage-reopen' | null;
+type DialogKind = 'send' | 'review' | 'confirm' | 'reopen' | 'cancel' | 'stage-reopen' | null;
 
 interface QuoteActionsProps {
   quote: Quotation;
@@ -60,11 +60,8 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
 
   /** UC-D01: bước vận hành sau xác nhận — chỉ hiện khi báo giá Đã xác nhận còn hiệu lực. */
   const currentStage = quote.status === 'confirmed' && live && canAct ? quote.fulfilmentStage : undefined;
-  const nextStage = currentStage ? NEXT_STAGE[currentStage] : undefined;
-  const stageTo: FulfilmentStage | undefined =
-    dialog === 'stage' ? nextStage : dialog === 'stage-reopen' ? 'AWAITING_FEEDBACK' : undefined;
-  const onAdvanceStage = (reason?: string) =>
-    stageTo ? stage.mutateAsync({ id: quote.id, to: stageTo, reason }) : Promise.resolve();
+  const onReopenStage = (reason?: string) =>
+    stage.mutateAsync({ id: quote.id, to: 'AWAITING_FEEDBACK', reason });
 
   const onDuplicate = () =>
     duplicate.mutate(quote.id, { onSuccess: (copy) => navigate(`/quotes/${copy.id}`) });
@@ -120,11 +117,7 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           <CheckCheck aria-hidden /> Xác nhận
         </Button>
       )}
-      {nextStage && (
-        <Button onClick={() => setDialog('stage')} disabled={stage.isPending}>
-          <ArrowRightCircle aria-hidden /> {STAGE_ACTION_LABEL[nextStage]}
-        </Button>
-      )}
+      <StageAdvanceButton quote={quote} canAct={canAct} />
       <QuoteMoreMenu
         quote={quote}
         onDuplicate={isDraft || awaitingPartner ? onDuplicate : undefined}
@@ -193,38 +186,6 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           reopen.mutate(quote.id, { onSuccess: (q) => navigate(`/quotes/${q.id}`) });
         }}
       />
-      {stageTo && !isReopenToAwaitingFeedback(currentStage, stageTo) && stageTo !== 'DONE' && (
-        <ConfirmDialog
-          open={dialog === 'stage'}
-          onOpenChange={close}
-          title={`${STAGE_ACTION_LABEL[stageTo]} cho ${quote.code}?`}
-          description={`Báo giá chuyển bước vận hành sang "${STAGE_ACTION_LABEL[stageTo]}".`}
-          confirmLabel={STAGE_ACTION_LABEL[stageTo] ?? 'Chuyển bước'}
-          pending={stage.isPending}
-          onConfirm={async () => {
-            try {
-              await onAdvanceStage();
-              setDialog(null);
-            } catch {
-              // Lỗi đã báo bằng toast; giữ hộp thoại để thử lại.
-            }
-          }}
-        />
-      )}
-      {stageTo === 'DONE' && (
-        <ReasonDialog
-          open={dialog === 'stage'}
-          onOpenChange={close}
-          title={`Hoàn tất ${quote.code}?`}
-          description="Đánh dấu đã nhập feedback và kết thúc vận hành đoàn."
-          label="Căn cứ hoàn tất"
-          placeholder="Vd: Đã nhập feedback khách ngày 20/11"
-          confirmLabel="Hoàn tất"
-          onConfirm={async (reason) => {
-            await onAdvanceStage(reason);
-          }}
-        />
-      )}
       <ReasonDialog
         open={dialog === 'stage-reopen'}
         onOpenChange={close}
@@ -234,7 +195,7 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
         placeholder="Vd: Khách báo thiếu feedback trưởng đoàn"
         confirmLabel="Mở lại"
         onConfirm={async (reason) => {
-          await onAdvanceStage(reason);
+          await onReopenStage(reason);
         }}
       />
       <ReasonDialog
