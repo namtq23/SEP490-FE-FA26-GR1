@@ -15,7 +15,7 @@ interface SurveySummaryCardProps {
     onSaveDraft: () => void;
     blocker: string | null;
     busy: boolean;
-    reviewerNote: string;
+    reviewerNote?: string;
   };
   /** Khối dưới thẻ: nhận xét của Quản lý, ô nhận xét. */
   children?: ReactNode;

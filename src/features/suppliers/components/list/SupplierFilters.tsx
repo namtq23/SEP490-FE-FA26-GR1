@@ -57,6 +57,18 @@ export function SupplierFilters({
           <SelectItem value="inactive">Trạng thái: Ngừng</SelectItem>
         </SelectContent>
       </Select>
+      <Select value={values.rating ?? 'all'} onValueChange={(v) => onChange('rating', v)}>
+        <SelectTrigger aria-label="Điểm đánh giá" size="sm" className="min-w-44">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value="all">Đánh giá: Tất cả</SelectItem>
+          <SelectItem value="recommended">Khuyến nghị (≥ 4)</SelectItem>
+          <SelectItem value="conditional">Có điều kiện (3–3,99)</SelectItem>
+          <SelectItem value="not_recommended">Không khuyến nghị (&lt; 3)</SelectItem>
+          <SelectItem value="none">Chưa đánh giá</SelectItem>
+        </SelectContent>
+      </Select>
       {advanced && (
         <>
           <Select value={values.region} onValueChange={(v) => onChange('region', v)}>

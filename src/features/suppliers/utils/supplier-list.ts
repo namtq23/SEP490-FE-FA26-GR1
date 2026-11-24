@@ -11,6 +11,8 @@ export interface SupplierListFilter {
   contract: ContractStatus | 'none' | 'all';
   /** Đang dùng / Ngừng. */
   status?: SupplierStatus | 'all';
+  /** Lọc theo điểm đánh giá gần nhất. */
+  rating?: 'all' | 'recommended' | 'conditional' | 'not_recommended' | 'none';
 }
 
 export const SUPPLIER_LIST_DEFAULTS = {
@@ -19,6 +21,7 @@ export const SUPPLIER_LIST_DEFAULTS = {
   region: 'all',
   contract: 'all',
   status: 'all',
+  rating: 'all',
 } as const;
 
 /** Bỏ dấu + chữ thường để tìm "son tra" ra "Sơn Trà". */
@@ -42,6 +45,13 @@ export function filterSuppliers(rows: SupplierSummary[], f: SupplierListFilter):
     if (f.contract === 'none' && r.currentContract) return false;
     if (f.contract !== 'all' && f.contract !== 'none' && r.currentContract?.status !== f.contract)
       return false;
+    if (f.rating && f.rating !== 'all') {
+      const score = r.latestSurvey?.score ?? null;
+      if (f.rating === 'none' && score !== null) return false;
+      if (f.rating === 'recommended' && (score === null || score < 4)) return false;
+      if (f.rating === 'conditional' && (score === null || score < 3 || score >= 4)) return false;
+      if (f.rating === 'not_recommended' && (score === null || score >= 3)) return false;
+    }
     if (q) {
       const hay = normalizeText(
         [s.name, s.code, s.nameEn, s.nameZh, s.taxCode, r.regionName, r.currentContract?.code]

@@ -72,8 +72,8 @@ export const STATUS_MAP = {
   },
   survey: {
     draft: { label: 'Nháp', variant: 'neutral' },
-    submitted: { label: 'Đã nộp', variant: 'violet' },
-    reviewed: { label: 'Đã nhận xét', variant: 'success' },
+    submitted: { label: 'Hoàn thành', variant: 'success' },
+    reviewed: { label: 'Hoàn thành', variant: 'success' },
   },
   surveyVerdict: {
     recommended: { label: 'Khuyến nghị', variant: 'success' },

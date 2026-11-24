@@ -6,7 +6,7 @@ import { SUPPLIERS_API } from '../../utils/api-mode';
 import { contractBadgeSuffix } from '../../utils/contract-status';
 import { SheetCounts } from './SheetCounts';
 import { SupplierTypeLabel } from './SupplierTypeIcon';
-import { formatDate } from '@/lib/format';
+import { formatDate, formatNumber } from '@/lib/format';
 
 /**
  * Cột danh sách NCC (S06): Tên · Loại · Khu vực · Hạng/quy mô · HĐ hiện hành · Trạng thái HĐ · Bảng giá · Cập nhật.
@@ -84,6 +84,22 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     meta: { className: NARROW },
     enableSorting: false,
     cell: ({ row }) => <SheetCounts counts={row.original.sheetCounts} />,
+  },
+  {
+    id: 'rating',
+    header: 'Đánh giá',
+    meta: { className: NARROW, align: 'right' },
+    accessorFn: (r) => r.latestSurvey?.score ?? -1,
+    cell: ({ row }) => {
+      const sv = row.original.latestSurvey;
+      if (!sv || sv.score === null) return <span className="text-ink-3">—</span>;
+      return (
+        <span className="inline-flex items-center gap-1.5 tabular-nums">
+          <span className="font-semibold text-ink">{formatNumber(sv.score, 2)}</span>
+          {sv.verdict && <StatusBadge entity="surveyVerdict" status={sv.verdict} />}
+        </span>
+      );
+    },
   },
   {
     id: 'updated',
