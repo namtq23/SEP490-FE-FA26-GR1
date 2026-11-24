@@ -1,6 +1,6 @@
 import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 
-/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012, 0021, 0029) cho chế độ mock. */
+/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012, 0021, 0037) cho chế độ mock. */
 export const SEED_PERMISSIONS: PermissionDef[] = [
   { id: 1, code: 'quotation.manage', name: 'Tạo/sửa/gửi/xác nhận/huỷ báo giá', module: 'QUOTATION' },
   { id: 2, code: 'quotation.view', name: 'Xem báo giá', module: 'QUOTATION' },
