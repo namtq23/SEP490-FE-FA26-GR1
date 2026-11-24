@@ -6,7 +6,6 @@ import type { Survey } from '../services/survey.types';
 export function SurveyStatusBanner({
   survey,
   surveyorName,
-  reviewerName,
   canEdit,
 }: {
   survey?: Survey;

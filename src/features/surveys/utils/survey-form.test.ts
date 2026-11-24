@@ -89,7 +89,14 @@ describe('Phiếu khảo sát (Flow 7 — Novotel)', () => {
     const d = withScores([5, 4, 4, 4, 3, 4, 5, 4]);
     d.notes.breakfast = ' Ít món Á ';
     const input = draftToInput(d, 'sup-novotel', criteria);
-    expect(input.scores[4]).toEqual({ criterionId: 'breakfast', score: 3, note: 'Ít món Á' });
+    expect(input.scores[4]).toEqual({
+      criterionId: 'breakfast',
+      score: 3,
+      note: 'Ít món Á',
+      criterionName: criteria[4].name,
+      criterionDetail: criteria[4].detail,
+      isCustom: criteria[4].isCustom,
+    });
     expect(input.scores[0].note).toBeUndefined();
     expect(input.generalNote).toBeUndefined();
     const back = draftFromSurvey(
