@@ -1,0 +1,42 @@
+{
+  "purpose": "[MẪU DEMO] Phiếu xe lấy từ dòng báo giá, không tính tiền lại",
+  "groupId": 5,
+  "quotationId": 231,
+  "quotationNumber": "DEMO-XE-QUOTED-20261124",
+  "versionNumber": 1,
+  "passengerCount": 7,
+  "lines": [
+    {
+      "quotationItemId": 344,
+      "name": "[MẪU DEMO] Xe ngày 1 · Hà Nội – Hạ Long",
+      "quantity": 1,
+      "unit": "TRIP",
+      "occurrenceCount": 1,
+      "dayNumber": 1,
+      "dayTitle": "Đón và di chuyển ngày 1",
+      "routeName": "Hà Nội – Hạ Long",
+      "origin": "Hà Nội",
+      "destination": "Bãi Cháy, Hạ Long",
+      "vehicleTypeName": "Xe 29 chỗ · thử v5/v6",
+      "seatCapacity": 29,
+      "supplierName": "Vận chuyển Bắc Bộ · thử so sánh",
+      "serviceDate": "2026-12-26"
+    },
+    {
+      "quotationItemId": 345,
+      "name": "[MẪU DEMO] Xe ngày 2 · Hà Nội – Hạ Long",
+      "quantity": 1,
+      "unit": "TRIP",
+      "occurrenceCount": 2,
+      "dayNumber": 2,
+      "dayTitle": "Di chuyển ngày 2",
+      "routeName": "Hà Nội – Hạ Long",
+      "origin": "Hà Nội",
+      "destination": "Bãi Cháy, Hạ Long",
+      "vehicleTypeName": "Xe 29 chỗ · thử v5/v6",
+      "seatCapacity": 29,
+      "supplierName": "Vận chuyển Bắc Bộ · thử so sánh",
+      "serviceDate": "2026-12-27"
+    }
+  ]
+}

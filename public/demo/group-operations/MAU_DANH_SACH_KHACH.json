@@ -1,0 +1,11 @@
+{
+  "purpose": "[MẪU DEMO] Mẫu tiếp nhận từ partner; bản thử chưa import tự động",
+  "guests": [
+    {
+      "fullName": "[MẪU DEMO] Tên khách giả",
+      "nationality": "TW",
+      "needsVisa": true,
+      "documentNote": "Tên tài liệu giả đã nhận / giấy tờ còn thiếu"
+    }
+  ]
+}
