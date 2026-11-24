@@ -11,7 +11,7 @@ import { NAV_GROUPS } from '@/app/router/nav-config';
  */
 export function CommandResults({ onDone }: { onDone: () => void }) {
   const navigate = useNavigate();
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const { t } = useLanguage();
 
   const go = (to: string) => {
@@ -44,7 +44,7 @@ export function CommandResults({ onDone }: { onDone: () => void }) {
         </CommandGroup>
       )}
       {NAV_GROUPS.map((group) => {
-        const items = group.items.filter((item) => item.visible(can));
+        const items = group.items.filter((item) => item.visible(can, user));
         if (!items.length) return null;
         return (
           <CommandGroup key={group.key} heading={t.nav.groups[group.key]}>

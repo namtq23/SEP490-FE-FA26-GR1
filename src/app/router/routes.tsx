@@ -139,6 +139,21 @@ export const routes: RouteObject[] = [
             children: [{ index: true, element: <P.Drafts /> }],
           },
           {
+            path: 'group-operations',
+            ...guarded(['quotes.edit', 'price_sheets.edit', 'rates.view'], 'Đoàn · Visa & Xe'),
+            children: [{ index: true, element: <P.GroupOperations /> }],
+          },
+          {
+            path: 'customer-groups',
+            ...guarded(['quotes.edit'], 'Đoàn khách'),
+            children: [{ index: true, element: <P.CustomerGroups /> }],
+          },
+          {
+            path: 'visa-transport',
+            ...guarded(['price_sheets.edit', 'rates.view'], 'Yêu cầu Xe–Visa'),
+            children: [{ index: true, element: <P.VisaTransport /> }],
+          },
+          {
             path: 'tours',
             ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),
             children: [

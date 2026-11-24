@@ -3,15 +3,20 @@ import { can } from '@/lib/permissions';
 import type { Role } from '@/types/common';
 import { visibleNav } from './nav-config';
 
-const labels = (role: Role) =>
-  visibleNav((p) =>
-    can({ id: 'x', role, department: role === 'staff' || role === 'manager' ? 'accommodation' : null }, p),
-  ).flatMap((g) => g.items.map((i) => i.label));
+const labels = (role: Role) => {
+  const user = {
+    id: 'x',
+    role,
+    department: role === 'staff' || role === 'manager' ? ('accommodation' as const) : null,
+  };
+  return visibleNav((p) => can(user, p), user).flatMap((g) => g.items.map((i) => i.label));
+};
 
 describe('Sidebar theo vai trò (stitch-screens.md)', () => {
   it('Sale', () =>
     expect(labels('seller')).toEqual([
       'Việc của tôi',
+      'Đoàn khách',
       'Nhà cung cấp',
       'Kho giá',
       'Đối tác đại lý',

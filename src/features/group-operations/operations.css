@@ -1,0 +1,223 @@
+/* Scoped to group operations; stable class names also survive CSS hot updates. */
+.bbk-group-page {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 1440px;
+  margin: auto;
+  padding: 24px;
+  display: grid;
+  gap: 20px;
+}
+.bbk-group-header,
+.bbk-group-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.bbk-group-page h1 {
+  font-size: 24px;
+  font-weight: 700;
+}
+.bbk-group-page h2 {
+  font-size: 18px;
+  font-weight: 600;
+}
+.bbk-group-page h3 {
+  font-weight: 600;
+}
+.bbk-group-card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--c-rule);
+  border-radius: 12px;
+  background: var(--c-sheet);
+  display: grid;
+  gap: 14px;
+}
+.bbk-group-notice {
+  padding: 12px;
+  border: 1px dashed var(--c-rule);
+  border-radius: 8px;
+  background: var(--c-sheet-2);
+}
+.bbk-group-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.bbk-group-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bbk-group-page label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+}
+.bbk-group-page input,
+.bbk-group-page select,
+.bbk-group-page textarea {
+  min-width: 0;
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--c-rule);
+  border-radius: 6px;
+  background: var(--c-sheet);
+  color: inherit;
+  min-height: 38px;
+}
+.bbk-group-page input[type='checkbox'] {
+  width: 18px;
+  min-height: 18px;
+}
+.bbk-group-wide {
+  grid-column: 1/-1;
+}
+.bbk-group-steps {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 12px 0;
+  list-style: none;
+  font-size: 13px;
+}
+.bbk-group-steps li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bbk-group-steps span {
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--c-rule);
+  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  background: var(--c-sheet-2);
+}
+.bbk-group-table {
+  min-width: 0;
+  max-width: 100%;
+  overflow: auto;
+}
+.bbk-group-page table {
+  width: 100%;
+  font-size: 14px;
+  border-collapse: collapse;
+}
+.bbk-group-page th,
+.bbk-group-page td {
+  padding: 10px;
+  text-align: left;
+  border-bottom: 1px solid var(--c-rule);
+  vertical-align: top;
+}
+.bbk-group-page th {
+  background: var(--c-sheet-2);
+}
+.bbk-group-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.bbk-group-muted {
+  font-size: 13px;
+  color: var(--c-ink-3);
+}
+.bbk-group-error {
+  color: var(--c-danger);
+  padding: 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+}
+.bbk-group-message {
+  border-left: 2px solid var(--c-rule);
+  padding: 8px 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bbk-group-badge {
+  font-size: 12px;
+  padding: 4px 8px;
+  border: 1px solid var(--c-rule);
+  border-radius: 20px;
+}
+.bbk-group-documents {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.bbk-group-documents li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--c-rule);
+  overflow-wrap: anywhere;
+}
+.bbk-group-inline {
+  display: flex !important;
+  align-items: center;
+  gap: 8px;
+}
+.bbk-group-section {
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
+  padding: 16px;
+  min-width: 0;
+}
+.bbk-group-section > summary {
+  font-weight: 600;
+  cursor: pointer;
+}
+.bbk-group-section[open] > summary {
+  margin-bottom: 14px;
+}
+.bbk-group-section:not(details),
+.bbk-group-photo {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bbk-group-checklist {
+  padding: 12px 0 0 20px;
+  columns: 2;
+  font-size: 13px;
+}
+.bbk-group-editor-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--c-sheet);
+  padding: 12px 0;
+  border-top: 1px solid var(--c-rule);
+  z-index: 5;
+}
+.bbk-group-page button:disabled {
+  opacity: 0.5;
+}
+@media (max-width: 800px) {
+  .bbk-group-page {
+    padding: 14px;
+  }
+  .bbk-group-grid,
+  .bbk-group-form {
+    grid-template-columns: 1fr;
+  }
+  .bbk-group-checklist {
+    columns: 1;
+  }
+  .bbk-group-actions > :is(button, a) {
+    max-width: 100%;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    height: auto;
+    min-height: 32px;
+  }
+}

@@ -16,9 +16,9 @@ interface SidebarProps {
 
 /** Sidebar: bề mặt trắng tách khỏi nền trang; chỉ hiện mục có quyền; chân là khối tài khoản; thu gọn thành icon ở < 1280px. */
 export function Sidebar({ collapsed, onToggle }: SidebarProps) {
-  const { can, landing } = usePermissions();
+  const { can, landing, user } = usePermissions();
   const { t } = useLanguage();
-  const groups = visibleNav((p) => can(p));
+  const groups = visibleNav((p) => can(p), user);
 
   return (
     <aside
