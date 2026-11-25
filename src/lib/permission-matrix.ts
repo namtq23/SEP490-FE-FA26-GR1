@@ -36,7 +36,7 @@ export const PERMISSION_AREAS: { area: PermissionArea; label: string; note?: str
   { area: 'shared_rules', label: 'Quy tắc dùng chung', note: 'E = đề xuất · A = duyệt' },
   { area: 'reports', label: 'Báo cáo', note: 'R = theo bộ phận' },
   { area: 'catalog', label: 'Danh mục nền (mùa, phân khúc, hạng sao)' },
-  { area: 'admin', label: 'Người dùng, phân quyền, nhật ký', note: 'R = chỉ nhật ký' },
+  { area: 'admin', label: 'Người dùng, phân quyền, nhật ký' },
 ];
 
 /** Mức hợp lệ cho từng khu vực (Select trong ma trận phân quyền chỉ có các mức này). */
@@ -52,7 +52,7 @@ export const AREA_LEVELS: Record<PermissionArea, PermissionLevel[]> = {
   shared_rules: ['A', 'E', 'R', 'none'],
   reports: ['F', 'R', 'none'],
   catalog: ['F', 'E', 'R', 'none'],
-  admin: ['F', 'R', 'none'],
+  admin: ['F', 'none'],
 };
 
 export const PERMISSION_LEVEL_LABELS: Record<PermissionLevel, string> = {
@@ -90,7 +90,7 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
     shared_rules: 'A',
     reports: 'F',
     catalog: 'R',
-    admin: 'R',
+    admin: 'none',
   },
   manager: {
     my_work: 'R',

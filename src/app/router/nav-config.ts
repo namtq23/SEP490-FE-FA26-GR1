@@ -28,7 +28,7 @@ export interface NavItem {
   key: string;
   label: string;
   icon: LucideIcon;
-  /** Đích theo quyền (vd Quản trị: Tổng quản chỉ có Nhật ký). */
+  /** Đích theo quyền. */
   to: (can: CanFn) => string;
   /** Hiện khi có ít nhất quyền R ở khu vực. */
   visible: (can: CanFn, user?: OperationsAudience | null) => boolean;
@@ -193,8 +193,8 @@ export const NAV_GROUPS: NavGroup[] = [
         key: 'admin',
         label: 'Quản trị',
         icon: ShieldCheck,
-        to: (c) => (c('admin.view') ? '/admin/users' : '/admin/audit-log'),
-        visible: (c) => c('admin.view') || c('audit.view'),
+        to: () => '/admin/users',
+        visible: (c) => c('admin.view'),
         match: ['/admin'],
       },
       {

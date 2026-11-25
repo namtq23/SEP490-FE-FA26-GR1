@@ -21,7 +21,7 @@ Nguồn hợp đồng: `_bmad-output/specs/spec-bao-gia-tour/*`, `ux-bao-gia-tou
 - Khu vực quyền khớp từng dòng của `roles-permissions.md` và được ánh xạ sang các quyền thao tác (`suppliers.edit`, `approvals.approve`…). Một số sắc thái được giữ trong `can()`:
   - Khảo sát: mức E của Quản lý chỉ cho nhận xét; Nhân viên giá được lập phiếu.
   - Báo giá: mức E chỉ sửa được báo giá của mình; mức R xem được tất cả.
-  - Quản trị: mức R (Tổng quản) chỉ xem được Nhật ký.
+  - Quản trị: chỉ còn mức F (Quản trị) hoặc none; Tổng quản không còn vào được khu vực này (trước đó mức R chỉ cho xem Nhật ký).
   - Giới hạn theo bộ phận chỉ áp khi có `serviceType` và mức là E hoặc A.
 - Mock không tự kiểm quyền; quyền được áp ở UI và route. API thật phải tự kiểm.
 - Trang đích: Quản trị → `/admin/users`; các vai trò khác → `/`. Nếu ma trận làm ẩn trang đó thì về mục đầu tiên còn xem được, không bao giờ rơi vào 403.

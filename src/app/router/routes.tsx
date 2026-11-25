@@ -288,12 +288,12 @@ export const routes: RouteObject[] = [
                   { path: 'users', handle: crumb('Người dùng'), element: <P.Users /> },
                   { path: 'roles', handle: crumb('Vai trò & quyền'), element: <P.RolesPermissions /> },
                   { path: 'regions', handle: crumb('Khu vực'), element: <P.Regions /> },
+                  {
+                    path: 'audit-log',
+                    handle: crumb('Nhật ký'),
+                    children: [{ index: true, element: <P.AuditLog /> }],
+                  },
                 ],
-              },
-              {
-                path: 'audit-log',
-                ...guarded(['audit.view'], 'Nhật ký'),
-                children: [{ index: true, element: <P.AuditLog /> }],
               },
             ],
           },
