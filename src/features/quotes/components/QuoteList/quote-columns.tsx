@@ -6,8 +6,6 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDate, formatPercent } from '@/lib/format';
 import type { QuotationRow } from '../../services/quotation.service';
 import { formatMarginPct } from '../../utils/margin-format';
-import { countryName } from '@/lib/places';
-import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
 import { GroupStatusLink } from '../header/GroupStatusLink';
 
@@ -52,14 +50,6 @@ export function quoteColumns({
             >
               {q.tourName}
             </Link>
-            <span className="text-caption text-ink-3">
-              {q.partnerName}
-              {q.partnerCountry && ` · ${countryName(q.partnerCountry)}`}
-              {` · ${q.code}`}
-              {row.original.versionInfo
-                ? ` · v${q.revision + 1} · ${row.original.versionInfo.count} phiên bản`
-                : q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
-            </span>
             {!showStatus && row.original.versionInfo?.appliedId && (
               <Link
                 to={`/quotes/${row.original.versionInfo.appliedId}`}

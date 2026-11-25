@@ -12,7 +12,6 @@ import { SellerGroupsPanel } from '../../components/SellerGroupsPanel';
 export function SellerWorkView({ work }: { work: SellerWork }) {
   return (
     <>
-      {work.monthlyFinance && <SellerFinance finance={work.monthlyFinance} />}
       <div className="grid items-start gap-section-gap xl:grid-cols-3">
         <div className="xl:col-span-2">
           {work.queues ? (
@@ -24,6 +23,7 @@ export function SellerWorkView({ work }: { work: SellerWork }) {
           )}
         </div>
         <div className="flex flex-col gap-section-gap">
+          {work.monthlyFinance && <SellerFinance finance={work.monthlyFinance} />}
           <SellerGroupsPanel />
           {work.reminders && <SellerReminders reminders={work.reminders} />}
           <DeparturesPanel rows={work.departures} link={work.departuresLink} />

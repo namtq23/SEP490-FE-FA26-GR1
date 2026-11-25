@@ -43,7 +43,6 @@ export function SellerGroupsPanel() {
           ))}
         </ul>
       )}
-      <p className="text-caption text-ink-3">Đoàn tự tạo khi khách xác nhận báo giá.</p>
     </section>
   );
 }

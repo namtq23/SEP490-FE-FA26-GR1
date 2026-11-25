@@ -14,14 +14,13 @@ import { SettingsTabs } from '../components/SettingsTabs';
 import { useFeedbackCriteria, useFeedbackForms } from '../hooks/use-feedback-settings';
 import type { FeedbackCriterion } from '../services/feedback-settings.api';
 
-function Step({ n, title, detail, children }: { n: number; title: string; detail: string; children: ReactNode }) {
+function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-3" aria-labelledby={`feedback-step-${n}`}>
       <div>
         <h2 id={`feedback-step-${n}`} className="font-serif text-section text-ink">
           {n}. {title}
         </h2>
-        <p className="text-caption text-ink-3">{detail}</p>
       </div>
       {children}
     </section>
@@ -65,7 +64,6 @@ export function FeedbackSettingsPage() {
           <Step
             n={1}
             title="Tiêu chí chấm điểm (1–5)"
-            detail="Thứ tự ở đây là thứ tự trên form. Bỏ một tiêu chí thì tắt (điểm cũ vẫn giữ); mã không đổi được. Sau khi đổi tiêu chí, nhớ cập nhật cả hai form."
           >
             <FeedbackCriteriaTable
               criteria={criteria.data}
@@ -76,14 +74,12 @@ export function FeedbackSettingsPage() {
           <Step
             n={2}
             title="Link form dùng chung mọi tour"
-            detail="Mỗi báo giá có link riêng: hệ thống thay MATOUR bằng số báo giá. Link này hiện ở trang Feedback của báo giá và dùng làm QR trên PDF cho HDV."
           >
             <FeedbackFormLinks forms={forms.data} canEdit={canEdit} />
           </Step>
           <Step
             n={3}
             title="Nội dung form"
-            detail="Sinh từ các tiêu chí đang bật cùng 7 câu cố định (mã tour, họ tên, quốc tịch, điểm giới thiệu, 2 câu nhận xét, đồng ý liên hệ). Giữ nguyên phần [MÃ] ở đầu mỗi tiêu đề."
           >
             <FeedbackFormContent questions={questions.data} />
           </Step>

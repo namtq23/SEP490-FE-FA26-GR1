@@ -56,7 +56,7 @@ export function TourListPage() {
         description={
           moderator
             ? 'Tour seller đã chia sẻ cho cả phòng. Quản trị chỉ xem và gỡ chia sẻ tour không còn phù hợp.'
-            : 'Chương trình theo từng ngày, dùng chung cho mọi seller khi lập báo giá cho đoàn.'
+            : 'Chương trình mẫu theo ngày để lập báo giá'
         }
         actions={
           can('quotes.edit') && (
@@ -203,7 +203,6 @@ export function TourListPage() {
                             Riêng
                           </span>
                         )}
-                        {tour.description && <p className={s.desc}>{tour.description}</p>}
                       </td>
                       <td>{tour.durationDays} ngày</td>
                       <td>

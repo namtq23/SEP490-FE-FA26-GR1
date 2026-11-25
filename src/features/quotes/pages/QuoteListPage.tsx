@@ -142,9 +142,6 @@ export function QuoteListPage() {
           {tab === 'draft' && (
             <div>
               <h2 className="font-serif text-lg text-ink">Báo giá chưa gửi</h2>
-              <p className="text-sm text-ink-3">
-                Đã có mã báo giá, có thể mở để chỉnh sửa. Bộ lọc bên dưới áp dụng cho nhóm này.
-              </p>
             </div>
           )}
 
