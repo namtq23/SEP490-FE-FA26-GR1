@@ -6,6 +6,7 @@ import { useTour } from '../hooks/use-tours';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
 import { isTourOwner } from '../utils/ownership';
 import { unitLabel } from '../utils/tour-items';
+import { mealNote } from '../utils/meals';
 import { TourError, TourNotice, TourPage } from '../components/TourUi';
 import { SERVICE_CATEGORIES, type TourDetail } from '../services/tours.types';
 import s from './TourDetailPage.module.css';
@@ -176,7 +177,12 @@ export function TourDetailPage() {
                               ? SERVICE_CATEGORIES[item.serviceCategory]
                               : 'Chưa phân loại'}
                           </span>
-                          <span className={s.name}>{item.description}</span>
+                          <span className={s.name}>
+                            {item.description}
+                            {mealNote(item.serviceCategory, item.meals) && (
+                              <small className={s.meals}>{mealNote(item.serviceCategory, item.meals)}</small>
+                            )}
+                          </span>
                           <span className={s.qty}>{item.unit ? `theo ${unitLabel(item.unit)}` : ''}</span>
                           <span className={s.link}>
                             {linked(item) && (
