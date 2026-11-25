@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { Banner } from '@/components/common/Banner';
 
 import { Button } from '@/components/ui/button';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useQuotationAccess } from '../../hooks/use-quotation-access';
 import { useSegments } from '@/features/settings/hooks/use-catalog';
 import { useBuilderView } from '../../hooks/use-builder-view';
 import { toApiBuilderModel } from '../../services/quotation-builder.adapter';
@@ -48,8 +48,7 @@ export function ApiQuotationView(props: Props) {
 
 function IncompleteQuote({ quote, detail, message }: Props & { message: string }) {
   const controls = useApiWorkspaceControls(quote.id, detail);
-  const { can } = usePermissions();
-  const editable = can('quotes.edit', { ownerId: quote.ownerId }) && !detail.sentAt;
+  const editable = useQuotationAccess(quote).canManage && !detail.sentAt;
   return (
     <div className={styles.root}>
       <ApiStatusBanner quote={quote} detail={detail} />
@@ -73,9 +72,10 @@ function StoredQuoteBuilder({
   model,
 }: Props & { model: ReturnType<typeof toApiBuilderModel> }) {
   const { quote, calculation } = model;
-  const { can } = usePermissions();
   const segments = useSegments();
-  const canManage = can('quotes.edit', { ownerId: quote.ownerId });
+  // Quyền theo báo giá gốc (có apiDetail): người tạo hoặc người được cấp.
+  const access = useQuotationAccess(base);
+  const canManage = access.canManage;
   const editable = canManage && !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
   const view = useBuilderView(quote);
   const controls = useApiWorkspaceControls(quote.id, detail, (issue) =>
@@ -98,6 +98,8 @@ function StoredQuoteBuilder({
         controls={controls}
         editable={editable}
         canManage={canManage}
+        canShare={access.canShare}
+        isCollaborator={access.isCollaborator}
       />
       <GroupInfoStrip
         quote={quote}

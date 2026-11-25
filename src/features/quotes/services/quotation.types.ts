@@ -208,6 +208,8 @@ export type QuotationHeaderInput = Pick<
 export interface QuotationFilter {
   status?: QuotationStatus;
   ownerId?: Id;
+  /** Báo giá tôi tạo hoặc được cấp quyền cùng sửa (BE `access=mine`). */
+  mine?: boolean;
   search?: string;
   segmentId?: Id;
 }
