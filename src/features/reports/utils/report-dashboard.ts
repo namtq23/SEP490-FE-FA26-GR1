@@ -34,6 +34,7 @@ type ReportDb = Pick<
   | 'rules'
   | 'exceptions'
   | 'sharedRules'
+  | 'users'
 >;
 
 /** Phạm vi theo bộ lọc: toàn công ty, hoặc theo loại dịch vụ của bộ phận (Quản lý). */
@@ -123,7 +124,12 @@ export function buildDashboard(db: Readonly<ReportDb>, filter: ReportFilter): Re
           .map((s) => ({ supplierId: s.id, supplierName: s.name, regionId: s.regionId, serviceType: s.type }))
       : [],
     markup: segmentMarkup(db.quotations, db.segments, range, scope),
-    quotes: reportQuoteRows(db.quotations, { ...range, from: windowFrom }, scope),
+    quotes: reportQuoteRows(
+      db.quotations,
+      { ...range, from: windowFrom },
+      scope,
+      (id) => db.users.find((u) => u.id === id)?.name ?? '',
+    ),
     marginFloorPct: floor,
   };
 }
