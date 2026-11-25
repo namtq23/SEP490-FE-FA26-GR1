@@ -5,6 +5,58 @@ import type {
 import type { SupplierSelection } from '../components/api-view/QuotationSupplierPicker';
 import { inlineItemPatch, type InlineDraft } from './comparison-inline';
 
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+export interface CostBasis {
+  costQuantity: number;
+  occurrenceCount: number;
+}
+
+/** SL tính vốn và số lần theo các ô chưa lưu của hàng so sánh (cùng quy tắc với inlineItemPatch). */
+export function draftCostBasis(item: Item, draft: InlineDraft): CostBasis {
+  const num = (raw: string | undefined, fallback: number) => {
+    const value = raw === undefined || !raw.trim() ? NaN : Number(raw);
+    return Number.isFinite(value) ? value : fallback;
+  };
+  const quantity = num(draft.quantity, item.quantity);
+  const foc = num(draft.supplierFocQuantity, item.supplierFocQuantity);
+  const derived =
+    draft.quantity !== undefined || draft.supplierFocQuantity !== undefined
+      ? quantity - foc
+      : item.costQuantity;
+  return {
+    costQuantity: num(draft.costQuantity, derived),
+    occurrenceCount: num(draft.occurrenceCount, item.occurrenceCount),
+  };
+}
+
+/**
+ * E1-07 / #128: đối chiếu giá cũ – giá mới trước khi lưu đổi NCC.
+ * So trên giá vốn / đơn vị và thành tiền vốn = đơn giá × SL tính vốn × số lần, dùng SL/số lần đang nhập.
+ * Giá mới là giá gốc (trước quy tắc); dòng cũ không lưu giá gốc mà có quy tắc khớp thì giá cũ là giá
+ * sau quy tắc → `oldIncludesRules` để giao diện ghi rõ, tránh so khác loại mà không báo.
+ */
+export function supplierChangeDiff(item: Item, newUnitCost: number, basis?: CostBasis) {
+  const oldUnitCost = item.baseCostUnitPrice ?? item.costUnitPrice;
+  const oldIncludesRules = item.baseCostUnitPrice == null && (item.adjustmentCount ?? 0) > 0;
+  const costQuantity = basis?.costQuantity ?? item.costQuantity;
+  const occurrenceCount = basis?.occurrenceCount ?? item.occurrenceCount;
+  const factor = costQuantity * occurrenceCount;
+  const oldLineCost = round2(oldUnitCost * factor);
+  const newLineCost = round2(newUnitCost * factor);
+  return {
+    oldUnitCost,
+    oldIncludesRules,
+    newUnitCost,
+    unitDiff: round2(newUnitCost - oldUnitCost),
+    costQuantity,
+    occurrenceCount,
+    oldLineCost,
+    newLineCost,
+    lineDiff: round2(newLineCost - oldLineCost),
+  };
+}
+
 export function supplierChangePatch(
   detail: Detail,
   item: Item,

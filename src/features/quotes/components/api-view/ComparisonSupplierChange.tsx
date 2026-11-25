@@ -6,8 +6,9 @@ import type {
   BackendQuotationItem as Item,
 } from '../../services/quotation-detail.api';
 import type { InlineDraft } from '../../utils/comparison-inline';
-import { supplierChangePatch } from '../../utils/comparison-supplier';
+import { draftCostBasis, supplierChangePatch } from '../../utils/comparison-supplier';
 import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
+import { SupplierChangeDiff } from './SupplierChangeDiff';
 import styles from './QuotationComparison.module.css';
 
 export function ComparisonSupplierChange({
@@ -127,6 +128,16 @@ export function ComparisonSupplierChange({
                   />
                 </label>
               </div>
+            )}
+            {selection && cost !== '' && Number.isFinite(Number(cost)) && (
+              <SupplierChangeDiff
+                item={item}
+                newUnitCost={Number(cost)}
+                currency={detail.currencyCode}
+                basis={draftCostBasis(item, draft)}
+                awaitingPrice={!!detail.unpricedItemIds?.includes(item.id)}
+                autoFoc={item.focMode !== 'MANUAL' && draft.costQuantity === undefined}
+              />
             )}
             {selection && !selection.price && (
               <p className={styles.note}>

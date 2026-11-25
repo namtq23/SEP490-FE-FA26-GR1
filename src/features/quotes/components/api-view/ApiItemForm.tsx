@@ -8,6 +8,7 @@ import { PriceSourcePanel } from './PriceSourcePanel';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 import { Button } from '@/components/ui/button';
 import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
+import { SupplierChangeDiff } from './SupplierChangeDiff';
 
 export function ApiItemForm({
   detail,
@@ -47,6 +48,10 @@ export function ApiItemForm({
   );
   const [quantity, setQuantity] = useState(item?.quantity ?? detail.payingGuestCount + detail.focGuestCount);
   const [foc, setFoc] = useState(item?.supplierFocQuantity ?? 0);
+  // Giữ dạng chuỗi để gõ số thập phân không mất dấu; khối đối chiếu đổi NCC đọc số đang nhập (E1-07).
+  const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
+  const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
+  const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -68,6 +73,14 @@ export function ApiItemForm({
   }
 
   const awaitingPrice = !!item && !!detail.unpricedItemIds?.includes(item.id);
+  // Đối chiếu trước khi lưu: đổi NCC, chọn ô giá khác ở "Nguồn giá", sửa tay giá vốn hoặc giá bán nhập tay.
+  const showDiff =
+    !!item &&
+    (changingSupplier
+      ? !!supplierSelection
+      : (repositoryPrice !== null && repositoryPrice.id !== item.servicePriceId) ||
+        cost !== itemBase ||
+        (!autoPrice && price !== item.unitPrice));
   const manual =
     !repositoryPrice && (!item || item.priceSource === 'ESTIMATE' || awaitingPrice || manualOverride);
   return (
@@ -253,9 +266,23 @@ export function ApiItemForm({
             onChange={(e) => setAutoPrice(e.target.checked)}
           />
         </FormField>
+        {showDiff && item && (
+          <SupplierChangeDiff
+            item={item}
+            newUnitCost={cost}
+            currency={detail.currencyCode}
+            basis={{
+              costQuantity: Number(costQtyText) || 0,
+              occurrenceCount: Number(occurrenceText) || 0,
+            }}
+            awaitingPrice={awaitingPrice}
+            autoFoc={autoFoc}
+            sale={{ newUnitPrice: autoPrice ? null : price, saleQuantity: Number(saleQtyText) || 0 }}
+          />
+        )}
         {item && (
           <p className="col-span-full text-caption text-ink-3">
-            Sau quy tắc giá: giá vốn{' '}
+            {showDiff ? 'Dòng hiện tại — sau' : 'Sau'} quy tắc giá: giá vốn{' '}
             {item.costUnitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {' · '}giá bán {item.unitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {item.adjustmentCount ? ` · ${item.adjustmentCount} quy tắc khớp` : ''}
@@ -362,7 +389,8 @@ export function ApiItemForm({
             type="number"
             min="0.000001"
             step="any"
-            defaultValue={item?.occurrenceCount ?? 1}
+            value={occurrenceText}
+            onChange={(e) => setOccurrenceText(e.target.value)}
             required
           />
         </FormField>
@@ -395,7 +423,8 @@ export function ApiItemForm({
             min="0"
             max={quantity}
             step="any"
-            defaultValue={item?.costQuantity ?? quantity - foc}
+            value={costQtyText}
+            onChange={(e) => setCostQtyText(e.target.value)}
             required
           />
         </FormField>
@@ -406,7 +435,8 @@ export function ApiItemForm({
             min="0"
             max={quantity}
             step="any"
-            defaultValue={item?.saleQuantity ?? quantity}
+            value={saleQtyText}
+            onChange={(e) => setSaleQtyText(e.target.value)}
             required
           />
         </FormField>
