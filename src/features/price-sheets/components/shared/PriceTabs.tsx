@@ -47,7 +47,13 @@ export function PriceTabs({ tabs, value, onValueChange, label, listClassName }: 
         ))}
       </TabsList>
       {tabs.map((t) => (
-        <TabsContent key={t.value} value={t.value} forceMount={t.keepMounted ? true : undefined}>
+        <TabsContent
+          key={t.value}
+          value={t.value}
+          forceMount={t.keepMounted ? true : undefined}
+          // Radix không tự ẩn nội dung forceMount: tab không chọn vẫn hiện chồng lên nhau nếu thiếu dòng này.
+          className={t.keepMounted ? 'data-[state=inactive]:hidden' : undefined}
+        >
           {t.content}
         </TabsContent>
       ))}

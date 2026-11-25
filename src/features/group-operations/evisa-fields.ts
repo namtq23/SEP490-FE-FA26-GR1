@@ -5,6 +5,8 @@ export type EvisaField = {
   type?: 'date' | 'email' | 'tel' | 'number' | 'textarea';
   options?: [string, string][];
 };
+/** Số mục BE bắt buộc cho e-visa (`evisa-profile.service.ts`: 24 mục hồ sơ + họ tên + quốc tịch). */
+export const evisaRequiredCount = 26;
 export const evisaSections: { title: string; open?: boolean; fields: EvisaField[] }[] = [
   {
     title: 'Thông tin phục vụ tour',

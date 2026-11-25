@@ -1,40 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Detail, Rate, Staff } from './types';
 import s from './operations-styles';
-import { GuestEditor } from './GuestEditor';
 type Save = (path: string, input: object) => Promise<unknown>;
 const values = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   return new FormData(e.currentTarget);
 };
-export function GuestForm({ group, save, pending }: { group: Detail; save: Save; pending: boolean }) {
-  const [message, setMessage] = useState('');
-  const [formKey, setFormKey] = useState(0);
-  const blocked =
-    group.canSell ||
-    !group.requests.some((req) => req.kind === 'VISA' && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status));
-  return (
-    <details className={s.card}>
-      <summary>Thêm khách vào đoàn</summary>
-      <GuestEditor
-        key={formKey}
-        group={group}
-        pending={pending || blocked}
-        save={(input) => save(`/group-operations/${group.id}/guests`, input)}
-        onSaved={() => {
-          setMessage('Đã thêm khách.');
-          setFormKey((k) => k + 1);
-        }}
-      />
-      {message && (
-        <p role="status" className={s.notice}>
-          {message}
-        </p>
-      )}
-    </details>
-  );
-}
 export function RequestForm({
   group,
   staff,

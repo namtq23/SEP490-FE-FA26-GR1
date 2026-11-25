@@ -400,3 +400,102 @@
     min-height: 32px;
   }
 }
+
+/* #135 — danh sách khách gọn: lọc, chọn khách ngay trên bảng, tiến độ hồ sơ */
+.bbk-group-guest-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bbk-group-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.bbk-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bbk-group-page .bbk-group-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: min(100%, 280px);
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet);
+}
+.bbk-group-page .bbk-group-search input {
+  border: 0;
+  padding: 7px 0;
+  background: transparent;
+  outline: none;
+}
+.bbk-group-page .bbk-group-check-cell {
+  width: 36px;
+  vertical-align: middle;
+}
+.bbk-group-link-button {
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.bbk-group-link-button:hover {
+  text-decoration-color: currentColor;
+}
+.bbk-group-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--danger);
+  white-space: nowrap;
+}
+.bbk-group-progress meter {
+  width: 72px;
+  height: 8px;
+}
+.bbk-group-ok {
+  font-size: 13px;
+  color: var(--success);
+  white-space: nowrap;
+}
+.bbk-group-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.bbk-group-selection-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  box-shadow: 0 -6px 16px -10px rgb(0 0 0 / 0.25);
+}
+.bbk-group-selection-bar > label {
+  flex: 1 1 260px;
+}
+.bbk-group-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
+}

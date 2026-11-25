@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { ListChecks } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GuestList } from './GuestList';
-import { GuestForm } from './OperationsForms';
 import { VisaGuestImport } from './VisaGuestImport';
 import type { Detail, Request, Rate } from './types';
 import s from './operations-styles';
@@ -26,96 +26,96 @@ export function VisaWorkspace({
   const validRates = rates.filter(
     (r) => r.validFrom <= group.startDate && (!r.validUntil || r.validUntil >= group.startDate),
   );
+  const rate = validRates.find((r) => r.id === rateId);
   return (
-    <section className={s.card} aria-label="Chuẩn hoá hồ sơ visa">
-      <h2>Hồ sơ khách · Visa và thông tin đi tour</h2>
+    <section className={s.tabPanel} aria-label="Chuẩn hoá hồ sơ visa">
       <GuestList
         group={group}
         pending={pending}
+        create={editable ? (input) => save(`/group-operations/${group.id}/guests`, input) : undefined}
         update={(id, input) => save(`/group-operations/${group.id}/guests/${id}`, input, 'patch')}
         remove={(id) => save(`/group-operations/${group.id}/guests/${id}`, {}, 'delete')}
-      />
-      {editable && (
-        <>
-          <GuestForm group={group} save={save} pending={pending} />
-          <VisaGuestImport groupId={group.id} revision={req.revision} save={save} pending={pending} />
-          {!editing ? (
-            <Button
-              variant="outline"
-              onClick={() => {
-                setIds(req.details.guestIds);
-                setRateId(req.details.rateId);
-                setRevision(req.revision);
-                setEditing(true);
-              }}
-            >
-              Chọn khách & giá visa
-            </Button>
-          ) : (
-            <form
-              className={s.form}
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (
-                  await save(`/group-operation-requests/${req.id}/actions`, {
-                    action: 'PREPARE',
-                    guestIds: ids,
-                    rateId,
-                    revision,
-                    body: 'Nhân viên visa chuẩn bị danh sách và giá để seller xác nhận với partner',
-                  })
-                )
-                  setEditing(false);
-              }}
-            >
-              <label className={s.wide}>
-                Giá visa nội bộ
-                <select
-                  required={ids.length > 0}
-                  value={rateId ?? ''}
-                  onChange={(e) => setRateId(Number(e.target.value) || null)}
+        selection={editing ? { ids, onChange: setIds } : undefined}
+        actions={
+          editable && (
+            <>
+              <VisaGuestImport groupId={group.id} revision={req.revision} save={save} pending={pending} />
+              {!editing && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={pending}
+                  onClick={() => {
+                    setIds(req.details.guestIds);
+                    setRateId(req.details.rateId);
+                    setRevision(req.revision);
+                    setEditing(true);
+                  }}
                 >
-                  <option value="">Chọn giá visa</option>
-                  {validRates.map((r) => (
-                    <option key={r.id} value={r.id}>
-                      {r.name} · {r.unitPrice} {r.currencyCode}/khách
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <fieldset className={`${s.card} ${s.wide}`}>
-                <legend>Khách làm visa ({ids.length})</legend>
-                {group.guests
-                  .filter((g) => g.needsVisa)
-                  .map((g) => (
-                    <label className={s.inline} key={g.id}>
-                      <input
-                        type="checkbox"
-                        checked={ids.includes(g.id)}
-                        onChange={(e) =>
-                          setIds(e.target.checked ? [...ids, g.id] : ids.filter((id) => id !== g.id))
-                        }
-                      />
-                      {g.fullName} · {g.nationality || 'Chưa rõ quốc tịch'}
-                    </label>
-                  ))}
-              </fieldset>
-              {revision !== req.revision && (
-                <p role="alert" className={s.error}>
-                  Hồ sơ đã thay đổi. Đóng và mở lại phần chọn khách.
-                </p>
+                  <ListChecks aria-hidden /> Chọn khách & giá visa
+                </Button>
               )}
-              <div className={s.actions}>
-                <Button disabled={pending || (ids.length > 0 && !rateId) || revision !== req.revision}>
-                  {ids.length ? 'Lưu danh sách & giá visa' : 'Bỏ danh sách đã chuẩn bị'}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => setEditing(false)}>
-                  Đóng
-                </Button>
-              </div>
-            </form>
+            </>
+          )
+        }
+      />
+      {editable && editing && (
+        <form
+          className={s.selectionBar}
+          aria-label="Danh sách khách làm visa và giá"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (
+              await save(`/group-operation-requests/${req.id}/actions`, {
+                action: 'PREPARE',
+                guestIds: ids,
+                rateId,
+                revision,
+                body: 'Nhân viên visa chuẩn bị danh sách và giá để seller xác nhận với partner',
+              })
+            )
+              setEditing(false);
+          }}
+        >
+          <p>
+            <strong>Đã chọn {ids.length} khách</strong>
+            {rate && ids.length > 0 && (
+              <span className={s.muted}>
+                {' '}
+                · {ids.length} × {rate.unitPrice} = {Math.round(ids.length * rate.unitPrice * 100) / 100}{' '}
+                {rate.currencyCode}
+              </span>
+            )}
+          </p>
+          <label>
+            Giá visa nội bộ
+            <select
+              required={ids.length > 0}
+              value={rateId ?? ''}
+              onChange={(e) => setRateId(Number(e.target.value) || null)}
+            >
+              <option value="">Chọn giá visa</option>
+              {validRates.map((r) => (
+                <option key={r.id} value={r.id}>
+                  {r.name} · {r.unitPrice} {r.currencyCode}/khách
+                </option>
+              ))}
+            </select>
+          </label>
+          <div className={s.actions}>
+            <Button disabled={pending || (ids.length > 0 && !rateId) || revision !== req.revision}>
+              {ids.length ? 'Lưu danh sách & giá visa' : 'Bỏ danh sách đã chuẩn bị'}
+            </Button>
+            <Button type="button" variant="outline" onClick={() => setEditing(false)}>
+              Đóng
+            </Button>
+          </div>
+          {revision !== req.revision && (
+            <p role="alert" className={`${s.error} ${s.wide}`}>
+              Hồ sơ đã thay đổi. Đóng và mở lại phần chọn khách.
+            </p>
           )}
-        </>
+        </form>
       )}
     </section>
   );
