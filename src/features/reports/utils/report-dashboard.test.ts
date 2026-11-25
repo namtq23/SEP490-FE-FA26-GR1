@@ -78,7 +78,6 @@ describe('Báo cáo tính từ kho mock dùng chung', () => {
     const data = buildDashboard(db, { period: 'quarter', anchorDate: '2026-09-15' });
     const csv = buildReportCsv(data, 'Toàn công ty', {
       segment: (id) => db.segments.find((s) => s.id === id)?.name ?? id,
-      user: (id) => db.users.find((u) => u.id === id)?.name ?? id,
       status: (s) => s,
     });
     expect(csv.charCodeAt(0)).toBe(0xfeff);

@@ -9,7 +9,6 @@ import type { CoverageGap, ReportMetric, ReportQuoteRow } from '../../services/r
 interface DetailOptions {
   metric: ReportMetric;
   segmentName: (id: string) => string;
-  userName: (id: string) => string;
   canOpenQuotes: boolean;
 }
 
@@ -44,7 +43,7 @@ export function detailColumns(o: DetailOptions): ColumnDef<ReportQuoteRow, unkno
     },
     { accessorKey: 'partnerName', header: 'Đối tác' },
     { id: 'segment', header: 'Phân khúc', accessorFn: (r) => o.segmentName(r.segmentId) },
-    { id: 'owner', header: 'Sale', accessorFn: (r) => o.userName(r.ownerId) },
+    { accessorKey: 'ownerName', header: 'Sale' },
     {
       accessorKey: 'status',
       header: 'Trạng thái',

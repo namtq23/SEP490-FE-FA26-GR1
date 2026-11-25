@@ -74,6 +74,7 @@ export interface ReportQuoteRow {
   partnerName: string;
   segmentId: Id;
   ownerId: Id;
+  ownerName: string;
   status: QuotationStatus;
   createdAt: ISODateTime;
   sentAt?: ISODateTime;

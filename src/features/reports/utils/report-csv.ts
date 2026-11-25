@@ -14,7 +14,6 @@ const line = (...cells: (string | number | null | undefined)[]) => cells.map(cel
 
 export interface CsvNames {
   segment: (id: string) => string;
-  user: (id: string) => string;
   status: (status: string) => string;
 }
 
@@ -87,7 +86,7 @@ export function buildReportCsv(d: ReportDashboard, scopeLabel: string, names: Cs
           q.code,
           q.partnerName,
           names.segment(q.segmentId),
-          names.user(q.ownerId),
+          q.ownerName,
           names.status(q.status),
           formatDate(q.createdAt),
           formatDate(q.sentAt),
