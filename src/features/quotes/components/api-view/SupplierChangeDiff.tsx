@@ -4,8 +4,9 @@ import { supplierChangeDiff, type CostBasis } from '../../utils/comparison-suppl
 
 const money = (value: number) => formatNumber(value, 2);
 const signed = (value: number) => `${value > 0 ? '+' : ''}${money(value)}`;
-// Ô số lượng / số lần nhận số lẻ bất kỳ (step="any") → không làm tròn kẻo "0,004 lần" hiện thành "0 lần".
-const count = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 6 });
+// Ô số lượng / số lần nhận số lẻ bất kỳ (step="any") → hiện đúng số đã nhập, không làm tròn,
+// để hệ số hiển thị luôn khớp số dùng tính thành tiền.
+const count = (value: number) => value.toLocaleString('vi-VN', { maximumFractionDigits: 20 });
 
 /** E1-07 / #128: giá cũ, giá mới và chênh lệch trước khi xác nhận đổi NCC. */
 export function SupplierChangeDiff({
