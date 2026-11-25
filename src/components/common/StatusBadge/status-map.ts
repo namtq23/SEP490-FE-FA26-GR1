@@ -53,13 +53,13 @@ export const STATUS_MAP = {
     confirmed: { label: 'Đã xác nhận', variant: 'success' },
     cancelled: { label: 'Huỷ', variant: 'danger' },
   },
-  /** UC-D01: bước vận hành sau xác nhận. */
-  quotationStage: {
-    CONFIRMED: { label: 'Đã xác nhận', variant: 'info' },
-    PREPARING: { label: 'Chuẩn bị đoàn', variant: 'gold' },
+  /** Vòng đời đoàn khách (tách khỏi báo giá): Chuẩn bị → Đang chạy → Chờ feedback → Hoàn tất / Huỷ. */
+  groupStatus: {
+    PREPARING: { label: 'Chuẩn bị', variant: 'gold' },
     RUNNING: { label: 'Đang chạy', variant: 'violet' },
-    AWAITING_FEEDBACK: { label: 'Chờ feedback', variant: 'gold' },
+    AWAITING_FEEDBACK: { label: 'Chờ feedback', variant: 'info' },
     DONE: { label: 'Hoàn tất', variant: 'success' },
+    CANCELLED: { label: 'Huỷ', variant: 'danger' },
   },
   contract: {
     negotiating: { label: 'Đang đàm phán', variant: 'info' },

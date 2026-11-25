@@ -40,8 +40,6 @@ export const quotationApi: QuotationService = {
   reopen: (id) => httpClient.post(`/quotations/${id}/reopen`),
   confirm: (id, reason) => httpClient.post(`/quotations/${id}/confirm`, reason ? { reason } : {}),
   cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
-  advanceStage: (id, to, reason) =>
-    httpClient.post(`/quotations/${id}/stage`, reason ? { to, reason } : { to }),
   duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
   // BE không có /quotations/partners (request sẽ rơi vào /quotations/:id → 400);
   // danh bạ đối tác lấy từ /partners.

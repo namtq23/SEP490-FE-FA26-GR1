@@ -1,7 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import { diffDays } from '@/lib/dates';
 import type { QuotationRow } from './quotation.service';
-import type { FulfilmentStage, Quotation, QuotationFilter, QuotationStatus } from './quotation.types';
+import type { GroupStatus, Quotation, QuotationFilter, QuotationStatus } from './quotation.types';
 
 /** GET /quotations returns headers, rather than the builder's aggregate model. */
 export interface BackendQuotationHeader {
@@ -11,8 +11,8 @@ export interface BackendQuotationHeader {
   appliedVersionId?: number | null;
   appliedVersionNumber?: number | null;
   status: 'DRAFT' | 'READY' | 'SENT' | 'UNDER_REVIEW' | 'CONFIRMED' | 'CANCELLED' | 'ARCHIVED';
-  fulfilmentStage?: FulfilmentStage | null;
-  completedAt?: string | null;
+  groupId?: number | null;
+  groupStatus?: GroupStatus | null;
 
   tourName: string;
   partnerName: string;
@@ -95,8 +95,8 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     cancelledAt: q.cancelledAt ?? undefined,
     cancelReason: q.cancelReason ?? undefined,
     statusReason: q.statusReason ?? undefined,
-    fulfilmentStage: q.fulfilmentStage ?? undefined,
-    completedAt: q.completedAt ?? undefined,
+    groupId: q.groupId != null ? String(q.groupId) : undefined,
+    groupStatus: q.groupStatus ?? undefined,
 
     totalsSnapshot: {
       totalCostUsd: cost,

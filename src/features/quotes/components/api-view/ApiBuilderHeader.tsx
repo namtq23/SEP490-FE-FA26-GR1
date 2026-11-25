@@ -11,7 +11,7 @@ import { QuotationVersions } from './QuotationVersions';
 import { ApiStatusBanner } from './ApiStatusBanner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
-import { StageProgress } from '../header/StageProgress';
+import { GroupStatusLink } from '../header/GroupStatusLink';
 
 export function ApiBuilderHeader({
   quote,
@@ -80,9 +80,7 @@ export function ApiBuilderHeader({
         applyVersion={canManage ? () => controls.open({ kind: 'apply' }) : undefined}
         pending={controls.pending}
       />
-      {quote.status === 'confirmed' && quote.fulfilmentStage && (
-        <StageProgress stage={quote.fulfilmentStage} quoteId={quote.id} />
-      )}
+      {quote.status === 'confirmed' && <GroupStatusLink quote={quote} />}
       <ApiStatusBanner quote={quote} detail={detail} />
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />

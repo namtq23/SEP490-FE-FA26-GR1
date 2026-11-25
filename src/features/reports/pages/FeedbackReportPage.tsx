@@ -164,7 +164,7 @@ function ReportBody({ data }: { data: FeedbackReport }) {
 
       {data.completedWithoutFeedback.length > 0 && (
         <section className="flex flex-col gap-2">
-          <h2 className="font-serif text-section text-ink">Hoàn tất không có feedback</h2>
+          <h2 className="font-serif text-section text-ink">Đoàn hoàn tất không có feedback</h2>
           <div className="overflow-x-auto rounded-md border border-rule">
             <Table>
               <TableHeader>
@@ -176,7 +176,7 @@ function ReportBody({ data }: { data: FeedbackReport }) {
               </TableHeader>
               <TableBody>
                 {data.completedWithoutFeedback.map((q) => (
-                  <TableRow key={q.quotationId}>
+                  <TableRow key={q.groupId}>
                     <TableCell>
                       <Link
                         className="font-medium text-primary-ink hover:underline"
