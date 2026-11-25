@@ -1,6 +1,6 @@
 import { Minus, Plus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { DAY_PRESETS, MAX_DAYS, MIN_DAYS, nightsLabel } from '../utils/tour-header';
+import { MAX_DAYS, MIN_DAYS } from '../utils/tour-header';
 import s from './DayCountField.module.css';
 
 /**
@@ -64,20 +64,6 @@ export function DayCountField({
         <span className={s.nights} id="tour-days-hint">
           {valid ? `${n} ngày ${n - 1} đêm` : `${MIN_DAYS}–${MAX_DAYS} ngày`}
         </span>
-        <div className={s.presets} role="group" aria-label="Chọn nhanh thời lượng">
-          {DAY_PRESETS.map((d) => (
-            <button
-              key={d}
-              type="button"
-              className={s.preset}
-              aria-pressed={n === d}
-              disabled={disabled}
-              onClick={() => onChange(String(d))}
-            >
-              {nightsLabel(d)}
-            </button>
-          ))}
-        </div>
       </div>
       {error && (
         <p id="tour-days-error" role="alert" className={s.error}>
