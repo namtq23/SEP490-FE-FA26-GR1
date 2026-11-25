@@ -151,6 +151,22 @@
   gap: 16px;
   min-width: 0;
 }
+.bbk-group-next-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-rule-strong);
+  border-left: 4px solid var(--c-ink);
+  border-radius: 8px;
+  background: var(--c-sheet-2);
+}
+.bbk-group-next-step > p {
+  flex: 1 1 240px;
+  font-weight: 500;
+}
 .bbk-group-doc-upload {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto;

@@ -126,6 +126,7 @@ function Workspace({ mode }: { mode: Mode }) {
   const requests = (queue.data ?? []).filter((r) =>
     filter === 'ALL' || filter === 'OPEN' ? filter === 'ALL' || active(r) : r.kind === filter,
   );
+  const waiting = (queue.data ?? []).filter((r) => ['SUBMITTED', 'NEEDS_INFO'].includes(r.status)).length;
   const selectedRequest = Number(params.get('request'));
   const loadedGroupId = d?.id;
   useEffect(() => {
@@ -340,7 +341,10 @@ function Workspace({ mode }: { mode: Mode }) {
             ) : (
               <section className={s.card}>
                 <div className={s.toolbar}>
-                  <h2>Hàng đợi của tôi</h2>
+                  <h2>
+                    Hàng đợi của tôi
+                    {waiting > 0 && <span className={s.badge}> {waiting} phiếu chờ nhận việc</span>}
+                  </h2>
                   <label>
                     Lọc yêu cầu
                     <select value={filter} onChange={(e) => setFilter(e.target.value)}>
@@ -374,8 +378,27 @@ function Workspace({ mode }: { mode: Mode }) {
                           <td>{r.kind === 'VISA' ? 'Visa' : 'Xe'}</td>
                           <td>{r.details.deadline}</td>
                           <td>{labels[r.status]}</td>
-                          <td>
-                            <Button size="sm" onClick={() => select(r.groupId, r.id)}>
+                          <td className={s.actions}>
+                            {['SUBMITTED', 'NEEDS_INFO'].includes(r.status) && (
+                              <Button
+                                size="sm"
+                                disabled={mutation.isPending}
+                                onClick={async () => {
+                                  if (
+                                    await save(`/group-operation-requests/${r.id}/actions`, {
+                                      action: 'STATUS',
+                                      status: 'ACCEPTED',
+                                      body: 'Nhận việc',
+                                      revision: r.revision,
+                                    })
+                                  )
+                                    select(r.groupId, r.id);
+                                }}
+                              >
+                                Nhận việc
+                              </Button>
+                            )}
+                            <Button size="sm" variant="outline" onClick={() => select(r.groupId, r.id)}>
                               Mở xử lý
                             </Button>
                           </td>

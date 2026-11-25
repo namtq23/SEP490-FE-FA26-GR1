@@ -27,6 +27,7 @@ const styles = {
   badge: 'bbk-group-badge',
   documents: 'bbk-group-documents',
   tabPanel: 'bbk-group-tab-panel',
+  nextStep: 'bbk-group-next-step',
   docUpload: 'bbk-group-doc-upload',
   docHint: 'bbk-group-doc-hint',
   docFilters: 'bbk-group-doc-filters',

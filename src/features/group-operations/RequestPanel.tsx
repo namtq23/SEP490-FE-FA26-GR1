@@ -64,12 +64,42 @@ export function RequestPanel({
     if (result) setBody('');
     return result;
   };
+  // Bước chính của quy trình (nhận việc, xử lý, hoàn tất) đưa lên đầu phiếu để không phải cuộn tìm.
+  const primary: string[] = [];
+  if (staff && ['SUBMITTED', 'NEEDS_INFO'].includes(req.status)) primary.push('ACCEPTED');
+  if (staff && req.status === 'ACCEPTED' && req.customerConfirmed) primary.push('PROCESSING');
+  if (staff && req.status === 'PROCESSING') primary.push('COMPLETED');
+  // Thao tác cần ghi lý do vào ô trao đổi nên giữ ở cuối, cạnh ô nhập.
   const buttons: string[] = [];
-  if (staff && ['SUBMITTED', 'NEEDS_INFO'].includes(req.status)) buttons.push('ACCEPTED');
   if (staff && ['SUBMITTED', 'ACCEPTED', 'PROCESSING'].includes(req.status)) buttons.push('NEEDS_INFO');
-  if (staff && req.status === 'ACCEPTED') buttons.push('PROCESSING');
-  if (staff && req.status === 'PROCESSING') buttons.push('COMPLETED');
   if (seller && !closed) buttons.push('CANCELLED');
+  const canConfirm =
+    seller && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status) && !req.customerConfirmed;
+  const confirmReady = !(req.kind === 'VISA' && (!req.details.rateId || !req.details.guestIds.length));
+  const hint = staff
+    ? {
+        SUBMITTED: 'Phiếu mới được giao cho bạn. Bấm “Nhận việc” để bắt đầu.',
+        NEEDS_INFO: 'Seller đã bổ sung hoặc đổi yêu cầu. Xem trao đổi bên dưới rồi nhận việc lại.',
+        ACCEPTED: req.customerConfirmed
+          ? 'Partner đã đồng ý danh sách và chi phí. Có thể bắt đầu xử lý.'
+          : req.details.rateId
+            ? 'Đã chuẩn bị danh sách và giá. Chờ seller xác nhận với partner.'
+            : 'Tiếp theo: chọn khách và giá visa ở tab “Hồ sơ khách”.',
+        PROCESSING: 'Cập nhật tiến độ từng khách. Khi tất cả đã bàn giao thì hoàn tất phiếu.',
+      }[req.status]
+    : seller
+      ? {
+          DRAFT: 'Phiếu nháp. Gửi để nhân viên visa nhận việc.',
+          SUBMITTED: 'Đang chờ nhân viên visa nhận việc.',
+          ACCEPTED: req.customerConfirmed
+            ? 'Nhân viên visa đang chuẩn bị xử lý.'
+            : confirmReady
+              ? 'Nhân viên visa đã chuẩn bị danh sách và giá. Xác nhận với partner.'
+              : 'Đang chờ nhân viên visa chuẩn bị danh sách và giá.',
+          NEEDS_INFO: 'Nhân viên visa cần bổ sung thông tin. Xem trao đổi bên dưới.',
+          PROCESSING: 'Nhân viên visa đang xử lý hồ sơ.',
+        }[req.status]
+      : undefined;
   return (
     <section className={s.card} aria-label={req.kind === 'VISA' ? 'Phiếu visa' : 'Phiếu xe'}>
       <div className={s.toolbar}>
@@ -85,11 +115,30 @@ export function RequestPanel({
       <p className={s.muted}>
         Người phụ trách #{req.assignedTo} · Lần cập nhật {req.revision}
       </p>
-      {seller && req.status === 'DRAFT' && (
-        <div className={s.actions}>
-          <Button disabled={pending} onClick={() => void send({ action: 'STATUS', status: 'SUBMITTED' })}>
-            Gửi yêu cầu visa
-          </Button>
+      {(hint || primary.length > 0 || canConfirm || (seller && req.status === 'DRAFT')) && (
+        <div className={s.nextStep} role="region" aria-label="Bước tiếp theo">
+          <p>{hint}</p>
+          <div className={s.actions}>
+            {seller && req.status === 'DRAFT' && (
+              <Button disabled={pending} onClick={() => void send({ action: 'STATUS', status: 'SUBMITTED' })}>
+                Gửi yêu cầu visa
+              </Button>
+            )}
+            {canConfirm && (
+              <Button disabled={pending || !confirmReady} onClick={() => void send({ action: 'CONFIRM' })}>
+                Partner đã đồng ý
+              </Button>
+            )}
+            {primary.map((status) => (
+              <Button
+                key={status}
+                disabled={pending}
+                onClick={() => void send({ action: 'STATUS', status })}
+              >
+                {actionLabels[status]}
+              </Button>
+            ))}
+          </div>
         </div>
       )}
       {req.kind === 'VISA' ? (
@@ -248,20 +297,11 @@ export function RequestPanel({
         >
           Gửi bình luận nội bộ
         </Button>
-        {seller && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status) && !req.customerConfirmed && (
-          <Button
-            disabled={
-              pending || (req.kind === 'VISA' && (!req.details.rateId || !req.details.guestIds.length))
-            }
-            onClick={() => void send({ action: 'CONFIRM' })}
-          >
-            Partner đã đồng ý
-          </Button>
-        )}
         {buttons.map((status) => (
           <Button
             key={status}
-            variant={status === 'CANCELLED' ? 'outline' : 'default'}
+            variant="outline"
+            title="Ghi lý do vào ô trao đổi trước"
             disabled={pending || (['NEEDS_INFO', 'CANCELLED'].includes(status) && !body.trim())}
             onClick={() => void send({ action: 'STATUS', status })}
           >
