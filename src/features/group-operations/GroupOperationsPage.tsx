@@ -10,9 +10,13 @@ import { InternalVisaPricePanel } from '@/features/transport-pricing/InternalVis
 import { RequestForm } from './OperationsForms';
 import { PartnerDocuments } from './PartnerDocuments';
 import { VisaWorkspace } from './VisaWorkspace';
-import { CreateCustomerGroup } from './CreateCustomerGroup';
+import { StatusBadge } from '@/components/common/StatusBadge';
+import { GroupBoard } from './GroupBoard';
+import { GroupFeedbackPanel } from './GroupFeedbackPanel';
+import { GroupStatusPanel } from './GroupStatusPanel';
+import { isGroupClosed, showsFeedback, type GroupStatus } from './group-status';
 import { isGroupSeller, isVisaTransport } from './role-access';
-import type { Group, Detail, Staff, Rate, Options, QueueRequest } from './types';
+import type { Group, Detail, Staff, Rate, QueueRequest } from './types';
 import { labels } from './types';
 import s from './operations-styles';
 type Mode = 'seller' | 'operations';
@@ -41,6 +45,9 @@ function Workspace({ mode }: { mode: Mode }) {
   const id = Number(params.get('group')) || 0;
   const [tab, setTab] = useState('work');
   const [filter, setFilter] = useState('OPEN');
+  const [view, setView] = useState<'list' | 'board'>('list');
+  const [groupFilter, setGroupFilter] = useState<'ACTIVE' | 'ALL' | GroupStatus>('ACTIVE');
+  const feedbackSection = useRef<HTMLElement>(null);
   const [error, setError] = useState('');
   const detailSection = useRef<HTMLElement>(null);
   const cache = useQueryClient();
@@ -62,11 +69,6 @@ function Workspace({ mode }: { mode: Mode }) {
     queryFn: () => httpClient.get<Detail>(`/group-operations/${id}`),
     enabled: !!id,
     refetchInterval: 15000,
-  });
-  const options = useQuery({
-    queryKey: [...key, 'options'],
-    queryFn: () => httpClient.get<Options>('/group-operations/options'),
-    enabled: seller,
   });
   const staff = useQuery({
     queryKey: [...key, 'staff'],
@@ -102,10 +104,7 @@ function Workspace({ mode }: { mode: Mode }) {
   const save = async (path: string, input: object, method: 'post' | 'patch' | 'delete' = 'post') => {
     setError('');
     try {
-      const result = await mutation.mutateAsync({ path, input, method });
-      if (path === '/customer-groups' && result && typeof result === 'object' && 'id' in result)
-        select(Number(result.id));
-      return result;
+      return await mutation.mutateAsync({ path, input, method });
     } catch (e) {
       const messages =
         e instanceof HttpError && Array.isArray(e.details)
@@ -120,6 +119,19 @@ function Workspace({ mode }: { mode: Mode }) {
     }
   };
   const d = detail.data;
+  const changeStatus = async (to: GroupStatus, reason?: string) =>
+    (await save(`/group-operations/${id}/status`, reason ? { to, reason } : { to })) !== null;
+  const openFeedback = () => {
+    setParams({ group: String(id), tab: 'feedback' });
+    feedbackSection.current?.scrollIntoView({ block: 'start' });
+  };
+  const visibleGroups = (groups.data ?? []).filter((g) =>
+    groupFilter === 'ALL'
+      ? true
+      : groupFilter === 'ACTIVE'
+        ? !isGroupClosed(g.status)
+        : g.status === groupFilter,
+  );
   const active = (req: QueueRequest) =>
     req.kind === 'VISA' && !['COMPLETED', 'CANCELLED'].includes(req.status);
   const requests = (queue.data ?? []).filter((r) =>
@@ -127,9 +139,11 @@ function Workspace({ mode }: { mode: Mode }) {
   );
   const selectedRequest = Number(params.get('request'));
   const loadedGroupId = d?.id;
+  const wantsFeedback = params.get('tab') === 'feedback';
   useEffect(() => {
-    if (loadedGroupId === id) detailSection.current?.scrollIntoView({ block: 'start' });
-  }, [id, loadedGroupId, selectedRequest, tab]);
+    if (loadedGroupId !== id) return;
+    (wantsFeedback ? feedbackSection : detailSection).current?.scrollIntoView({ block: 'start' });
+  }, [id, loadedGroupId, selectedRequest, tab, wantsFeedback]);
   const visibleRequests =
     d?.requests.filter((r) => seller || !selectedRequest || r.id === selectedRequest) ?? [];
   return (
@@ -157,9 +171,9 @@ function Workspace({ mode }: { mode: Mode }) {
           {error}
         </p>
       )}
-      {(groups.error || queue.error || detail.error || options.error || rates.error) && (
+      {(groups.error || queue.error || detail.error || rates.error) && (
         <p role="alert" className={s.error}>
-          {(groups.error || queue.error || detail.error || options.error || rates.error)?.message}
+          {(groups.error || queue.error || detail.error || rates.error)?.message}
         </p>
       )}
       {tab === 'rates' && !seller ? (
@@ -170,54 +184,99 @@ function Workspace({ mode }: { mode: Mode }) {
             (seller ? (
               <>
                 <section className={s.card}>
-                  <h2>Đoàn gắn với báo giá của tôi</h2>
-                  <div className={s.table}>
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Đoàn khách</th>
-                          <th>Partner</th>
-                          <th>Báo giá</th>
-                          <th>Khởi hành</th>
-                          <th />
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {groups.data?.map((g) => (
-                          <tr key={g.id}>
-                            <td>
-                              <strong>{g.name}</strong>
-                              <p className={s.muted}>{g.tourName}</p>
-                            </td>
-                            <td>{g.partnerName}</td>
-                            <td>
-                              {g.quotationId ? (
-                                <Link className="text-primary underline" to={`/quotes/${g.quotationId}`}>
-                                  {g.quotationNumber} · v{g.versionNumber}
-                                </Link>
-                              ) : (
-                                'Cần gắn báo giá'
-                              )}
-                            </td>
-                            <td>{g.startDate}</td>
-                            <td>
-                              <Button
-                                size="sm"
-                                variant={id === g.id ? 'default' : 'outline'}
-                                onClick={() => select(g.id)}
-                              >
-                                Mở đoàn
-                              </Button>
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
+                  <div className={s.toolbar}>
+                    <h2>Đoàn gắn với báo giá của tôi</h2>
+                    <div className={s.actions}>
+                      <label>
+                        Lọc trạng thái
+                        <select
+                          value={groupFilter}
+                          onChange={(e) => setGroupFilter(e.target.value as typeof groupFilter)}
+                        >
+                          <option value="ACTIVE">Đang vận hành</option>
+                          <option value="PREPARING">Chuẩn bị</option>
+                          <option value="RUNNING">Đang chạy</option>
+                          <option value="AWAITING_FEEDBACK">Chờ feedback</option>
+                          <option value="DONE">Hoàn tất</option>
+                          <option value="CANCELLED">Huỷ</option>
+                          <option value="ALL">Tất cả</option>
+                        </select>
+                      </label>
+                      <Button
+                        size="sm"
+                        variant={view === 'list' ? 'default' : 'outline'}
+                        aria-pressed={view === 'list'}
+                        onClick={() => setView('list')}
+                      >
+                        Danh sách
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant={view === 'board' ? 'default' : 'outline'}
+                        aria-pressed={view === 'board'}
+                        onClick={() => setView('board')}
+                      >
+                        Kanban
+                      </Button>
+                    </div>
                   </div>
+                  {view === 'board' ? (
+                    <GroupBoard groups={visibleGroups} onOpen={(g) => select(g)} />
+                  ) : (
+                    <div className={s.table}>
+                      <table>
+                        <thead>
+                          <tr>
+                            <th>Đoàn khách</th>
+                            <th>Partner</th>
+                            <th>Báo giá</th>
+                            <th>Khởi hành</th>
+                            <th>Trạng thái</th>
+                            <th />
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {visibleGroups.map((g) => (
+                            <tr key={g.id}>
+                              <td>
+                                <strong>{g.name}</strong>
+                                <p className={s.muted}>{g.tourName}</p>
+                              </td>
+                              <td>{g.partnerName}</td>
+                              <td>
+                                {g.quotationId ? (
+                                  <Link className="text-primary underline" to={`/quotes/${g.quotationId}`}>
+                                    {g.quotationNumber} · v{g.versionNumber}
+                                  </Link>
+                                ) : (
+                                  '—'
+                                )}
+                              </td>
+                              <td>{g.startDate}</td>
+                              <td>
+                                <StatusBadge entity="groupStatus" status={g.status} />
+                              </td>
+                              <td>
+                                <Button
+                                  size="sm"
+                                  variant={id === g.id ? 'default' : 'outline'}
+                                  onClick={() => select(g.id)}
+                                >
+                                  Mở đoàn
+                                </Button>
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                   {groups.isPending && <p>Đang tải…</p>}
-                  {groups.data?.length === 0 && <p>Chưa có đoàn. Chọn báo giá đã chốt để tạo đoàn khách.</p>}
+                  {groups.data?.length === 0 && (
+                    <p>Chưa có đoàn. Đoàn được tạo tự động khi khách xác nhận báo giá.</p>
+                  )}
+                  {!!groups.data?.length && !visibleGroups.length && <p>Không có đoàn theo bộ lọc.</p>}
                 </section>
-                <CreateCustomerGroup options={options.data} save={save} pending={mutation.isPending} />
               </>
             ) : (
               <section className={s.card}>
@@ -313,21 +372,35 @@ function Workspace({ mode }: { mode: Mode }) {
                   )}
                 </div>
               </section>
-              {seller && d.canSell && !d.requests.some((req) => req.kind === 'VISA') && (
-                <>
-                  <section className={s.card} aria-label="Giao yêu cầu visa">
-                    <h2>Giao yêu cầu visa</h2>
-                    <RequestForm
-                      key={d.id}
-                      group={d}
-                      staff={staff.data ?? []}
-                      rates={rates.data ?? []}
-                      save={save}
-                      pending={mutation.isPending}
-                    />
-                  </section>
-                </>
+              <GroupStatusPanel
+                key={'status' + d.id}
+                group={d}
+                canAct={seller && d.canSell}
+                pending={mutation.isPending}
+                changeStatus={changeStatus}
+                onOpenFeedback={openFeedback}
+              />
+              {seller && showsFeedback(d.status) && (
+                <GroupFeedbackPanel ref={feedbackSection} group={d} canManage={d.canSell} />
               )}
+              {seller &&
+                d.canSell &&
+                !isGroupClosed(d.status) &&
+                !d.requests.some((req) => req.kind === 'VISA') && (
+                  <>
+                    <section className={s.card} aria-label="Giao yêu cầu visa">
+                      <h2>Giao yêu cầu visa</h2>
+                      <RequestForm
+                        key={d.id}
+                        group={d}
+                        staff={staff.data ?? []}
+                        rates={rates.data ?? []}
+                        save={save}
+                        pending={mutation.isPending}
+                      />
+                    </section>
+                  </>
+                )}
               {seller && (
                 <>
                   {visibleRequests

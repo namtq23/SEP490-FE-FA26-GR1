@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { formatMoney, formatPercent } from '@/lib/format';
 import {
-  useAdvanceQuotationStage,
   useCancelQuotation,
   useConfirmQuotation,
   useDuplicateQuotation,
@@ -21,9 +20,9 @@ import type { QuotationCalculation } from '../../utils/pricing.types';
 import { ReasonDialog } from '../dialogs/ReasonDialog';
 import { PrintLinks } from './PrintLinks';
 import { QuoteMoreMenu } from './QuoteMoreMenu';
-import { StageAdvanceButton } from './StageAdvanceButton';
+import { GroupStatusLink } from './GroupStatusLink';
 
-type DialogKind = 'send' | 'review' | 'confirm' | 'reopen' | 'cancel' | 'stage-reopen' | null;
+type DialogKind = 'send' | 'review' | 'confirm' | 'reopen' | 'cancel' | null;
 
 interface QuoteActionsProps {
   quote: Quotation;
@@ -48,7 +47,6 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
   const reopen = useReopenQuotation();
   const cancel = useCancelQuotation();
   const duplicate = useDuplicateQuotation();
-  const stage = useAdvanceQuotationStage();
   const live = !quote.supersededById;
   const isDraft = quote.status === 'draft' && live && canAct;
   const isSent = quote.status === 'sent' && live && canAct;
@@ -57,11 +55,6 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
   const awaitingPartner = isSent || isUnderReview;
   const closed = (quote.status === 'confirmed' || quote.status === 'cancelled') && canAct;
   const close = (open: boolean) => !open && setDialog(null);
-
-  /** UC-D01: bước vận hành sau xác nhận — chỉ hiện khi báo giá Đã xác nhận còn hiệu lực. */
-  const currentStage = quote.status === 'confirmed' && live && canAct ? quote.fulfilmentStage : undefined;
-  const onReopenStage = (reason?: string) =>
-    stage.mutateAsync({ id: quote.id, to: 'AWAITING_FEEDBACK', reason });
 
   const onDuplicate = () =>
     duplicate.mutate(quote.id, { onSuccess: (copy) => navigate(`/quotes/${copy.id}`) });
@@ -117,12 +110,11 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
           <CheckCheck aria-hidden /> Xác nhận
         </Button>
       )}
-      <StageAdvanceButton quote={quote} canAct={canAct} />
+      {quote.status === 'confirmed' && <GroupStatusLink quote={quote} />}
       <QuoteMoreMenu
         quote={quote}
         onDuplicate={isDraft || awaitingPartner ? onDuplicate : undefined}
         onCancel={isDraft || awaitingPartner ? () => setDialog('cancel') : undefined}
-        onReopenStage={currentStage === 'DONE' ? () => setDialog('stage-reopen') : undefined}
       />
 
       <ConfirmDialog
@@ -167,7 +159,7 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
         open={dialog === 'confirm'}
         onOpenChange={close}
         title={`Xác nhận ${quote.code}?`}
-        description={`${quote.partnerName} đã đồng ý. Báo giá chuyển sang Đã xác nhận, chỉ đọc; chỉ còn Nhân bản và Xem bản in.`}
+        description={`${quote.partnerName} đã đồng ý. Báo giá chuyển sang Đã xác nhận, chỉ đọc; hệ thống tự tạo đoàn (Chuẩn bị) để quản lý vận hành.`}
         label="Căn cứ xác nhận"
         placeholder="Vd: Đối tác đồng ý phương án A qua email ngày 20/11"
         confirmLabel="Xác nhận"
@@ -184,18 +176,6 @@ export function QuoteActions({ quote, calculation, canAct, flush, revisions }: Q
         onConfirm={() => {
           setDialog(null);
           reopen.mutate(quote.id, { onSuccess: (q) => navigate(`/quotes/${q.id}`) });
-        }}
-      />
-      <ReasonDialog
-        open={dialog === 'stage-reopen'}
-        onOpenChange={close}
-        title={`Mở lại chờ feedback cho ${quote.code}?`}
-        description="Mở lại bản đã Hoàn tất để chờ thêm feedback khách."
-        label="Lý do mở lại"
-        placeholder="Vd: Khách báo thiếu feedback trưởng đoàn"
-        confirmLabel="Mở lại"
-        onConfirm={async (reason) => {
-          await onReopenStage(reason);
         }}
       />
       <ReasonDialog

@@ -31,7 +31,9 @@ export interface FeedbackReport {
   byPartner: (FeedbackScoreGroup & { partnerAgentId: number; partnerName: string; quotations: number })[];
   /** Tháng mới nhất lên đầu. */
   byMonth: (FeedbackScoreGroup & { month: string; quotations: number })[];
+  /** Đoàn đã hoàn tất mà không có feedback (UC-D07). */
   completedWithoutFeedback: {
+    groupId: number;
     quotationId: number;
     quotationNumber: string;
     tourName: string;

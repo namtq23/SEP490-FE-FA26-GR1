@@ -80,18 +80,12 @@ export function QuoteStateBanner({ quote, revisions, canAct, ownerName }: QuoteS
     );
   }
   if (quote.status === 'confirmed') {
-    const stageLabel = quote.fulfilmentStage
-      ? statusMeta('quotationStage', quote.fulfilmentStage).label
-      : undefined;
+    const groupLabel = quote.groupStatus ? statusMeta('groupStatus', quote.groupStatus).label : undefined;
     return (
       <Banner
         variant="success"
-        title={`Đã xác nhận ngày ${formatLocalDate(quote.confirmedAt)}${stageLabel ? ` — ${stageLabel}` : ''}`}
-        detail={
-          quote.statusReason
-            ? `${quote.statusReason} — chỉ đọc, tổng đã chốt dùng cho báo cáo.`
-            : 'Chỉ đọc. Tổng đã chốt dùng cho báo cáo.'
-        }
+        title={`Đã xác nhận ngày ${formatLocalDate(quote.confirmedAt)}${groupLabel ? ` — Đoàn: ${groupLabel}` : ''}`}
+        detail={`${quote.statusReason ? `${quote.statusReason} — ` : ''}Chỉ đọc. Tổng đã chốt dùng cho báo cáo; vận hành đoàn (chuẩn bị, chạy tour, feedback) quản lý ở trang đoàn.`}
       />
     );
   }
