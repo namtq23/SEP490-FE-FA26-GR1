@@ -151,7 +151,7 @@ function Workspace({ mode }: { mode: Mode }) {
   }, [id, loadedGroupId, selectedRequest, tab, wantsFeedback]);
   const visibleRequests =
     d?.requests.filter((r) => seller || !selectedRequest || r.id === selectedRequest) ?? [];
-  const view = params.get('view') ?? 'request';
+  const view = params.get('view');
   const setView = (next: string) =>
     setParams(
       (prev) => {
@@ -183,6 +183,9 @@ function Workspace({ mode }: { mode: Mode }) {
     />
   );
   const visaRequests = visibleRequests.filter((req) => req.kind === 'VISA');
+  // Nhân viên visa đã nhận phiếu thì việc chính là nhập hồ sơ khách: mở thẳng tab đó.
+  const defaultView =
+    !seller && visaRequests.some((r) => ['ACCEPTED', 'NEEDS_INFO'].includes(r.status)) ? 'guests' : 'request';
   const transportRequests = visibleRequests.filter((req) => req.kind === 'TRANSPORT');
   const detailTabs: PriceTabDef[] = !d
     ? []
@@ -415,47 +418,59 @@ function Workspace({ mode }: { mode: Mode }) {
           )}
           {d && (
             <>
-              <section ref={detailSection} className={s.card}>
-                <div className={s.toolbar}>
-                  <h2>{d.name}</h2>
-                  <Button variant="outline" onClick={() => select(0)}>
-                    Về danh sách
-                  </Button>
-                </div>
-                <p>
-                  {d.partnerName} · {d.startDate} → {d.endDate}
-                </p>
-                <div className={s.actions}>
-                  {d.quotationId && seller && (
-                    <Button variant="outline" asChild>
-                      <Link to={`/quotes/${d.quotationId}`}>
-                        Mở báo giá {d.quotationNumber} · v{d.versionNumber}
-                      </Link>
-                    </Button>
-                  )}
-                  {seller && (
-                    <Button variant="outline" asChild>
-                      <Link to={d.quotationId ? `/quotes/${d.quotationId}/program` : `/tours/${d.tourId}`}>
-                        Chương trình đoàn
-                      </Link>
-                    </Button>
-                  )}
-                </div>
-              </section>
+              {/* Một khối đầu trang: tên đoàn + partner/ngày + trạng thái + liên kết (trước là 2 card). */}
               <GroupStatusPanel
                 key={'status' + d.id}
+                ref={detailSection}
                 group={d}
                 canAct={seller && d.canSell}
                 pending={mutation.isPending}
                 changeStatus={(to, reason) => setGroupStatus(id, to, reason)}
                 onOpenFeedback={openFeedback}
+                title={d.name}
+                subtitle={
+                  <span className={s.headerMeta}>
+                    <span>{d.partnerName}</span>
+                    <span>
+                      {d.startDate} → {d.endDate}
+                    </span>
+                    <span>{d.guests.length} khách</span>
+                  </span>
+                }
+                headerActions={
+                  <>
+                    {d.quotationId && seller && (
+                      <Button size="sm" variant="outline" asChild>
+                        <Link to={`/quotes/${d.quotationId}`}>
+                          Báo giá {d.quotationNumber} · v{d.versionNumber}
+                        </Link>
+                      </Button>
+                    )}
+                    {seller && (
+                      <Button size="sm" variant="outline" asChild>
+                        <Link to={d.quotationId ? `/quotes/${d.quotationId}/program` : `/tours/${d.tourId}`}>
+                          Chương trình đoàn
+                        </Link>
+                      </Button>
+                    )}
+                    <Button size="sm" variant="outline" onClick={() => select(0)}>
+                      Về danh sách
+                    </Button>
+                  </>
+                }
               />
               {seller && showsFeedback(d.status) && (
                 <GroupFeedbackPanel ref={feedbackSection} group={d} canManage={d.canSell} />
               )}
               <PriceTabs
                 label="Nội dung đoàn"
-                value={detailTabs.some((t) => t.value === view) ? view : 'request'}
+                value={
+                  detailTabs.some((t) => t.value === view)
+                    ? view!
+                    : detailTabs.some((t) => t.value === defaultView)
+                      ? defaultView
+                      : 'request'
+                }
                 onValueChange={setView}
                 tabs={detailTabs}
               />

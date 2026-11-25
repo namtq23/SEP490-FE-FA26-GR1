@@ -6,19 +6,28 @@ describe('Visa guest spreadsheet import', () => {
     const row: string[] = fullGuestHeaders.map(() => '');
     row[0] = 'LI WEI';
     row[1] = 'CHN';
-    for (const f of guestExtraFields)
-      row[fullGuestHeaders.indexOf(f.label)] =
-        f.options?.[0][1] ??
-        (f.type === 'date'
-          ? '2026-12-10'
-          : f.type === 'email'
-            ? 'demo@example.invalid'
-            : f.type === 'number'
-              ? '1200'
-              : 'Demo ' + f.key);
+    const sample = (f: (typeof guestExtraFields)[number]) =>
+      f.options?.[0][1] ??
+      (f.type === 'date'
+        ? '2026-12-10'
+        : f.type === 'email'
+          ? 'demo@example.invalid'
+          : f.type === 'number'
+            ? '1200'
+            : f.type === 'tel'
+              ? '+86 138 0000 0000'
+              : f.key === 'previousNationality'
+                ? 'TW'
+                : 'Demo ' + f.key);
+    for (const f of guestExtraFields) row[fullGuestHeaders.indexOf(f.label)] = sample(f);
     const guest = parseGuestGrid([fullGuestHeaders, row])[0]!;
+    // CHN (mã 3 chữ trên MRZ hộ chiếu) → CN; họ/tên chuẩn hoá thành chữ in hoa.
+    expect(guest).toMatchObject({ fullName: 'LI WEI', nationality: 'CN' });
     for (const f of guestExtraFields)
-      expect(guest.profile[f.key]).toBe(f.options?.[0][0] ?? row[fullGuestHeaders.indexOf(f.label)]);
+      expect(guest.profile[f.key]).toBe(
+        f.options?.[0][0] ??
+          (['surname', 'givenNames'].includes(f.key) ? sample(f).toUpperCase() : sample(f)),
+      );
     expect(guest.profile.verification).toBe('');
     expect(guest.profile.foodAllergies).toBe('Demo foodAllergies');
   });
@@ -47,16 +56,37 @@ describe('Visa guest spreadsheet import', () => {
   it('keeps incomplete records and text passport numbers for visa staff', () => {
     const rows = parseGuestGrid([
       guestHeaders,
-      ['Khách giả', 'TW', '', '', '00123', '', '', 'Có', 'Thiếu hồ sơ'],
+      ['Khách giả', 'TW', '', '', '00 123 456', '', '', 'Có', 'Thiếu hồ sơ'],
     ]);
-    expect(rows[0]).toMatchObject({ needsVisa: true, profile: { passportNumber: '00123', dateOfBirth: '' } });
+    // Tên có dấu → Latin in hoa; số hộ chiếu giữ số 0 đầu, bỏ khoảng trắng.
+    expect(rows[0]).toMatchObject({
+      fullName: 'KHACH GIA',
+      needsVisa: true,
+      profile: { passportNumber: '00123456', dateOfBirth: '' },
+    });
   });
   it('reads dates and respects guests not needing visa', () => {
     const rows = parseGuestGrid([
       guestHeaders,
-      ['Khách giả', 'VN', '20/03/1995', 'F', 'X', '2023-01-10', '2033-01-10', 'Không'],
+      ['Khách giả', 'Việt Nam', '20/03/1995', 'F', 'X1234567', '2023-01-10', '2033-01-10', 'Không'],
     ]);
-    expect(rows[0]).toMatchObject({ needsVisa: false, profile: { dateOfBirth: '1995-03-20' } });
+    expect(rows[0]).toMatchObject({
+      nationality: 'VN',
+      needsVisa: false,
+      profile: { dateOfBirth: '1995-03-20' },
+    });
+  });
+  it('rejects unknown nationality, Chinese-character names and malformed passport or phone', () => {
+    expect(() => parseGuestGrid([guestHeaders, ['A', 'Hà Nội']])).toThrow('quốc tịch "Hà Nội"');
+    expect(() => parseGuestGrid([guestHeaders, ['张伟', 'CN']])).toThrow('Latin');
+    expect(() => parseGuestGrid([guestHeaders, ['A', 'CN', '', '', 'E12']])).toThrow('Số hộ chiếu');
+    const phone = guestExtraFields.find((f) => f.key === 'contactPhone')!.label;
+    expect(() =>
+      parseGuestGrid([
+        [...guestHeaders, phone],
+        ['A', 'CN', '', '', '', '', '', '', '', 'goi zalo'],
+      ]),
+    ).toThrow('điện thoại');
   });
   it('rejects missing headers, invalid dates, invalid sex and empty file', () => {
     expect(() => parseGuestGrid([['Tên']])).toThrow();

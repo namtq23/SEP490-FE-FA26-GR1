@@ -40,6 +40,17 @@ const styles = {
   photo: 'bbk-group-photo',
   checklist: 'bbk-group-checklist',
   editorActions: 'bbk-group-editor-actions',
+  guestList: 'bbk-group-guest-list',
+  filterBar: 'bbk-group-filter-bar',
+  chips: 'bbk-group-chips',
+  search: 'bbk-group-search',
+  checkCell: 'bbk-group-check-cell',
+  linkButton: 'bbk-group-link-button',
+  progress: 'bbk-group-progress',
+  ok: 'bbk-group-ok',
+  rowActions: 'bbk-group-row-actions',
+  selectionBar: 'bbk-group-selection-bar',
+  headerMeta: 'bbk-group-header-meta',
 } as const;
 
 export default styles;
