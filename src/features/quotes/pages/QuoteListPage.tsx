@@ -1,6 +1,6 @@
 import { Plus, TriangleAlert } from 'lucide-react';
-import { useMemo } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { useEffect, useMemo } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -17,6 +17,7 @@ import { quoteColumns } from '../components/QuoteList/quote-columns';
 import { QuoteBoard } from '../components/QuoteList/QuoteBoard';
 import { QuoteViewToggle } from '../components/QuoteList/QuoteViewToggle';
 import { useQuoteListParams } from '../hooks/use-quote-list-params';
+import { rememberQuoteList } from '../utils/list-return';
 import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
@@ -25,6 +26,9 @@ import { USE_MOCK } from '@/lib/config';
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
   const navigate = useNavigate();
+  const { search } = useLocation();
+  // Nhớ tab / bộ lọc / trang đang xem để nút "Danh sách báo giá" trong báo giá quay về đúng chỗ (#113).
+  useEffect(() => rememberQuoteList(search), [search]);
   const { can, user } = usePermissions();
   const viewAll = can('quotes.view_all');
   const canCreate = can('quotes.edit');

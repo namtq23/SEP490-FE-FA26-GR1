@@ -7,7 +7,7 @@ import type { AdjustmentLine, ItemCalc } from '../../utils/pricing.types';
 import { InlineNumberCell } from './InlineNumberCell';
 import { itemNames } from './item-meta';
 import { LineNotesCell } from './LineNotesCell';
-import { TriangleAlert } from 'lucide-react';
+import { Pencil, TriangleAlert } from 'lucide-react';
 import styles from './ItineraryRow.module.css';
 import { RowMenu } from './RowMenu';
 import { VISA_MOVED_HINT } from '@/features/tours/services/tours.types';
@@ -79,10 +79,29 @@ export function ItineraryRow(props: ItineraryRowProps) {
                 {calc.option}
               </button>
             ) : null}
-            <span className="min-w-0 truncate" title={name}>
-              <span className={calc.flags.length ? 'text-gold-ink' : undefined}>{primary}</span>
-              {secondary && <span> · {secondary}</span>}
-            </span>
+            {editable && props.onDetail ? (
+              // #112: bấm tên dịch vụ mở "Chi tiết dịch vụ" — không phải vào menu ⋯.
+              <button
+                type="button"
+                onClick={() => props.onDetail?.(item)}
+                title={`Sửa chi tiết: ${name}`}
+                className="group/name inline-flex min-w-0 items-center gap-1 rounded-sm text-left hover:text-primary-ink focus-visible:outline-2 focus-visible:outline-ring"
+              >
+                <span className="min-w-0 truncate underline-offset-2 group-hover/name:underline">
+                  <span className={calc.flags.length ? 'text-gold-ink' : undefined}>{primary}</span>
+                  {secondary && <span> · {secondary}</span>}
+                </span>
+                <Pencil
+                  aria-hidden
+                  className="size-3 shrink-0 text-ink-3 opacity-0 group-hover/row:opacity-100 group-focus-visible/name:opacity-100"
+                />
+              </button>
+            ) : (
+              <span className="min-w-0 truncate" title={name}>
+                <span className={calc.flags.length ? 'text-gold-ink' : undefined}>{primary}</span>
+                {secondary && <span> · {secondary}</span>}
+              </span>
+            )}
             {legacyVisa && (
               <span className="shrink-0 rounded bg-sheet-2 px-1 text-caption text-ink-3">
                 {VISA_MOVED_HINT}
@@ -108,6 +127,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
                 : item.quantity
             }
             editable={editable}
+            outlined
             label={`${isHotel ? 'Số phòng' : 'Số lượng'} của ${primary}`}
             onCommit={(v) =>
               v !== null && v > 0 && props.onEdit(item.id, isHotel ? { rooms: v } : { quantity: v })
@@ -120,6 +140,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             display={calc.focQty > 0 ? calc.focQty : <span className="text-ink-3">—</span>}
             editable={editable}
             allowEmpty
+            outlined
             label={`FOC NCC của ${primary} (để trống = ${item.apiItemId ? '0' : 'theo chính sách NCC'})`}
             onCommit={(v) => props.onEdit(item.id, { focQty: v })}
           />
@@ -146,6 +167,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             editable={editable}
             decimals={2}
             allowEmpty
+            outlined
             label={`Bán/đv của ${primary} (để trống = theo markup)`}
             onCommit={(v) => props.onEdit(item.id, { quotedUnitUsd: v })}
           />
