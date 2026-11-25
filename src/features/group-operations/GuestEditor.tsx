@@ -22,7 +22,7 @@ import {
   SHARED_KEYS,
   defaultValues,
   errorList,
-  guestResolver,
+  guestResolverFor,
   pathOf,
   requiredProgress,
   sharedDefaults,
@@ -90,9 +90,13 @@ function EvisaForm({
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const initial = useMemo(() => defaultValues(group, guest), [group, guest]);
+  // Khách khác trong đoàn để báo trùng số hộ chiếu / họ tên / ảnh; dùng ref vì danh sách được làm mới định kỳ.
+  const others = useRef<Guest[]>([]);
+  others.current = group.guests.filter((g) => g.id !== guest?.id);
+  const [resolver] = useState(() => guestResolverFor(() => others.current));
   const form = useForm<GuestFormValues>({
     defaultValues: initial,
-    resolver: guestResolver,
+    resolver,
     mode: 'onTouched',
   });
   const { handleSubmit, setFocus, setValue, getValues, formState, control } = form;

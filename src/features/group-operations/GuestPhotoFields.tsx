@@ -169,6 +169,10 @@ export function GuestPhotoSlot({
           JPG/PNG, tự nén dưới 2 MB. Có thể nhấp vào khung này rồi Ctrl+V.
         </p>
       )}
+      <p className="text-caption text-ink-3">
+        Ảnh tải lên được lưu vào <strong>Tài liệu của đoàn</strong> (cơ sở dữ liệu BBK, chỉ người có quyền với
+        đoàn xem được) và gắn cho khách khi lưu hồ sơ. Mỗi ảnh chỉ gắn cho một khách.
+      </p>
       {busy && (
         <p role="status" className="text-caption text-ink-3">
           Đang lưu ảnh…

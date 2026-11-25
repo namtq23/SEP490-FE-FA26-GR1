@@ -2,6 +2,7 @@ import type { FieldErrors, Resolver } from 'react-hook-form';
 import { countryByCode } from '@/lib/countries';
 import { evisaRequiredKeys, evisaSteps, stepOf, type EvisaStepId, type StepFieldKey } from './evisa-fields';
 import { guestIssues, isFilled, toLatinUpper, toPassportNo } from './evisa-schema';
+import { uniqueIssues } from './evisa-unique';
 import { normalizeProfile, type EvisaProfile } from './guest-profile';
 import type { Detail, Guest } from './types';
 
@@ -108,12 +109,20 @@ export function normalizeValues(v: GuestFormValues): GuestFormValues {
 }
 
 /**
- * Resolver cho react-hook-form: chuẩn hoá rồi kiểm tra; lỗi định dạng / luật chéo gắn đúng ô.
- * Thiếu trường bắt buộc không chặn lưu. Giá trị đã chuẩn hoá là giá trị được gửi đi.
+ * Resolver cho react-hook-form: chuẩn hoá rồi kiểm tra; lỗi định dạng / luật chéo / trùng khách khác trong
+ * đoàn (`others`, đã bỏ khách đang sửa) gắn đúng ô. Thiếu trường bắt buộc không chặn lưu.
+ * Giá trị đã chuẩn hoá là giá trị được gửi đi.
  */
-export const guestResolver: Resolver<GuestFormValues> = async (raw) => {
-  const values = normalizeValues(raw);
-  const issues = guestIssues(values);
+export const guestResolverFor =
+  (others: () => Guest[]): Resolver<GuestFormValues> =>
+  async (raw) => {
+    const values = normalizeValues(raw);
+    const issues = [...guestIssues(values), ...uniqueIssues(values, others())];
+    return toResult(values, issues);
+  };
+export const guestResolver = guestResolverFor(() => []);
+
+function toResult(values: GuestFormValues, issues: { path: StepFieldKey; message: string }[]) {
   if (!issues.length) return { values, errors: {} };
   const errors: Record<string, unknown> = {};
   for (const { path, message } of issues) {
@@ -125,7 +134,7 @@ export const guestResolver: Resolver<GuestFormValues> = async (raw) => {
     }
   }
   return { values: {}, errors: errors as FieldErrors<GuestFormValues> };
-};
+}
 
 /** Lỗi theo thứ tự các bước → dùng cho khung tóm tắt lỗi và nhảy tới ô lỗi đầu tiên. */
 export function errorList(errors: FieldErrors<GuestFormValues>) {

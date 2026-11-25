@@ -54,7 +54,13 @@ export function VisaWorkspace({
               >
                 <Users aria-hidden /> Thông tin chung
               </Button>
-              <VisaGuestImport groupId={group.id} revision={req.revision} save={save} pending={pending} />
+              <VisaGuestImport
+                groupId={group.id}
+                guests={group.guests}
+                revision={req.revision}
+                save={save}
+                pending={pending}
+              />
               {!editing && (
                 <Button
                   size="sm"
