@@ -301,7 +301,9 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
               />
             </TourField>
             <DayPlaceFields
-              areaId={input.administrativeAreaId ?? null}
+              areaIds={
+                input.administrativeAreaIds ?? (input.administrativeAreaId ? [input.administrativeAreaId] : [])
+              }
               nights={input.nights ?? 0}
               onChange={change}
             />
