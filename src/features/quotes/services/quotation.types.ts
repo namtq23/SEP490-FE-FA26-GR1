@@ -162,6 +162,8 @@ export interface Quotation {
   /** VND / USD. */
   exchangeRate: number;
   noShopping: boolean;
+  /** FOC NCC chuyển thành giảm giá bán cho khách (mặc định false: giữ làm lãi). */
+  supplierFocToCustomer?: boolean;
   markupPct: number;
   status: QuotationStatus;
   /** Phương án tour (A luôn có). Thay `hotelOptions` cũ — xem migrateQuotation. */

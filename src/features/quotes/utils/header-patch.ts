@@ -16,6 +16,7 @@ export function headerPatchOf(
     singleRoomSupplement: d.singleRoomSupplement,
     validUntil: d.validUntil,
     isNoShopping: d.isNoShopping,
+    supplierFocToCustomer: d.supplierFocToCustomer ?? false,
     ...change,
   };
 }

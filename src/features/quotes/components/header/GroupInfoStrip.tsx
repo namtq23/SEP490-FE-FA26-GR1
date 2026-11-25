@@ -119,6 +119,11 @@ export function GroupInfoStrip({
                 sub={byMidpoint ? 'theo phân khúc' : 'đã sửa tay'}
               />
               <Cell label="Chính sách" value={quote.noShopping ? 'No-shopping' : 'Có mua sắm'} />
+              <Cell
+                label="FOC NCC"
+                value={quote.supplierFocToCustomer ? 'Giảm giá bán' : 'Giữ làm lãi'}
+                sub={quote.supplierFocToCustomer ? 'trừ vào SL tính bán' : 'chỉ giảm vốn'}
+              />
             </div>
           )}
         </div>

@@ -27,6 +27,8 @@ export interface BackendQuotationHeader {
   exchangeRate: number;
   markupPercent: number | null;
   isNoShopping: boolean;
+  /** Có từ migration BE 0042; thiếu = false. */
+  supplierFocToCustomer?: boolean;
   totalCostAmount: number;
   totalAmount: number;
   pricePerPerson: number;
@@ -79,6 +81,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     groupFoc: q.focGuestCount,
     exchangeRate: q.exchangeRate,
     noShopping: q.isNoShopping,
+    supplierFocToCustomer: q.supplierFocToCustomer ?? false,
     markupPct: q.markupPercent ?? 0,
     status: statuses[q.status],
     options: [],
