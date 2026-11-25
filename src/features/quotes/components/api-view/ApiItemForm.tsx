@@ -48,6 +48,9 @@ export function ApiItemForm({
   );
   const [quantity, setQuantity] = useState(item?.quantity ?? detail.payingGuestCount + detail.focGuestCount);
   const [foc, setFoc] = useState(item?.supplierFocQuantity ?? 0);
+  // Giữ dạng chuỗi để gõ số thập phân không mất dấu; khối đối chiếu đổi NCC đọc số đang nhập (E1-07).
+  const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
+  const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -255,7 +258,15 @@ export function ApiItemForm({
           />
         </FormField>
         {changingSupplier && supplierSelection && item && (
-          <SupplierChangeDiff item={item} newUnitCost={cost} currency={detail.currencyCode} />
+          <SupplierChangeDiff
+            item={item}
+            newUnitCost={cost}
+            currency={detail.currencyCode}
+            basis={{
+              costQuantity: Number(costQtyText) || 0,
+              occurrenceCount: Number(occurrenceText) || 0,
+            }}
+          />
         )}
         {item && (
           <p className="col-span-full text-caption text-ink-3">
@@ -366,7 +377,8 @@ export function ApiItemForm({
             type="number"
             min="0.000001"
             step="any"
-            defaultValue={item?.occurrenceCount ?? 1}
+            value={occurrenceText}
+            onChange={(e) => setOccurrenceText(e.target.value)}
             required
           />
         </FormField>
@@ -399,7 +411,8 @@ export function ApiItemForm({
             min="0"
             max={quantity}
             step="any"
-            defaultValue={item?.costQuantity ?? quantity - foc}
+            value={costQtyText}
+            onChange={(e) => setCostQtyText(e.target.value)}
             required
           />
         </FormField>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { supplierChangeDiff, supplierChangePatch } from './comparison-supplier';
+import { draftCostBasis, supplierChangeDiff, supplierChangePatch } from './comparison-supplier';
 import type {
   BackendQuotationDetail as Detail,
   BackendQuotationItem as Item,
@@ -31,6 +31,7 @@ describe('supplierChangeDiff (E1-07)', () => {
   it('so giá vốn gốc cũ/mới và thành tiền vốn theo SL tính vốn × số lần', () => {
     expect(supplierChangeDiff(dining, 15)).toEqual({
       oldUnitCost: 10,
+      oldIncludesRules: false,
       newUnitCost: 15,
       unitDiff: 5,
       costQuantity: 20,
@@ -49,6 +50,33 @@ describe('supplierChangeDiff (E1-07)', () => {
       newLineCost: 1991,
       lineDiff: -209,
     });
+  });
+  it('giữ chênh lệch lẻ (10,10 → 10,40 = +0,30), không làm tròn về 0', () => {
+    expect(
+      supplierChangeDiff({ ...dining, baseCostUnitPrice: 10.1, costUnitPrice: 10.1 }, 10.4).unitDiff,
+    ).toBe(0.3);
+  });
+  it('đánh dấu giá cũ đã gồm quy tắc khi dòng cũ không lưu giá gốc mà có quy tắc khớp', () => {
+    const ruled = { costUnitPrice: 12, adjustmentCount: 1, costQuantity: 20, occurrenceCount: 1 } as Item;
+    expect(supplierChangeDiff(ruled, 10)).toMatchObject({ oldUnitCost: 12, oldIncludesRules: true });
+    expect(supplierChangeDiff({ ...ruled, adjustmentCount: 0 }, 10).oldIncludesRules).toBe(false);
+  });
+  it('dùng SL tính vốn / số lần đang nhập thay cho số đã lưu (FOC MANUAL 20 → 18)', () => {
+    expect(supplierChangeDiff(dining, 15, { costQuantity: 18, occurrenceCount: 1 })).toMatchObject({
+      costQuantity: 18,
+      newLineCost: 270,
+      oldLineCost: 180,
+    });
+  });
+  it('draftCostBasis đọc ô chưa lưu của hàng so sánh', () => {
+    const row = { quantity: 21, supplierFocQuantity: 1, costQuantity: 20, occurrenceCount: 1 } as Item;
+    expect(draftCostBasis(row, {})).toEqual({ costQuantity: 20, occurrenceCount: 1 });
+    expect(draftCostBasis(row, { costQuantity: '18' })).toEqual({ costQuantity: 18, occurrenceCount: 1 });
+    expect(draftCostBasis(row, { quantity: '31', occurrenceCount: '2' })).toEqual({
+      costQuantity: 30,
+      occurrenceCount: 2,
+    });
+    expect(draftCostBasis(row, { supplierFocQuantity: '3' }).costQuantity).toBe(18);
   });
 });
 
