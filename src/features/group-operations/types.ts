@@ -19,6 +19,9 @@ export interface Group {
   completedAt: string | null;
   cancelledAt: string | null;
   cancelReason: string | null;
+  /** Chỉ có ở danh sách đoàn. */
+  guestCount?: number;
+  hasFeedback?: boolean;
 }
 export interface StatusHistoryEntry {
   id: number;

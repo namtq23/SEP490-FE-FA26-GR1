@@ -19,7 +19,11 @@ export const GroupFeedbackPanel = forwardRef<HTMLElement, { group: Detail; canMa
     const awaiting = group.status === 'AWAITING_FEEDBACK';
     if (!group.quotationId) return null;
     return (
-      <section ref={ref} className="flex flex-col gap-3" aria-label="Feedback của đoàn">
+      <section
+        ref={ref}
+        className="bbk-group-plain flex min-w-0 flex-col gap-3"
+        aria-label="Feedback của đoàn"
+      >
         <h2 className="text-section font-semibold text-ink">Feedback của khách</h2>
         <FeedbackLinksCard quoteId={quoteId} tourCode={group.quotationNumber ?? ''} />
         {awaiting ? (

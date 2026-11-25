@@ -1,12 +1,10 @@
 import { useState } from 'react';
 import { Ban, Check, RotateCcw } from 'lucide-react';
-import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { StatusBadge, statusMeta } from '@/components/common/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import { ReasonDialog } from '@/features/quotes/components/dialogs/ReasonDialog';
-import { CompleteGroupDialog } from './CompleteGroupDialog';
+import { GroupActionDialog } from './GroupActionDialog';
 import { GROUP_FLOW, groupActions, type GroupAction, type GroupStatus } from './group-status';
 import type { Detail } from './types';
 
@@ -36,11 +34,10 @@ export function GroupStatusPanel({
   const run = async (to: GroupStatus, reason?: string) => {
     if (!(await changeStatus(to, reason))) throw new Error('not saved');
   };
-  const close = (open: boolean) => !open && setAction(null);
 
   return (
     <section
-      className="flex flex-col gap-3 rounded-xl border border-rule bg-card p-4"
+      className="bbk-group-plain flex min-w-0 flex-col gap-3 rounded-xl border border-rule bg-card p-4"
       aria-label="Trạng thái đoàn"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -127,55 +124,14 @@ export function GroupStatusPanel({
         </details>
       )}
 
-      {action?.to === 'DONE' && (
-        <CompleteGroupDialog
-          open
-          onOpenChange={close}
-          groupName={group.name}
-          endDate={group.endDate}
-          hasFeedback={group.hasFeedback}
-          pending={pending}
-          onConfirm={(reason) => run('DONE', reason)}
-          onOpenFeedback={onOpenFeedback}
-        />
-      )}
-      {action && action.to !== 'DONE' && action.reason === 'required' && (
-        <ReasonDialog
-          open
-          onOpenChange={close}
-          title={`${action.label}: ${group.name}?`}
-          description={
-            action.to === 'CANCELLED'
-              ? 'Đoàn chuyển sang Huỷ và chỉ còn xem. Báo giá vẫn giữ “Đã xác nhận” làm hồ sơ.'
-              : 'Đoàn quay về “Chờ feedback” để nhập thêm phản hồi.'
-          }
-          label={action.to === 'CANCELLED' ? 'Lý do huỷ đoàn' : 'Lý do mở lại'}
-          placeholder={
-            action.to === 'CANCELLED' ? 'Vd: Đối tác huỷ đoàn vì lịch bay' : 'Vd: Khách gửi feedback muộn'
-          }
-          confirmLabel={action.label}
-          destructive={action.destructive}
-          onConfirm={(reason) => run(action.to, reason)}
-        />
-      )}
-      {action && action.reason === 'none' && (
-        <ConfirmDialog
-          open
-          onOpenChange={close}
-          title={`${action.label}: ${group.name}?`}
-          description={`Đoàn chuyển sang “${label(action.to)}”.`}
-          confirmLabel={action.label}
-          pending={pending}
-          onConfirm={async () => {
-            try {
-              await run(action.to);
-              setAction(null);
-            } catch {
-              // Lỗi đã hiện trên trang; giữ hộp thoại để thử lại.
-            }
-          }}
-        />
-      )}
+      <GroupActionDialog
+        group={group}
+        action={action}
+        pending={pending}
+        onClose={() => setAction(null)}
+        run={run}
+        onOpenFeedback={onOpenFeedback}
+      />
     </section>
   );
 }

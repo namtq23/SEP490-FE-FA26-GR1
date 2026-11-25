@@ -22,7 +22,7 @@ interface CompleteGroupDialogProps {
   pending?: boolean;
   /** Ném lỗi khi không lưu được để giữ hộp thoại mở. */
   onConfirm: (reason: string | undefined) => Promise<unknown>;
-  onOpenFeedback: () => void;
+  onOpenFeedback?: () => void;
 }
 
 /** UC-D07: Hoàn tất đoàn. Chưa có feedback thì bắt buộc ghi lý do bỏ qua (DB cũng kiểm tra). */
@@ -86,17 +86,23 @@ export function CompleteGroupDialog({
                 <CircleAlert aria-hidden className="size-3.5 shrink-0 text-gold-ink" />
                 <span className="text-gold-ink">
                   Chưa có feedback ·{' '}
-                  <button
-                    type="button"
-                    className="underline hover:text-ink"
-                    onClick={() => {
-                      onOpenChange(false);
-                      onOpenFeedback();
-                    }}
-                  >
-                    Nhập file
-                  </button>{' '}
-                  hoặc bỏ qua kèm lý do
+                  {onOpenFeedback ? (
+                    <>
+                      <button
+                        type="button"
+                        className="underline hover:text-ink"
+                        onClick={() => {
+                          onOpenChange(false);
+                          onOpenFeedback();
+                        }}
+                      >
+                        Nhập file
+                      </button>{' '}
+                      hoặc bỏ qua kèm lý do
+                    </>
+                  ) : (
+                    'nhập file ở trang đoàn hoặc bỏ qua kèm lý do'
+                  )}
                 </span>
               </>
             )}

@@ -6,6 +6,8 @@
   margin: auto;
   padding: 24px;
   display: grid;
+  /* minmax(0,1fr): bảng/Kanban bên trong không đẩy trang tràn ngang. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .bbk-group-header,
@@ -16,15 +18,15 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.bbk-group-page h1 {
+.bbk-group-page h1:where(:not(.bbk-group-plain *)) {
   font-size: 24px;
   font-weight: 700;
 }
-.bbk-group-page h2 {
+.bbk-group-page h2:where(:not(.bbk-group-plain *)) {
   font-size: 18px;
   font-weight: 600;
 }
-.bbk-group-page h3 {
+.bbk-group-page h3:where(:not(.bbk-group-plain *)) {
   font-weight: 600;
 }
 .bbk-group-card {
@@ -52,14 +54,14 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.bbk-group-page label {
+.bbk-group-page label:where(:not(.bbk-group-plain *)) {
   display: grid;
   gap: 5px;
   font-size: 14px;
 }
-.bbk-group-page input,
-.bbk-group-page select,
-.bbk-group-page textarea {
+.bbk-group-page input:where(:not(.bbk-group-plain *)),
+.bbk-group-page select:where(:not(.bbk-group-plain *)),
+.bbk-group-page textarea:where(:not(.bbk-group-plain *)) {
   min-width: 0;
   width: 100%;
   padding: 8px 10px;
@@ -69,7 +71,7 @@
   color: inherit;
   min-height: 38px;
 }
-.bbk-group-page input[type='checkbox'] {
+.bbk-group-page input[type='checkbox']:where(:not(.bbk-group-plain *)) {
   width: 18px;
   min-height: 18px;
 }
@@ -103,19 +105,19 @@
   max-width: 100%;
   overflow: auto;
 }
-.bbk-group-page table {
+.bbk-group-page table:where(:not(.bbk-group-plain *)) {
   width: 100%;
   font-size: 14px;
   border-collapse: collapse;
 }
-.bbk-group-page th,
-.bbk-group-page td {
+.bbk-group-page th:where(:not(.bbk-group-plain *)),
+.bbk-group-page td:where(:not(.bbk-group-plain *)) {
   padding: 10px;
   text-align: left;
   border-bottom: 1px solid var(--c-rule);
   vertical-align: top;
 }
-.bbk-group-page th {
+.bbk-group-page th:where(:not(.bbk-group-plain *)) {
   background: var(--c-sheet-2);
 }
 .bbk-group-actions {
@@ -261,7 +263,7 @@
   border-top: 1px solid var(--c-rule);
   z-index: 5;
 }
-.bbk-group-page button:disabled {
+.bbk-group-page button:disabled:where(:not(.bbk-group-plain *)) {
   opacity: 0.5;
 }
 @media (max-width: 800px) {
