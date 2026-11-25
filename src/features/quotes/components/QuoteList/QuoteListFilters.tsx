@@ -16,6 +16,8 @@ interface QuoteListFiltersProps {
   isFiltered: boolean;
   onChange: (patch: Partial<QuoteListFilter>) => void;
   onClear: () => void;
+  /** Dùng lại cho danh sách khác cùng dạng bộ lọc (vd đoàn khách). */
+  searchPlaceholder?: string;
 }
 
 function rangeLabel(from: string, to: string): string {
@@ -25,12 +27,19 @@ function rangeLabel(from: string, to: string): string {
 }
 
 /** Thanh lọc danh sách báo giá: tìm theo mã/đối tác/tour · đối tác · khoảng khởi hành (ghi lên URL). */
-export function QuoteListFilters({ values, partners, isFiltered, onChange, onClear }: QuoteListFiltersProps) {
+export function QuoteListFilters({
+  values,
+  partners,
+  isFiltered,
+  onChange,
+  onClear,
+  searchPlaceholder = 'Tìm theo mã, đối tác, tour',
+}: QuoteListFiltersProps) {
   return (
     <FilterBar
       search={values.search}
       onSearchChange={(v) => onChange({ search: v })}
-      searchPlaceholder="Tìm theo mã, đối tác, tour"
+      searchPlaceholder={searchPlaceholder}
       isFiltered={isFiltered}
       onClear={onClear}
     >

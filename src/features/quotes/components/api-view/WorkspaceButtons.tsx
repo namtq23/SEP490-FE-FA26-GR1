@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
-import { StageAdvanceButton } from '../header/StageAdvanceButton';
+import { groupHref } from '../../utils/group-link';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
 export function WorkspaceButtons({
@@ -70,7 +70,11 @@ export function WorkspaceButtons({
           {button('confirm', 'Xác nhận chốt', true)}
         </>
       )}
-      {detail.status === 'CONFIRMED' && <StageAdvanceButton quote={quote} canAct={canManage} />}
+      {detail.status === 'CONFIRMED' && quote.groupId && (
+        <Button size="sm" asChild>
+          <Link to={groupHref(quote.groupId)}>Mở đoàn</Link>
+        </Button>
+      )}
     </>
   );
 }

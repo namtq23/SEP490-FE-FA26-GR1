@@ -9,6 +9,7 @@ import { formatMarginPct } from '../../utils/margin-format';
 import { countryName } from '@/lib/places';
 import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
+import { GroupStatusLink } from '../header/GroupStatusLink';
 
 const versionStatus: Record<string, string> = {
   DRAFT: 'Nháp',
@@ -149,8 +150,8 @@ export function quoteColumns({
       cell: ({ row }) => (
         <div className="space-y-1">
           <StatusBadge entity="quotation" status={row.original.quote.status} />
-          {row.original.quote.status === 'confirmed' && row.original.quote.fulfilmentStage && (
-            <StatusBadge entity="quotationStage" status={row.original.quote.fulfilmentStage} />
+          {row.original.quote.status === 'confirmed' && (
+            <GroupStatusLink quote={row.original.quote} compact />
           )}
           {row.original.versionInfo?.appliedId && (
             <Link
