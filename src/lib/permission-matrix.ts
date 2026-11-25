@@ -86,7 +86,7 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
     price_approval: 'A',
     rates: 'R',
     quotes: 'R',
-    rules: 'R',
+    rules: 'F',
     shared_rules: 'A',
     reports: 'F',
     catalog: 'R',
@@ -100,7 +100,8 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
     price_approval: 'A',
     rates: 'R',
     quotes: 'R',
-    rules: 'F',
+    // Quản lý: quy tắc thuộc dịch vụ của bộ phận mình (Tổng quản: mọi bộ phận).
+    rules: 'E',
     shared_rules: 'E',
     reports: 'R',
     catalog: 'E',

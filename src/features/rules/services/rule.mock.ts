@@ -72,6 +72,21 @@ export const ruleMock: RuleService = {
         return rule;
       }),
     ),
+  deleteRule: (id) =>
+    respond(() =>
+      mockStore.write(['rules', 'auditLogs'], (db) => {
+        const rule = byId(db.rules, id, 'quy tắc');
+        db.rules = db.rules.filter((r) => r.id !== id);
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'rules',
+          action: 'xoá quy tắc',
+          target: rule.name,
+        });
+      }),
+    ),
+  // Mock không lưu dòng điều chỉnh của báo giá theo quy tắc.
+  listRuleQuotations: () => respond(() => ({ quotations: [], hiddenDrafts: 0, inactive: 0 })),
   listExceptions: () => respond(() => mockStore.read((db) => db.exceptions)),
   saveException: (input, id) =>
     respond(() =>
@@ -128,6 +143,19 @@ export const ruleMock: RuleService = {
           changes: [{ field: 'Trạng thái', before: STATUS_LABEL[before], after: STATUS_LABEL[status] }],
         });
         return ex;
+      }),
+    ),
+  deleteException: (id) =>
+    respond(() =>
+      mockStore.write(['exceptions', 'auditLogs'], (db) => {
+        const ex = byId(db.exceptions, id, 'ngoại lệ');
+        db.exceptions = db.exceptions.filter((e) => e.id !== id);
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'rules',
+          action: 'xoá ngoại lệ nhà cung cấp',
+          target: ex.name,
+        });
       }),
     ),
   ...sharedRuleMock,

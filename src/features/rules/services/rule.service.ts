@@ -9,6 +9,7 @@ import type {
   PriceRule,
   PriceRuleInput,
   RejectSharedInput,
+  RuleQuotations,
   RuleStatus,
   SharedRule,
   SharedRuleInput,
@@ -27,9 +28,14 @@ export interface RuleService {
   listRules(): Promise<PriceRule[]>;
   saveRule(input: PriceRuleInput, id?: Id): Promise<PriceRule>;
   setRuleStatus(id: Id, status: RuleStatus): Promise<PriceRule>;
+  /** Xoá hẳn — BE từ chối (409) nếu quy tắc đã được áp vào báo giá. */
+  deleteRule(id: Id): Promise<void>;
   listExceptions(): Promise<PriceException[]>;
   saveException(input: PriceExceptionInput, id?: Id): Promise<PriceException>;
   setExceptionStatus(id: Id, status: RuleStatus): Promise<PriceException>;
+  deleteException(id: Id): Promise<void>;
+  /** Báo giá đang có dòng điều chỉnh từ quy tắc / ngoại lệ. */
+  listRuleQuotations(variant: 'rule' | 'exception', id: Id): Promise<RuleQuotations>;
   listSharedRules(): Promise<SharedRule[]>;
   saveSharedDraft(input: SharedRuleInput, id?: Id): Promise<SharedRule>;
   /** Nháp → Chờ Tổng quản duyệt. */

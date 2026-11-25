@@ -69,7 +69,10 @@ export function buildRuleFormSchema(mode: RuleFormMode = 'rule') {
         ctx.addIssue({ code: 'custom', path, message });
       if (v.serviceTypes.length !== 1) issue(['serviceTypes'], 'Chọn đúng một loại dịch vụ');
       else if (v.serviceTypes.some((t) => !RULE_SERVICE_TYPES.includes(t)))
-        issue(['serviceTypes'], 'Hiện hỗ trợ Khách sạn, Cảnh điểm và Xe — bỏ chọn các loại dịch vụ khác');
+        issue(
+          ['serviceTypes'],
+          'Chỉ tạo quy tắc cho Khách sạn, Nhà hàng, Vé tham quan và Xe — visa không còn trong báo giá',
+        );
       const service = v.serviceTypes[0];
       if (service && !RULE_KINDS_BY_SERVICE[service].includes(v.kind))
         issue(['kind'], 'Loại quy tắc không áp dụng cho dịch vụ đã chọn');

@@ -53,6 +53,17 @@ export const useSetRuleStatus = () =>
       successMessage: (r) => (r.status === 'active' ? 'Đã bật quy tắc' : 'Đã tạm tắt quy tắc'),
     },
   );
+export const useRuleQuotations = (variant: 'rule' | 'exception', id: Id | undefined) =>
+  useQuery({
+    queryKey: [...ruleKeys.all, 'quotations', variant, id ?? ''],
+    queryFn: () => ruleService.listRuleQuotations(variant, id ?? ''),
+    enabled: !!id,
+  });
+export const useDeleteRule = () =>
+  useServiceMutation((id: Id) => ruleService.deleteRule(id), {
+    invalidate,
+    successMessage: 'Đã xoá quy tắc',
+  });
 export const useSaveException = () =>
   useServiceMutation(
     ({ id, input }: { id?: Id; input: PriceExceptionInput }) => ruleService.saveException(input, id),
@@ -66,6 +77,11 @@ export const useSetExceptionStatus = () =>
       successMessage: (r) => (r.status === 'active' ? 'Đã bật ngoại lệ' : 'Đã tạm tắt ngoại lệ'),
     },
   );
+export const useDeleteException = () =>
+  useServiceMutation((id: Id) => ruleService.deleteException(id), {
+    invalidate,
+    successMessage: 'Đã xoá ngoại lệ',
+  });
 export const useSaveSharedDraft = () =>
   useServiceMutation(
     ({ id, input }: { id?: Id; input: SharedRuleInput }) => ruleService.saveSharedDraft(input, id),

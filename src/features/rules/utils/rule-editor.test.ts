@@ -48,10 +48,11 @@ describe('Trình sửa quy tắc: form ↔ quy tắc', () => {
     expect(kindsForService('exception', 'vehicle')).toEqual(['surcharge', 'discount', 'foc']);
     expect(kindsForService('shared', 'attraction')).toContain('margin_floor');
     expect(kindsForService('shared', 'vehicle')).toContain('margin_floor');
-    expect(kindsForService('rule', 'restaurant')).toEqual([]);
-    expect(kindsForService('rule', 'visa')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
-    expect(kindsForService('shared', 'visa')).toContain('margin_floor');
-    expect(kindsForService('rule', 'visa')).not.toContain('min_stay');
+    expect(kindsForService('rule', 'restaurant')).toEqual(['surcharge', 'discount', 'foc', 'markup']);
+    expect(kindsForService('shared', 'restaurant')).toContain('margin_floor');
+    // UC-D09: visa không còn trong báo giá → không có loại quy tắc nào.
+    expect(kindsForService('rule', 'visa')).toEqual([]);
+    expect(kindsForService('shared', 'visa')).toEqual([]);
     const values = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['attraction'] }, defaults);
     expect(issues(values)).toContain('kind: Loại quy tắc không áp dụng cho dịch vụ đã chọn');
     const vehicleMinStay = formValues({ ...weekend, kind: 'min_stay', serviceTypes: ['vehicle'] }, defaults);
@@ -103,9 +104,7 @@ describe('Trình sửa quy tắc: form ↔ quy tắc', () => {
   });
 
   it('giữ nguyên vùng miền của quy tắc xe và khu vực của quy tắc khách sạn khi mở', () => {
-    const vehicleConditions = [
-      { attribute: 'region' as const, operator: 'in' as const, values: ['101'] },
-    ];
+    const vehicleConditions = [{ attribute: 'region' as const, operator: 'in' as const, values: ['101'] }];
     const vehicle = formValues(
       { ...weekend, serviceTypes: ['vehicle'], conditions: vehicleConditions },
       defaults,
@@ -199,12 +198,11 @@ describe('Ô Ví dụ trước/sau (cùng bộ xét điều kiện với báo gi
     expect(rows.some((r) => r.reason === 'Không áp — 3★')).toBe(true);
   });
 
-  it('đổi sang visa thì số tiền mặc định USD, đổi đi thì về VND', () => {
+  it('đổi loại dịch vụ giữ nguyên tiền tệ của số tiền', () => {
     const base = formValues({ kind: 'surcharge', serviceTypes: ['hotel'] }, defaults);
-    const visa = changeRuleService(base, 'rule', 'visa');
-    expect(visa).toMatchObject({ serviceTypes: ['visa'], currency: 'USD' });
-    expect(visa.scope.star_tier).toBeNull();
-    expect(changeRuleService(visa, 'rule', 'hotel').currency).toBe('VND');
+    const vehicle = changeRuleService(base, 'rule', 'vehicle');
+    expect(vehicle.scope.star_tier).toBeNull();
+    expect(vehicle.currency).toBe(base.currency);
     expect(changeRuleService(base, 'rule', 'attraction').currency).toBe(base.currency);
   });
 });
