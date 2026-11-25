@@ -42,6 +42,7 @@ export function validateQuoteHeader(v: QuoteHeaderInput): QuoteHeaderErrors {
   if (!v.partnerId) e.partner = 'Chọn đối tác.';
   if (!v.segmentId) e.segment = 'Chọn thị trường khách.';
   if (!ISO.test(v.startDate)) e.startDate = 'Chọn ngày khởi hành.';
+  else if (v.startDate < v.today) e.startDate = 'Ngày khởi hành phải từ hôm nay trở đi.';
 
   if (v.paying === null) e.paying = 'Nhập số khách trả tiền.';
   else if (!Number.isInteger(v.paying) || v.paying < 1) e.paying = 'Tối thiểu 1 khách trả tiền.';

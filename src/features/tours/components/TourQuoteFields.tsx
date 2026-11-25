@@ -53,7 +53,6 @@ export function TourQuoteFields({
     if (segmentId === null && suggested) setSegmentId(Number(suggested.id));
   }, [suggested, segmentId, setSegmentId]);
   const today = new Date().toISOString().slice(0, 10);
-  const past = !!startDate && startDate < today;
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
   return (
     <>
@@ -105,9 +104,9 @@ export function TourQuoteFields({
             <Input
               name="startDate"
               type="date"
+              min={today}
               value={startDate}
               aria-invalid={!!errors.startDate || undefined}
-              aria-describedby={past ? 'start-past' : undefined}
               onChange={(e) => setStartDate(e.target.value)}
             />
             <FieldError message={errors.startDate} />
@@ -120,12 +119,6 @@ export function TourQuoteFields({
             />
           </TourField>
         </div>
-        {past && (
-          <p id="start-past" role="note" className={s.warn}>
-            Ngày khởi hành đã qua — chỉ dùng khi nhập lại báo giá cũ. Giá được lấy theo ngày này trong Kho
-            giá.
-          </p>
-        )}
         <div className={s.guests}>
           <CountField
             label="Khách trả tiền *"

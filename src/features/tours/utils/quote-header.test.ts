@@ -52,5 +52,6 @@ describe('validateQuoteHeader', () => {
       validUntil: '2026-11-01',
     });
     expect(Object.keys(e).sort()).toEqual(['foc', 'partner', 'paying', 'segment', 'startDate', 'validUntil']);
+    expect(validateQuoteHeader({ ...ok, startDate: '2026-11-01' }).startDate).toMatch('từ hôm nay');
   });
 });
