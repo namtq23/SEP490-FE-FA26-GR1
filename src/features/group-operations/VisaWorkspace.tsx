@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ListChecks } from 'lucide-react';
+import { ListChecks, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { GroupSharedSheet } from './GroupSharedSheet';
 import { GuestList } from './GuestList';
 import { VisaGuestImport } from './VisaGuestImport';
 import type { Detail, Request, Rate } from './types';
@@ -19,6 +20,7 @@ export function VisaWorkspace({
   pending: boolean;
 }) {
   const [editing, setEditing] = useState(false);
+  const [sharedOpen, setSharedOpen] = useState(false);
   const [ids, setIds] = useState<number[]>([]);
   const [rateId, setRateId] = useState<number | null>(null);
   const [revision, setRevision] = useState(req.revision);
@@ -39,7 +41,26 @@ export function VisaWorkspace({
         actions={
           editable && (
             <>
-              <VisaGuestImport groupId={group.id} revision={req.revision} save={save} pending={pending} />
+              <Button
+                size="sm"
+                variant="outline"
+                disabled={pending || !group.guests.length}
+                title={
+                  group.guests.length
+                    ? undefined
+                    : 'Thêm khách đầu tiên trước — giá trị chung lấy theo hồ sơ khách đã nhập'
+                }
+                onClick={() => setSharedOpen(true)}
+              >
+                <Users aria-hidden /> Thông tin chung
+              </Button>
+              <VisaGuestImport
+                groupId={group.id}
+                guests={group.guests}
+                revision={req.revision}
+                save={save}
+                pending={pending}
+              />
               {!editing && (
                 <Button
                   size="sm"
@@ -116,6 +137,14 @@ export function VisaWorkspace({
             </p>
           )}
         </form>
+      )}
+      {editable && (
+        <GroupSharedSheet
+          open={sharedOpen}
+          onOpenChange={setSharedOpen}
+          group={group}
+          update={(id, input) => save(`/group-operations/${group.id}/guests/${id}`, input, 'patch')}
+        />
       )}
     </section>
   );

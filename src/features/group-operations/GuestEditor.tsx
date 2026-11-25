@@ -15,21 +15,21 @@ import { Textarea } from '@/components/ui/textarea';
 import { countryLabel } from '@/lib/countries';
 import { cn } from '@/lib/utils';
 import { GuestDetails } from './GuestDetails';
-import { EvisaFieldInput } from './EvisaFieldInput';
+import { MrzReader } from './MrzReader';
+import { EvisaDatalists, EvisaFieldInput } from './EvisaFieldInput';
 import { evisaSteps, stepField, stepOf, type EvisaStepId, type StepFieldKey } from './evisa-fields';
 import {
-  SHARED_TRIP_KEYS,
+  SHARED_KEYS,
   defaultValues,
   errorList,
-  guestResolver,
+  guestResolverFor,
   pathOf,
-  previousGuest,
   requiredProgress,
+  sharedDefaults,
   stepStatus,
   valueOf,
   type GuestFormValues,
 } from './evisa-form';
-import { datalists } from './evisa-options';
 import { isFilled } from './evisa-schema';
 import { normalizeProfile } from './guest-profile';
 import type { Detail, Guest } from './types';
@@ -90,9 +90,13 @@ function EvisaForm({
   onDirtyChange?: (dirty: boolean) => void;
 }) {
   const initial = useMemo(() => defaultValues(group, guest), [group, guest]);
+  // Khách khác trong đoàn để báo trùng số hộ chiếu / họ tên / ảnh; dùng ref vì danh sách được làm mới định kỳ.
+  const others = useRef<Guest[]>([]);
+  others.current = group.guests.filter((g) => g.id !== guest?.id);
+  const [resolver] = useState(() => guestResolverFor(() => others.current));
   const form = useForm<GuestFormValues>({
     defaultValues: initial,
-    resolver: guestResolver,
+    resolver,
     mode: 'onTouched',
   });
   const { handleSubmit, setFocus, setValue, getValues, formState, control } = form;
@@ -102,7 +106,7 @@ function EvisaForm({
   const [saveError, setSaveError] = useState('');
   const [copiedFrom, setCopiedFrom] = useState('');
   const top = useRef<HTMLDivElement>(null);
-  const prev = previousGuest(group, guest);
+  const shared = useMemo(() => sharedDefaults(group, guest), [group, guest]);
   const errors = errorList(formState.errors);
   const busy = pending || uploading || formState.isSubmitting;
   const progress = requiredProgress(values);
@@ -124,18 +128,19 @@ function EvisaForm({
     top.current?.scrollIntoView({ block: 'start' });
     if (focus) setTimeout(() => setFocus(pathOf(focus)), 0);
   };
-  const copyPrevious = () => {
-    if (!prev) return;
+  const copyShared = () => {
     let n = 0;
-    for (const key of SHARED_TRIP_KEYS) {
-      const value = String(prev.profile?.[key] ?? '');
+    for (const key of SHARED_KEYS) {
+      const value = shared[key];
       if (value && !isFilled(getValues(`profile.${key}`))) {
         setValue(`profile.${key}`, value, { shouldDirty: true, shouldValidate: true });
         n++;
       }
     }
     if (n) setValue('profile.verification', '', { shouldDirty: true });
-    setCopiedFrom(n ? `Đã điền ${n} ô trống theo ${prev.fullName}.` : 'Các ô đã có dữ liệu, không ghi đè.');
+    setCopiedFrom(
+      n ? `Đã điền ${n} ô trống theo thông tin chung của đoàn.` : 'Các ô đã có dữ liệu, không ghi đè.',
+    );
   };
   const submit = handleSubmit(
     async (v) => {
@@ -178,13 +183,7 @@ function EvisaForm({
         className="bbk-group-plain grid min-w-0 gap-4 md:grid-cols-[13rem_minmax(0,1fr)]"
         onSubmit={(e) => void submit(e)}
       >
-        {Object.entries(datalists).map(([kind, options]) => (
-          <datalist key={kind} id={`evisa-list-${kind}`}>
-            {options.map((o) => (
-              <option key={o} value={o} />
-            ))}
-          </datalist>
-        ))}
+        <EvisaDatalists />
         <nav
           aria-label="Các bước hồ sơ e-visa"
           className="sticky top-0 z-20 min-w-0 self-start bg-sheet max-md:-mx-1 max-md:border-b max-md:border-rule max-md:px-1 max-md:pb-2"
@@ -275,10 +274,10 @@ function EvisaForm({
               </ul>
             </div>
           )}
-          {!guest && prev && current.id === 'trip' && (
+          {!guest && (current.id === 'trip' || current.id === 'contact') && (
             <p className="rounded-md bg-sheet-2 px-3 py-2 text-caption text-ink-2">
-              Đã điền sẵn theo khách trước ({prev.fullName}) và ngày đi của đoàn. Sửa riêng nếu khách này
-              khác.
+              Đã điền sẵn theo thông tin chung của đoàn (ngày đi, cửa khẩu, lưu trú, email…). Sửa riêng nếu
+              khách này khác.
             </p>
           )}
           <header className="grid gap-0.5">
@@ -292,10 +291,25 @@ function EvisaForm({
             <EvisaReview values={values} onEdit={goTo} busy={busy} />
           ) : (
             <>
-              {current.id === 'trip' && guest && prev && (
+              {current.id === 'passport' && (
+                <div className="grid gap-2 rounded-lg border border-rule bg-sheet-2 p-3">
+                  <EvisaFieldInput
+                    name="passportDocumentId"
+                    groupId={group.id}
+                    disabled={busy}
+                    onBusyChange={setUploading}
+                  />
+                  <MrzReader
+                    groupId={group.id}
+                    documentId={values.profile.passportDocumentId}
+                    disabled={busy}
+                  />
+                </div>
+              )}
+              {current.id === 'trip' && guest && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={copyPrevious}>
-                    <Copy aria-hidden /> Lấy theo khách trước ({prev.fullName})
+                  <Button type="button" size="sm" variant="outline" disabled={busy} onClick={copyShared}>
+                    <Copy aria-hidden /> Điền ô trống theo thông tin chung của đoàn
                   </Button>
                   {copiedFrom && (
                     <span role="status" className="text-caption text-ink-3">
@@ -305,15 +319,17 @@ function EvisaForm({
                 </div>
               )}
               <div className="grid gap-x-4 gap-y-3 sm:grid-cols-2">
-                {current.fields.map((key) => (
-                  <EvisaFieldInput
-                    key={key}
-                    name={key}
-                    groupId={group.id}
-                    disabled={busy}
-                    onBusyChange={setUploading}
-                  />
-                ))}
+                {current.fields
+                  .filter((key) => !(current.id === 'passport' && key === 'passportDocumentId'))
+                  .map((key) => (
+                    <EvisaFieldInput
+                      key={key}
+                      name={key}
+                      groupId={group.id}
+                      disabled={busy}
+                      onBusyChange={setUploading}
+                    />
+                  ))}
               </div>
               {current.extra && (
                 <details

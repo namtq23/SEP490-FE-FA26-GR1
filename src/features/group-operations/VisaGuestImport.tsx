@@ -6,18 +6,24 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { readGuestWorkbook, guestImportPayload, type WorkbookGuest } from './guest-workbook';
 import s from './operations-styles';
 import { guestExtraFields } from './guest-import-fields';
+import { importDuplicates } from './evisa-unique';
+import type { Guest } from './types';
 export function VisaGuestImport({
   groupId,
+  guests,
   revision,
   save,
   pending,
 }: {
   groupId: number;
+  /** Khách đã có trong đoàn — để báo dòng trùng trước khi gửi. */
+  guests: Guest[];
   revision: number;
   save: (path: string, input: object) => Promise<unknown>;
   pending: boolean;
 }) {
   const [rows, setRows] = useState<WorkbookGuest[]>([]);
+  const duplicates = importDuplicates(rows, guests);
   const [error, setError] = useState('');
   const [sourceRevision, setSourceRevision] = useState(revision);
   const [reading, setReading] = useState(false);
@@ -153,11 +159,22 @@ export function VisaGuestImport({
                     </tbody>
                   </table>
                 </div>
+                {duplicates.length > 0 && (
+                  <div role="alert" className={s.error}>
+                    <strong>Có {duplicates.length} dòng trùng — sửa file rồi chọn lại:</strong>
+                    <ul className="mt-1 list-disc pl-5">
+                      {duplicates.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <p className={s.muted}>
-                  Thêm {rows.length} khách mới. Khách trùng sẽ bị chặn; dữ liệu thiếu được lưu để bổ sung.
+                  Thêm {rows.length} khách mới. Trùng số hộ chiếu (hoặc họ tên + quốc tịch + ngày sinh khi
+                  chưa có hộ chiếu) với khách khác bị chặn; dữ liệu thiếu được lưu để bổ sung.
                 </p>
                 <Button
-                  disabled={pending || reading || sourceRevision !== revision}
+                  disabled={pending || reading || sourceRevision !== revision || duplicates.length > 0}
                   onClick={async () => {
                     if (
                       await save(`/group-operations/${groupId}/guests/import`, {
