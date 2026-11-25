@@ -1,5 +1,12 @@
-/** Tài khoản hiện ở "Tài khoản demo nhanh" ngoài isDemoPrimary: NV Nhà hàng–Cảnh điểm, QL + NV Xe–Visa. */
-export const EXTRA_QUICK_DEMO_IDS = ['u-mai', 'u-hung', 'u-duc'];
+/** Tài khoản demo nhanh: quản trị, tổng quản, sale và quản lý lưu trú/nhà hàng–cảnh điểm. */
+export const QUICK_DEMO_IDS = [
+  'u-quan',
+  'u-tuan',
+  'u-thuha',
+  'u-linh',
+  'u-minh',
+  'u-hang',
+] as const;
 
-export const isQuickDemo = (u: { id: string; isDemoPrimary?: boolean }) =>
-  !!u.isDemoPrimary || EXTRA_QUICK_DEMO_IDS.includes(u.id);
+export const isQuickDemo = (u: { id: string }) =>
+  (QUICK_DEMO_IDS as readonly string[]).includes(u.id);

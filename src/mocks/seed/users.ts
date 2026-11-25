@@ -33,7 +33,7 @@ export const SEED_USERS: User[] = [
     role: 'staff',
     department: 'accommodation',
     status: 'active',
-    isDemoPrimary: true,
+    isDemoPrimary: false,
     createdAt: '2025-02-10T08:00:00.000Z',
   },
   {
@@ -90,7 +90,7 @@ export const SEED_USERS: User[] = [
     role: 'manager',
     department: 'restaurant_attraction',
     status: 'active',
-    isDemoPrimary: false,
+    isDemoPrimary: true,
     createdAt: '2025-01-05T08:00:00.000Z',
   },
   {
@@ -101,7 +101,7 @@ export const SEED_USERS: User[] = [
     role: 'staff',
     department: 'restaurant_attraction',
     status: 'active',
-    isDemoPrimary: true,
+    isDemoPrimary: false,
     createdAt: '2025-03-15T08:00:00.000Z',
   },
   {
@@ -124,7 +124,7 @@ export const SEED_USERS: User[] = [
     department: null,
     title: 'Sale thị trường Âu–Mỹ–Úc và Đông Nam Á',
     status: 'active',
-    isDemoPrimary: false,
+    isDemoPrimary: true,
     createdAt: '2025-04-01T08:00:00.000Z',
   },
   {
@@ -135,7 +135,7 @@ export const SEED_USERS: User[] = [
     role: 'seller',
     department: null,
     title: 'Sale thị trường Ấn Độ và Trung Đông',
-    status: 'active',
+    status: 'inactive',
     isDemoPrimary: false,
     createdAt: '2025-06-01T08:00:00.000Z',
   },
