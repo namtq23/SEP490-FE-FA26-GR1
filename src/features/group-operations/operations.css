@@ -146,6 +146,11 @@
   border: 1px solid var(--c-rule);
   border-radius: 20px;
 }
+.bbk-group-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
 .bbk-group-doc-upload {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto;

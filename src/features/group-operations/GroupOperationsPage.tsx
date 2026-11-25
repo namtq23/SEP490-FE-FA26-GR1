@@ -11,6 +11,7 @@ import { RequestForm } from './OperationsForms';
 import { PartnerDocuments } from './PartnerDocuments';
 import { VisaWorkspace } from './VisaWorkspace';
 import { CreateCustomerGroup } from './CreateCustomerGroup';
+import { PriceTabs, type PriceTabDef } from '@/features/price-sheets/components/shared/PriceTabs';
 import { isGroupSeller, isVisaTransport } from './role-access';
 import type { Group, Detail, Staff, Rate, Options, QueueRequest } from './types';
 import { labels } from './types';
@@ -132,6 +133,123 @@ function Workspace({ mode }: { mode: Mode }) {
   }, [id, loadedGroupId, selectedRequest, tab]);
   const visibleRequests =
     d?.requests.filter((r) => seller || !selectedRequest || r.id === selectedRequest) ?? [];
+  const view = params.get('view') ?? 'request';
+  const setView = (next: string) =>
+    setParams(
+      (prev) => {
+        const p = new URLSearchParams(prev);
+        p.set('view', next);
+        return p;
+      },
+      { replace: true },
+    );
+  const hasVisa = !!d?.requests.some((r) => r.kind === 'VISA');
+  const showDocuments = seller || hasVisa;
+  const documents = useQuery({
+    queryKey: ['group-operations', String(Number(user?.id)), 'documents', id],
+    queryFn: () => httpClient.get<unknown[]>(`/group-operations/${id}/documents`),
+    enabled: !!id && showDocuments,
+    refetchInterval: 15000,
+  });
+  const renderPanel = (req: Detail['requests'][number]) => (
+    <RequestPanel
+      key={req.id}
+      group={d!}
+      req={req}
+      actor={Number(user?.id)}
+      pending={mutation.isPending}
+      rates={rates.data ?? []}
+      act={(requestId, input) => save(`/group-operation-requests/${requestId}/actions`, input)}
+    />
+  );
+  const visaRequests = visibleRequests.filter((req) => req.kind === 'VISA');
+  const transportRequests = visibleRequests.filter((req) => req.kind === 'TRANSPORT');
+  const detailTabs: PriceTabDef[] = !d
+    ? []
+    : [
+        {
+          value: 'request',
+          label: 'Phiếu visa',
+          keepMounted: true,
+          content: (
+            <div className={s.tabPanel}>
+              {seller && d.canSell && !hasVisa && (
+                <section className={s.card} aria-label="Giao yêu cầu visa">
+                  <h2>Giao yêu cầu visa</h2>
+                  <RequestForm
+                    key={d.id}
+                    group={d}
+                    staff={staff.data ?? []}
+                    rates={rates.data ?? []}
+                    save={save}
+                    pending={mutation.isPending}
+                  />
+                </section>
+              )}
+              {visaRequests.map(renderPanel)}
+              {!visaRequests.length && !(seller && d.canSell && !hasVisa) && (
+                <p className={s.notice}>
+                  {seller ? 'Chưa có phiếu visa.' : 'Không có phiếu visa được giao trong đoàn này.'}
+                </p>
+              )}
+            </div>
+          ),
+        },
+        ...(!seller && hasVisa
+          ? [
+              {
+                value: 'guests',
+                label: 'Hồ sơ khách',
+                count: d.guests.length,
+                keepMounted: true,
+                content: (
+                  <div className={s.tabPanel}>
+                    {d.requests
+                      .filter((r) => r.kind === 'VISA')
+                      .map((req) => (
+                        <VisaWorkspace
+                          key={req.id}
+                          group={d}
+                          req={req}
+                          rates={rates.data ?? []}
+                          save={save}
+                          pending={mutation.isPending}
+                        />
+                      ))}
+                  </div>
+                ),
+              },
+            ]
+          : []),
+        ...(showDocuments
+          ? [
+              {
+                value: 'documents',
+                label: 'Tài liệu',
+                count: documents.data?.length,
+                keepMounted: true,
+                content: (
+                  <PartnerDocuments
+                    key={'documents' + d.id}
+                    groupId={d.id}
+                    seller={seller}
+                    actor={Number(user?.id)}
+                  />
+                ),
+              },
+            ]
+          : []),
+        ...(transportRequests.length
+          ? [
+              {
+                value: 'transport',
+                label: 'Xe',
+                count: transportRequests.length,
+                content: <div className={s.tabPanel}>{transportRequests.map(renderPanel)}</div>,
+              },
+            ]
+          : []),
+      ];
   return (
     <main className={s.page}>
       <header className={s.header}>
@@ -313,98 +431,12 @@ function Workspace({ mode }: { mode: Mode }) {
                   )}
                 </div>
               </section>
-              {seller && d.canSell && !d.requests.some((req) => req.kind === 'VISA') && (
-                <>
-                  <section className={s.card} aria-label="Giao yêu cầu visa">
-                    <h2>Giao yêu cầu visa</h2>
-                    <RequestForm
-                      key={d.id}
-                      group={d}
-                      staff={staff.data ?? []}
-                      rates={rates.data ?? []}
-                      save={save}
-                      pending={mutation.isPending}
-                    />
-                  </section>
-                </>
-              )}
-              {seller && (
-                <>
-                  {visibleRequests
-                    .filter((req) => req.kind === 'VISA')
-                    .map((req) => (
-                      <RequestPanel
-                        key={req.id}
-                        group={d}
-                        req={req}
-                        actor={Number(user?.id)}
-                        pending={mutation.isPending}
-                        rates={rates.data ?? []}
-                        act={(requestId, input) =>
-                          save(`/group-operation-requests/${requestId}/actions`, input)
-                        }
-                      />
-                    ))}
-                </>
-              )}
-              {(seller || d.requests.some((r) => r.kind === 'VISA')) && (
-                <PartnerDocuments
-                  key={'documents' + d.id}
-                  groupId={d.id}
-                  seller={seller}
-                  actor={Number(user?.id)}
-                />
-              )}
-              {!seller &&
-                d.requests
-                  .filter((r) => r.kind === 'VISA')
-                  .map((req) => (
-                    <VisaWorkspace
-                      key={req.id}
-                      group={d}
-                      req={req}
-                      rates={rates.data ?? []}
-                      save={save}
-                      pending={mutation.isPending}
-                    />
-                  ))}
-              {!seller && (
-                <>
-                  {visibleRequests
-                    .filter((req) => req.kind === 'VISA')
-                    .map((req) => (
-                      <RequestPanel
-                        key={req.id}
-                        group={d}
-                        req={req}
-                        actor={Number(user?.id)}
-                        pending={mutation.isPending}
-                        rates={rates.data ?? []}
-                        act={(requestId, input) =>
-                          save(`/group-operation-requests/${requestId}/actions`, input)
-                        }
-                      />
-                    ))}
-                </>
-              )}
-              {visibleRequests
-                .filter((req) => req.kind === 'TRANSPORT')
-                .map((req) => (
-                  <RequestPanel
-                    key={req.id}
-                    group={d}
-                    req={req}
-                    actor={Number(user?.id)}
-                    pending={mutation.isPending}
-                    rates={rates.data ?? []}
-                    act={(requestId, input) => save(`/group-operation-requests/${requestId}/actions`, input)}
-                  />
-                ))}
-              {!visibleRequests.length && (
-                <p className={s.notice}>
-                  {seller ? 'Chưa có phiếu visa.' : 'Không có phiếu được giao trong đoàn này.'}
-                </p>
-              )}
+              <PriceTabs
+                label="Nội dung đoàn"
+                value={detailTabs.some((t) => t.value === view) ? view : 'request'}
+                onValueChange={setView}
+                tabs={detailTabs}
+              />
             </>
           )}
         </>
