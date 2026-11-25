@@ -35,3 +35,13 @@ export function mealText(meals: readonly string[] = []): string {
     .map((m) => MEAL_LABELS[m])
     .join(' · ');
 }
+
+/**
+ * Nhãn bữa trên một dòng dịch vụ (Chi tiết tour, bảng chương trình).
+ * Khách sạn có bữa sáng → "Ăn sáng gồm trong giá phòng"; nhà hàng → "Bữa: Sáng · Trưa"; còn lại rỗng.
+ */
+export function mealNote(category: string | null | undefined, meals: readonly string[] = []): string {
+  const valid = normalizeMeals(category, meals);
+  if (!valid.length) return '';
+  return category === 'ACCOMMODATION' ? 'Ăn sáng gồm trong giá phòng' : `Bữa: ${mealText(valid)}`;
+}

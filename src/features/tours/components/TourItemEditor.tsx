@@ -247,7 +247,7 @@ export function TourItemEditor({
           {!items.length && (
             <tr>
               <td colSpan={5}>
-                Chưa có dịch vụ. Thêm lưu trú, nhà hàng, cảnh điểm, xe hoặc visa cho ngày này.
+                Chưa có dịch vụ. Thêm lưu trú, nhà hàng, cảnh điểm hoặc xe cho ngày này.
               </td>
             </tr>
           )}

@@ -272,6 +272,12 @@
 .name {
   overflow-wrap: anywhere;
 }
+.meals {
+  display: block;
+  margin-top: 2px;
+  color: var(--ink-3);
+  font-size: 12px;
+}
 .qty {
   color: var(--ink-2);
   text-align: right;
