@@ -12,8 +12,10 @@ import { useDebouncedValue } from '@/lib/use-debounced-value';
 import type { Id, ServiceType } from '@/types/common';
 import { countryService } from '@/features/admin/services/country.service';
 import { useRegions, useStarTiers, useVehicleRegions } from '@/features/settings/hooks/use-catalog';
+import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import { useSaveSupplier, useSupplierCodeAvailable } from '../../hooks/use-suppliers';
 import type { Supplier } from '../../services/supplier.types';
+import { inferVehicleRegionFromArea, matchAreaFromAddress } from '../../utils/address-area-match';
 import {
   SUPPLIER_CODE_PATTERN,
   nextSupplierCode,
@@ -58,6 +60,7 @@ export function SupplierFormSheet({
   const navigate = useNavigate();
   const regions = useRegions();
   const vehicleRegions = useVehicleRegions();
+  const areas = useAreas();
   const tiers = useStarTiers();
   const save = useSaveSupplier();
   const codeTouched = useRef(!!supplier);
@@ -169,49 +172,70 @@ export function SupplierFormSheet({
           vehicleRegions={vehicleRegions.data ?? []}
           starTiers={tiers.data ?? []}
           lockType={!!supplier}
+          addressSlot={
+            <FormField
+              id="sup-address"
+              label="Địa chỉ"
+              required
+              error={err('address')}
+              className="sm:col-span-2"
+              hint={
+                regionId
+                  ? 'Gợi ý chỉ trong khu vực đã chọn; không có thì nhập tay'
+                  : 'Chưa chọn khu vực: chọn một gợi ý sẽ tự điền khu vực'
+              }
+            >
+              <Controller
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <AddressAutocomplete
+                    {...fieldA11y('sup-address', err('address'), true)}
+                    value={field.value ?? ''}
+                    onChange={(text) => {
+                      field.onChange(text);
+                      addressCountry.current = null; // gõ tay → không còn gắn với gợi ý
+                    }}
+                    onBlur={field.onBlur}
+                    maxLength={255}
+                    placeholder="Gõ để tìm địa chỉ, vd Bãi Cháy, Hạ Long"
+                    scopeKey={regionId || 'all'}
+                    fetchSuggestions={(q) => countryService.suggestAddresses(q, regionId || undefined)}
+                    onPick={(option) => {
+                      const nextCountryId = option.countryId ?? regionId;
+                      addressCountry.current = option.countryId ?? null;
+                      if (!regionId && option.countryId)
+                        setValue('regionId', option.countryId, { shouldDirty: true, shouldValidate: true });
+                      const matchedArea = matchAreaFromAddress(
+                        `${option.label} ${option.description ?? ''}`,
+                        areas.data ?? [],
+                        nextCountryId || undefined,
+                      );
+                      if (matchedArea) {
+                        setValue('areaId', matchedArea.id, { shouldDirty: true, shouldValidate: true });
+                        const matchedRegion = inferVehicleRegionFromArea(
+                          matchedArea.name,
+                          vehicleRegions.data ?? [],
+                        );
+                        if (matchedRegion) {
+                          setValue('vehicleRegionId', matchedRegion.id, {
+                            shouldDirty: true,
+                            shouldValidate: true,
+                          });
+                        }
+                      }
+                    }}
+                  />
+                )}
+              />
+            </FormField>
+          }
         />
         <FormField id="sup-tax" label="Mã số thuế" error={err('taxCode')} hint="10 số, chi nhánh thêm -3 số">
           <Input
             {...fieldA11y('sup-tax', err('taxCode'), true)}
             {...register('taxCode')}
             inputMode="numeric"
-          />
-        </FormField>
-        <FormField
-          id="sup-address"
-          label="Địa chỉ"
-          required
-          error={err('address')}
-          className="sm:col-span-2"
-          hint={
-            regionId
-              ? 'Gợi ý chỉ trong khu vực đã chọn; không có thì nhập tay'
-              : 'Chưa chọn khu vực: chọn một gợi ý sẽ tự điền khu vực'
-          }
-        >
-          <Controller
-            control={form.control}
-            name="address"
-            render={({ field }) => (
-              <AddressAutocomplete
-                {...fieldA11y('sup-address', err('address'), true)}
-                value={field.value ?? ''}
-                onChange={(text) => {
-                  field.onChange(text);
-                  addressCountry.current = null; // gõ tay → không còn gắn với gợi ý
-                }}
-                onBlur={field.onBlur}
-                maxLength={255}
-                placeholder="Gõ để tìm địa chỉ, vd Bãi Cháy, Hạ Long"
-                scopeKey={regionId || 'all'}
-                fetchSuggestions={(q) => countryService.suggestAddresses(q, regionId || undefined)}
-                onPick={(option) => {
-                  addressCountry.current = option.countryId ?? null;
-                  if (!regionId && option.countryId)
-                    setValue('regionId', option.countryId, { shouldDirty: true, shouldValidate: true });
-                }}
-              />
-            )}
           />
         </FormField>
         <FormField id="sup-note" label="Ghi chú" error={err('note')} className="sm:col-span-2">
