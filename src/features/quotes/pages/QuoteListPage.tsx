@@ -34,7 +34,8 @@ export function QuoteListPage() {
   const viewAll = can('quotes.view_all');
   const canCreate = can('quotes.edit');
   const { filter, tab, mode, update, clear, isFiltered } = useQuoteListParams();
-  const list = useQuotations(viewAll ? {} : { ownerId: user?.id }, !!user);
+  // Sale: báo giá mình tạo + báo giá được chia sẻ quyền sửa.
+  const list = useQuotations(viewAll ? {} : { mine: true }, !!user);
   const floorPct = usePricingContext(today()).data?.marginFloorPct ?? null;
 
   const filtered = useMemo(

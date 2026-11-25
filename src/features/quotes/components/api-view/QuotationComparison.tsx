@@ -12,6 +12,7 @@ import { useQuery } from '@tanstack/react-query';
 import { httpClient } from '@/lib/http-client';
 import { Button } from '@/components/ui/button';
 import type { QuotationVersion } from '../../hooks/use-quotation-versions';
+import { useQuotationCollaborators } from '../../hooks/use-quotation-access';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import {
   compareQuotationHeaders,
@@ -82,7 +83,7 @@ export function QuotationComparison({
   appliedId: number | null;
   versions: QuotationVersion[];
 }) {
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const [drafts, setDrafts] = useState<Record<string, InlineDraft>>({});
   const [savingKey, setSavingKey] = useState<string | null>(null);
   const dirtyCount = Object.keys(drafts).length;
@@ -101,8 +102,14 @@ export function QuotationComparison({
       delete next[key];
       return next;
     });
+  // Người được cấp quyền áp dụng cho cả mã báo giá → mọi phiên bản trong trang so sánh.
+  const collaborators = useQuotationCollaborators(String(currentId));
+  const mayManage = (detail: BackendQuotationDetail) =>
+    !!user &&
+    (String(detail.createdBy) === String(user.id) ||
+      (collaborators.data ?? []).some((c) => String(c.userId) === String(user.id)));
   const editable = (detail: BackendQuotationDetail) =>
-    isInlineDraftVersion(detail) && can('quotes.edit', { ownerId: String(detail.createdBy) });
+    isInlineDraftVersion(detail) && can('quotes.edit') && mayManage(detail);
   const initial = versions.some((v) => v.id === appliedId) ? appliedId! : currentId;
   const [params, setParams] = useSearchParams();
   const selected = (key: string, fallback: number) => {

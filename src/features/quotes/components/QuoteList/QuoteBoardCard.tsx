@@ -24,10 +24,11 @@ interface QuoteBoardCardProps {
 /** Thẻ báo giá trên "Bảng tiến trình" — chỉ dữ liệu thật, không badge trạng thái riêng (đã có ở cột). */
 export function QuoteBoardCard({ row, floorPct, showOwner, dragOverlay }: QuoteBoardCardProps) {
   const navigate = useNavigate();
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const reopen = useReopenQuotation();
   const q = row.quote;
-  const canDrag = can('quotes.edit', { ownerId: q.ownerId });
+  // Kéo đổi trạng thái trên bảng: chỉ báo giá mình tạo. Báo giá được chia sẻ thao tác trong trang chi tiết.
+  const canDrag = can('quotes.edit') && !!user && q.ownerId === user.id;
   const canReopen = !dragOverlay && canDrag && (q.status === 'sent' || q.status === 'under_review');
   const { attributes, listeners, setNodeRef, isDragging } = useDraggable({
     id: q.id,
@@ -93,9 +94,7 @@ export function QuoteBoardCard({ row, floorPct, showOwner, dragOverlay }: QuoteB
   );
 
   if (dragOverlay) {
-    return (
-      <div className="w-72 rounded-xl border border-ink-3/30 bg-sheet p-3 shadow-lg">{body}</div>
-    );
+    return <div className="w-72 rounded-xl border border-ink-3/30 bg-sheet p-3 shadow-lg">{body}</div>;
   }
 
   const card = (

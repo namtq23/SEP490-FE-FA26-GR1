@@ -39,9 +39,11 @@ export const quotationMock: QuotationService = {
     respond(() =>
       mockStore.read((db) => {
         const q = filter.search?.trim().toLowerCase();
+        // Mock không có người cùng sửa: "mine" = báo giá của người đang đăng nhập.
+        const ownerId = filter.ownerId ?? (filter.mine ? requireActor(db).id : undefined);
         return db.quotations
           .filter((x) => !x.supersededById)
-          .filter((x) => !filter.ownerId || x.ownerId === filter.ownerId)
+          .filter((x) => !ownerId || x.ownerId === ownerId)
           .filter((x) => !filter.status || x.status === filter.status)
           .filter((x) => !filter.segmentId || x.segmentId === filter.segmentId)
           .filter((x) => !q || `${x.code} ${x.partnerName} ${x.tourName}`.toLowerCase().includes(q))
