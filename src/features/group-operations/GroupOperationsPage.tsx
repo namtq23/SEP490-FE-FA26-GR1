@@ -145,7 +145,9 @@ function Workspace({ mode }: { mode: Mode }) {
       { replace: true },
     );
   const hasVisa = !!d?.requests.some((r) => r.kind === 'VISA');
-  const showDocuments = seller || hasVisa;
+  // Tài liệu chỉ mở cho người đã nhận phiếu visa; phiếu mở chưa nhận thì chưa xem tài liệu.
+  const showDocuments =
+    seller || !!d?.requests.some((r) => r.kind === 'VISA' && r.assignedTo === Number(user?.id));
   const documents = useQuery({
     queryKey: ['group-operations', String(Number(user?.id)), 'documents', id],
     queryFn: () => httpClient.get<unknown[]>(`/group-operations/${id}/documents`),
@@ -375,7 +377,14 @@ function Workspace({ mode }: { mode: Mode }) {
                               {r.groupName} · {r.partnerName}
                             </p>
                           </td>
-                          <td>{r.kind === 'VISA' ? 'Visa' : 'Xe'}</td>
+                          <td>
+                            {r.kind === 'VISA' ? 'Visa' : 'Xe'}
+                            {r.assignedTo === null && (
+                              <p className={s.muted} title="Ai trong bộ phận nhận việc trước thì phụ trách">
+                                Phiếu chung
+                              </p>
+                            )}
+                          </td>
                           <td>{r.details.deadline}</td>
                           <td>{labels[r.status]}</td>
                           <td className={s.actions}>
