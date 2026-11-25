@@ -135,6 +135,8 @@ export function ComparisonSupplierChange({
                 newUnitCost={Number(cost)}
                 currency={detail.currencyCode}
                 basis={draftCostBasis(item, draft)}
+                awaitingPrice={!!detail.unpricedItemIds?.includes(item.id)}
+                autoFoc={item.focMode !== 'MANUAL' && draft.costQuantity === undefined}
               />
             )}
             {selection && !selection.price && (

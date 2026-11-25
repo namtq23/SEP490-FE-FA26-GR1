@@ -266,6 +266,8 @@ export function ApiItemForm({
               costQuantity: Number(costQtyText) || 0,
               occurrenceCount: Number(occurrenceText) || 0,
             }}
+            awaitingPrice={awaitingPrice}
+            autoFoc={autoFoc}
           />
         )}
         {item && (
