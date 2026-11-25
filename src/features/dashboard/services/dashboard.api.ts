@@ -13,6 +13,7 @@ import { adminWork } from '../utils/admin-work';
 import { managerKpis } from '../utils/dept-kpis';
 import { approvalQueueItems } from '../utils/manager-work';
 import { sellerWorkFromApi } from './seller-work.api';
+import { staffWorkFromApi } from './staff-work.api';
 
 /**
  * Quản lý: BE chưa có `/me/work`, nên ghép từ API sẵn có — hàng đợi duyệt (`/approvals`, BE đã giới hạn theo
@@ -85,6 +86,7 @@ export const dashboardApi: DashboardService = {
     if (!session) throw new Error('Phiên đăng nhập đã hết — đăng nhập lại');
     if (session.user.role === 'manager') return managerWork(session.user);
     if (session.user.role === 'admin') return adminWorkFromApi();
+    if (session.user.role === 'staff') return staffWorkFromApi(session.user);
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
     return sellerWorkFromApi(pages);
   },
