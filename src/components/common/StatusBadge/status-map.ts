@@ -118,7 +118,9 @@ export type StatusEntity = keyof typeof STATUS_MAP;
 export type StatusOf<E extends StatusEntity> = keyof (typeof STATUS_MAP)[E] & string;
 
 export function statusMeta<E extends StatusEntity>(entity: E, status: StatusOf<E>): StatusMeta {
-  return (STATUS_MAP[entity] as Record<string, StatusMeta>)[status];
+  const table = STATUS_MAP[entity] as Record<string, StatusMeta>;
+  const key = String(status ?? '');
+  return table[key] ?? table[key.toLowerCase()] ?? { label: key || '—', variant: 'muted' };
 }
 
 export function statusIcon(meta: StatusMeta): LucideIcon {
