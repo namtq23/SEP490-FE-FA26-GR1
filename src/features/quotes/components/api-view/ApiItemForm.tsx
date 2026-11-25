@@ -8,6 +8,7 @@ import { PriceSourcePanel } from './PriceSourcePanel';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 import { Button } from '@/components/ui/button';
 import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
+import { SupplierChangeDiff } from './SupplierChangeDiff';
 
 export function ApiItemForm({
   detail,
@@ -253,9 +254,12 @@ export function ApiItemForm({
             onChange={(e) => setAutoPrice(e.target.checked)}
           />
         </FormField>
+        {changingSupplier && supplierSelection && item && (
+          <SupplierChangeDiff item={item} newUnitCost={cost} currency={detail.currencyCode} />
+        )}
         {item && (
           <p className="col-span-full text-caption text-ink-3">
-            Sau quy tắc giá: giá vốn{' '}
+            {changingSupplier ? 'Dịch vụ hiện tại — sau' : 'Sau'} quy tắc giá: giá vốn{' '}
             {item.costUnitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {' · '}giá bán {item.unitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {item.adjustmentCount ? ` · ${item.adjustmentCount} quy tắc khớp` : ''}

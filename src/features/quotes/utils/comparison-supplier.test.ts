@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { supplierChangePatch } from './comparison-supplier';
+import { supplierChangeDiff, supplierChangePatch } from './comparison-supplier';
 import type {
   BackendQuotationDetail as Detail,
   BackendQuotationItem as Item,
@@ -21,6 +21,37 @@ const selected = {
   name: 'Khách sạn mới',
   price: { id: 286, netPrice: 2600000, currencyCode: 'VND', pricingUnit: 'ROOM' },
 } as SupplierSelection;
+describe('supplierChangeDiff (E1-07)', () => {
+  const dining = {
+    baseCostUnitPrice: 10,
+    costUnitPrice: 10,
+    costQuantity: 20,
+    occurrenceCount: 1,
+  } as Item;
+  it('so giá vốn gốc cũ/mới và thành tiền vốn theo SL tính vốn × số lần', () => {
+    expect(supplierChangeDiff(dining, 15)).toEqual({
+      oldUnitCost: 10,
+      newUnitCost: 15,
+      unitDiff: 5,
+      costQuantity: 20,
+      occurrenceCount: 1,
+      oldLineCost: 200,
+      newLineCost: 300,
+      lineDiff: 100,
+    });
+  });
+  it('dùng giá vốn sau quy tắc khi dòng cũ chưa có giá gốc; chênh lệch âm khi rẻ hơn', () => {
+    const hotel = { costUnitPrice: 100, costQuantity: 11, occurrenceCount: 2 } as Item;
+    expect(supplierChangeDiff(hotel, 90.5)).toMatchObject({
+      oldUnitCost: 100,
+      unitDiff: -9.5,
+      oldLineCost: 2200,
+      newLineCost: 1991,
+      lineDiff: -209,
+    });
+  });
+});
+
 describe('comparison supplier change', () => {
   it('uses new source, conversion and unit instead of old values', () => {
     expect(supplierChangePatch(detail, item, {}, selected, '999', '115', 'PAX')).toMatchObject({

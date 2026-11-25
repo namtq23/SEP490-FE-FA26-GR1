@@ -5,6 +5,30 @@ import type {
 import type { SupplierSelection } from '../components/api-view/QuotationSupplierPicker';
 import { inlineItemPatch, type InlineDraft } from './comparison-inline';
 
+const round2 = (value: number) => Math.round(value * 100) / 100;
+
+/**
+ * E1-07 / #128: đối chiếu giá cũ – giá mới trước khi lưu đổi NCC.
+ * So trên giá vốn gốc / đơn vị (trước quy tắc giá) và thành tiền vốn = đơn giá × SL tính vốn × số lần,
+ * giữ nguyên số lượng, FOC và số lần của dòng.
+ */
+export function supplierChangeDiff(item: Item, newUnitCost: number) {
+  const oldUnitCost = item.baseCostUnitPrice ?? item.costUnitPrice;
+  const factor = item.costQuantity * item.occurrenceCount;
+  const oldLineCost = round2(oldUnitCost * factor);
+  const newLineCost = round2(newUnitCost * factor);
+  return {
+    oldUnitCost,
+    newUnitCost,
+    unitDiff: round2(newUnitCost - oldUnitCost),
+    costQuantity: item.costQuantity,
+    occurrenceCount: item.occurrenceCount,
+    oldLineCost,
+    newLineCost,
+    lineDiff: round2(newLineCost - oldLineCost),
+  };
+}
+
 export function supplierChangePatch(
   detail: Detail,
   item: Item,
