@@ -3,7 +3,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { httpClient } from '@/lib/http-client';
 import { Button } from '@/components/ui/button';
 import { downloadBlob } from '@/lib/xlsx';
+import { Download, FileImage, FileText, Upload } from 'lucide-react';
 import s from './operations-styles';
+const KIND_LABEL: Record<string, string> = {
+  PARTNER: 'Partner gửi',
+  SUPPLEMENT: 'Bổ sung',
+  RESULT: 'Kết quả',
+};
 interface Document {
   id: number;
   name: string;
@@ -34,6 +40,20 @@ export function PartnerDocuments({
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [inputKey, setInputKey] = useState(0);
+  const [filter, setFilter] = useState('ALL');
+  const all = docs.data ?? [];
+  const filters = [
+    { value: 'ALL', label: 'Tất cả', count: all.length },
+    ...Object.entries(KIND_LABEL)
+      .map(([value, label]) => ({
+        value,
+        label,
+        count: all.filter((d) => d.kind === value).length,
+      }))
+      .filter((f) => f.count > 0),
+  ];
+  const activeFilter = filters.some((f) => f.value === filter) ? filter : 'ALL';
+  const shown = activeFilter === 'ALL' ? all : all.filter((d) => d.kind === activeFilter);
   async function upload() {
     if (!file) return;
     setBusy(true);
@@ -84,7 +104,7 @@ export function PartnerDocuments({
         <span className={s.muted}>{docs.data?.length ?? 0} tệp</span>
       </div>
       <form
-        className={s.form}
+        className={s.docUpload}
         onSubmit={(e) => {
           e.preventDefault();
           void upload();
@@ -111,10 +131,13 @@ export function PartnerDocuments({
             {!seller && <option value="RESULT">Kết quả visa</option>}
           </select>
         </label>
-        <div className={s.actions}>
-          <Button disabled={busy || !file}>Lưu tài liệu</Button>
-          <span className={s.muted}>PDF, ảnh, Excel, Word, CSV, TXT · tối đa 5 MB/tệp</span>
-        </div>
+        <Button disabled={busy || !file}>
+          <Upload />
+          Lưu tài liệu
+        </Button>
+        <span className={`${s.muted} ${s.docHint}`}>
+          PDF, ảnh, Excel, Word, CSV, TXT · tối đa 5 MB/tệp
+        </span>
       </form>
       {(error || docs.error) && (
         <p role="alert" className={s.error}>
@@ -126,29 +149,51 @@ export function PartnerDocuments({
           {notice}
         </p>
       )}
-      {!!docs.data?.length && (
-        <ul className={s.documents}>
-          {docs.data.map((d) => (
-            <li key={d.id}>
-              <div>
-                <strong>{d.name}</strong>
-                <p className={s.muted}>
-                  {d.kind === 'RESULT' ? 'Kết quả' : d.kind === 'SUPPLEMENT' ? 'Bổ sung' : 'Partner gửi'} ·{' '}
-                  {Math.ceil(d.size / 1024)} KB · {new Date(d.createdAt).toLocaleDateString('vi-VN')}
-                </p>
-              </div>
-              <Button
+      {!!all.length && (
+        <>
+          <div className={s.docFilters} role="group" aria-label="Lọc theo loại tài liệu">
+            {filters.map((f) => (
+              <button
+                key={f.value}
                 type="button"
-                variant="outline"
-                size="sm"
-                disabled={busy}
-                onClick={() => void download(d.id)}
+                aria-pressed={filter === f.value}
+                onClick={() => setFilter(f.value)}
               >
-                Tải xuống
-              </Button>
-            </li>
-          ))}
-        </ul>
+                {f.label} <span>{f.count}</span>
+              </button>
+            ))}
+          </div>
+          <ul className={s.documents}>
+            {shown.map((d) => {
+              const Icon = d.mimeType?.startsWith('image/') ? FileImage : FileText;
+              return (
+                <li key={d.id}>
+                  <Icon aria-hidden className={s.docIcon} />
+                  <span className={s.docName} title={d.name}>
+                    {d.name}
+                  </span>
+                  <span className={s.docKind} data-kind={d.kind}>
+                    {KIND_LABEL[d.kind] ?? d.kind}
+                  </span>
+                  <span className={s.docMeta}>
+                    {Math.ceil(d.size / 1024)} KB · {new Date(d.createdAt).toLocaleDateString('vi-VN')}
+                  </span>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    disabled={busy}
+                    aria-label={`Tải xuống ${d.name}`}
+                    title="Tải xuống"
+                    onClick={() => void download(d.id)}
+                  >
+                    <Download />
+                  </Button>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </section>
   );
