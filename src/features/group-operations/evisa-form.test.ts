@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { evisaRequiredCount, evisaSteps, stepOf } from './evisa-fields';
-import { defaultValues, errorList, guestResolver, previousGuest, stepStatus } from './evisa-form';
+import { defaultValues, errorList, guestResolver, sharedDefaults, stepStatus } from './evisa-form';
 import { emptyProfile, normalizeProfile } from './guest-profile';
 import type { Detail, Guest } from './types';
 
@@ -25,21 +25,38 @@ describe('Bước nhập hồ sơ e-visa', () => {
     expect(placed).toContain('nationality');
     expect(evisaRequiredCount).toBe(26);
   });
-  it('khách mới: điền sẵn chuyến đi theo khách trước, quốc tịch theo khách trước hoặc CN', () => {
-    const prev = guest(5, {
-      nationality: 'TW',
-      profile: { entryCheckpoint: 'Cửa khẩu quốc tế Hữu Nghị (Lạng Sơn)', temporaryProvince: 'Hà Nội' },
-    });
-    const v = defaultValues(group([guest(2), prev]));
+  it('khách mới: điền sẵn thông tin chung của đoàn, quốc tịch theo khách cuối hoặc CN', () => {
+    const shared = {
+      entryCheckpoint: 'Cửa khẩu quốc tế Hữu Nghị (Lạng Sơn)',
+      registrationEmail: 'visa@dl.cn',
+    };
+    const v = defaultValues(
+      group([guest(2, { profile: shared }), guest(5, { nationality: 'TW', profile: shared })]),
+    );
     expect(v.nationality).toBe('TW');
     expect(v.profile).toMatchObject({
-      entryCheckpoint: 'Cửa khẩu quốc tế Hữu Nghị (Lạng Sơn)',
-      temporaryProvince: 'Hà Nội',
+      ...shared,
       entryDate: '2026-12-25',
       visaValidUntil: '2026-12-27',
+      visaEntryType: 'SINGLE',
+      purposeOfEntry: 'Du lịch',
+      passportType: 'Phổ thông',
       surname: '',
     });
     expect(defaultValues(group([])).nationality).toBe('CN');
+  });
+  it('giá trị chung = giá trị ít nhất một nửa số khách đã nhập đang dùng', () => {
+    const g = group([
+      guest(1, { profile: { temporaryProvince: 'Huế', registrationEmail: 'a@x.cn' } }),
+      guest(2, { profile: { temporaryProvince: 'Huế', registrationEmail: 'b@x.cn' } }),
+      guest(3, { profile: { temporaryProvince: 'Đà Nẵng', registrationEmail: 'c@x.cn' } }),
+    ]);
+    const s = sharedDefaults(g);
+    expect(s.temporaryProvince).toBe('Huế');
+    // Mỗi khách một email riêng → không có giá trị chung, không đoán bừa.
+    expect(s.registrationEmail).toBe('');
+    // Bỏ qua chính khách đang sửa khi tính.
+    expect(sharedDefaults(g, g.guests[0]).temporaryProvince).toBe('Huế');
   });
   it('sửa khách: không lấy dữ liệu khách khác, chỉ điền ngày đoàn vào ô trống', () => {
     const me = guest(9, { nationality: 'HN', profile: { entryDate: '2026-12-26' } });
@@ -50,7 +67,6 @@ describe('Bước nhập hồ sơ e-visa', () => {
       exitDate: '2026-12-27',
       temporaryProvince: '',
     });
-    expect(previousGuest(group([me]), me)).toBeUndefined();
   });
   it('resolver gắn lỗi đúng ô và sắp theo thứ tự bước', async () => {
     const values = {

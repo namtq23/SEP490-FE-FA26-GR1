@@ -18,8 +18,11 @@ export const pathOf = (key: StepFieldKey): FormPath =>
 export const valueOf = (v: GuestFormValues, key: StepFieldKey) =>
   key === 'fullName' || key === 'nationality' ? v[key] : v.profile[key];
 
-/** Thông tin chuyến đi thường giống nhau trong đoàn → điền sẵn theo khách nhập trước. */
-export const SHARED_TRIP_KEYS = [
+/**
+ * Thông tin thường giống nhau cho cả đoàn: chuyến đi, nơi lưu trú, bên đón tiếp, email nhận kết quả
+ * (thường là email đại lý), cơ quan cấp và loại hộ chiếu. Nhập một lần ở "Thông tin chung của đoàn".
+ */
+export const SHARED_KEYS = [
   'visaEntryType',
   'purposeOfEntry',
   'visaValidFrom',
@@ -33,21 +36,47 @@ export const SHARED_TRIP_KEYS = [
   'hostName',
   'hostPhone',
   'hostAddress',
+  'registrationEmail',
+  'passportType',
+  'passportIssuingAuthority',
 ] as const satisfies readonly (keyof EvisaProfile)[];
+export type SharedKey = (typeof SHARED_KEYS)[number];
+export type SharedValues = Record<SharedKey, string>;
+const FALLBACK: Partial<SharedValues> = {
+  visaEntryType: 'SINGLE',
+  purposeOfEntry: 'Du lịch',
+  passportType: 'Phổ thông',
+};
 
-/** Khách gần nhất (id lớn nhất, khác khách đang sửa) đã có thông tin chuyến đi. */
-export function previousGuest(group: Detail, current?: Guest) {
-  return [...group.guests]
-    .filter((g) => g.id !== current?.id && SHARED_TRIP_KEYS.some((k) => isFilled(g.profile?.[k])))
-    .sort((a, b) => b.id - a.id)[0];
+/**
+ * Giá trị chung của đoàn: giá trị mà ít nhất một nửa số khách đã nhập ô đó đang dùng (bỏ qua khách
+ * `exclude`); không có thì ngày theo đoàn và mặc định (một lần, du lịch, phổ thông).
+ */
+export function sharedDefaults(group: Detail, exclude?: Guest): SharedValues {
+  const guests = group.guests.filter((g) => g.id !== exclude?.id);
+  const out = {} as SharedValues;
+  for (const key of SHARED_KEYS) {
+    const counts = new Map<string, number>();
+    for (const g of guests) {
+      const v = String(g.profile?.[key] ?? '').trim();
+      if (v) counts.set(v, (counts.get(v) ?? 0) + 1);
+    }
+    const filled = [...counts.values()].reduce((a, b) => a + b, 0);
+    const [top, n] = [...counts].sort((a, b) => b[1] - a[1])[0] ?? ['', 0];
+    out[key] = n * 2 >= filled && n > 0 ? top : (FALLBACK[key] ?? '');
+  }
+  out.visaValidFrom ||= group.startDate;
+  out.visaValidUntil ||= group.endDate;
+  out.entryDate ||= group.startDate;
+  out.exitDate ||= group.endDate;
+  return out;
 }
 
 export function defaultValues(group: Detail, guest?: Guest): GuestFormValues {
   const profile = normalizeProfile(guest?.profile);
   let nationality = guest?.nationality ?? '';
   if (!guest) {
-    const prev = previousGuest(group);
-    for (const key of SHARED_TRIP_KEYS) profile[key] = String(prev?.profile?.[key] ?? '');
+    Object.assign(profile, sharedDefaults(group));
     const last = [...group.guests].sort((a, b) => b.id - a.id)[0];
     nationality = countryByCode(last?.nationality) ? last!.nationality : 'CN';
   }

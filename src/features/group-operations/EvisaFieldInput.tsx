@@ -137,3 +137,18 @@ export function EvisaFieldInput({
     </FormField>
   );
 }
+
+/** Danh sách gợi ý (tỉnh, cửa khẩu, mục đích, loại hộ chiếu) cho các ô có `list=evisa-list-*`. */
+export function EvisaDatalists() {
+  return (
+    <>
+      {Object.entries(datalists).map(([kind, options]) => (
+        <datalist key={kind} id={`evisa-list-${kind}`}>
+          {options.map((o) => (
+            <option key={o} value={o} />
+          ))}
+        </datalist>
+      ))}
+    </>
+  );
+}

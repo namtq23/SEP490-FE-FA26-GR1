@@ -160,7 +160,10 @@ export function GuestPhotoSlot({
         </Button>
       </div>
       {value ? (
-        <GuestImage groupId={groupId} documentId={value} label={label} />
+        // Xem trước gọn: đủ để đối chiếu, không đẩy các ô bên dưới ra khỏi màn hình.
+        <div className="[&_img]:max-h-52 [&_img]:w-auto [&_img]:object-contain">
+          <GuestImage groupId={groupId} documentId={value} label={label} />
+        </div>
       ) : (
         <p className="text-caption text-ink-3">
           JPG/PNG, tự nén dưới 2 MB. Có thể nhấp vào khung này rồi Ctrl+V.
