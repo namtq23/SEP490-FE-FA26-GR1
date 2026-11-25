@@ -11,9 +11,11 @@ import { USE_MOCK } from '@/lib/config';
 /** Menu ⋯ cuối dòng danh sách: Mở · Xem bản in · Nhân bản (khi có quyền sửa). */
 export function QuoteRowMenu({ quote }: { quote: Quotation }) {
   const navigate = useNavigate();
-  const { can } = usePermissions();
+  const { can, user } = usePermissions();
   const duplicate = useDuplicateQuotation();
-  const canDuplicate = can('quotes.edit', { ownerId: quote.ownerId });
+  // Xoá nháp / nhân bản ở danh sách: chỉ người tạo (BE chặn người khác, kể cả Quản lý).
+  // Người được cấp quyền thao tác trong trang báo giá.
+  const canDuplicate = can('quotes.edit') && !!user && quote.ownerId === user.id;
 
   const menu = (onDelete?: () => void, pending = false) => (
     <RowMenu

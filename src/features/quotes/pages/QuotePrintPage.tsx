@@ -20,15 +20,16 @@ import { buildPrintModel } from '../utils/print-content';
 import { isPrintLanguage } from '../utils/print-labels';
 import { formatQuoteCode } from '../utils/revision';
 import { ApiQuotePrintPage } from './ApiQuotePrintPage';
+import { useQuotationAccess } from '../hooks/use-quotation-access';
 
 export function QuotePrintPage() {
   const { quoteId = '' } = useParams();
-  const { can, user } = usePermissions();
   const { data: quote, error, isLoading } = useQuotation(quoteId);
+  const access = useQuotationAccess(quote);
   if (isNotFound(error)) return <NotFoundPage message="Không tìm thấy báo giá để in." listTo="/quotes" />;
   if (error) return <Banner variant="danger" title="Chưa tải được báo giá" detail={error.message} />;
-  if (isLoading || !quote) return <Skeleton className="h-96 w-full" />;
-  if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
+  if (isLoading || !quote || access.isLoading) return <Skeleton className="h-96 w-full" />;
+  if (!access.canView) return <ForbiddenPage />;
   return quote.apiDetail ? <ApiQuotePrintPage detail={quote.apiDetail} /> : <MockQuotePrintPage />;
 }
 

@@ -125,6 +125,7 @@ export async function listQuotationRows(filter: QuotationFilter = {}): Promise<Q
       page,
       pageSize: 100,
       createdBy: filter.ownerId,
+      access: filter.mine ? 'mine' : undefined,
     });
     if (!Array.isArray(result?.data) || !result.meta || !Number.isInteger(result.meta.totalPages)) {
       throw new Error('Dữ liệu danh sách báo giá trả về không đúng định dạng.');

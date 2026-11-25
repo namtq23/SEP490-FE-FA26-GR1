@@ -2,7 +2,7 @@ import { Link, useParams } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useQuotationVersions } from '../hooks/use-quotation-versions';
 import { useQuotation } from '../hooks/use-quotes';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useQuotationAccess } from '../hooks/use-quotation-access';
 import { QuotationComparison } from '../components/api-view/QuotationComparison';
 
 export function QuoteComparisonPage() {
@@ -14,8 +14,9 @@ export function QuoteComparisonPage() {
 function ComparisonLoader({ id }: { id: number }) {
   const history = useQuotationVersions(id);
   const quote = useQuotation(String(id));
-  const { can, user } = usePermissions();
-  if (history.isPending || quote.isPending) return <p role="status">Đang tải phiên bản báo giá…</p>;
+  const access = useQuotationAccess(quote.data);
+  if (history.isPending || quote.isPending || access.isLoading)
+    return <p role="status">Đang tải phiên bản báo giá…</p>;
   if (history.error || quote.error || !quote.data)
     return (
       <div role="alert">
@@ -32,8 +33,7 @@ function ComparisonLoader({ id }: { id: number }) {
         <Link to="/quotes">Danh sách báo giá</Link>
       </div>
     );
-  if (!can('quotes.view_all') && quote.data.ownerId !== user?.id)
-    return <p role="alert">Bạn không có quyền xem báo giá này.</p>;
+  if (!access.canView) return <p role="alert">Bạn không có quyền xem báo giá này.</p>;
   return (
     <QuotationComparison
       currentId={id}
