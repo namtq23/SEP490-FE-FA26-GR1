@@ -7,8 +7,6 @@ import { initials } from '../../utils/initials';
 
 interface DemoAccountCardProps {
   user: User;
-  /** "Vào: Việc của tôi" / "Vào: Người dùng". */
-  destination: string;
   onSelect: (user: User) => void;
   pending?: boolean;
 }
@@ -20,9 +18,10 @@ const STATUS_NOTE: Record<User['status'], string> = {
 };
 
 /** Thẻ tài khoản demo (demo-account-card): bấm hoặc Enter → vào trang đích của vai trò. Bị khoá/ngưng hiện mờ. */
-export function DemoAccountCard({ user, destination, onSelect, pending }: DemoAccountCardProps) {
+export function DemoAccountCard({ user, onSelect, pending }: DemoAccountCardProps) {
   const disabled = user.status !== 'active';
   const { t } = useLanguage();
+  const showDepartment = (user.role === 'manager' || user.role === 'staff') && !!user.department;
   const card = (
     <button
       type="button"
@@ -44,9 +43,10 @@ export function DemoAccountCard({ user, destination, onSelect, pending }: DemoAc
         <span className="block text-body font-semibold text-ink">{user.name}</span>
         <span className="block text-caption text-ink-2">
           {t.roles[user.role]}
-          {user.department ? ` · ${t.departments[user.department]}` : user.title ? ` · ${user.title}` : ''}
+          {showDepartment && user.department
+            ? ` · ${t.departments[user.department]}`
+            : null}
         </span>
-        <span className="mt-1 block text-caption text-ink-3">{t.login.goTo(destination)}</span>
         {disabled && (
           <span id={`status-${user.id}`} className="sr-only">
             {STATUS_NOTE[user.status]}
