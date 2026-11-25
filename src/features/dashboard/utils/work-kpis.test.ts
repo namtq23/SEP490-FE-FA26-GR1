@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import type { Quotation } from '@/features/quotes/services/quotation.types';
 import { averageApprovalHours, managerKpis, staffKpis } from './dept-kpis';
-import { headKpis, periodNoun, sellerKpis } from './work-kpis';
+import type { ReportKpis } from '@/features/reports/services/report.types';
+import { headKpis, headKpisFromReport, periodNoun, sellerKpis } from './work-kpis';
 
 const DAY = '2026-10-06';
 const snap = (revenue: number, margin: number) => ({
@@ -139,5 +140,29 @@ describe('KPI Việc của tôi', () => {
       link: '/reports?metric=revenue&period=quarter',
     });
     expect(kpis[3].value).toBeCloseTo(14.6, 1);
+  });
+
+  it('Tổng quản (ghép từ /reports/dashboard): cùng 5 KPI, null khi kỳ rỗng', () => {
+    const cur: ReportKpis = {
+      quotesCount: 4,
+      confirmedCount: 2,
+      closeRatePct: 50,
+      revenueUsd: 186_400,
+      grossMarginUsd: 27_214,
+      marginPct: 14.6,
+      coveragePct: 80,
+    };
+    const prev: ReportKpis = { ...cur, quotesCount: 3, revenueUsd: 100_000, marginPct: 10 };
+    const kpis = headKpisFromReport(cur, prev, null, 'quarter', DAY);
+    expect(kpis.map((k) => k.key)).toEqual(['quotes', 'close-rate', 'revenue', 'margin', 'coverage']);
+    expect(kpis[0]).toMatchObject({ label: 'Báo giá quý 4', value: 4, previous: 3 });
+    expect(kpis[1]).toMatchObject({ value: 50, link: '/reports?metric=close-rate&period=quarter' });
+    expect(kpis[2]).toMatchObject({ value: 186_400, format: 'usd' });
+    expect(kpis[3]).toMatchObject({ value: 14.6 });
+
+    const empty: ReportKpis = { ...cur, quotesCount: 0, revenueUsd: 0, marginPct: 0 };
+    const emptyKpis = headKpisFromReport(empty, empty, null, 'month', DAY);
+    expect(emptyKpis[1]).toMatchObject({ value: null, note: 'Chưa có báo giá nào trong kỳ' });
+    expect(emptyKpis[3]).toMatchObject({ value: null, note: 'Chưa có báo giá xác nhận trong kỳ' });
   });
 });

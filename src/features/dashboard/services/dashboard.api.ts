@@ -12,6 +12,7 @@ import { DEPARTMENT_LABELS } from '@/lib/labels';
 import { adminWork } from '../utils/admin-work';
 import { managerKpis } from '../utils/dept-kpis';
 import { approvalQueueItems } from '../utils/manager-work';
+import { headWorkFromApi } from './head-work.api';
 import { sellerWorkFromApi } from './seller-work.api';
 import { staffWorkFromApi } from './staff-work.api';
 
@@ -87,6 +88,7 @@ export const dashboardApi: DashboardService = {
     if (session.user.role === 'manager') return managerWork(session.user);
     if (session.user.role === 'admin') return adminWorkFromApi();
     if (session.user.role === 'staff') return staffWorkFromApi(session.user);
+    if (session.user.role === 'department_head') return headWorkFromApi(period ?? 'month');
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
     return sellerWorkFromApi(pages);
   },

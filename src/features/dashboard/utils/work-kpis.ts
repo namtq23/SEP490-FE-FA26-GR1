@@ -1,7 +1,7 @@
 import { isWithin, parseISODate } from '@/lib/dates';
 import type { ISODate } from '@/types/common';
 import type { Quotation } from '@/features/quotes/services/quotation.types';
-import type { ReportPeriod } from '@/features/reports/services/report.types';
+import type { ReportKpis, ReportPeriod } from '@/features/reports/services/report.types';
 import {
   periodRange,
   previousAnchor,
@@ -112,6 +112,58 @@ export function headKpis(
       previous: sentPrev ? prev.closeRatePct : null,
       format: 'percent',
       note: sentCur ? undefined : 'Chưa gửi báo giá nào trong kỳ',
+      link: link('close-rate'),
+    },
+    {
+      key: 'revenue',
+      label: 'Doanh thu',
+      value: cur.revenueUsd,
+      previous: prev.revenueUsd,
+      format: 'usd',
+      link: link('revenue'),
+    },
+    {
+      key: 'margin',
+      label: 'Lãi gộp',
+      value: cur.revenueUsd > 0 ? cur.marginPct : null,
+      previous: prev.revenueUsd > 0 ? prev.marginPct : null,
+      format: 'percent',
+      note: cur.revenueUsd > 0 ? undefined : 'Chưa có báo giá xác nhận trong kỳ',
+      link: link('margin'),
+    },
+    coverageKpi(coverageNext, `mục tiêu ${coverageNext?.targetPct ?? 90}%`, link('coverage')),
+  ];
+}
+
+/**
+ * Tổng quản (ghép từ `/reports/dashboard` — không có báo giá từng cái để tính như `headKpis`):
+ * cùng 5 KPI (báo giá · tỷ lệ chốt · doanh thu · lãi gộp · độ phủ mùa kế), lấy trực tiếp từ
+ * `ReportKpis` kỳ hiện tại/kỳ trước đã BE tính sẵn.
+ */
+export function headKpisFromReport(
+  cur: ReportKpis,
+  prev: ReportKpis,
+  coverageNext: CoverageView | null,
+  period: ReportPeriod,
+  day: ISODate,
+): WorkKpi[] {
+  const link = (metric: string) => `/reports?metric=${metric}&period=${period}`;
+  return [
+    {
+      key: 'quotes',
+      label: `Báo giá ${periodNoun(period, day)}`,
+      value: cur.quotesCount,
+      previous: prev.quotesCount,
+      format: 'count',
+      link: link('quotes'),
+    },
+    {
+      key: 'close-rate',
+      label: 'Tỷ lệ chốt',
+      value: cur.quotesCount > 0 ? cur.closeRatePct : null,
+      previous: prev.quotesCount > 0 ? prev.closeRatePct : null,
+      format: 'percent',
+      note: cur.quotesCount > 0 ? undefined : 'Chưa có báo giá nào trong kỳ',
       link: link('close-rate'),
     },
     {
