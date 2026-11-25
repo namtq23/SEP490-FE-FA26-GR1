@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import { Eye, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+import { countryLabel } from '@/lib/countries';
 import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { RowMenu } from '@/components/common/RowMenu';
@@ -225,7 +226,7 @@ export function GuestList({
                       {g.profile?.dateOfBirth || 'Chưa có ngày sinh'}
                     </p>
                   </td>
-                  <td>{g.nationality || '—'}</td>
+                  <td>{countryLabel(g.nationality) || '—'}</td>
                   <td>
                     {!g.needsVisa ? (
                       <span className={s.muted}>Không làm visa</span>

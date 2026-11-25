@@ -1,5 +1,7 @@
 import { guestExtraFields } from './guest-import-fields';
+import { countryCodeFrom } from '@/lib/countries';
 import { emptyProfile, profileProblems } from './guest-profile';
+import { LATIN_NAME, toLatinUpper, toPassportNo } from './evisa-schema';
 export const guestHeaders = [
   'Họ tên',
   'Quốc tịch',
@@ -59,7 +61,7 @@ export function parseGuestGrid(grid: (string | number)[][]) {
       ...emptyProfile,
       dateOfBirth: date(r[2], sourceRow),
       sex,
-      passportNumber: get(4),
+      passportNumber: toPassportNo(get(4)),
       passportIssuedOn: date(r[5], sourceRow),
       passportExpiresOn: date(r[6], sourceRow),
     };
@@ -68,6 +70,13 @@ export function parseGuestGrid(grid: (string | number)[][]) {
       if (col < 0) continue;
       let value = get(col);
       if (field.type === 'date') value = date(r[col], sourceRow);
+      if (['surname', 'givenNames'].includes(field.key)) value = toLatinUpper(value);
+      if (field.key === 'previousNationality' && value) {
+        const code = countryCodeFrom(value);
+        if (!code)
+          throw new Error(`Dòng ${sourceRow}: ${field.label} "${value}" không có trong danh sách quốc gia`);
+        value = code;
+      }
       if (field.options && value) {
         const option = field.options.find(([code, label]) =>
           [code.toLowerCase(), label.toLowerCase()].includes(value.toLowerCase()),
@@ -88,10 +97,17 @@ export function parseGuestGrid(grid: (string | number)[][]) {
     }
     const problems = profileProblems(profile);
     if (problems.length) throw new Error(`Dòng ${sourceRow}: ${problems[0]}`);
+    // Tên Latin in hoa như hộ chiếu; quốc tịch nhận mã (CN/CHN), tên Việt hoặc Anh → mã ISO-2.
+    const fullName = toLatinUpper(get(0));
+    if (!LATIN_NAME.test(fullName))
+      throw new Error(`Dòng ${sourceRow}: họ tên chỉ gồm chữ Latin (tên Hán tự ghi ở cột "Tên khác")`);
+    const nationality = get(1) ? countryCodeFrom(get(1)) : '';
+    if (nationality === undefined)
+      throw new Error(`Dòng ${sourceRow}: quốc tịch "${get(1)}" không có trong danh sách quốc gia`);
     return {
       sourceRow,
-      fullName: get(0),
-      nationality: get(1),
+      fullName,
+      nationality,
       needsVisa: !['không', 'no', '0'].includes(visa),
       documentNote: get(8),
       profile,

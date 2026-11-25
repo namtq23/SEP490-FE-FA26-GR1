@@ -1,3 +1,4 @@
+import { countryLabel } from '@/lib/countries';
 import { Button } from '@/components/ui/button';
 import { downloadBlob } from '@/lib/xlsx';
 import { normalizeProfile } from './guest-profile';
@@ -66,7 +67,7 @@ export function GuestDetails({
             </div>
             <div>
               <dt>Quốc tịch</dt>
-              <dd>{guest.nationality || 'Chưa có'}</dd>
+              <dd>{countryLabel(guest.nationality) || 'Chưa có'}</dd>
             </div>
           </dl>
           {evisaSections.map((section) => (

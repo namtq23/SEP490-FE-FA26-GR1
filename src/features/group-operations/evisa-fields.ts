@@ -1,12 +1,11 @@
 import type { EvisaProfile } from './guest-profile';
+import type { DatalistKind } from './evisa-options';
 export type EvisaField = {
   key: Exclude<keyof EvisaProfile, 'portraitDocumentId' | 'passportDocumentId'>;
   label: string;
   type?: 'date' | 'email' | 'tel' | 'number' | 'textarea';
   options?: [string, string][];
 };
-/** Số mục BE bắt buộc cho e-visa (`evisa-profile.service.ts`: 24 mục hồ sơ + họ tên + quốc tịch). */
-export const evisaRequiredCount = 26;
 export const evisaSections: { title: string; open?: boolean; fields: EvisaField[] }[] = [
   {
     title: 'Thông tin phục vụ tour',
@@ -133,3 +132,210 @@ export const evisaSections: { title: string; open?: boolean; fields: EvisaField[
     ],
   },
 ];
+
+/*
+ * Các bước nhập (stepper). Nhãn và thứ tự `evisaSections` ở trên giữ nguyên vì cột Excel nhập/xuất dùng chung;
+ * phần dưới chỉ xếp lại trường theo bước, đánh dấu bắt buộc và kiểu ô.
+ */
+export type ProfileKey = keyof EvisaProfile;
+/** Trường của khách ngoài `profile` (họ tên, quốc tịch) đi chung danh sách với trường hồ sơ. */
+export type StepFieldKey = ProfileKey | 'fullName' | 'nationality';
+export type EvisaStepId = 'passport' | 'personal' | 'trip' | 'contact' | 'tour' | 'review';
+export interface EvisaStep {
+  id: EvisaStepId;
+  title: string;
+  hint: string;
+  /** Trường chính, luôn hiện. */
+  fields: StepFieldKey[];
+  /** Trường tuỳ chọn, gom vào khung "Thông tin thêm". */
+  extra?: ProfileKey[];
+  optional?: boolean;
+}
+export const evisaSteps: EvisaStep[] = [
+  {
+    id: 'passport',
+    title: 'Hộ chiếu',
+    hint: 'Nhập đúng như trang thông tin hộ chiếu, chữ Latin không dấu.',
+    fields: [
+      'fullName',
+      'nationality',
+      'surname',
+      'givenNames',
+      'passportType',
+      'passportNumber',
+      'passportIssuedOn',
+      'passportExpiresOn',
+      'passportIssuingAuthority',
+      'passportDocumentId',
+    ],
+  },
+  {
+    id: 'personal',
+    title: 'Cá nhân',
+    hint: 'Ngày sinh, nơi sinh và ảnh chân dung nền trắng.',
+    fields: ['dateOfBirth', 'sex', 'birthPlace', 'portraitDocumentId'],
+    extra: [
+      'otherNames',
+      'previousNationality',
+      'religion',
+      'nationalIdNumber',
+      'occupation',
+      'employerName',
+      'position',
+      'employerPhone',
+      'employerAddress',
+      'intendedExpenseUsd',
+      'expensePayer',
+      'insurance',
+      'insuranceNote',
+      'accompanyingChildrenNote',
+      'additionalDeclarations',
+    ],
+  },
+  {
+    id: 'trip',
+    title: 'Visa & chuyến đi',
+    hint: 'Thường giống nhau cho cả đoàn — điền sẵn theo khách trước hoặc ngày đi của đoàn.',
+    fields: [
+      'visaEntryType',
+      'purposeOfEntry',
+      'visaValidFrom',
+      'visaValidUntil',
+      'entryDate',
+      'exitDate',
+      'entryCheckpoint',
+      'exitCheckpoint',
+      'temporaryProvince',
+      'temporaryAddress',
+    ],
+    extra: ['vietnamPhone', 'hostName', 'hostPhone', 'hostAddress'],
+  },
+  {
+    id: 'contact',
+    title: 'Liên hệ',
+    hint: 'Email nhận kết quả e-visa và địa chỉ thường trú ở nước ngoài.',
+    fields: ['registrationEmail', 'contactPhone', 'permanentAddress'],
+    extra: ['contactAddress', 'emergencyName', 'emergencyRelationship', 'emergencyPhone', 'emergencyAddress'],
+  },
+  {
+    id: 'tour',
+    title: 'Phục vụ tour',
+    hint: 'Không cần cho e-visa — dùng cho điều hành, có thể bổ sung sau.',
+    optional: true,
+    fields: [
+      'preferredLanguage',
+      'arrivalFlight',
+      'arrivalTime',
+      'departureFlight',
+      'departureTime',
+      'roomPreference',
+      'roomingWith',
+      'mealPreference',
+      'accompanyingGuest',
+      'pickupPoint',
+      'foodAllergies',
+      'mobilityNeeds',
+      'careNotes',
+      'tourNotes',
+    ],
+  },
+  {
+    id: 'review',
+    title: 'Kiểm tra & lưu',
+    hint: 'Xem lại, đối chiếu với hộ chiếu gốc rồi lưu.',
+    fields: ['verification'],
+  },
+];
+
+/** Khớp `required` ở BE `evisa-profile.service.ts` (+ họ tên, quốc tịch) — sửa một bên thì sửa cả hai. */
+export const evisaRequiredKeys: StepFieldKey[] = [
+  'fullName',
+  'nationality',
+  'surname',
+  'dateOfBirth',
+  'sex',
+  'birthPlace',
+  'passportNumber',
+  'passportType',
+  'passportIssuedOn',
+  'passportExpiresOn',
+  'passportIssuingAuthority',
+  'registrationEmail',
+  'permanentAddress',
+  'visaEntryType',
+  'visaValidFrom',
+  'visaValidUntil',
+  'entryDate',
+  'exitDate',
+  'purposeOfEntry',
+  'entryCheckpoint',
+  'exitCheckpoint',
+  'temporaryAddress',
+  'temporaryProvince',
+  'portraitDocumentId',
+  'passportDocumentId',
+  'verification',
+];
+export const evisaRequired = new Set<StepFieldKey>(evisaRequiredKeys);
+export const evisaRequiredCount = evisaRequiredKeys.length;
+
+/** Cách vẽ ô, ngoài kiểu có sẵn trong `evisaSections`. */
+export type FieldKind = 'latin' | 'country' | 'passportNo' | 'datetime' | DatalistKind;
+const kinds: Partial<Record<StepFieldKey, FieldKind>> = {
+  fullName: 'latin',
+  surname: 'latin',
+  givenNames: 'latin',
+  nationality: 'country',
+  previousNationality: 'country',
+  passportNumber: 'passportNo',
+  passportType: 'passportType',
+  purposeOfEntry: 'purpose',
+  entryCheckpoint: 'checkpoint',
+  exitCheckpoint: 'checkpoint',
+  temporaryProvince: 'province',
+  arrivalTime: 'datetime',
+  departureTime: 'datetime',
+};
+const outsideSections: Partial<Record<StepFieldKey, string>> = {
+  fullName: 'Họ tên trên hộ chiếu (Latin)',
+  nationality: 'Quốc tịch',
+  portraitDocumentId: 'Ảnh chân dung',
+  passportDocumentId: 'Ảnh trang thông tin hộ chiếu',
+  verification: 'Đối chiếu hồ sơ gốc',
+};
+const hints: Partial<Record<StepFieldKey, string>> = {
+  fullName: 'Viết hoa không dấu như trên hộ chiếu, vd ZHANG WEI. Tên Hán tự ghi ở "Tên khác".',
+  surname: 'Họ theo hộ chiếu, vd ZHANG.',
+  givenNames: 'Tên đệm và tên, vd WEI.',
+  otherNames: 'Có thể ghi tên Hán tự, vd 张伟.',
+  passportNumber: 'Chữ in hoa và số, không dấu cách.',
+  passportExpiresOn: 'Còn hạn ít nhất 6 tháng tính từ ngày nhập cảnh.',
+  visaValidUntil: 'E-visa tối đa 90 ngày.',
+};
+export interface StepField {
+  key: StepFieldKey;
+  label: string;
+  type?: EvisaField['type'];
+  options?: [string, string][];
+  kind?: FieldKind;
+  required: boolean;
+  hint?: string;
+}
+const sectionFields = new Map<string, EvisaField>(
+  evisaSections.flatMap((s) => s.fields.map((f) => [f.key, f] as const)),
+);
+export function stepField(key: StepFieldKey): StepField {
+  const base = sectionFields.get(key) ?? { label: outsideSections[key] ?? key };
+  return {
+    label: base.label,
+    type: 'type' in base ? base.type : undefined,
+    options: 'options' in base ? base.options : undefined,
+    key,
+    kind: kinds[key],
+    required: evisaRequired.has(key),
+    hint: hints[key],
+  };
+}
+export const stepOf = (key: string): EvisaStepId =>
+  evisaSteps.find((s) => s.fields.includes(key as StepFieldKey) || s.extra?.includes(key as ProfileKey))
+    ?.id ?? 'review';
