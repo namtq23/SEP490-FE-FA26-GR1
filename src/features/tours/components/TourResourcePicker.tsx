@@ -187,8 +187,8 @@ export function TourResourcePicker({
               ))}
               {!data.resources.length && (
                 <p>
-                  NCC này chưa có dịch vụ chi tiết để chọn. Bổ sung hạng phòng, menu, vé, tuyến xe hoặc visa
-                  trong hồ sơ NCC trước.
+                  NCC này chưa có dịch vụ chi tiết để chọn. Bổ sung hạng phòng, menu, vé hoặc tuyến xe trong hồ
+                  sơ NCC trước.
                 </p>
               )}
             </div>

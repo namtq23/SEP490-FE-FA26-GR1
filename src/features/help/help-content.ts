@@ -128,7 +128,7 @@ export const ROLE_GUIDES: RoleGuide[] = [
       {
         title: 'Thêm dịch vụ theo lịch trình',
         detail:
-          'Thêm khách sạn, nhà hàng, xe, vé tham quan, visa cho từng ngày. Giá lấy từ Kho giá; phụ thu và giảm giá theo quy tắc được tự cộng vào.',
+          'Thêm khách sạn, nhà hàng, xe, vé tham quan cho từng ngày. Giá lấy từ Kho giá; phụ thu và giảm giá theo quy tắc được tự cộng vào. Visa xử lý ở bước đoàn khách.',
       },
       {
         title: 'So sánh phương án và gửi khách',
