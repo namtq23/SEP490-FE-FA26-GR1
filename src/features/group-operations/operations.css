@@ -148,21 +148,108 @@
   border: 1px solid var(--c-rule);
   border-radius: 20px;
 }
+.bbk-group-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bbk-group-next-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--c-rule-strong);
+  border-left: 4px solid var(--c-ink);
+  border-radius: 8px;
+  background: var(--c-sheet-2);
+}
+.bbk-group-next-step > p {
+  flex: 1 1 240px;
+  font-weight: 500;
+}
+.bbk-group-doc-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto;
+  align-items: end;
+  gap: 8px 12px;
+}
+.bbk-group-doc-hint {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+.bbk-group-doc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bbk-group-doc-filters button {
+  padding: 3px 10px;
+  font-size: 13px;
+  border: 1px solid var(--c-rule);
+  border-radius: 999px;
+  background: var(--c-sheet);
+  color: var(--c-ink-3);
+  cursor: pointer;
+}
+.bbk-group-doc-filters button[aria-pressed='true'] {
+  border-color: var(--c-rule-strong);
+  background: var(--c-sheet-2);
+  color: var(--c-ink);
+  font-weight: 600;
+}
+.bbk-group-doc-filters button span {
+  margin-left: 2px;
+  opacity: 0.7;
+}
 .bbk-group-documents {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--c-rule);
+  border-radius: 8px;
 }
 .bbk-group-documents li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--c-rule);
-  overflow-wrap: anywhere;
+  gap: 10px;
+  padding: 4px 6px 4px 12px;
+  font-size: 14px;
+}
+.bbk-group-documents li + li {
+  border-top: 1px solid var(--c-rule);
+}
+.bbk-group-documents li:hover {
+  background: var(--c-sheet-2);
+}
+.bbk-group-doc-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--c-ink-3);
+}
+.bbk-group-doc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.bbk-group-doc-kind {
+  font-size: 12px;
+  padding: 1px 8px;
+  border: 1px solid var(--c-rule);
+  border-radius: 999px;
+  color: var(--c-ink-3);
+  white-space: nowrap;
+}
+.bbk-group-doc-meta {
+  font-size: 12px;
+  color: var(--c-ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .bbk-group-inline {
   display: flex !important;
@@ -284,8 +371,23 @@
     padding: 12px;
   }
   .bbk-group-grid,
-  .bbk-group-form {
+  .bbk-group-form,
+  .bbk-group-doc-upload {
     grid-template-columns: 1fr;
+  }
+  .bbk-group-documents li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .bbk-group-doc-kind,
+  .bbk-group-doc-meta {
+    grid-column: 2;
+  }
+  .bbk-group-doc-kind {
+    justify-self: start;
+  }
+  .bbk-group-documents li > button {
+    grid-column: 3;
+    grid-row: 1;
   }
   .bbk-group-checklist {
     columns: 1;

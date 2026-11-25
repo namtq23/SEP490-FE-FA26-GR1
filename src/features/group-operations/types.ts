@@ -93,7 +93,8 @@ export interface TransportOptions {
 export interface Request {
   id: number;
   kind: 'VISA' | 'TRANSPORT';
-  assignedTo: number;
+  /** null = phiếu mở, ai trong bộ phận Xe–Visa nhận việc trước thì phụ trách. */
+  assignedTo: number | null;
   status: string;
   details: Details;
   revision: number;
