@@ -51,6 +51,7 @@ export function ApiItemForm({
   // Giữ dạng chuỗi để gõ số thập phân không mất dấu; khối đối chiếu đổi NCC đọc số đang nhập (E1-07).
   const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
   const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
+  const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -72,6 +73,14 @@ export function ApiItemForm({
   }
 
   const awaitingPrice = !!item && !!detail.unpricedItemIds?.includes(item.id);
+  // Đối chiếu trước khi lưu: đổi NCC, chọn ô giá khác ở "Nguồn giá", sửa tay giá vốn hoặc giá bán nhập tay.
+  const showDiff =
+    !!item &&
+    (changingSupplier
+      ? !!supplierSelection
+      : (repositoryPrice !== null && repositoryPrice.id !== item.servicePriceId) ||
+        cost !== itemBase ||
+        (!autoPrice && price !== item.unitPrice));
   const manual =
     !repositoryPrice && (!item || item.priceSource === 'ESTIMATE' || awaitingPrice || manualOverride);
   return (
@@ -257,7 +266,7 @@ export function ApiItemForm({
             onChange={(e) => setAutoPrice(e.target.checked)}
           />
         </FormField>
-        {changingSupplier && supplierSelection && item && (
+        {showDiff && item && (
           <SupplierChangeDiff
             item={item}
             newUnitCost={cost}
@@ -268,11 +277,12 @@ export function ApiItemForm({
             }}
             awaitingPrice={awaitingPrice}
             autoFoc={autoFoc}
+            sale={{ newUnitPrice: autoPrice ? null : price, saleQuantity: Number(saleQtyText) || 0 }}
           />
         )}
         {item && (
           <p className="col-span-full text-caption text-ink-3">
-            {changingSupplier ? 'Dịch vụ hiện tại — sau' : 'Sau'} quy tắc giá: giá vốn{' '}
+            {showDiff ? 'Dòng hiện tại — sau' : 'Sau'} quy tắc giá: giá vốn{' '}
             {item.costUnitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {' · '}giá bán {item.unitPrice.toLocaleString('vi-VN', { maximumFractionDigits: 2 })}
             {item.adjustmentCount ? ` · ${item.adjustmentCount} quy tắc khớp` : ''}
@@ -425,7 +435,8 @@ export function ApiItemForm({
             min="0"
             max={quantity}
             step="any"
-            defaultValue={item?.saleQuantity ?? quantity}
+            value={saleQtyText}
+            onChange={(e) => setSaleQtyText(e.target.value)}
             required
           />
         </FormField>
