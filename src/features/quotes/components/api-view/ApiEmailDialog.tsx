@@ -52,7 +52,8 @@ export function ApiEmailDialog({ quotationId, onClose }: { quotationId: string; 
       <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="font-serif text-section text-ink">Gửi email báo giá</DialogTitle>
-          <DialogDescription>
+          {/* Giữ cho trình đọc màn hình, không hiện ra (bỏ chữ xám thừa). */}
+          <DialogDescription className="sr-only">
             Gửi lại bản gửi khách đã chốt của phiên bản này. Trạng thái báo giá không đổi.
           </DialogDescription>
         </DialogHeader>
