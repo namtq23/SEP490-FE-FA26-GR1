@@ -40,6 +40,7 @@ export const ZH: PrintLabels = {
   perPax: '/人',
   nights: (n) => `${n}晚`,
   singleSupplement: '单房差',
+  singleSupplementIncluded: '单房差（已含在价格内）',
   basedOn: (pax, foc) => `按${pax}位付费客人 + ${foc}位免费领队计算。`,
   identicalNights: '其余各晚各方案相同。',
   groupText: (pax, foc) => `${pax}位客人 + ${foc}位免费领队`,

@@ -8,7 +8,7 @@ import type { QuotationCalculation } from '../../utils/pricing.types';
 import { ItineraryDayBlock } from './ItineraryDayBlock';
 import type { RowHandlers } from './ItineraryRow';
 import { ITINERARY_COLUMNS } from './item-meta';
-import { formatPercent } from '@/lib/format';
+import { formatNumber, formatPercent } from '@/lib/format';
 import { needsLodging, nightsConfigured } from '../../utils/lodging-night';
 import styles from './QuotationTable.module.css';
 
@@ -41,6 +41,10 @@ export function ItineraryTable(props: ItineraryTableProps) {
   const includedCount = calculation.items.filter((c) => c.included).length;
   const allCollapsed = quote.itinerary.every((d) => collapsed.has(d.dayNo));
   const t = calculation.totals;
+  // E1-06: tổng phụ thu phòng đơn của các dòng lưu trú đang cộng vào tổng (đã nằm trong tổng bán/vốn).
+  const singleTotal = calculation.items
+    .filter((c) => c.included)
+    .reduce((sum, c) => sum + (c.singleSupplement?.totalUsd ?? 0), 0);
   const guests = `${persons} khách (${quote.pax} + ${quote.groupFoc} FOC)`;
 
   return (
@@ -202,6 +206,11 @@ export function ItineraryTable(props: ItineraryTableProps) {
                     ? ` — dưới sàn ${formatPercent(props.floorPct, 0)}`
                     : ''}
                 </span>
+                {singleTotal > 0 && (
+                  <span className="block text-ink-2">
+                    Gồm phụ thu phòng đơn {formatNumber(singleTotal, 2)}
+                  </span>
+                )}
               </td>
               <td />
             </tr>

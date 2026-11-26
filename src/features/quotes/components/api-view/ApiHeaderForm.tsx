@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { usePricingPreview, useQuotationPricing } from '../../hooks/use-quotation-pricing';
+import { usePricingPreview } from '../../hooks/use-quotation-pricing';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { ApiQuotationHeaderPatch } from '../../services/quotation-workspace.api';
 import { FormField, WorkspaceForm } from './WorkspaceForm';
@@ -32,11 +32,7 @@ export function ApiHeaderForm({
     return Object.keys(input).length ? input : null;
   }, [startDate, pax, foc, markup, d]);
   const preview = usePricingPreview(String(d.id), previewInput);
-  // Phụ thu phòng đơn: BE tự tính từ ô giá khách sạn; Sale có thể nhập tay rồi "Về tự động" (UC-Q05).
-  const supplement = useQuotationPricing(String(d.id)).data?.singleSupplement;
-  const [manualSupplement, setManualSupplement] = useState<string | null>(
-    d.singleRoomSupplement === null ? null : String(d.singleRoomSupplement),
-  );
+  // E1-06: phụ thu phòng đơn nhập theo từng dòng lưu trú (Sửa dịch vụ), không còn ở thông tin đoàn.
   const money = (n: number) =>
     n.toLocaleString('vi-VN', { maximumFractionDigits: d.currencyCode === 'VND' ? 0 : 2 });
   const pct = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
@@ -65,8 +61,8 @@ export function ApiHeaderForm({
           focGuestCount: Number(data.get('focGuestCount')),
           exchangeRate: Number(data.get('exchangeRate')),
           markupPercent: Number(data.get('markupPercent')),
-          singleRoomSupplement:
-            manualSupplement === null || manualSupplement === '' ? null : Number(manualSupplement),
+          // Giữ nguyên số cũ (BE không còn dùng cho báo giá đang soạn; bản đã gửi giữ số đã chốt).
+          singleRoomSupplement: d.singleRoomSupplement,
           validUntil: String(data.get('validUntil')),
           isNoShopping: data.has('isNoShopping'),
           supplierFocToCustomer: data.has('supplierFocToCustomer'),
@@ -142,44 +138,6 @@ export function ApiHeaderForm({
               : 'Đang tính thử theo quy tắc giá…'}
         </p>
       )}
-      <FormField label={`Phụ thu phòng đơn / khách (${d.currencyCode})`}>
-        <div className="flex flex-wrap items-center gap-2">
-          {manualSupplement === null ? (
-            <>
-              <input
-                name="singleRoomSupplement"
-                type="text"
-                readOnly
-                aria-describedby="supplement-hint"
-                value={supplement ? money(supplement.auto) : '…'}
-              />
-              <button type="button" onClick={() => setManualSupplement(String(supplement?.auto ?? ''))}>
-                Nhập tay
-              </button>
-            </>
-          ) : (
-            <>
-              <input
-                name="singleRoomSupplement"
-                type="number"
-                min="0"
-                step="any"
-                aria-describedby="supplement-hint"
-                value={manualSupplement}
-                onChange={(e) => setManualSupplement(e.target.value)}
-              />
-              <button type="button" onClick={() => setManualSupplement(null)}>
-                Về tự động
-              </button>
-            </>
-          )}
-        </div>
-        <small id="supplement-hint">
-          {manualSupplement === null
-            ? 'Tự động: tổng phụ thu phòng đơn các đêm của phương án đang chọn × (1 + markup). Đổi khách sạn hoặc số đêm thì tự cập nhật.'
-            : `Đang nhập tay${supplement ? ` · tự động sẽ là ${money(supplement.auto)}` : ''}`}
-        </small>
-      </FormField>
       <FormField label="Hiệu lực đến">
         <input name="validUntil" type="date" defaultValue={d.validUntil} required />
       </FormField>

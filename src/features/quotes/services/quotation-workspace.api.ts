@@ -34,6 +34,8 @@ export interface ApiQuotationItemInput {
   /** Gửi thì dòng thành giá bán MANUAL (trừ khi salePriceMode = 'AUTO'). */
   unitPrice?: number;
   isApplied: boolean;
+  /** E1-06: số phòng đơn của dòng lưu trú (BE tự tính phụ thu và cộng vào tổng). */
+  singleRoomCount?: number;
   priceSource?: 'ESTIMATE' | 'REQUESTED' | 'REPOSITORY';
   sourceUnitPrice?: number;
   sourceCurrencyCode?: string;

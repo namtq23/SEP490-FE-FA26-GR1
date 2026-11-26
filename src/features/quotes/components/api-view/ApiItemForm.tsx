@@ -52,6 +52,8 @@ export function ApiItemForm({
   const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
   const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
   const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
+  // E1-06: số phòng đơn của dòng lưu trú; BE tự tính phụ thu (NET × (1 + markup chung)) và cộng vào tổng.
+  const [singleRoomsText, setSingleRoomsText] = useState(String(item?.singleRoomCount ?? 0));
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -138,6 +140,8 @@ export function ApiItemForm({
             ? { salePriceMode: 'AUTO' as const }
             : { unitPrice: price, salePriceMode: 'MANUAL' as const }),
           isApplied: data.has('isApplied'),
+          // Chỉ dòng khách sạn có phòng đơn; đổi sang loại khác thì về 0.
+          singleRoomCount: category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
           ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
             ? {
                 priceSource: 'ESTIMATE' as const,
@@ -440,6 +444,27 @@ export function ApiItemForm({
             required
           />
         </FormField>
+        {category === 'ACCOMMODATION' && (
+          <FormField label="Số phòng đơn">
+            <input
+              name="singleRoomCount"
+              type="number"
+              min="0"
+              max="1000"
+              step="1"
+              aria-describedby="single-room-hint"
+              value={singleRoomsText}
+              onChange={(e) => setSingleRoomsText(e.target.value)}
+            />
+            <small id="single-room-hint">
+              Phụ thu = số phòng đơn × số đêm × phụ thu đơn của ô giá × (1 + markup chung), cộng vào tổng báo giá
+              {item && (item.singleSupplementPrice ?? 0) > 0
+                ? ` (hiện ${(item.singleSupplementPrice ?? 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${detail.currencyCode}/phòng/đêm)`
+                : ''}
+              . Tính lại khi lưu.
+            </small>
+          </FormField>
+        )}
       </FormSection>
       <FormSection title="Ghi chú và áp dụng">
         <FormField label="Ghi chú" wide>

@@ -122,6 +122,36 @@ describe('shared quotation UI with stored data', () => {
     expect(withAuto.calculation.totals.singleSupplementPerPaxUsd).toBe(44.8);
     expect(model().calculation.totals.singleSupplementPerPaxUsd).toBe(90);
   });
+  it('E1-06: dòng khách sạn có phòng đơn mang phụ thu của dòng; dòng khác / 0 phòng thì không', () => {
+    const hotel: BackendQuotationItem = {
+      ...row,
+      id: 2,
+      serviceCategory: 'ACCOMMODATION',
+      unit: 'ROOM',
+      quantity: 11,
+      occurrenceCount: 2,
+      singleRoomCount: 2,
+      singleSupplementCost: 20,
+      singleSupplementPrice: 23,
+      singleSupplementTotal: 92,
+      optionIds: [10, 11],
+    };
+    const detail = {
+      ...raw,
+      items: [row, hotel, { ...hotel, id: 3, singleRoomCount: 0, singleSupplementTotal: 0 }],
+      options: raw.options.map((o) => ({ ...o, itemIds: [1, 2, 3] })),
+    };
+    const { calculation } = model(detail);
+    expect(calculation.items.find((c) => c.itemId === '2')?.singleSupplement).toEqual({
+      rooms: 2,
+      nights: 2,
+      unitUsd: 23,
+      totalUsd: 92,
+    });
+    expect(calculation.items.find((c) => c.itemId === '3')?.singleSupplement).toBeUndefined();
+    expect(calculation.items.find((c) => c.itemId === '1')?.singleSupplement).toBeUndefined();
+  });
+
   it('uses exact option membership for A/B selection and keeps shared rows singular', () => {
     const onlyB = { ...row, id: 2, serviceCategory: 'ACCOMMODATION', optionIds: [11] };
     const detail = {

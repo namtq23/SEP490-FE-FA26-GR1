@@ -49,6 +49,13 @@ export interface BackendQuotationItem {
   priceSource: 'REPOSITORY' | 'ESTIMATE' | 'REQUESTED';
   isApplied: boolean;
   optionIds: number[];
+  /** E1-06 (BE 0045): số phòng đơn của dòng lưu trú; phụ thu tự tính, cộng vào tổng báo giá. */
+  singleRoomCount?: number;
+  /** Phụ thu phòng đơn NET và bán / phòng / đêm (bán = NET × (1 + markup chung)). */
+  singleSupplementCost?: number;
+  singleSupplementPrice?: number;
+  singleSupplementCostTotal?: number | null;
+  singleSupplementTotal?: number | null;
 }
 
 export interface BackendQuotationOption {

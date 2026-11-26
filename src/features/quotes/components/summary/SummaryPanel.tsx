@@ -85,9 +85,16 @@ export function SummaryPanel(props: SummaryPanelProps) {
             {formatMarginPct(t.marginPct, floorPct)}
           </span>
         </Row>
-        <Row label="Phụ thu phòng đơn / pax" hint="không cộng vào giá/pax">
-          <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
-        </Row>
+        {quote.apiDetail ? (
+          // E1-06: báo giá API — tổng phụ thu phòng đơn các dòng lưu trú, đã cộng vào tổng và giá/pax.
+          <Row label="Phụ thu phòng đơn" hint="đã cộng vào tổng">
+            <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
+          </Row>
+        ) : (
+          <Row label="Phụ thu phòng đơn / pax" hint="không cộng vào giá/pax">
+            <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
+          </Row>
+        )}
       </dl>
       <OptionCompare
         options={calc.options}

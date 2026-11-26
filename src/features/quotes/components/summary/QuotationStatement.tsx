@@ -46,7 +46,7 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
           </dd>
         </div>
         <div>
-          <dt>Phụ thu phòng đơn / pax</dt>
+          <dt>{quote.apiDetail ? 'Phụ thu phòng đơn (đã cộng vào tổng)' : 'Phụ thu phòng đơn / pax'}</dt>
           <dd>
             <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
           </dd>

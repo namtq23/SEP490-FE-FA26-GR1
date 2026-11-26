@@ -347,6 +347,7 @@ export function buildApiPrintModel(
     tierColumns: tiers ? tiers.map((t) => ({ label: L.paxRange(tierLabel(t.tier)) })) : null,
     tierBasis: L.tierBasis(selection.focPerPaying ?? 15),
     singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
+    singleSupplementIncluded: true,
     basedOn: L.basedOn(detail.payingGuestCount, detail.focGuestCount),
     identicalNights,
     terms: termsForLang.length ? termsForLang : L.terms(validUntil),

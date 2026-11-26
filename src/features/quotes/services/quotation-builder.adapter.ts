@@ -157,6 +157,16 @@ export function toApiBuilderModel(
         extraKmCostUsd: 0,
         subtotalCostUsd: usd(item.costTotalAmount ?? 0) - adjustedTotal,
         subtotalUsd: usd(item.totalAmount ?? 0),
+        ...(type === 'hotel' && (item.singleRoomCount ?? 0) > 0
+          ? {
+              singleSupplement: {
+                rooms: item.singleRoomCount ?? 0,
+                nights: item.occurrenceCount,
+                unitUsd: usd(item.singleSupplementPrice ?? 0),
+                totalUsd: usd(item.singleSupplementTotal ?? 0),
+              },
+            }
+          : {}),
         adjustments,
         flags:
           item.priceSource === 'REPOSITORY'

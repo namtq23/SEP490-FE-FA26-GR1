@@ -38,6 +38,8 @@ export interface PrintLabels {
   perPax: string;
   nights: (n: number) => string;
   singleSupplement: string;
+  /** E1-06: phụ thu phòng đơn đã gồm trong giá (báo giá API) — không ghi "/khách". */
+  singleSupplementIncluded: string;
   basedOn: (pax: number, foc: number) => string;
   identicalNights: string;
   groupText: (pax: number, foc: number) => string;
@@ -102,6 +104,7 @@ const VI: PrintLabels = {
   perPax: '/khách',
   nights: (n) => `${n} đêm`,
   singleSupplement: 'Phụ thu phòng đơn',
+  singleSupplementIncluded: 'Phụ thu phòng đơn (đã gồm trong giá)',
   basedOn: (pax, foc) => `Áp dụng cho ${pax} khách trả tiền + ${foc} FOC (trưởng đoàn).`,
   identicalNights: 'Các đêm còn lại giống nhau ở mọi phương án.',
   groupText: (pax, foc) => `${pax} khách + ${foc} FOC (trưởng đoàn)`,
@@ -166,6 +169,7 @@ const EN: PrintLabels = {
   perPax: '/pax',
   nights: (n) => `${n} night${n > 1 ? 's' : ''}`,
   singleSupplement: 'Single supplement',
+  singleSupplementIncluded: 'Single supplement (included in price)',
   basedOn: (pax, foc) => `Based on ${pax} paying guests + ${foc} FOC (tour leader).`,
   identicalNights: 'Other nights identical in all options.',
   groupText: (pax, foc) => `${pax} pax + ${foc} FOC (tour leader)`,

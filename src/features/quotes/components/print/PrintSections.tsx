@@ -152,15 +152,27 @@ export function PrintPricing({ model, L, lang, heading }: SectionProps) {
       )}
       <div className="mt-3 flex flex-wrap items-start justify-between gap-4 text-table">
         <p className="text-ink-2">
-          {!perOptionSingle && model.options[0] && (
-            <>
-              {L.singleSupplement}:{' '}
-              <span className="num font-semibold text-ink">
-                {formatPrintMoney(model.options[0].singleSupplementUsd, lang)}
-              </span>
-              <span className="text-ink-3">{L.perPax}</span>
-            </>
-          )}
+          {!perOptionSingle &&
+            model.options[0] &&
+            (model.singleSupplementIncluded ? (
+              // E1-06: tổng phụ thu các dòng lưu trú, đã gồm trong giá — chỉ hiện khi có.
+              model.options[0].singleSupplementUsd > 0 && (
+                <>
+                  {L.singleSupplementIncluded}:{' '}
+                  <span className="num font-semibold text-ink">
+                    {formatPrintMoney(model.options[0].singleSupplementUsd, lang)}
+                  </span>
+                </>
+              )
+            ) : (
+              <>
+                {L.singleSupplement}:{' '}
+                <span className="num font-semibold text-ink">
+                  {formatPrintMoney(model.options[0].singleSupplementUsd, lang)}
+                </span>
+                <span className="text-ink-3">{L.perPax}</span>
+              </>
+            ))}
         </p>
         <p className="max-w-[60%] text-right text-caption text-ink-3">
           {cols ? model.tierBasis : model.basedOn}

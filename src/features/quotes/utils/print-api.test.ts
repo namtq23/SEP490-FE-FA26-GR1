@@ -216,6 +216,12 @@ describe('UC-Q05: phụ thu phòng đơn trên bản gửi khách', () => {
     const m = buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', { ...ctx, singleSupplement: 0 });
     expect(m.singleSupplementUsd).toBe(0);
   });
+
+  it('E1-06: bản in báo giá API đánh dấu phụ thu đã gồm trong giá (không ghi /khách)', () => {
+    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'vi', { ...ctx, singleSupplement: 207 });
+    expect(m.singleSupplementIncluded).toBe(true);
+    expect(m.singleSupplementUsd).toBe(207);
+  });
 });
 
 describe('UC-T04: khu vực và số đêm của ngày trên bản gửi khách', () => {
