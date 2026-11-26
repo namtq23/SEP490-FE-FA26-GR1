@@ -117,6 +117,147 @@
 .requirements {
   white-space: pre-wrap;
 }
+/* UC-AI-01 — trợ lý tạo chuyến */
+.low {
+  background: var(--gold-wash);
+  outline: 1px solid var(--gold-line);
+  outline-offset: 4px;
+}
+.lowTag {
+  color: var(--gold-ink);
+  font-style: normal;
+  font-size: 12px;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 2px 10px;
+  border: 1px solid var(--rule);
+  background: var(--sheet-2);
+  font-size: 13px;
+}
+.chip button {
+  display: inline-flex;
+  padding: 2px;
+  color: var(--ink-3);
+}
+.select {
+  min-height: 36px;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  color: inherit;
+  padding: 0 8px;
+  font-size: 14px;
+  max-width: 100%;
+}
+.inline {
+  display: flex;
+  gap: 8px;
+}
+.inline .currency {
+  width: 72px;
+  flex: none;
+  text-transform: uppercase;
+}
+.source {
+  min-height: 200px;
+  font-size: 14px;
+}
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--primary-ink);
+  font-size: 14px;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+  padding: 16px;
+  min-width: 0;
+}
+.cardHead {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  gap: 10px;
+  align-items: start;
+}
+.rank {
+  font-weight: 700;
+  color: var(--ink-3);
+}
+.cardTitle {
+  font-weight: 600;
+  color: var(--primary-ink);
+}
+.score {
+  font-size: 22px;
+  line-height: 1;
+}
+.bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12px;
+}
+.bars li {
+  display: grid;
+  grid-template-columns: 76px 1fr 36px;
+  gap: 8px;
+  align-items: center;
+}
+.bar {
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border: 0;
+  background: var(--sheet-2);
+  color: var(--primary);
+}
+.bar::-webkit-progress-bar {
+  background: var(--sheet-2);
+}
+.bar::-webkit-progress-value {
+  background: var(--primary);
+}
+.bar::-moz-progress-bar {
+  background: var(--primary);
+}
+.price p {
+  margin: 0;
+}
+.good {
+  color: var(--success);
+  font-size: 13px;
+}
+.bad {
+  color: var(--danger);
+  font-size: 13px;
+}
+.diffs {
+  list-style: disc;
+  padding-left: 18px;
+  font-size: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
 @media (max-width: 600px) {
   .grid {
     grid-template-columns: 1fr;

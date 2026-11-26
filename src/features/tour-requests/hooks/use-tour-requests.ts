@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { USE_MOCK } from '@/lib/config';
+import { HttpError } from '@/lib/http-client';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { tourRequestsService } from '../services/tour-requests.api';
 import type { TourRequest, TourRequestInput, TourRequestQuery } from '../services/tour-requests.types';
 
@@ -45,4 +47,25 @@ export function useTourRequestMutation(id?: number) {
       void cache.invalidateQueries({ queryKey: ['tour-requests'] });
     },
   });
+}
+
+/**
+ * Báo mã yêu cầu trùng ngay khi gõ (PR #166): tìm theo mã (chờ 250 ms) và so khớp tuyệt đối, bỏ qua chính yêu cầu
+ * đang sửa; BE trả 409 / báo trùng mã khi lưu thì cũng hiện tại ô mã.
+ */
+export function useDuplicateRequestCode(code: string, requestId: number | undefined, saveError: unknown) {
+  const trimmed = code.trim().toUpperCase();
+  const debounced = useDebouncedValue(trimmed, 250);
+  const check = useTourRequests({ search: debounced || undefined, page: 1, pageSize: 10 });
+  const live =
+    !!debounced &&
+    debounced === trimmed &&
+    (check.data?.data ?? []).some((r) => r.requestCode.toUpperCase() === trimmed && r.id !== requestId);
+  if (live) return 'Mã yêu cầu đã tồn tại.';
+  if (
+    saveError instanceof HttpError &&
+    (saveError.status === 409 || saveError.message.toLowerCase().includes('mã yêu cầu'))
+  )
+    return saveError.message;
+  return undefined;
 }

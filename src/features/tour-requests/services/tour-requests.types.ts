@@ -11,7 +11,21 @@ export interface TourRequest {
   /** adultCount + childCount — dùng để gợi ý số lượng khi lập tour / báo giá. */
   guestCount: number;
   requirements: string | null;
+  /** UC-AI-01 — văn bản đối tác saler dán và kết quả tách đã duyệt (null với yêu cầu nhập tay). */
+  sourceText: string | null;
+  extraction: Record<string, unknown> | null;
+  endDate: string | null;
+  nights: number | null;
+  guideCount: number | null;
+  starTierId: number | null;
+  marketSegmentId: number | null;
+  budgetPerPerson: number | null;
+  budgetCurrency: string | null;
+  /** Tỉnh/thành của chuyến, theo thứ tự saler nhập. */
+  areaIds: number[];
+  areas: { id: number; name: string }[];
   createdAt: string;
+  updatedAt: string;
   /** Số tour đã lập từ yêu cầu này; > 0 thì không xoá được. */
   tourCount: number;
   /** Tour mới nhất lập từ yêu cầu (null = chưa lập tour). */
@@ -20,7 +34,22 @@ export interface TourRequest {
 export type TourRequestInput = Pick<
   TourRequest,
   'partnerAgentId' | 'requestCode' | 'startDate' | 'adultCount' | 'childCount' | 'requirements'
->;
+> &
+  Partial<
+    Pick<
+      TourRequest,
+      | 'sourceText'
+      | 'extraction'
+      | 'endDate'
+      | 'nights'
+      | 'guideCount'
+      | 'areaIds'
+      | 'starTierId'
+      | 'marketSegmentId'
+      | 'budgetPerPerson'
+      | 'budgetCurrency'
+    >
+  >;
 export interface TourRequestQuery {
   search?: string;
   partnerAgentId?: number;

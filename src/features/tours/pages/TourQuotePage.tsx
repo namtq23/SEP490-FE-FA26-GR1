@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams, Link } from 'react-router';
+import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Banner } from '@/components/common/Banner/Banner';
@@ -18,6 +18,7 @@ import { quoteKeys } from '@/features/quotes/hooks/use-quotes';
 import { isVisaCategory, type TourDetail } from '../services/tours.types';
 import s from './TourQuotePage.module.css';
 import { useQuoteDraft } from '../hooks/use-quote-draft';
+import { readQuotePrefill } from '../utils/quote-prefill';
 import {
   parseDecimal,
   validateQuoteHeader,
@@ -79,8 +80,11 @@ export function TourQuotePage() {
 function QuoteForm({ tour }: { tour: TourDetail }) {
   const navigate = useNavigate();
   const cache = useQueryClient();
-  const [partnerId, setPartnerId] = useState<number>();
-  const [startDate, setStartDate] = useState('');
+  const [params] = useSearchParams();
+  // Mở từ "Tạo báo giá từ tour này" của yêu cầu tour → điền sẵn đối tác, ngày, số khách, phân khúc, markup.
+  const [prefill] = useState(() => readQuotePrefill(params));
+  const [partnerId, setPartnerId] = useState<number | undefined>(prefill.partnerId);
+  const [startDate, setStartDate] = useState(prefill.startDate);
   const services = useMemo<QuoteService[]>(
     () =>
       tour.days.flatMap((d) =>
@@ -93,9 +97,9 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
   const emptyDays = tour.days.filter((d) => !d.items.length);
   const { user } = usePermissions();
   const canEditTour = isTourOwner(tour, user?.id);
-  const [paying, setPaying] = useState<number | null>(20);
-  const [foc, setFoc] = useState<number | null>(1);
-  const [segmentId, setSegmentId] = useState<number | null>(null);
+  const [paying, setPaying] = useState<number | null>(prefill.paying ?? 20);
+  const [foc, setFoc] = useState<number | null>(prefill.foc ?? 1);
+  const [segmentId, setSegmentId] = useState<number | null>(prefill.segmentId);
   const preview = usePricePreview(String(tour.id), startDate, segmentId, paying, foc);
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
   /** Gợi ý theo đoàn từ BE (theo tourItemId) — có loại xe đúng số chỗ. */
@@ -211,6 +215,18 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
           </Button>
         }
       />
+      {prefill.tourRequestId && (
+        <Banner
+          variant="info"
+          title={`Điền sẵn từ yêu cầu tour #${prefill.tourRequestId}`}
+          detail="Đối tác, ngày đi, số khách (FOC 1/15), thị trường và markup tối thiểu của thị trường lấy từ yêu cầu — cùng giả định với giá ước tính của trợ lý. Nhập tỷ giá rồi kiểm lại trước khi tạo."
+          action={
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/tour-requests/${prefill.tourRequestId}`}>Xem yêu cầu</Link>
+            </Button>
+          }
+        />
+      )}
       {draft.offer && (
         <div className={s.draftOffer} role="status">
           <div>
@@ -294,6 +310,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             setFoc={(n) => changeGuests(paying, n)}
             segmentId={segmentId}
             setSegmentId={setSegmentId}
+            defaultMarkup={prefill.markup ?? undefined}
           />
           {emptyDays.length > 0 && (
             <p className={s.gapNotice} role="note">
