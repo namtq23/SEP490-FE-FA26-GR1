@@ -52,13 +52,13 @@ export function ApiItemForm({
   const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
   const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
   const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
-  // E1-06: số phòng đơn của dòng lưu trú; BE tự tính phụ thu (NET × (1 + markup chung)) và cộng vào tổng.
   const [singleRoomsText, setSingleRoomsText] = useState(String(item?.singleRoomCount ?? 0));
-  // Tổng phụ thu của dòng nhập tay: để trống = tự tính; có số = dùng đúng số đó (không nhân phòng/đêm, không markup).
+  // API lưu thành tiền của dòng. Đổi về đơn giá để mở lại các báo giá đã lưu.
+  const savedSingleRoomNights = (item?.singleRoomCount ?? 0) * (item?.occurrenceCount ?? 1);
   const [singleOverrideText, setSingleOverrideText] = useState(
     item?.singleSupplementOverride === null || item?.singleSupplementOverride === undefined
       ? ''
-      : String(item.singleSupplementOverride),
+      : String(savedSingleRoomNights > 0 ? item.singleSupplementOverride / savedSingleRoomNights : 0),
   );
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
@@ -150,7 +150,10 @@ export function ApiItemForm({
           singleRoomCount: category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
           singleSupplementOverride:
             category === 'ACCOMMODATION' && singleOverrideText.trim() !== ''
-              ? Math.max(0, Number(singleOverrideText) || 0)
+              ? Math.round(
+                  (Number(singleOverrideText) * Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) *
+                    Number(data.get('occurrenceCount')) + Number.EPSILON) * 100,
+                ) / 100
               : null,
           ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
             ? {
@@ -467,7 +470,7 @@ export function ApiItemForm({
               onChange={(e) => setSingleRoomsText(e.target.value)}
             />
             <small id="single-room-hint">
-              Phụ thu = số phòng đơn × số đêm × phụ thu đơn của ô giá × (1 + markup chung), cộng vào tổng báo giá
+              Khi để trống đơn giá nhập tay, hệ thống dùng mức tự tính từ ô giá
               {item && (item.singleSupplementPrice ?? 0) > 0
                 ? ` (hiện ${(item.singleSupplementPrice ?? 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${detail.currencyCode}/phòng/đêm)`
                 : ''}
@@ -476,20 +479,19 @@ export function ApiItemForm({
           </FormField>
         )}
         {category === 'ACCOMMODATION' && (
-          <FormField label={`Phụ thu phòng đơn nhập tay (${detail.currencyCode})`}>
+          <FormField label={`Phụ thu phòng đơn nhập tay (${detail.currencyCode}/phòng/đêm)`}>
             <input
               name="singleSupplementOverride"
               type="number"
               min="0"
-              step="0.01"
+              step="any"
               placeholder="Để trống = tự tính"
               aria-describedby="single-override-hint"
               value={singleOverrideText}
               onChange={(e) => setSingleOverrideText(e.target.value)}
             />
             <small id="single-override-hint">
-              Tổng phụ thu của cả dòng, dùng thay số tự tính (không nhân số phòng / số đêm, không cộng markup). Để
-              trống để quay lại tự tính.
+              Đơn giá nhập tay × số phòng đơn × số đêm. Thành tiền được cộng vào tổng báo giá. Markup cho đơn giá nhập tay là 0%.
             </small>
           </FormField>
         )}
