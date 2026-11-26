@@ -9,7 +9,7 @@ import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { PageHeader } from '@/components/common/PageHeader/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useQuotationAccess } from '../hooks/use-quotation-access';
 import { isNotFound } from '@/lib/query';
 import { downloadBlob } from '@/lib/xlsx';
 import { CostEstimateSheet } from '../components/estimate/CostEstimateSheet';
@@ -22,23 +22,17 @@ import { buildCostEstimateCsv } from '../utils/cost-estimate';
 /** UC-Q06 — Dự toán của báo giá đã xác nhận: lập (một lần), xem chi phí theo NCC, in, xuất CSV cho Excel. */
 export function QuoteEstimatePage() {
   const { quoteId = '' } = useParams();
-  const { can, user } = usePermissions();
   const { data: quote, error, isLoading } = useQuotation(quoteId);
+  const access = useQuotationAccess(quote);
   if (isNotFound(error)) return <NotFoundPage message="Không tìm thấy báo giá." listTo="/quotes" />;
   if (error) return <Banner variant="danger" title="Chưa tải được báo giá" detail={error.message} />;
-  if (isLoading || !quote) return <Skeleton className="h-96 w-full" />;
-  if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
+  if (isLoading || !quote || access.isLoading) return <Skeleton className="h-96 w-full" />;
+  if (!access.canView) return <ForbiddenPage />;
   if (!quote.apiDetail)
     return (
       <Banner variant="info" title="Dự toán chỉ có ở báo giá thật" detail="Báo giá mẫu không lập dự toán." />
     );
-  return (
-    <EstimateView
-      quoteId={quoteId}
-      detail={quote.apiDetail}
-      canManage={can('quotes.edit', { ownerId: quote.ownerId })}
-    />
-  );
+  return <EstimateView quoteId={quoteId} detail={quote.apiDetail} canManage={access.canManage} />;
 }
 
 function EstimateView({
