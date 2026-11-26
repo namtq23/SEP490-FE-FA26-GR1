@@ -25,6 +25,7 @@ export function TourQuoteFields({
   setFoc,
   segmentId,
   setSegmentId,
+  defaultMarkup = 15,
   errors = {},
 }: {
   partnerId?: number;
@@ -40,6 +41,8 @@ export function TourQuoteFields({
   /** Thị trường khách (phân khúc) điều khiển từ trang cha để xem trước giá theo thị trường. */
   segmentId: number | null;
   setSegmentId: (id: number | null) => void;
+  /** Markup ban đầu (%) — mặc định 15; mở từ gợi ý chuyến thì là markup tối thiểu của phân khúc. */
+  defaultMarkup?: number;
   /** Lỗi từng ô (sau khi bấm Tạo). */
   errors?: QuoteHeaderErrors;
 }) {
@@ -172,7 +175,7 @@ export function TourQuoteFields({
               name="markupPercent"
               inputMode="decimal"
               autoComplete="off"
-              defaultValue={15}
+              defaultValue={defaultMarkup}
               aria-invalid={!!errors.markupPercent || undefined}
             />
             <FieldError message={errors.markupPercent} />

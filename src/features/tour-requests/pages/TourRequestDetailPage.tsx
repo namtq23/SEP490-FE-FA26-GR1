@@ -12,6 +12,8 @@ import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
 import { useTourRequest, useTourRequestAccess, useTourRequestMutation } from '../hooks/use-tour-requests';
 import { TourRequestFormDialog } from '../components/TourRequestFormDialog';
 import { TourRequestError } from '../components/TourRequestError';
+import { TourRequestSuggestions } from '../components/TourRequestSuggestions';
+import { useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
 import s from '../components/TourRequestUi.module.css';
 
 export function TourRequestDetailPage() {
@@ -23,6 +25,8 @@ export function TourRequestDetailPage() {
   const { canWrite } = useTourRequestAccess();
   const [editing, setEditing] = useState(false),
     [deleting, setDeleting] = useState(false);
+  const segments = useSegments();
+  const tiers = useStarTiers();
   useBreadcrumbLabel(query.data?.requestCode ?? null);
   if (USE_MOCK) return <p>Yêu cầu tour sử dụng tài khoản và dữ liệu API.</p>;
   if (!Number.isInteger(id) || id <= 0 || isNotFound(query.error))
@@ -66,11 +70,35 @@ export function TourRequestDetailPage() {
           `${formatNumber(r.guestCount)} khách (${formatNumber(r.adultCount ?? 0)} NL · ${formatNumber(r.childCount ?? 0)} TE)`,
         )}
         {cell('Ngày ghi nhận', formatDateTime(r.createdAt))}
+        {cell(
+          'Ngày về / số đêm',
+          r.endDate ? `${formatDate(r.endDate)}${r.nights !== null ? ` · ${r.nights} đêm` : ''}` : null,
+        )}
+        {cell('Hướng dẫn viên', r.guideCount ? `${formatNumber(r.guideCount)} HDV` : null)}
+        {cell('Tỉnh/thành', r.areas.map((a) => a.name).join(' – '))}
+        {cell('Hạng khách sạn', tiers.data?.find((t) => Number(t.id) === r.starTierId)?.name ?? null)}
+        {cell(
+          'Thị trường khách',
+          segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.name ?? null,
+        )}
+        {cell(
+          'Ngân sách / khách',
+          r.budgetPerPerson !== null
+            ? `${formatNumber(r.budgetPerPerson, 2)} ${r.budgetCurrency ?? 'USD'}`
+            : null,
+        )}
       </section>
       <section className={s.panel} aria-label="Yêu cầu cụ thể">
         <h2>Yêu cầu cụ thể</h2>
         <p className={s.requirements}>{r.requirements || 'Đối tác chưa ghi yêu cầu riêng.'}</p>
       </section>
+      {r.sourceText && (
+        <details className={s.panel}>
+          <summary>Văn bản gốc đối tác gửi</summary>
+          <p className={s.requirements}>{r.sourceText}</p>
+        </details>
+      )}
+      <TourRequestSuggestions request={r} canWrite={canWrite} />
       <section className={s.panel} aria-label="Tour đã lập">
         <h2>Tour đã lập từ yêu cầu</h2>
         <p>
