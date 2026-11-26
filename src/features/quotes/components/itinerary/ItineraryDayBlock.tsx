@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { MoneyText } from '@/components/common/MoneyText';
-import { Plus } from 'lucide-react';
-import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Pencil, Plus } from 'lucide-react';
+import { RowMenu } from '@/components/common/RowMenu';
+import { FormSection, WorkspaceForm } from '../api-view/WorkspaceForm';
 import { Button } from '@/components/ui/button';
 import { addDays } from '@/lib/dates';
 import { formatDayMonth } from '@/lib/format';
@@ -52,6 +53,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
   const slots = daySlots(items);
   const sorted = slots.flat();
   const [openMeals, setOpenMeals] = useState<Set<Id>>(() => new Set());
+  const [detailGroupId, setDetailGroupId] = useState<Id | null>(null);
   const mealGroups = new Map<string, QuotationItem[]>();
   for (const members of slots) {
     if (members.length !== 1) continue;
@@ -136,35 +138,13 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
               return [
                 <tr key={`meals-${item.id}`} className="border-b border-rule bg-sheet-2 text-table">
                   <td className="px-2 py-1">
-                    <Dialog>
-                      <DialogTrigger asChild>
-                        <button type="button" className="block text-left hover:underline" title="Xem chi tiết dòng tổng">
-                          {item.serviceName} · {item.supplierName}
-                        </button>
-                      </DialogTrigger>
-                      <DialogContent>
-                        <DialogTitle>Chi tiết dịch vụ nhà hàng</DialogTitle>
-                        <DialogDescription>{item.serviceName} · {item.supplierName}</DialogDescription>
-                        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
-                          <dt>Ngày lịch trình</dt><dd>{day.dayNo} · {day.title}</dd>
-                          <dt>Số lần</dt><dd>{mealCount}</dd>
-                          <dt>Số suất mỗi bữa</dt><dd>{item.quantity}</dd>
-                          <dt>Tổng số suất</dt><dd>{item.quantity * mealCount}</dd>
-                          <dt>Tổng FOC nhà cung cấp</dt><dd>{calc.focQty * mealCount}</dd>
-                          <dt>Giá vốn / suất</dt><dd><MoneyText value={calc.adjustedCostUnitUsd} currency="USD" /></dd>
-                          <dt>Markup</dt><dd>{calc.markupPct.toFixed(2)} %</dd>
-                          <dt>Giá bán / suất</dt><dd><MoneyText value={calc.quotedUnitUsd} currency="USD" /></dd>
-                          <dt>Tổng giá vốn</dt>
-                          <dd><MoneyText value={meals.reduce((total, meal) => {
-                            const line = calcs.get(meal.id)!;
-                            return total + line.subtotalCostUsd +
-                              line.adjustments.filter((adjustment) => adjustment.enabled)
-                                .reduce((sum, adjustment) => sum + adjustment.totalUsd, 0);
-                          }, 0)} currency="USD" /></dd>
-                          <dt>Thành tiền</dt><dd><MoneyText value={amount} currency="USD" /></dd>
-                        </dl>
-                      </DialogContent>
-                    </Dialog>
+                    <button
+                      type="button"
+                      className="block text-left hover:underline"
+                      onClick={() => setDetailGroupId(item.id)}
+                    >
+                      {item.serviceName} · {item.supplierName}
+                    </button>
                     <button
                       type="button"
                       aria-expanded={expanded}
@@ -185,7 +165,48 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
                   <td className="px-2 text-right"><MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol /></td>
                   <td className="px-2 text-right"><MoneyText value={calc.quotedUnitUsd} currency="USD" hideSymbol /></td>
                   <td className="px-2 text-right font-semibold"><MoneyText value={amount} currency="USD" hideSymbol /></td>
-                  <td colSpan={2} className="px-2 text-caption">{mealCount} bữa cùng thực đơn</td>
+                  <td className="px-2 text-caption">{mealCount} bữa cùng thực đơn</td>
+                  <td className="pr-2 text-center">
+                    <RowMenu
+                      label={`Thao tác với nhóm bữa ăn ${item.serviceName}`}
+                      size="icon-xs"
+                      items={[{
+                        key: 'detail',
+                        label: 'Chi tiết dịch vụ',
+                        icon: Pencil,
+                        onSelect: () => setDetailGroupId(item.id),
+                      }]}
+                    />
+                    {detailGroupId === item.id && (
+                      <WorkspaceForm
+                        title="Chi tiết dịch vụ"
+                        description={`${item.serviceName} · ${item.supplierName}`}
+                        grouped
+                        pending={false}
+                        close={() => setDetailGroupId(null)}
+                      >
+                        <FormSection title="Thông tin dịch vụ">
+                          <div>Ngày lịch trình <strong>{day.dayNo} · {day.title}</strong></div>
+                          <div>Số lần <strong>{mealCount}</strong></div>
+                          <div>Tổng số suất <strong>{item.quantity * mealCount}</strong></div>
+                          <div>Tổng FOC nhà cung cấp <strong>{calc.focQty * mealCount}</strong></div>
+                          <div>Tổng số suất tính vốn <strong>{calc.chargeableQty * mealCount}</strong></div>
+                        </FormSection>
+                        <FormSection title="Giá và thành tiền">
+                          <div>Giá vốn / suất <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" /></div>
+                          <div>Markup <strong>{calc.markupPct.toFixed(2)} %</strong></div>
+                          <div>Giá bán / suất <MoneyText value={calc.quotedUnitUsd} currency="USD" /></div>
+                          <div>Tổng giá vốn <MoneyText value={meals.reduce((total, meal) => {
+                            const line = calcs.get(meal.id)!;
+                            return total + line.subtotalCostUsd + line.adjustments.reduce(
+                              (sum, adjustment) => sum + (adjustment.enabled ? adjustment.totalUsd : 0), 0,
+                            );
+                          }, 0)} currency="USD" /></div>
+                          <div>Thành tiền <MoneyText value={amount} currency="USD" /></div>
+                        </FormSection>
+                      </WorkspaceForm>
+                    )}
+                  </td>
                 </tr>,
                 ...(expanded ? meals.map((meal) => row(meal)) : []),
               ];
