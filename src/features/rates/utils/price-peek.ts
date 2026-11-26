@@ -39,6 +39,24 @@ export interface PeekMatrix {
   rows: PeekRow[];
 }
 
+/** Khoá phân khúc của ô giá áp cho mọi phân khúc (market_segment_id NULL) — xem use-rate-catalog. */
+export const ALL_SEGMENTS_ID = 'all';
+
+export interface PeekColumn {
+  id: Id;
+  name: string;
+}
+
+/**
+ * E1-04 / K04: cột giá của ma trận Xem nhanh = các phân khúc có ô giá, cộng cột "Mọi phân khúc"
+ * khi có ô giá không gắn phân khúc (vé tham quan, nhà hàng…). Thiếu cột này thì Xem nhanh không có giá.
+ */
+export function peekColumns(matrix: PeekMatrix, segments: readonly PeekColumn[]): PeekColumn[] {
+  const has = (id: Id) => matrix.rows.some((r) => r.cells[id]);
+  const cols = segments.filter((s) => s.id !== ALL_SEGMENTS_ID && has(s.id)).map(({ id, name }) => ({ id, name }));
+  return has(ALL_SEGMENTS_ID) ? [{ id: ALL_SEGMENTS_ID, name: 'Mọi phân khúc' }, ...cols] : cols;
+}
+
 function seasonsOf(entries: readonly RateEntry[]): PeekSeason[] {
   const map = new Map<Id, PeekSeason>();
   for (const e of entries) {

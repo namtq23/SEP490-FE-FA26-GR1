@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PricingRule } from '@/features/quotes/utils/pricing.types';
-import { buildPeekMatrix, peekRules } from './price-peek';
+import { buildPeekMatrix, peekColumns, peekRules } from './price-peek';
 import { rateEntry } from './rate-fixtures';
 
 const prev = {
@@ -30,6 +30,26 @@ describe('Xem nhanh NCC (PricePeek)', () => {
     expect(m.rows.map((r) => r.serviceItemId)).toEqual(['dlx', 'ste']);
     expect(m.rows[0].cells['seg-ea']).toMatchObject({ previousNet: 2_000_000, deltaPct: 12 });
     expect(m.rows[1].cells['seg-ea'].deltaPct).toBeNull();
+  });
+
+  it('E1-04: ô giá Mọi phân khúc có cột giá riêng; phân khúc không có ô giá thì không có cột', () => {
+    const segments = [
+      { id: 'seg-ea', name: 'Đông Á' },
+      { id: 'seg-tw', name: 'Đài Loan' },
+    ];
+    const shared = buildPeekMatrix([
+      rateEntry('a1', 510_000, { serviceItemId: 'adult', segmentId: 'all' }),
+      rateEntry('a2', 280_000, { serviceItemId: 'child', serviceName: 'Trẻ em', segmentId: 'all' }),
+    ])!;
+    expect(peekColumns(shared, segments)).toEqual([{ id: 'all', name: 'Mọi phân khúc' }]);
+    expect(shared.rows.find((r) => r.serviceItemId === 'adult')!.cells.all.entry.net).toBe(510_000);
+    const mixed = buildPeekMatrix([
+      rateEntry('m1', 100, { serviceItemId: 'dlx', segmentId: 'all' }),
+      rateEntry('m2', 90, { serviceItemId: 'dlx', segmentId: 'seg-ea' }),
+    ])!;
+    expect(peekColumns(mixed, segments).map((c) => c.id)).toEqual(['all', 'seg-ea']);
+    const segmented = buildPeekMatrix([rateEntry('s1', 90, { serviceItemId: 'dlx' })])!;
+    expect(peekColumns(segmented, segments).map((c) => c.id)).toEqual(['seg-ea']);
   });
 
   it('không có mùa hiệu lực → mùa gần nhất (hết hiệu lực), không có mùa trước', () => {

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import type { Id, ServiceType } from '@/types/common';
 import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import { formatFocPolicy } from '@/features/quotes/utils/foc';
-import type { PeekCell, PeekMatrix as Matrix } from '../../utils/price-peek';
+import { peekColumns, type PeekCell, type PeekMatrix as Matrix } from '../../utils/price-peek';
 
 interface PeekMatrixProps {
   matrix: Matrix;
@@ -25,7 +25,7 @@ export function PeekMatrix({
   focusSegmentId,
   previousSeasonName,
 }: PeekMatrixProps) {
-  const cols = segments.filter((s) => matrix.rows.some((r) => r.cells[s.id]));
+  const cols = peekColumns(matrix, segments);
   const refSeg = focusSegmentId && cols.some((c) => c.id === focusSegmentId) ? focusSegmentId : cols[0]?.id;
   const extra = serviceType === 'hotel' ? 'PT đơn' : serviceType === 'vehicle' ? 'Km PS' : null;
   const showFoc = serviceType === 'hotel' || serviceType === 'restaurant' || serviceType === 'attraction';
