@@ -10,15 +10,17 @@ import { isTourOwner } from '../utils/ownership';
 import { DuplicateTourButton } from '../components/DuplicateTourButton';
 import { DeleteTourButton } from '../components/DeleteTourButton';
 import { UnpublishButton } from '../components/TourStatusPanel';
-import { TourError, TourField, TourHeading, TourNotice, TourPage } from '../components/TourUi';
+import { TourError, TourField, TourHeading, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
+import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
 
 export function TourListPage() {
   const [params, setParams] = useSearchParams();
   const { can, user } = usePermissions();
   // Quản trị: chỉ thấy tour dùng chung (BE ẩn tour riêng của người khác), xem và gỡ chia sẻ.
   const moderator = can('tours.moderate') && !can('quotes.view');
-  const fromUrl = tourQueryFromParams(params);
+  const pageSize = pageSizeFromParams(params);
+  const fromUrl = tourQueryFromParams(params, pageSize);
   const tourQuery = moderator ? { ...fromUrl, status: 'ACTIVE' as const } : fromUrl;
   const page = tourQuery.page;
   const query = useTours(tourQuery);
@@ -56,7 +58,7 @@ export function TourListPage() {
         description={
           moderator
             ? 'Tour seller đã chia sẻ cho cả phòng. Quản trị chỉ xem và gỡ chia sẻ tour không còn phù hợp.'
-            : 'Chương trình theo từng ngày, dùng chung cho mọi seller khi lập báo giá cho đoàn.'
+            : 'Chương trình mẫu theo ngày để lập báo giá'
         }
         actions={
           can('quotes.edit') && (
@@ -176,125 +178,108 @@ export function TourListPage() {
       ) : (
         !query.isError && (
           <>
-            <div className={s.table}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã tour</th>
-                    <th>Tên tour</th>
-                    <th>Thời lượng</th>
-                    <th>Lịch trình</th>
-                    <th>Người tạo</th>
-                    <th>Thao tác</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data?.data.map((tour) => (
-                    <tr key={tour.id}>
-                      <td>
-                        <code className={s.code} title={CODE_HINT}>
-                          {tour.code}
-                        </code>
-                      </td>
-                      <td>
-                        <Link to={`/tours/${tour.id}`}>{tour.name}</Link>
-                        {tour.status === 'DRAFT' && (
-                          <span className={s.draft} title="Tour riêng — chỉ bạn thấy">
-                            Riêng
-                          </span>
-                        )}
-                        {tour.description && <p className={s.desc}>{tour.description}</p>}
-                      </td>
-                      <td>{tour.durationDays} ngày</td>
-                      <td>
-                        {tour.plannedDayCount}/{tour.durationDays} ngày đã soạn
-                      </td>
-                      <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
-                      <td>
-                        <div className={s.rowActions}>
-                          <Button variant="link" asChild>
-                            <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
-                          </Button>
-                          {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
-                            <DuplicateTourButton
-                              tourId={tour.id}
-                              tourName={tour.name}
-                              tourCode={tour.code}
-                              variant="link"
-                            />
-                          )}
-                          {can('quotes.edit') && isTourOwner(tour, user?.id) && (
-                            <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
-                          )}
-                          {moderator && tour.status === 'ACTIVE' && !isTourOwner(tour, user?.id) && (
-                            <UnpublishButton
-                              tourId={tour.id}
-                              ownerName={tour.createdByName}
-                              className="text-danger"
-                            />
-                          )}
-                        </div>
-                      </td>
-                    </tr>
-                  ))}
-                  {!query.data?.data.length && (
+            <div className={s.card}>
+              <div className={s.table}>
+                <table>
+                  <thead>
                     <tr>
-                      <td colSpan={6}>
-                        <div className={s.empty}>
-                          <h2>Chưa có tour phù hợp</h2>
-                          <p>
-                            {moderator
-                              ? 'Chưa có tour nào đang dùng chung, hoặc thay đổi bộ lọc.'
-                              : 'Tạo tour đầu tiên hoặc thay đổi bộ lọc.'}
-                          </p>
-                          {(active.length > 0 || page > 1) && (
-                            <Button variant="outline" onClick={() => setParams({})}>
-                              Xoá lọc
-                            </Button>
-                          )}
-                        </div>
-                      </td>
+                      <th>Mã tour</th>
+                      <th>Tên tour</th>
+                      <th>Thời lượng</th>
+                      <th>Lịch trình</th>
+                      <th>Người tạo</th>
+                      <th>Thao tác</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className={s.footer}>
-              <TourNotice>
-                {query.data?.meta.total ?? 0} tour mẫu ·{' '}
-                {moderator
-                  ? 'Gỡ chia sẻ đưa tour về Nháp của người tạo; báo giá đã tạo giữ nguyên.'
-                  : 'Dùng chung cho mọi seller; chỉ người tạo được sửa.'}
-              </TourNotice>
-              <div>
-                <Button
-                  variant="outline"
-                  disabled={page <= 1}
-                  onClick={() =>
-                    setParams((p) => {
-                      p.set('page', String(page - 1));
-                      return p;
-                    })
-                  }
-                >
-                  Trước
-                </Button>
-                <span>
-                  Trang {page} / {Math.max(1, query.data?.meta.totalPages ?? 0)}
-                </span>
-                <Button
-                  variant="outline"
-                  disabled={page >= (query.data?.meta.totalPages ?? 0)}
-                  onClick={() =>
-                    setParams((p) => {
-                      p.set('page', String(page + 1));
-                      return p;
-                    })
-                  }
-                >
-                  Sau
-                </Button>
+                  </thead>
+                  <tbody>
+                    {query.data?.data.map((tour) => (
+                      <tr key={tour.id}>
+                        <td>
+                          <code className={s.code} title={CODE_HINT}>
+                            {tour.code}
+                          </code>
+                        </td>
+                        <td>
+                          <Link to={`/tours/${tour.id}`}>{tour.name}</Link>
+                          {tour.status === 'DRAFT' && (
+                            <span className={s.draft} title="Tour riêng — chỉ bạn thấy">
+                              Riêng
+                            </span>
+                          )}
+                        </td>
+                        <td>{tour.durationDays} ngày</td>
+                        <td>
+                          {tour.plannedDayCount}/{tour.durationDays} ngày đã soạn
+                        </td>
+                        <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
+                        <td>
+                          <div className={s.rowActions}>
+                            <Button variant="link" asChild>
+                              <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
+                            </Button>
+                            {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
+                              <DuplicateTourButton
+                                tourId={tour.id}
+                                tourName={tour.name}
+                                tourCode={tour.code}
+                                variant="link"
+                              />
+                            )}
+                            {can('quotes.edit') && isTourOwner(tour, user?.id) && (
+                              <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
+                            )}
+                            {moderator && tour.status === 'ACTIVE' && !isTourOwner(tour, user?.id) && (
+                              <UnpublishButton
+                                tourId={tour.id}
+                                ownerName={tour.createdByName}
+                                className="text-danger"
+                              />
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                    {!query.data?.data.length && (
+                      <tr>
+                        <td colSpan={6}>
+                          <div className={s.empty}>
+                            <h2>Chưa có tour phù hợp</h2>
+                            <p>
+                              {moderator
+                                ? 'Chưa có tour nào đang dùng chung, hoặc thay đổi bộ lọc.'
+                                : 'Tạo tour đầu tiên hoặc thay đổi bộ lọc.'}
+                            </p>
+                            {(active.length > 0 || page > 1) && (
+                              <Button variant="outline" onClick={() => setParams({})}>
+                                Xoá lọc
+                              </Button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
+              <PaginationBar
+                page={page}
+                pageCount={query.data?.meta.totalPages ?? 0}
+                pageSize={pageSize}
+                total={query.data?.meta.total ?? 0}
+                onPageChange={(next) =>
+                  setParams((p) => {
+                    p.set('page', String(next));
+                    return p;
+                  })
+                }
+                onPageSizeChange={(size) =>
+                  setParams((p) => {
+                    p.set('pageSize', String(size));
+                    p.delete('page');
+                    return p;
+                  })
+                }
+              />
             </div>
           </>
         )

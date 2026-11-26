@@ -1,4 +1,4 @@
-import { HttpError, httpClient } from '@/lib/http-client';
+import { httpClient } from '@/lib/http-client';
 import type { Paginated } from '@/types/common';
 import {
   getContract,
@@ -24,10 +24,6 @@ import {
 } from './supplier.mapper';
 import type { SupplierService } from './supplier.service';
 import type { SupplierFilter } from './supplier.types';
-
-/** BE/DB chưa có cột ngưng dùng cho dịch vụ (BE-ACC-13 / gói schema đợt 2): báo rõ, không âm thầm bỏ qua. */
-const cannotDeactivate = () =>
-  Promise.reject<never>(new HttpError(501, 'Chưa ngưng được dịch vụ: BE/DB chưa có trạng thái ngưng dùng'));
 
 const listQuery = (filter: SupplierFilter = {}) => ({
   search: filter.search?.trim() || undefined,
@@ -121,8 +117,30 @@ export const supplierApi: SupplierService = {
     return toSupplier(detail, detail.contacts);
   },
   getServiceItem,
-  saveServiceItem: (input, id) => (input.active ? saveServiceItem(input, id) : cannotDeactivate()),
-  deactivateServiceItem: () => cannotDeactivate(),
+  saveServiceItem: async (input, id) => {
+    const saved = await saveServiceItem(input, id);
+    if (id) {
+      const rawId = id.split('_')[0];
+      await httpClient.post(
+        `/suppliers/service-items/${input.type}/${rawId}/${input.active ? 'activate' : 'deactivate'}`,
+      );
+      return { ...saved, active: input.active };
+    }
+    return saved;
+  },
+  deactivateServiceItem: async (id) => {
+    const [rawId, suffix] = id.split('_');
+    const typeMap: Record<string, string> = {
+      room: 'hotel',
+      route: 'vehicle',
+      menu: 'restaurant',
+      ticket: 'attraction',
+      visa: 'visa',
+    };
+    const type = typeMap[suffix ?? ''] ?? 'hotel';
+    await httpClient.post(`/suppliers/service-items/${type}/${rawId}/deactivate`);
+    return { id, active: false } as Awaited<ReturnType<typeof getServiceItem>>;
+  },
   listContracts,
   getContract,
   saveContract: (input, id) => saveContract(input, id),

@@ -22,9 +22,9 @@ export function serviceColumns(
       cell: ({ row }) => {
         const i = row.original;
         return (
-          <span className={i.active ? 'flex flex-col' : 'flex flex-col text-ink-3'}>
+          <span className={i.active ? 'flex flex-col' : 'flex flex-col text-ink-3 opacity-60'}>
             <span className="inline-flex items-center gap-2 font-medium">
-              {i.name}
+              <span className={i.active ? undefined : 'line-through'}>{i.name}</span>
               {i.type === 'hotel' && i.isRoh && (
                 <span className="rounded-sm bg-primary-wash px-1 text-caption text-primary-ink">ROH</span>
               )}

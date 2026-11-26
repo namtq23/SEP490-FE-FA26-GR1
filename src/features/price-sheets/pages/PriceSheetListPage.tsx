@@ -9,7 +9,7 @@ import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { DEPARTMENT_LABELS, SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import { editableServiceTypes } from '@/lib/permissions';
 import type { ServiceType } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
@@ -73,14 +73,13 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
   const rows = values.status ? base.filter((r) => r.sheet.status === values.status) : base;
   const counts = countByStatus(base);
   const canCreate = can('price_sheets.edit');
-  const dept = user?.department && scoped ? DEPARTMENT_LABELS[user.department] : null;
 
   return (
     <div className="flex flex-col gap-4">
       {!transportOnly && (
         <PageHeader
           title="Bảng giá"
-          description={`Giá visa và vé cảnh điểm nhập trực tiếp (tính là đã duyệt); các dịch vụ khác theo hợp đồng và mùa — ${dept ? `bộ phận ${dept}` : 'toàn công ty'}`}
+          description="Nhập giá theo hợp đồng và mùa, gửi duyệt"
           actions={
             canCreate && (
               <Button asChild>

@@ -1,7 +1,6 @@
 import { isMock } from '@/lib/config';
 import type { Id, ISODate } from '@/types/common';
 import type { PricingContext } from '@/features/quotes/utils/pricing.types';
-import type { MarkupAnalysis, MarkupSource } from '../utils/markup-analysis';
 import type { RuleSample } from './rule-sample.types';
 import type {
   PriceException,
@@ -49,12 +48,10 @@ export interface RuleService {
   getPricingContext(onDate: ISODate): Promise<PricingContext>;
   /** Dòng mẫu để tính "Ví dụ" trước/sau. */
   listSamples(): Promise<RuleSample[]>;
-  /** Markup mục tiêu vs thực tế theo phân khúc × hạng sao × mùa. */
-  markupAnalysis(source: MarkupSource): Promise<MarkupAnalysis>;
 }
 
 /**
  * Bật API thật bằng cờ `rules` trong `VITE_REAL_API_FEATURES`. Khi bật, chỉ quy tắc chung/riêng KS gọi BE;
- * các phần BE chưa có (dùng chung, ngữ cảnh báo giá, mẫu, markup) vẫn chạy mock.
+ * các phần BE chưa có (dùng chung, ngữ cảnh báo giá, mẫu) vẫn chạy mock.
  */
 export const ruleService: RuleService = isMock('rules') ? ruleMock : { ...ruleMock, ...ruleApi };

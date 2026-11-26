@@ -1,54 +1,13 @@
-import { formatDate } from '@/lib/format';
 import type { SellerWork } from '../services/dashboard.types';
 
-const amount = (value: number, currency: string) =>
-  `${value.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${currency}`;
+/** Thẻ nhỏ đầu cột phải: số báo giá đã chốt trong tháng (theo ngày xác nhận). */
 export function SellerFinance({ finance }: { finance: NonNullable<SellerWork['monthlyFinance']> }) {
   return (
-    <section aria-labelledby="seller-finance" className="flex flex-col gap-3">
-      <div>
-        <h2 id="seller-finance" className="text-section font-semibold text-ink">
-          Kết quả báo giá tháng {finance.from.slice(5, 7)}/{finance.from.slice(0, 4)}
-        </h2>
-        <p className="text-caption text-ink-3">
-          Theo ngày xác nhận · chỉ phiên bản đang áp dụng · {formatDate(finance.from)} –{' '}
-          {formatDate(finance.to)}
-        </p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-3">
-        <div className="border-line rounded-xl border bg-sheet p-4">
-          <p className="text-caption text-ink-3">Báo giá đã chốt</p>
-          <p className="mt-2 text-display font-semibold">{finance.confirmedCount}</p>
-        </div>
-        {(['revenue', 'grossProfit'] as const).map((key) => (
-          <div key={key} className="border-line rounded-xl border bg-sheet p-4">
-            <p className="text-caption text-ink-3">
-              {key === 'revenue' ? 'Doanh thu báo giá' : 'Lãi gộp dự kiến'}
-            </p>
-            {finance.currencies.length ? (
-              finance.currencies.map((c) => (
-                <p
-                  key={c.currencyCode}
-                  className={`mt-2 font-semibold ${key === 'grossProfit' && c.grossProfit < 0 ? 'text-danger' : 'text-ink'}`}
-                >
-                  {amount(c[key], c.currencyCode)}
-                  {key === 'grossProfit' && c.marginPct !== null && (
-                    <span className="ml-2 text-caption font-normal">
-                      ({c.marginPct.toLocaleString('vi-VN')}%)
-                    </span>
-                  )}
-                </p>
-              ))
-            ) : (
-              <p className="mt-2 text-caption text-ink-3">Chưa có báo giá chốt trong tháng.</p>
-            )}
-          </div>
-        ))}
-      </div>
-      <p className="text-caption text-ink-3">
-        Giá bán và vốn của báo giá đã chốt, chưa phải doanh thu thu tiền hoặc lợi nhuận thực tế. Mỗi loại tiền
-        được tổng hợp riêng.
-      </p>
+    <section aria-labelledby="seller-finance" className="border-line rounded-xl border bg-sheet p-4">
+      <h2 id="seller-finance" className="font-semibold text-ink">
+        Báo giá đã chốt tháng {finance.from.slice(5, 7)}/{finance.from.slice(0, 4)}
+      </h2>
+      <p className="mt-2 text-display font-semibold text-ink">{finance.confirmedCount}</p>
     </section>
   );
 }
@@ -69,7 +28,6 @@ export function SellerReminders({ reminders }: { reminders: NonNullable<SellerWo
       <h2 id="seller-reminders" className="font-semibold text-ink">
         Cần chú ý
       </h2>
-      <p className="mt-1 text-caption text-ink-3">Tự động theo hạn báo giá và ngày khởi hành.</p>
       {rows.length ? (
         <ul className="mt-3 flex flex-col gap-2">
           {rows.map((r) => (

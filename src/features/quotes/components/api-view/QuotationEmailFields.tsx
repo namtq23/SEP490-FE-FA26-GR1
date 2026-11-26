@@ -30,11 +30,15 @@ export function QuotationEmailFields({
   const [prefilled, setPrefilled] = useState(false);
   const partnerEmail = preview.data?.to ?? null;
 
-  // Điền sẵn email đối tác một lần; Sale sửa tay thì không ghi đè.
+  // Đối tác có email trong danh bạ: "Gửi đến" luôn là email đó (khoá, không sửa/xoá).
+  // Chưa có email: điền sẵn một lần (nếu có) và cho Sale nhập tay.
   useEffect(() => {
+    if (partnerEmail) {
+      if (draft.to !== partnerEmail) onChange({ ...draft, to: partnerEmail });
+      return;
+    }
     if (prefilled || !preview.data) return;
     setPrefilled(true);
-    if (!draft.to && partnerEmail) onChange({ ...draft, to: partnerEmail });
   }, [prefilled, preview.data, partnerEmail, draft, onChange]);
 
   const set = (patch: Partial<EmailDraft>) => onChange({ ...draft, ...patch });
@@ -59,16 +63,15 @@ export function QuotationEmailFields({
         <Input
           id={id('to')}
           type="email"
-          value={draft.to}
+          value={partnerEmail ?? draft.to}
           disabled={disabled}
+          readOnly={!!partnerEmail}
+          aria-readonly={!!partnerEmail || undefined}
+          title={partnerEmail ? 'Email người liên hệ của đối tác trong danh bạ' : undefined}
+          className={partnerEmail ? 'cursor-default bg-sheet-2 text-ink-2 focus-visible:ring-0' : undefined}
           placeholder="email@doitac.com"
-          onChange={(e) => set({ to: e.target.value })}
+          onChange={(e) => !partnerEmail && set({ to: e.target.value })}
         />
-        {preview.data?.contactName && partnerEmail === draft.to.trim() && (
-          <span className="text-caption text-ink-3">
-            {preview.data.contactName} · {preview.data.partnerName}
-          </span>
-        )}
       </div>
       <div className="flex flex-col gap-1.5">
         <Label htmlFor={id('cc')}>CC (không bắt buộc)</Label>
@@ -113,7 +116,7 @@ export function QuotationEmailFields({
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="min-w-0 truncate text-caption text-ink-2">
-            {preview.data ? `Tiêu đề: ${preview.data.subject}` : 'Đang dựng email…'}
+            {preview.data ? '' : 'Đang dựng email…'}
           </span>
           <Button
             type="button"
