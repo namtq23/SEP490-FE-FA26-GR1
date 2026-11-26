@@ -15,6 +15,7 @@ const URGENCY = {
  * Thẻ việc cần làm (EXPERIENCE › TaskCard): nhãn mức khẩn rõ ràng (Gấp đỏ / Cần làm cam) + trạng thái + mã,
  * đối tượng + lý do + nút đi thẳng tới màn xử lý. Chỉ việc Gấp có nút chính. Việc xong thì thẻ biến mất.
  */
+/** hideReason: thẻ gọn của Sale — bỏ dòng lý do và mã báo giá xám. */
 export function TaskCard({ task, hideReason }: { task: TaskItem; hideReason?: boolean }) {
   const { can } = usePermissions();
   const headingId = `task-${task.id}`;
@@ -36,7 +37,7 @@ export function TaskCard({ task, hideReason }: { task: TaskItem; hideReason?: bo
             </span>
           )}
           {task.status && <TaskStatusBadge status={task.status} />}
-          {task.code && <span className="text-caption text-ink-3">{task.code}</span>}
+          {task.code && !hideReason && <span className="text-caption text-ink-3">{task.code}</span>}
         </div>
         <h3 id={headingId} className="mt-0.5 font-sans text-body font-semibold text-ink">
           {task.title}

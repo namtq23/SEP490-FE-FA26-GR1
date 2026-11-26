@@ -71,7 +71,6 @@ export function RateFlatView(p: RateFlatViewProps) {
     <>
       <DataTable
         caption="Kho giá — giá NET đã duyệt"
-        density="dense"
         columns={columns}
         data={p.data}
         isLoading={p.isLoading}

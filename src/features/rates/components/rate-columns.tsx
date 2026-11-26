@@ -60,14 +60,14 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
         ctx.onPeek ? (
           <button
             type="button"
-            className="block max-w-44 truncate text-left font-medium text-ink hover:text-primary-ink hover:underline"
+            className="block min-w-40 text-left font-medium text-ink hover:text-primary-ink hover:underline"
             title={`Xem nhanh ${getValue<string>()}`}
             onClick={() => ctx.onPeek?.(row.original)}
           >
             {getValue<string>()}
           </button>
         ) : (
-          <span className="block max-w-44 truncate font-medium text-ink" title={getValue<string>()}>
+          <span className="block min-w-40 font-medium text-ink">
             {getValue<string>()}
           </span>
         ),

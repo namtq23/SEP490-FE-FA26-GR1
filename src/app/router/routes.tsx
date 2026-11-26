@@ -236,7 +236,6 @@ export const routes: RouteObject[] = [
                     handle: crumb('Ngoại lệ nhà cung cấp'),
                     element: <P.RuleExceptions />,
                   },
-                  { path: 'markup', handle: crumb('Phân tích markup'), element: <P.MarkupAnalysis /> },
                 ],
               },
               {
