@@ -3,7 +3,6 @@ import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import { diffFields, initialFields } from '@/features/admin/utils/audit-diff';
-import { markupAnalysis } from '../utils/markup-analysis';
 import { buildPricingContext } from '../utils/pricing-context';
 import { assertValid, nextCode, ruleFields as fields } from './rule-mock-utils';
 import { ruleSamples } from './rule-samples.mock';
@@ -174,10 +173,4 @@ export const ruleMock: RuleService = {
       0,
     ),
   listSamples: () => respond(() => mockStore.read(ruleSamples)),
-  markupAnalysis: (source) =>
-    respond(() =>
-      mockStore.read((db) =>
-        markupAnalysis({ quotes: db.quotations, segments: db.segments, seasons: db.seasons, source }),
-      ),
-    ),
 };

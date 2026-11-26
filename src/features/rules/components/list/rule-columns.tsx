@@ -3,8 +3,7 @@ import { Copy, Pencil, Send, Trash2 } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { RULE_KIND_LABELS, type PriceException, type PriceRule } from '../../services/rule.types';
-import { ruleValueText, serviceTypesText, validityText, type CatalogName } from '../../utils/rule-format';
-import { ConditionsText } from '../shared/ConditionsText';
+import { ruleValueText, validityText, type CatalogName } from '../../utils/rule-format';
 import { ruleDisplayStatus } from '../../utils/rule-validation';
 import { RuleSwitch } from './RuleSwitch';
 
@@ -56,6 +55,12 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
     });
   }
   cols.push({
+    accessorKey: 'code',
+    header: 'Mã',
+    meta: { className: 'w-28' },
+    cell: ({ row }) => <span className="font-mono whitespace-nowrap text-ink-2">{row.original.code}</span>,
+  });
+  cols.push({
     accessorKey: 'name',
     header: o.variant === 'rule' ? 'Quy tắc' : 'Ngoại lệ',
     cell: ({ row }) => {
@@ -67,12 +72,6 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
           <div className="flex items-baseline gap-2">
             <span className={off ? 'font-medium text-ink-2' : 'font-medium text-ink'}>{r.name}</span>
             {o.canEdit && off && <span className="text-caption text-ink-3">· {STATE_NOTE[status]}</span>}
-          </div>
-          <div className="text-caption text-ink-3">
-            {o.showService !== false && `${serviceTypesText(r.serviceTypes)} · `}
-            <ConditionsText conditions={r.conditions} name={o.name} />
-            {' · '}
-            {r.code}
           </div>
         </div>
       );

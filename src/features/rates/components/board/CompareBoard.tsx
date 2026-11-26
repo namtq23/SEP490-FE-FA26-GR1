@@ -1,4 +1,3 @@
-import { Check } from 'lucide-react';
 import { useState } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -84,13 +83,6 @@ export function CompareBoard(p: CompareBoardProps) {
             </p>
             <BoardCards {...common} />
           </>
-        )}
-        {sameType(p.items) && (
-          <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
-            <Check aria-hidden className="size-3.5 text-primary" />
-            Tốt nhất mỗi dòng in đậm: giá thấp nhất (chỉ giá còn hiệu lực), FOC nhiều hơn, hạng sao và điểm
-            khảo sát cao hơn
-          </p>
         )}
         <AddToQuoteDialog
           item={adding}

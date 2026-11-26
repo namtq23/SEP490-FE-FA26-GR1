@@ -20,9 +20,6 @@ export function QuoteFormDrafts() {
         <h2 id="form-drafts-heading" className="font-serif text-lg text-ink">
           Form đang nhập dở{forms.data ? ` (${forms.data.length})` : ''}
         </h2>
-        <p className="text-sm text-ink-3">
-          Chưa tạo báo giá. Tiếp tục điền thông tin từ tour; phần đã nhập được tự lưu trên hệ thống.
-        </p>
       </div>
       {forms.isPending ? (
         <p role="status">Đang tải form…</p>

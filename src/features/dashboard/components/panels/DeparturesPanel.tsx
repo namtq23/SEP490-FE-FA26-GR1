@@ -2,18 +2,12 @@ import { Link } from 'react-router';
 import { MoneyText } from '@/components/common/MoneyText';
 import { formatDate } from '@/lib/format';
 import type { DepartureRow } from '../../services/dashboard.types';
-import { paxText } from '../../utils/task-helpers';
 import { Panel, PanelLink } from './Panel';
 
 /** Sale: đoàn sắp khởi hành (Đã xác nhận, 30 ngày tới) — ngày · đối tác · khách · giá/pax. */
 export function DeparturesPanel({ rows, link }: { rows: DepartureRow[]; link: string }) {
   return (
-    <Panel
-      id="departures"
-      title="Đoàn sắp khởi hành"
-      description="Đã xác nhận · 30 ngày tới"
-      aside={<PanelLink to={link}>Xem tất cả</PanelLink>}
-    >
+    <Panel id="departures" title="Đoàn sắp khởi hành" aside={<PanelLink to={link}>Xem tất cả</PanelLink>}>
       {rows.length ? (
         <table className="data-table -mx-5 w-[calc(100%+2.5rem)] border-collapse" data-density="dense">
           <caption className="sr-only">Đoàn sắp khởi hành</caption>
@@ -37,10 +31,6 @@ export function DeparturesPanel({ rows, link }: { rows: DepartureRow[]; link: st
                   >
                     {formatDate(r.departureDate)} · {r.partnerName}
                   </Link>
-                  <span className="text-caption text-ink-3">
-                    {paxText(r.pax, r.groupFoc)} · còn {r.daysLeft} ngày ·{' '}
-                    <span className="font-mono">{r.code}</span>
-                  </span>
                 </td>
                 <td className="px-5 text-right">
                   <MoneyText value={r.pricePerPaxUsd} currency="USD" />

@@ -6,8 +6,6 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDate, formatPercent } from '@/lib/format';
 import type { QuotationRow } from '../../services/quotation.service';
 import { formatMarginPct } from '../../utils/margin-format';
-import { countryName } from '@/lib/places';
-import { revisionLabel } from '../../utils/revision';
 import { QuoteRowMenu } from './QuoteRowMenu';
 import { GroupStatusLink } from '../header/GroupStatusLink';
 
@@ -37,7 +35,7 @@ export function quoteColumns({
 }: ColumnOptions): ColumnDef<QuotationRow, unknown>[] {
   const columns: ColumnDef<QuotationRow, unknown>[] = [
     {
-      // Ô chính 2 dòng: Sale nhận ra báo giá qua tour + đối tác + ngày đi, mã chỉ để tra cứu.
+      // Một hàng: tên tour (cắt … nếu dài) + liên kết phiên bản — mọi dòng cao bằng nhau.
       id: 'tour',
       header: 'Báo giá',
       accessorFn: (r) => r.quote.tourName,
@@ -45,26 +43,19 @@ export function quoteColumns({
       cell: ({ row }) => {
         const q = row.original.quote;
         return (
-          <span className="flex max-w-[30rem] flex-col">
+          <span className="flex max-w-[24rem] items-center gap-2 whitespace-nowrap">
             <Link
               to={`/quotes/${q.id}`}
-              className="font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
+              title={q.tourName}
+              className="min-w-0 truncate font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
             >
               {q.tourName}
             </Link>
-            <span className="text-caption text-ink-3">
-              {q.partnerName}
-              {q.partnerCountry && ` · ${countryName(q.partnerCountry)}`}
-              {` · ${q.code}`}
-              {row.original.versionInfo
-                ? ` · v${q.revision + 1} · ${row.original.versionInfo.count} phiên bản`
-                : q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
-            </span>
             {!showStatus && row.original.versionInfo?.appliedId && (
               <Link
                 to={`/quotes/${row.original.versionInfo.appliedId}`}
                 onClick={(e) => e.stopPropagation()}
-                className="block text-xs text-primary hover:underline"
+                className="shrink-0 text-xs text-primary hover:underline"
               >
                 Đang áp dụng v{row.original.versionInfo.appliedNumber}
               </Link>
@@ -75,7 +66,7 @@ export function quoteColumns({
                 <Link
                   to={`/quotes/${row.original.versionInfo.latestId}`}
                   onClick={(e) => e.stopPropagation()}
-                  className="block text-xs text-primary hover:underline"
+                  className="shrink-0 text-xs text-primary hover:underline"
                 >
                   Bản mới nhất v{row.original.versionInfo.latestNumber} ·{' '}
                   {versionStatus[row.original.versionInfo.latestStatus ?? ''] ??
@@ -148,7 +139,8 @@ export function quoteColumns({
       header: 'Trạng thái',
       accessorFn: (r) => r.quote.status,
       cell: ({ row }) => (
-        <div className="space-y-1">
+        // Một hàng để mọi dòng cao bằng nhau (trước: dòng đã xác nhận cao gấp đôi).
+        <div className="flex items-center gap-2 whitespace-nowrap">
           <StatusBadge entity="quotation" status={row.original.quote.status} />
           {row.original.quote.status === 'confirmed' && (
             <GroupStatusLink quote={row.original.quote} compact />
@@ -157,9 +149,10 @@ export function quoteColumns({
             <Link
               to={`/quotes/${row.original.versionInfo.appliedId}`}
               onClick={(e) => e.stopPropagation()}
-              className="block text-xs text-primary hover:underline"
+              className="text-xs text-primary hover:underline"
+              title={`Đang áp dụng v${row.original.versionInfo.appliedNumber}`}
             >
-              Đang áp dụng v{row.original.versionInfo.appliedNumber}
+              Áp dụng v{row.original.versionInfo.appliedNumber}
             </Link>
           )}
         </div>
