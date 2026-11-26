@@ -36,7 +36,7 @@ export function toTicketItem(
     type: 'attraction',
     code: `TICKET-${t.id}`,
     name: t.name,
-    active: true,
+    active: (t as { isActive?: boolean }).isActive ?? true,
     sortOrder,
     venue,
     ticketType: t.name,
