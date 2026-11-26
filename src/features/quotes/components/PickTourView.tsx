@@ -28,16 +28,16 @@ export function PickTourView() {
     <div className="flex flex-col gap-section-gap">
       <PageHeader
         title="Tạo báo giá"
-        description="Chọn tour mẫu để làm nền cho báo giá; bước sau nhập thông tin đoàn và số lượng từng dịch vụ."
+        description="Chọn lịch trình mẫu để làm nền cho báo giá; bước sau nhập thông tin đoàn và số lượng từng dịch vụ."
       />
-      <section className="flex flex-col gap-4" aria-label="Chọn tour mẫu">
+      <section className="flex flex-col gap-4" aria-label="Chọn lịch trình mẫu">
         <div className="relative max-w-md">
           <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Tìm theo tên hoặc mã tour"
-            aria-label="Tìm tour mẫu"
+            placeholder="Tìm theo tên hoặc mã lịch trình"
+            aria-label="Tìm lịch trình mẫu"
             className="pl-9"
           />
         </div>
@@ -50,7 +50,7 @@ export function PickTourView() {
         ) : tours.error ? (
           <Banner
             variant="danger"
-            title="Chưa tải được danh sách tour mẫu"
+            title="Chưa tải được danh sách lịch trình mẫu"
             detail={tours.error.message}
             action={
               <Button variant="outline" size="sm" onClick={() => void tours.refetch()}>
@@ -61,16 +61,16 @@ export function PickTourView() {
         ) : rows.length === 0 ? (
           <EmptyState
             icon={MapPinned}
-            title={search.trim() ? 'Không có tour mẫu nào khớp từ khoá.' : 'Chưa có tour mẫu nào để báo giá.'}
+            title={search.trim() ? 'Không có lịch trình mẫu nào khớp từ khoá.' : 'Chưa có lịch trình mẫu nào để báo giá.'}
             description={
               search.trim()
                 ? 'Thử từ khoá khác, hoặc xoá ô tìm kiếm để xem tất cả.'
-                : 'Danh sách này chỉ hiện tour mẫu chưa gắn báo giá. Tạo một tour mới rồi quay lại đây.'
+                : 'Danh sách này chỉ hiện lịch trình mẫu chưa gắn báo giá. Tạo một lịch trình mới rồi quay lại đây.'
             }
             action={
               can('quotes.edit') && !search.trim() ? (
                 <Button asChild>
-                  <Link to="/tours/new">Tạo tour mẫu</Link>
+                  <Link to="/tours/new">Tạo lịch trình mẫu</Link>
                 </Button>
               ) : undefined
             }

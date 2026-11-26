@@ -45,7 +45,7 @@ export function SuggestionCard({ c, action }: { c: SuggestionCandidate; action?:
             {c.name}
           </Link>
           <p className={s.subtle}>
-            <Badge variant="outline">{c.kind === 'TEMPLATE' ? 'Tour mẫu' : 'Từ chương trình đã chốt'}</Badge>
+            <Badge variant="outline">{c.kind === 'TEMPLATE' ? 'Lịch trình mẫu' : 'Từ chương trình đã chốt'}</Badge>
             {c.confirmedCount > 0 && ` · đã chốt ${c.confirmedCount} lần`}
           </p>
         </div>

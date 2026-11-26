@@ -22,7 +22,7 @@ export function TourQuotationList({ tourId }: { tourId: string }) {
   });
   const rows = query.data ?? [];
   return (
-    <TourPanel title="Báo giá của tôi từ tour này">
+    <TourPanel title="Báo giá của tôi từ lịch trình này">
       <TourError error={query.error} retry={() => void query.refetch()} />
       {query.isPending ? (
         <p>Đang tải…</p>

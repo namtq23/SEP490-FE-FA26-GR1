@@ -35,7 +35,7 @@ export function TourRequestDetailPage() {
   if (!query.data) return <p role="status">Đang tải yêu cầu tour…</p>;
   const r = query.data,
     used = r.tourCount > 0;
-  const tourHref = `/tours/new?tourRequestId=${r.id}&name=${encodeURIComponent(`Tour ${r.partnerName} ${r.requestCode}`)}`;
+  const tourHref = `/tours/new?tourRequestId=${r.id}&name=${encodeURIComponent(`Lịch trình ${r.partnerName} ${r.requestCode}`)}`;
   const cell = (label: string, value: string | null) => (
     <div className={s.field}>
       <span className={s.subtle}>{label}</span>
@@ -56,7 +56,7 @@ export function TourRequestDetailPage() {
             {canWrite && <Button onClick={() => setEditing(true)}>Sửa yêu cầu</Button>}
             {canWrite && (
               <Button asChild>
-                <Link to={tourHref}>Tạo tour từ yêu cầu →</Link>
+                <Link to={tourHref}>Tạo lịch trình từ yêu cầu →</Link>
               </Button>
             )}
           </>
@@ -100,15 +100,15 @@ export function TourRequestDetailPage() {
       )}
       <TourRequestSuggestions request={r} canWrite={canWrite} />
       <section className={s.panel} aria-label="Tour đã lập">
-        <h2>Tour đã lập từ yêu cầu</h2>
+        <h2>Lịch trình đã lập từ yêu cầu</h2>
         <p>
           {used
-            ? `${r.tourCount} tour đã lập. ${r.latestTourId ? 'Mở tour mới nhất để soạn dịch vụ và báo giá.' : ''}`
-            : 'Chưa lập tour nào từ yêu cầu này.'}
+            ? `${r.tourCount} lịch trình đã lập. ${r.latestTourId ? 'Mở lịch trình mới nhất để soạn dịch vụ và báo giá.' : ''}`
+            : 'Chưa lập lịch trình nào từ yêu cầu này.'}
         </p>
         {r.latestTourId && (
           <Button variant="outline" asChild>
-            <Link to={`/tours/${r.latestTourId}`}>Xem tour mới nhất →</Link>
+            <Link to={`/tours/${r.latestTourId}`}>Xem lịch trình mới nhất →</Link>
           </Button>
         )}
         {used && <p className={s.subtle}>Yêu cầu đang được dùng; bản ghi được giữ để bảo toàn lịch sử.</p>}
@@ -118,10 +118,10 @@ export function TourRequestDetailPage() {
           <Button
             variant="outline"
             disabled={used}
-            title={used ? 'Không xoá yêu cầu đã lập tour' : undefined}
+            title={used ? 'Không xoá yêu cầu đã lập lịch trình' : undefined}
             onClick={() => setDeleting(true)}
           >
-            Xoá yêu cầu chưa lập tour
+            Xoá yêu cầu chưa lập lịch trình
           </Button>
         </div>
       )}
@@ -132,7 +132,7 @@ export function TourRequestDetailPage() {
           if (!remove.isPending) setDeleting(open);
         }}
         title={`Xoá yêu cầu ${r.requestCode}?`}
-        description="Chỉ xoá được yêu cầu chưa lập tour. Thao tác này không thể hoàn tác."
+        description="Chỉ xoá được yêu cầu chưa lập lịch trình. Thao tác này không thể hoàn tác."
         confirmLabel="Xoá yêu cầu"
         destructive
         pending={remove.isPending}
