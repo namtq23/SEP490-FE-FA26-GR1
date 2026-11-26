@@ -9,7 +9,7 @@ import { AskDocumentsSheet, type ScopeChip } from './AskDocumentsSheet';
 export interface AskDocumentsButtonProps {
   scope: AskScope;
   chips: ScopeChip[];
-  size?: 'sm' | 'default';
+  size?: 'xs' | 'sm' | 'default';
 }
 
 /**

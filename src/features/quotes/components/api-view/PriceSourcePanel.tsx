@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import type { ReactNode } from 'react';
 import { AlertTriangle, CheckCircle2, ExternalLink, FileText } from 'lucide-react';
 import { addDays, isWithin } from '@/lib/dates';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
@@ -10,6 +11,7 @@ import {
   fetchServicePrice,
   type PriceSourceDetail,
 } from '../../services/price-source.api';
+import { AskDocumentsButton } from '@/features/ai-qa';
 import styles from './PriceSourcePanel.module.css';
 
 /** Chỉ mở liên kết http(s); dữ liệu nguồn do người dùng nhập. */
@@ -50,6 +52,19 @@ export function PriceSourcePanel({
 }) {
   const linkedId =
     !selected && !manual && item?.priceSource === 'REPOSITORY' ? (item.servicePriceId ?? null) : null;
+  // Hỏi tài liệu ngay tại nguồn giá của dòng (spec BE-AQA §9): dòng có giá Kho → phạm vi đúng dòng (NCC, ngày đi,
+  // phân khúc); dòng nhập tay chưa gắn NCC → phạm vi cả báo giá.
+  const ask = item ? (
+    <AskDocumentsButton
+      size="xs"
+      scope={item.servicePriceId ? { quotationItemId: item.id } : { quotationId: Number(detail.id) }}
+      chips={[
+        item.servicePriceId
+          ? { key: 'quotationItemId', label: `Dòng: ${item.name}` }
+          : { key: 'quotationId', label: 'Cả báo giá (dòng nhập tay)' },
+      ]}
+    />
+  ) : null;
   const linked = useQuery({
     queryKey: ['quote-price-source', linkedId],
     queryFn: () => fetchServicePrice(linkedId!),
@@ -82,7 +97,7 @@ export function PriceSourcePanel({
   if (!source) {
     return (
       <div className={styles.panel}>
-        <PanelHeading tag={manual ? 'Nhập tay' : undefined} />
+        <PanelHeading tag={manual ? 'Nhập tay' : undefined} action={ask} />
         {linkedId != null && linked.isPending ? (
           <p className={styles.muted} role="status">
             Đang tải nguồn giá…
@@ -129,7 +144,7 @@ export function PriceSourcePanel({
 
   return (
     <div className={styles.panel}>
-      <PanelHeading tag="Kho giá" />
+      <PanelHeading tag="Kho giá" action={ask} />
       <div className={styles.identity}>
         <strong>{source.serviceName || source.supplierName}</strong>
         {source.serviceName && source.supplierName && <span>{source.supplierName}</span>}
@@ -238,11 +253,14 @@ export function PriceSourcePanel({
   );
 }
 
-function PanelHeading({ tag }: { tag?: string }) {
+function PanelHeading({ tag, action }: { tag?: string; action?: ReactNode }) {
   return (
     <div className={styles.heading}>
       <h3>Nguồn giá</h3>
-      {tag && <span className={styles.tag}>{tag}</span>}
+      <span className="flex items-center gap-1.5">
+        {tag && <span className={styles.tag}>{tag}</span>}
+        {action}
+      </span>
     </div>
   );
 }
