@@ -108,7 +108,52 @@ describe('shared quotation UI with stored data', () => {
     });
     expect(calculation.totals).toMatchObject({ totalCostUsd: 700, totalRevenueUsd: 900, pricePerPaxUsd: 45 });
   });
-  it('UC-Q05: phụ thu phòng đơn lấy số áp dụng của BE; chưa có thì dùng số đã lưu', () => {
+  it('E1-06: thiếu /pricing → bản nháp cộng phụ thu từ các dòng (kể cả nhập tay), không lấy số header', () => {
+    const hotel: BackendQuotationItem = {
+      ...row,
+      id: 2,
+      serviceCategory: 'ACCOMMODATION',
+      singleRoomCount: 0,
+      singleSupplementOverride: 50,
+      singleSupplementTotal: 50,
+      optionIds: [10, 11],
+    };
+    const draft = {
+      ...raw,
+      sentAt: null,
+      singleRoomSupplement: 0,
+      items: [row, hotel],
+      options: raw.options.map((o) => ({ ...o, itemIds: [1, 2] })),
+    };
+    expect(model(draft).calculation.totals.singleSupplementPerPaxUsd).toBe(50);
+  });
+
+  it('E1-06: mỗi phương án hiện phụ thu của chính các dòng trong phương án đó', () => {
+    const hotelA: BackendQuotationItem = {
+      ...row,
+      id: 2,
+      serviceCategory: 'ACCOMMODATION',
+      singleSupplementOverride: 50,
+      singleSupplementTotal: 50,
+      optionIds: [10],
+    };
+    const hotelB = { ...hotelA, id: 3, singleSupplementOverride: 80, singleSupplementTotal: 80, optionIds: [11] };
+    const draft = {
+      ...raw,
+      items: [row, hotelA, hotelB],
+      options: raw.options.map((o) => ({ ...o, itemIds: o.code === 'A' ? [1, 2] : [1, 3] })),
+    };
+    const { calculation } = model(draft);
+    const of = (code: string) => calculation.options.find((o) => o.code === code)?.singleSupplementPerPaxUsd;
+    expect(of('A')).toBe(50);
+    expect(of('B')).toBe(80);
+    expect(calculation.totals.singleSupplementPerPaxUsd).toBe(50);
+    // Có phương án nhưng chưa chọn → tổng chung 0 (khớp BE), không cộng dồn A + B.
+    const none = { ...draft, options: draft.options.map((o) => ({ ...o, isSelected: false })) };
+    expect(model(none).calculation.totals.singleSupplementPerPaxUsd).toBe(0);
+  });
+
+  it('UC-Q05: phụ thu phòng đơn lấy số áp dụng của BE; bản gửi trước 0045 dùng số đã lưu', () => {
     const pricing = {
       items: [],
       rules: [],
@@ -120,7 +165,8 @@ describe('shared quotation UI with stored data', () => {
     } as unknown as Parameters<typeof toApiBuilderModel>[2];
     const withAuto = toApiBuilderModel(toQuotationDetail(raw), raw, pricing);
     expect(withAuto.calculation.totals.singleSupplementPerPaxUsd).toBe(44.8);
-    expect(model().calculation.totals.singleSupplementPerPaxUsd).toBe(90);
+    const legacySent = { ...raw, sentAt: '2026-10-01T00:00:00.000Z' };
+    expect(model(legacySent).calculation.totals.singleSupplementPerPaxUsd).toBe(90);
   });
   it('E1-06: dòng khách sạn có phòng đơn mang phụ thu của dòng; dòng khác / 0 phòng thì không', () => {
     const hotel: BackendQuotationItem = {
@@ -138,8 +184,14 @@ describe('shared quotation UI with stored data', () => {
     };
     const detail = {
       ...raw,
-      items: [row, hotel, { ...hotel, id: 3, singleRoomCount: 0, singleSupplementTotal: 0 }],
-      options: raw.options.map((o) => ({ ...o, itemIds: [1, 2, 3] })),
+      items: [
+        row,
+        hotel,
+        { ...hotel, id: 3, singleRoomCount: 0, singleSupplementTotal: 0 },
+        // Nhập tay 50 dù chưa có phòng đơn → vẫn hiện, đánh dấu nhập tay.
+        { ...hotel, id: 4, singleRoomCount: 0, singleSupplementOverride: 50, singleSupplementTotal: 50 },
+      ],
+      options: raw.options.map((o) => ({ ...o, itemIds: [1, 2, 3, 4] })),
     };
     const { calculation } = model(detail);
     expect(calculation.items.find((c) => c.itemId === '2')?.singleSupplement).toEqual({
@@ -147,6 +199,11 @@ describe('shared quotation UI with stored data', () => {
       nights: 2,
       unitUsd: 23,
       totalUsd: 92,
+      manual: false,
+    });
+    expect(calculation.items.find((c) => c.itemId === '4')?.singleSupplement).toMatchObject({
+      totalUsd: 50,
+      manual: true,
     });
     expect(calculation.items.find((c) => c.itemId === '3')?.singleSupplement).toBeUndefined();
     expect(calculation.items.find((c) => c.itemId === '1')?.singleSupplement).toBeUndefined();

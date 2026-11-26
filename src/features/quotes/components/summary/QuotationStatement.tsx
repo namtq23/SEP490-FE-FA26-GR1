@@ -49,7 +49,7 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
         <div>
           <dt>
             {quote.apiDetail && singleSupplementIncluded(quote.apiDetail)
-              ? 'Phụ thu phòng đơn (đã cộng vào tổng)'
+              ? 'Phụ thu phòng đơn'
               : 'Phụ thu phòng đơn / pax'}
           </dt>
           <dd>

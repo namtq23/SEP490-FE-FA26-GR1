@@ -6,7 +6,10 @@ import type { BackendQuotationDetail } from '../services/quotation-detail.api';
  * - Bản đã gửi: chỉ khi có dòng mang số phòng đơn; bản gửi trước 0045 dùng mức cho một khách ngoài tổng.
  */
 export function singleSupplementIncluded(detail: BackendQuotationDetail): boolean {
-  return !detail.sentAt || detail.items.some((i) => (i.singleRoomCount ?? 0) > 0);
+  return (
+    !detail.sentAt ||
+    detail.items.some((i) => (i.singleRoomCount ?? 0) > 0 || i.singleSupplementOverride != null)
+  );
 }
 
 const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;

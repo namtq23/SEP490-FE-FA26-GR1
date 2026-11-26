@@ -96,7 +96,14 @@ export interface ItemCalc {
    * E1-06: phụ thu phòng đơn của dòng lưu trú = số phòng đơn × số đêm × đơn giá bán (NET × (1 + markup chung)),
    * đã cộng vào tổng báo giá (không gộp vào subtotalUsd của dòng).
    */
-  singleSupplement?: { rooms: number; nights: number; unitUsd: number; totalUsd: number };
+  singleSupplement?: {
+    rooms: number;
+    nights: number;
+    unitUsd: number;
+    totalUsd: number;
+    /** Sale nhập tay tổng phụ thu của dòng (thay số tự tính). */
+    manual?: boolean;
+  };
 }
 
 export interface QuotationTotals {

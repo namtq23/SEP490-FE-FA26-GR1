@@ -50,7 +50,12 @@ export function LineNotesCell({ item, calc, editable, onEdit, onToggleRule }: Pr
           Áp dụng FOC NCC: {calc.focQty} {item.serviceType === 'hotel' ? 'phòng' : 'khách'}.
         </p>
       )}
-      {single && (
+      {single?.manual && (
+        <p className="text-ink-2">
+          Phụ thu phòng đơn (nhập tay): <strong>{formatNumber(single.totalUsd, 2)}</strong> (cộng vào tổng)
+        </p>
+      )}
+      {single && !single.manual && (
         <p className="text-ink-2">
           Phụ thu phòng đơn: {formatNumber(single.rooms)} phòng × {formatNumber(single.nights)} đêm ×{' '}
           {formatNumber(single.unitUsd, 2)} = <strong>{formatNumber(single.totalUsd, 2)}</strong> (cộng vào

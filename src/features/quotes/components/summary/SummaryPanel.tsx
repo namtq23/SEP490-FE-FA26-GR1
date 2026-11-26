@@ -88,7 +88,7 @@ export function SummaryPanel(props: SummaryPanelProps) {
         </Row>
         {quote.apiDetail && singleSupplementIncluded(quote.apiDetail) ? (
           // E1-06: báo giá API — tổng phụ thu phòng đơn các dòng lưu trú, đã cộng vào tổng và giá/pax.
-          <Row label="Phụ thu phòng đơn" hint="đã cộng vào tổng">
+          <Row label="Phụ thu phòng đơn">
             <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
           </Row>
         ) : (

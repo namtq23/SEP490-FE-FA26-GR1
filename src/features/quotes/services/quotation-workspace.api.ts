@@ -36,6 +36,8 @@ export interface ApiQuotationItemInput {
   isApplied: boolean;
   /** E1-06: số phòng đơn của dòng lưu trú (BE tự tính phụ thu và cộng vào tổng). */
   singleRoomCount?: number;
+  /** Tổng phụ thu phòng đơn của dòng nhập tay (thay số tự tính); null = tự tính. */
+  singleSupplementOverride?: number | null;
   priceSource?: 'ESTIMATE' | 'REQUESTED' | 'REPOSITORY';
   sourceUnitPrice?: number;
   sourceCurrencyCode?: string;

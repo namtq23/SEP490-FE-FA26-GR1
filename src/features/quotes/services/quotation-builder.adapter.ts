@@ -1,6 +1,7 @@
 import type { ServiceType } from '@/types/common';
 import { addDays } from '@/lib/dates';
 import { formatDate } from '@/lib/format';
+import { singleSupplementIncluded, singleSupplementOfOption } from '../utils/single-supplement';
 import type { BackendQuotationDetail } from './quotation-detail.api';
 import type { QuotationPricing } from './quotation-pricing.api';
 import type { OptionCode, Quotation, QuotationDay, QuotationItem } from './quotation.types';
@@ -157,13 +158,14 @@ export function toApiBuilderModel(
         extraKmCostUsd: 0,
         subtotalCostUsd: usd(item.costTotalAmount ?? 0) - adjustedTotal,
         subtotalUsd: usd(item.totalAmount ?? 0),
-        ...(type === 'hotel' && (item.singleRoomCount ?? 0) > 0
+        ...(type === 'hotel' && ((item.singleRoomCount ?? 0) > 0 || item.singleSupplementOverride != null)
           ? {
               singleSupplement: {
                 rooms: item.singleRoomCount ?? 0,
                 nights: item.occurrenceCount,
                 unitUsd: usd(item.singleSupplementPrice ?? 0),
                 totalUsd: usd(item.singleSupplementTotal ?? 0),
+                manual: item.singleSupplementOverride != null,
               },
             }
           : {}),
@@ -183,7 +185,20 @@ export function toApiBuilderModel(
       });
     }
   }
-  const totals = (cost: number, sales: number, perPax: number): QuotationTotals => ({
+  // Phụ thu phòng đơn: bản E1-06 cộng từ chính các dòng của phương án (kể cả số nhập tay) — mỗi phương án số
+  // riêng; tổng chung ưu tiên số /pricing. Bản gửi trước 0045 dùng số trên header.
+  const included = singleSupplementIncluded(raw);
+  const supplementOf = (code?: string) =>
+    included
+      ? singleSupplementOfOption(raw, code)
+      : (pricing?.singleSupplement?.effective ?? raw.singleRoomSupplement ?? 0);
+  // Tổng chung (khớp BE): chưa có phương án → mọi dòng; có phương án nhưng chưa chọn → 0.
+  const selectedSupplement = () => {
+    if (!raw.options.length) return supplementOf();
+    const selected = raw.options.find((o) => o.isSelected);
+    return selected ? supplementOf(selected.code) : 0;
+  };
+  const totals = (cost: number, sales: number, perPax: number, supplement: number): QuotationTotals => ({
     totalPersons: raw.payingGuestCount + raw.focGuestCount,
     baseCostUsd: usd(cost),
     adjustmentsUsd: 0,
@@ -193,10 +208,10 @@ export function toApiBuilderModel(
     marginPct: sales > 0 ? ((sales - cost) / sales) * 100 : 0,
     pricePerPaxUsd: usd(perPax),
     costPerPaxUsd: raw.payingGuestCount > 0 ? usd(cost) / raw.payingGuestCount : 0,
-    singleSupplementPerPaxUsd: usd(pricing?.singleSupplement?.effective ?? raw.singleRoomSupplement ?? 0),
+    singleSupplementPerPaxUsd: usd(supplement),
   });
   const options: OptionTotals[] = raw.options.map((o) => ({
-    ...totals(o.totalCostAmount, o.totalAmount, o.pricePerPerson),
+    ...totals(o.totalCostAmount, o.totalAmount, o.pricePerPerson, supplementOf(o.code)),
     code: optionCode(o.code),
     name: o.name,
     complete: true,
@@ -234,7 +249,12 @@ export function toApiBuilderModel(
   const floorGap = pricing?.warnings.find((w) => w.code === 'BELOW_MARGIN_FLOOR')?.data?.gapPerPerson;
   const calculation: QuotationCalculation = {
     items: calcs,
-    totals: totals(raw.totalCostAmount, raw.totalAmount, raw.pricePerPerson),
+    totals: totals(
+      raw.totalCostAmount,
+      raw.totalAmount,
+      raw.pricePerPerson,
+      included ? (pricing?.singleSupplement?.effective ?? selectedSupplement()) : supplementOf(),
+    ),
     options,
     validOptionCount: options.length,
     appliedRules: (pricing?.rules ?? [])

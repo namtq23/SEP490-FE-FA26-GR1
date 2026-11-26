@@ -44,6 +44,7 @@ const definitions: { key: keyof Item; label: string; money?: boolean }[] = [
   { key: 'totalAmount', label: 'Thành tiền', money: true },
   // E1-06: phụ thu phòng đơn theo dòng lưu trú (cộng vào tổng).
   { key: 'singleRoomCount', label: 'Số phòng đơn' },
+  { key: 'singleSupplementOverride', label: 'Phụ thu phòng đơn nhập tay', money: true },
   { key: 'singleSupplementTotal', label: 'Phụ thu phòng đơn', money: true },
   { key: 'priceSource', label: 'Nguồn giá' },
   { key: 'servicePriceId', label: 'Mã giá kho' },

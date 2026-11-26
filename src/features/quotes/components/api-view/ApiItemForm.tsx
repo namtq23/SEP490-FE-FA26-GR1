@@ -54,6 +54,12 @@ export function ApiItemForm({
   const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
   // E1-06: số phòng đơn của dòng lưu trú; BE tự tính phụ thu (NET × (1 + markup chung)) và cộng vào tổng.
   const [singleRoomsText, setSingleRoomsText] = useState(String(item?.singleRoomCount ?? 0));
+  // Tổng phụ thu của dòng nhập tay: để trống = tự tính; có số = dùng đúng số đó (không nhân phòng/đêm, không markup).
+  const [singleOverrideText, setSingleOverrideText] = useState(
+    item?.singleSupplementOverride === null || item?.singleSupplementOverride === undefined
+      ? ''
+      : String(item.singleSupplementOverride),
+  );
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -142,6 +148,10 @@ export function ApiItemForm({
           isApplied: data.has('isApplied'),
           // Chỉ dòng khách sạn có phòng đơn; đổi sang loại khác thì về 0.
           singleRoomCount: category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
+          singleSupplementOverride:
+            category === 'ACCOMMODATION' && singleOverrideText.trim() !== ''
+              ? Math.max(0, Number(singleOverrideText) || 0)
+              : null,
           ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
             ? {
                 priceSource: 'ESTIMATE' as const,
@@ -462,6 +472,24 @@ export function ApiItemForm({
                 ? ` (hiện ${(item.singleSupplementPrice ?? 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${detail.currencyCode}/phòng/đêm)`
                 : ''}
               . Tính lại khi lưu.
+            </small>
+          </FormField>
+        )}
+        {category === 'ACCOMMODATION' && (
+          <FormField label={`Phụ thu phòng đơn nhập tay (${detail.currencyCode})`}>
+            <input
+              name="singleSupplementOverride"
+              type="number"
+              min="0"
+              step="0.01"
+              placeholder="Để trống = tự tính"
+              aria-describedby="single-override-hint"
+              value={singleOverrideText}
+              onChange={(e) => setSingleOverrideText(e.target.value)}
+            />
+            <small id="single-override-hint">
+              Tổng phụ thu của cả dòng, dùng thay số tự tính (không nhân số phòng / số đêm, không cộng markup). Để
+              trống để quay lại tự tính.
             </small>
           </FormField>
         )}

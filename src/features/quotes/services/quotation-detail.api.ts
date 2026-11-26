@@ -54,6 +54,8 @@ export interface BackendQuotationItem {
   /** Phụ thu phòng đơn NET và bán / phòng / đêm (bán = NET × (1 + markup chung)). */
   singleSupplementCost?: number;
   singleSupplementPrice?: number;
+  /** Tổng phụ thu phòng đơn của dòng do Sale nhập tay; null = tự tính. */
+  singleSupplementOverride?: number | null;
   singleSupplementCostTotal?: number | null;
   singleSupplementTotal?: number | null;
 }
