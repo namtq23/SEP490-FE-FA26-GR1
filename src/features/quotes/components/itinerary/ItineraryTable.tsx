@@ -36,6 +36,10 @@ export function ItineraryTable(props: ItineraryTableProps) {
   const { quote, calculation, editable, collapsed } = props;
   const calcs = new Map(calculation.items.map((c) => [c.itemId, c]));
   // Số đêm theo từng ngày (UC-T04). Tour cũ chưa nhập số đêm nào thì dùng quy tắc cũ: mọi ngày trừ ngày cuối.
+  const diningPriceIds = new Map<number, number>();
+  for (const item of quote.apiDetail?.items ?? []) {
+    if (item.servicePriceId != null) diningPriceIds.set(item.id, item.servicePriceId);
+  }
   const configured = nightsConfigured(quote.itinerary);
   const persons = quote.pax + quote.groupFoc;
   const includedCount = calculation.items.filter((c) => c.included).length;
@@ -142,6 +146,7 @@ export function ItineraryTable(props: ItineraryTableProps) {
                 }
                 items={quote.items.filter((i) => i.dayNo === day.dayNo)}
                 calcs={calcs}
+                diningPriceIds={diningPriceIds}
                 days={quote.itinerary}
                 art={artForDay(day.title, region)}
                 selected={props.selectedDay === day.dayNo}
