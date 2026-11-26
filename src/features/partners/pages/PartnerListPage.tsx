@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Plus, Search } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,11 +16,12 @@ import s from '../components/PartnerUi.module.css';
 export function PartnerListPage() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
+  const pageSize = pageSizeFromParams(params);
   const query = usePartners({
     search: params.get('q') ?? '',
     country: params.get('country') ?? '',
     page,
-    pageSize: 20,
+    pageSize,
   });
   const { canWrite } = usePartnerAccess();
   const [adding, setAdding] = useState(false);
@@ -35,6 +37,13 @@ export function PartnerListPage() {
     setParams((old) => {
       const p = new URLSearchParams(old);
       p.set('page', String(next));
+      return p;
+    });
+  const changePageSize = (size: number) =>
+    setParams((old) => {
+      const p = new URLSearchParams(old);
+      p.set('pageSize', String(size));
+      p.delete('page');
       return p;
     });
   return (
@@ -101,76 +110,67 @@ export function PartnerListPage() {
       ) : (
         !query.isError && (
           <>
-            <div className={s.table}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã / tên đối tác</th>
-                    <th>Quốc gia</th>
-                    <th>Người liên hệ</th>
-                    <th>Email / điện thoại</th>
-                    <th>Sử dụng</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data?.data.map((p) => (
-                    <tr key={p.id}>
-                      <td>
-                        <code>{p.code}</code>
-                        <div>
-                          <Link to={`/partners/${p.id}`}>{p.name}</Link>
-                        </div>
-                      </td>
-                      <td>{p.country || '—'}</td>
-                      <td>{p.contactName || '—'}</td>
-                      <td>
-                        {p.email || '—'}
-                        <div className={s.subtle}>{p.phone || '—'}</div>
-                      </td>
-                      <td>
-                        {partnerUsage(p)
-                          ? `${p.quotationCount} báo giá · ${p.requestCount} yêu cầu`
-                          : 'Chưa liên kết'}
-                      </td>
-                      <td>
-                        <Button variant="link" size="sm" asChild>
-                          <Link to={`/partners/${p.id}`}>Xem →</Link>
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!query.data?.data.length && (
+            <div className={s.card}>
+              <div className={s.table}>
+                <table>
+                  <thead>
                     <tr>
-                      <td colSpan={6}>
-                        <div className={s.empty}>
-                          <h2>Chưa có đối tác phù hợp</h2>
-                          <p className={s.subtle}>Thay đổi bộ lọc hoặc thêm đại lý đầu tiên.</p>
-                        </div>
-                      </td>
+                      <th>Mã / tên đối tác</th>
+                      <th>Quốc gia</th>
+                      <th>Người liên hệ</th>
+                      <th>Email / điện thoại</th>
+                      <th>Sử dụng</th>
+                      <th />
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className={s.footer}>
-              <p className={s.subtle}>
-                {query.data?.meta.total ?? 0} đối tác · Trang {page}/
-                {Math.max(1, query.data?.meta.totalPages ?? 0)}
-              </p>
-              <div className={s.actions}>
-                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>
-                  Trang trước
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= (query.data?.meta.totalPages ?? 0)}
-                  onClick={() => changePage(page + 1)}
-                >
-                  Trang sau
-                </Button>
+                  </thead>
+                  <tbody>
+                    {query.data?.data.map((p) => (
+                      <tr key={p.id}>
+                        <td>
+                          <code>{p.code}</code>
+                          <div>
+                            <Link to={`/partners/${p.id}`}>{p.name}</Link>
+                          </div>
+                        </td>
+                        <td>{p.country || '—'}</td>
+                        <td>{p.contactName || '—'}</td>
+                        <td>
+                          {p.email || '—'}
+                          <div className={s.subtle}>{p.phone || '—'}</div>
+                        </td>
+                        <td>
+                          {partnerUsage(p)
+                            ? `${p.quotationCount} báo giá · ${p.requestCount} yêu cầu`
+                            : 'Chưa liên kết'}
+                        </td>
+                        <td>
+                          <Button variant="link" size="sm" asChild>
+                            <Link to={`/partners/${p.id}`}>Xem →</Link>
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                    {!query.data?.data.length && (
+                      <tr>
+                        <td colSpan={6}>
+                          <div className={s.empty}>
+                            <h2>Chưa có đối tác phù hợp</h2>
+                            <p className={s.subtle}>Thay đổi bộ lọc hoặc thêm đại lý đầu tiên.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
+              <PaginationBar
+                page={page}
+                pageCount={query.data?.meta.totalPages ?? 0}
+                pageSize={pageSize}
+                total={query.data?.meta.total ?? 0}
+                onPageChange={changePage}
+                onPageSizeChange={changePageSize}
+              />
             </div>
           </>
         )

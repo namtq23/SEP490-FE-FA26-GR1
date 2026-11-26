@@ -42,8 +42,22 @@ export function initialValues(request?: TourRequest, parsed?: ParseResult): Tour
 const count = (value: string) => (value.trim() ? Number(value) : null);
 const id = (value: string) => (value ? Number(value) : null);
 
+/** Tối đa 100 người lớn và 100 trẻ em mỗi yêu cầu (PR #166). */
+export const MAX_GUESTS_PER_TYPE = 100;
+
 export function guestError(v: TourRequestFormValues): string | undefined {
-  return (count(v.adultCount) ?? 0) + (count(v.childCount) ?? 0) > 0 ? undefined : 'Nhập ít nhất một khách.';
+  const adults = count(v.adultCount);
+  const children = count(v.childCount);
+  if ((adults ?? 0) + (children ?? 0) <= 0) return 'Nhập ít nhất một khách.';
+  if ([adults, children].some((n) => n !== null && (n < 0 || n > MAX_GUESTS_PER_TYPE)))
+    return `Số người lớn và trẻ em tối đa ${MAX_GUESTS_PER_TYPE} mỗi loại.`;
+  return undefined;
+}
+
+/** Ô số khách: chỉ giữ chữ số, quá giới hạn thì về giới hạn. */
+export function sanitizeGuests(value: string): string {
+  const digits = value.replace(/\D/g, '');
+  return digits && Number(digits) > MAX_GUESTS_PER_TYPE ? String(MAX_GUESTS_PER_TYPE) : digits;
 }
 
 export function datesError(v: TourRequestFormValues): string | undefined {

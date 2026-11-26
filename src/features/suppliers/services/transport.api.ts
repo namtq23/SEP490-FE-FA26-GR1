@@ -25,7 +25,7 @@ export function toRouteItem(r: ApiVehicleRoute, sortOrder = 0): VehicleRoute {
     type: 'vehicle',
     code: `TR-${r.id}`,
     name: r.name,
-    active: true,
+    active: (r as { isActive?: boolean }).isActive ?? true,
     sortOrder,
     standardKm: r.distanceKm ?? 0,
     standardHours: r.standardHours ?? 0,

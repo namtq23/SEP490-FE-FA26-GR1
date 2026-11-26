@@ -1,7 +1,5 @@
-import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
 import { formatDate, formatNumber } from '@/lib/format';
 import type { ExpiringContractRow, MarkupAlert, SharedRuleRow } from '../../services/dashboard.types';
 import { Panel, PanelLink } from './Panel';
@@ -73,9 +71,6 @@ export function MarkupAlertBanner({ alerts }: { alerts: MarkupAlert[] }) {
               {formatNumber(a.minPct)}–{formatNumber(a.maxPct)}% · {a.quotesCount} báo giá
             </span>
           ))}
-          <Button asChild variant="outline" size="sm" className="mt-1 w-fit">
-            <Link to="/rules/markup">Xem phân tích markup</Link>
-          </Button>
         </span>
       }
     />

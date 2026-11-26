@@ -1,8 +1,13 @@
+import { ArrowLeft } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { Link } from 'react-router';
+import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 interface PageHeaderProps {
   title: ReactNode;
+  /** Nút quay lại màn cha (vd danh sách báo giá), đặt trên cùng — dễ thấy hơn breadcrumb. */
+  back?: { to: string; label: string };
   /** Mã chứng từ (mono), vd "BG-2026-0142 · Bản sửa 1". */
   code?: ReactNode;
   /** Con dấu trạng thái (StatusStamp) hoặc badge cạnh mã/tiêu đề. */
@@ -23,6 +28,7 @@ interface PageHeaderProps {
 /** Đầu trang dùng cho mọi màn: tiêu đề serif, mã mono + con dấu, hành động bên phải. */
 export function PageHeader({
   title,
+  back,
   code,
   status,
   statusPlacement = 'code',
@@ -35,6 +41,14 @@ export function PageHeader({
   const besideTitle = statusPlacement === 'title';
   return (
     <header className={cn('flex flex-col gap-3', className)}>
+      {back && (
+        <Button variant="outline" className="w-fit gap-2 font-medium shadow-xs" asChild>
+          <Link to={back.to}>
+            <ArrowLeft className="size-4" aria-hidden />
+            {back.label}
+          </Link>
+        </Button>
+      )}
       <div className="flex flex-wrap items-start gap-x-6 gap-y-3">
         {/* Bề rộng tối thiểu: thiếu chỗ thì hàng nút xuống dòng thay vì ép tiêu đề thành cột hẹp. */}
         <div className="min-w-64 flex-1">

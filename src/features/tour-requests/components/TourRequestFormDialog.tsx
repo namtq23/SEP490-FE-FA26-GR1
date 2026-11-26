@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { PartnerPicker } from '@/features/partners/components/PartnerPicker';
-import { useTourRequestMutation } from '../hooks/use-tour-requests';
+import { useDuplicateRequestCode, useTourRequestMutation } from '../hooks/use-tour-requests';
 import type { TourRequest } from '../services/tour-requests.types';
 import type { ConfidenceField, ParseResult } from '../services/tour-request-ai.types';
 import { fieldHint } from '../utils/tour-request-ai';
@@ -15,6 +15,8 @@ import {
   datesError,
   guestError,
   initialValues,
+  MAX_GUESTS_PER_TYPE,
+  sanitizeGuests,
   toInput,
   type TourRequestFormValues,
 } from '../utils/tour-request-form';
@@ -58,8 +60,14 @@ export function TourRequestFormDialog({
       a.administrativeAreaId ? [[a.administrativeAreaId, a.name]] : [],
     ),
   ]);
+  // Lỗi số khách chỉ hiện khi đã chạm ô khách hoặc bấm lưu; bản nháp AI thì hiện ngay để saler thấy cần nhập.
+  const [guestTouched, setGuestTouched] = useState(!!parsed);
+  const [submitted, setSubmitted] = useState(false);
   const guests = guestError(values);
+  const shownGuests = guestTouched || submitted ? guests : undefined;
   const dates = datesError(values);
+  const duplicateCode = useDuplicateRequestCode(values.requestCode, request?.id, save.error);
+  const pastStart = !!values.startDate && values.startDate < new Date().toISOString().slice(0, 10);
   const candidates = parsed?.mapped.partnerCandidates ?? [];
   const field = (key: keyof TourRequestFormValues, label: string, hint?: ConfidenceField, type = 'text') => (
     <HintedField label={label} hint={hint ? hints[hint] : undefined}>
@@ -67,11 +75,26 @@ export function TourRequestFormDialog({
         aria-label={label}
         type={type}
         min={type === 'number' ? 0 : undefined}
-        max={type === 'number' ? 10000 : undefined}
+        max={type === 'number' ? MAX_GUESTS_PER_TYPE : undefined}
         maxLength={type === 'text' ? 50 : undefined}
+        aria-invalid={(key === 'requestCode' && !!duplicateCode) || undefined}
         value={values[key] as string}
-        onChange={(e) => set({ [key]: e.target.value })}
+        onChange={(e) => {
+          if (key === 'requestCode' && save.error) save.reset();
+          if (type === 'number') setGuestTouched(true);
+          set({ [key]: type === 'number' ? sanitizeGuests(e.target.value) : e.target.value });
+        }}
       />
+      {key === 'requestCode' && duplicateCode && (
+        <span role="alert" className={s.error}>
+          {duplicateCode}
+        </span>
+      )}
+      {key === 'startDate' && pastStart && (
+        <span role="note" className={s.lowTag}>
+          Ngày khởi hành dự kiến đã qua — chỉ dùng khi nhập lại yêu cầu cũ.
+        </span>
+      )}
     </HintedField>
   );
   return (
@@ -104,7 +127,8 @@ export function TourRequestFormDialog({
           className={s.form}
           onSubmit={(e) => {
             e.preventDefault();
-            if (!partnerAgentId || guests || dates) return;
+            setSubmitted(true);
+            if (!partnerAgentId || guests || dates || duplicateCode) return;
             save.mutate(
               { kind: 'save', input: toInput(values, partnerAgentId, source) },
               {
@@ -162,12 +186,12 @@ export function TourRequestFormDialog({
               />
             </label>
           </fieldset>
-          {[guests, dates].filter(Boolean).map((message) => (
+          {[shownGuests, dates].filter(Boolean).map((message) => (
             <p key={message} role="alert" className={s.error}>
               {message}
             </p>
           ))}
-          <TourRequestError error={save.error} />
+          {!duplicateCode && <TourRequestError error={save.error} />}
           <div className={s.actions}>
             <Button variant="outline" type="button" disabled={save.isPending} onClick={close}>
               Huỷ
@@ -175,7 +199,12 @@ export function TourRequestFormDialog({
             <Button
               type="submit"
               disabled={
-                save.isPending || !partnerAgentId || !values.requestCode.trim() || !!guests || !!dates
+                save.isPending ||
+                !partnerAgentId ||
+                !values.requestCode.trim() ||
+                !!guests ||
+                !!dates ||
+                !!duplicateCode
               }
             >
               {save.isPending ? 'Đang lưu…' : request ? 'Lưu yêu cầu' : 'Ghi nhận yêu cầu'}

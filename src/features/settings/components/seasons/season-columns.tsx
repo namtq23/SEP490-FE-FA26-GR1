@@ -25,10 +25,7 @@ export function seasonColumns(o: SeasonColumnOptions): ColumnDef<Season, unknown
       accessorKey: 'name',
       header: 'Tên mùa',
       cell: ({ row }) => (
-        <div className="flex min-w-44 items-baseline gap-2 whitespace-nowrap">
-          <span className="font-semibold text-ink">{row.original.name}</span>
-          <span className="font-mono text-mono text-ink-3">{row.original.code}</span>
-        </div>
+        <span className="min-w-44 font-semibold whitespace-nowrap text-ink">{row.original.name}</span>
       ),
     },
     { id: 'type', header: 'Loại', cell: ({ row }) => SEASON_TYPE_LABELS[row.original.type] },

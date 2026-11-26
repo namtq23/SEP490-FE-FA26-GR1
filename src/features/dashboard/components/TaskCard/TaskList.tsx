@@ -11,8 +11,12 @@ interface TaskListProps {
   total?: number;
   /** Tiêu đề nhóm phụ chữ hoa (label), vd "HĐ chưa có giá mùa mới". */
   variant?: 'section' | 'label';
-  /** Câu khi nhóm rỗng; bỏ trống = ẩn cả nhóm. */
+  /** Câu khi nhóm rỗng; bỏ trống = ẩn cả nhóm (trừ khi keepEmpty). */
   emptyText?: string;
+  /** Nhóm rỗng vẫn hiện tiêu đề + "0 mục", không thêm câu giải thích. */
+  keepEmpty?: boolean;
+  /** Thẻ gọn: bỏ dòng lý do xám dưới tiêu đề thẻ. */
+  compact?: boolean;
 }
 
 /** Nhóm thẻ việc có tiêu đề serif + số mục. */
@@ -24,8 +28,10 @@ export function TaskList({
   total,
   variant = 'section',
   emptyText,
+  keepEmpty,
+  compact,
 }: TaskListProps) {
-  if (!tasks.length && !emptyText) return null;
+  if (!tasks.length && !emptyText && !keepEmpty) return null;
   return (
     <section aria-labelledby={id} className="flex flex-col gap-3">
       <div className="flex items-end justify-between gap-3">
@@ -49,12 +55,12 @@ export function TaskList({
         <ul className="flex flex-col gap-2.5">
           {tasks.map((task) => (
             <li key={task.id}>
-              <TaskCard task={task} />
+              <TaskCard task={task} hideReason={compact} />
             </li>
           ))}
         </ul>
       ) : (
-        <p className="text-caption text-ink-3">{emptyText}</p>
+        emptyText && <p className="text-caption text-ink-3">{emptyText}</p>
       )}
     </section>
   );

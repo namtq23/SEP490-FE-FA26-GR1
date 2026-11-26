@@ -95,7 +95,7 @@ export function AuditLogPage() {
             className="flex items-center justify-between gap-2 text-caption text-ink-3"
           >
             <span>
-              Hiển thị {current * PAGE_SIZE + 1}–{Math.min(total, (current + 1) * PAGE_SIZE)} / {total} mục
+              {current * PAGE_SIZE + 1}–{Math.min(total, (current + 1) * PAGE_SIZE)} / {total} mục
             </span>
             <div className="flex items-center gap-2">
               <span>

@@ -43,7 +43,7 @@ export function toRoomTypeItem(rt: ApiRoomType, supplierId: Id, sortOrder = 0): 
     name: rt.name,
     nameEn: rt.nameEn ?? undefined,
     nameZh: rt.nameZh ?? undefined,
-    active: true,
+    active: (rt as { isActive?: boolean }).isActive ?? true,
     sortOrder,
     isRoh: rt.isRoh,
     capacity: rt.maxOccupancy,

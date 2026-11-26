@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import { Plus, Search, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
+import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -17,7 +18,8 @@ import s from '../components/TourRequestUi.module.css';
 export function TourRequestListPage() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
-  const query = useTourRequests({ search: params.get('q') ?? '', page, pageSize: 20 });
+  const pageSize = pageSizeFromParams(params);
+  const query = useTourRequests({ search: params.get('q') ?? '', page, pageSize });
   const { canWrite } = useTourRequestAccess();
   const [adding, setAdding] = useState(false);
   const [pasting, setPasting] = useState(false);
@@ -34,6 +36,13 @@ export function TourRequestListPage() {
     setParams((old) => {
       const p = new URLSearchParams(old);
       p.set('page', String(next));
+      return p;
+    });
+  const changePageSize = (size: number) =>
+    setParams((old) => {
+      const p = new URLSearchParams(old);
+      p.set('pageSize', String(size));
+      p.delete('page');
       return p;
     });
   return (
@@ -94,75 +103,65 @@ export function TourRequestListPage() {
       ) : (
         !query.isError && (
           <>
-            <div className={s.table}>
-              <table>
-                <thead>
-                  <tr>
-                    <th>Mã / đối tác</th>
-                    <th>Khởi hành dự kiến</th>
-                    <th>Số khách</th>
-                    <th>Đã lập tour</th>
-                    <th>Ghi nhận lúc</th>
-                    <th />
-                  </tr>
-                </thead>
-                <tbody>
-                  {query.data?.data.map((r) => (
-                    <tr key={r.id}>
-                      <td>
-                        <code>{r.requestCode}</code>
-                        <div>
-                          <Link to={`/tour-requests/${r.id}`}>{r.partnerName}</Link>
-                        </div>
-                        <div className={s.subtle}>{r.partnerCode}</div>
-                      </td>
-                      <td>{r.startDate ? formatDate(r.startDate) : '—'}</td>
-                      <td>
-                        {formatNumber(r.guestCount)} khách
-                        <div className={s.subtle}>
-                          {formatNumber(r.adultCount ?? 0)} NL · {formatNumber(r.childCount ?? 0)} TE
-                        </div>
-                      </td>
-                      <td>{r.tourCount ? `${r.tourCount} tour` : 'Chưa lập'}</td>
-                      <td>{formatDateTime(r.createdAt)}</td>
-                      <td>
-                        <Button variant="link" size="sm" asChild>
-                          <Link to={`/tour-requests/${r.id}`}>Xem →</Link>
-                        </Button>
-                      </td>
-                    </tr>
-                  ))}
-                  {!query.data?.data.length && (
+            <div className={s.card}>
+              <div className={s.table}>
+                <table>
+                  <thead>
                     <tr>
-                      <td colSpan={6}>
-                        <div className={s.empty}>
-                          <h2>Chưa có yêu cầu tour phù hợp</h2>
-                          <p className={s.subtle}>Thay đổi bộ lọc hoặc ghi nhận yêu cầu đầu tiên.</p>
-                        </div>
-                      </td>
+                      <th>Mã / đối tác</th>
+                      <th>Khởi hành dự kiến</th>
+                      <th>Số khách</th>
+                      <th>Đã lập tour</th>
+                      <th>Ghi nhận lúc</th>
+                      <th />
                     </tr>
-                  )}
-                </tbody>
-              </table>
-            </div>
-            <div className={s.footer}>
-              <p className={s.subtle}>
-                {formatNumber(query.data?.meta.total ?? 0)} yêu cầu · Trang {page}/
-                {Math.max(1, query.data?.meta.totalPages ?? 0)}
-              </p>
-              <div className={s.actions}>
-                <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => changePage(page - 1)}>
-                  Trang trước
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={page >= (query.data?.meta.totalPages ?? 0)}
-                  onClick={() => changePage(page + 1)}
-                >
-                  Trang sau
-                </Button>
+                  </thead>
+                  <tbody>
+                    {query.data?.data.map((r) => (
+                      <tr key={r.id}>
+                        <td>
+                          <code>{r.requestCode}</code>
+                          <div>
+                            <Link to={`/tour-requests/${r.id}`}>{r.partnerName}</Link>
+                          </div>
+                        </td>
+                        <td>{r.startDate ? formatDate(r.startDate) : '—'}</td>
+                        <td>
+                          {formatNumber(r.guestCount)} khách
+                          <div className={s.subtle}>
+                            {formatNumber(r.adultCount ?? 0)} NL · {formatNumber(r.childCount ?? 0)} TE
+                          </div>
+                        </td>
+                        <td>{r.tourCount ? `${r.tourCount} tour` : 'Chưa lập'}</td>
+                        <td>{formatDateTime(r.createdAt)}</td>
+                        <td>
+                          <Button variant="link" size="sm" asChild>
+                            <Link to={`/tour-requests/${r.id}`}>Xem →</Link>
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                    {!query.data?.data.length && (
+                      <tr>
+                        <td colSpan={6}>
+                          <div className={s.empty}>
+                            <h2>Chưa có yêu cầu tour phù hợp</h2>
+                            <p className={s.subtle}>Thay đổi bộ lọc hoặc ghi nhận yêu cầu đầu tiên.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
               </div>
+              <PaginationBar
+                page={page}
+                pageCount={query.data?.meta.totalPages ?? 0}
+                pageSize={pageSize}
+                total={query.data?.meta.total ?? 0}
+                onPageChange={changePage}
+                onPageSizeChange={changePageSize}
+              />
             </div>
           </>
         )

@@ -131,11 +131,7 @@ export function SupplierListPage() {
     <div className="flex flex-col gap-4">
       <PageHeader
         title="Nhà cung cấp"
-        description={
-          suppliers.data
-            ? `${total} nhà cung cấp${isFiltered ? ' khớp bộ lọc' : ''}`
-            : 'Khách sạn, xe, nhà hàng, vé tham quan, visa'
-        }
+        description="Danh bạ nhà cung cấp, dịch vụ và hợp đồng"
         actions={
           canAdd && (
             <Button size="lg" onClick={() => setAdding(true)}>

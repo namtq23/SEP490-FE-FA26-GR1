@@ -22,8 +22,6 @@ export function SellerQueues({ queues }: { queues: NonNullable<SellerWork['queue
                 key: 'pendingPage',
                 id: 'pending-prices',
                 title: 'Dịch vụ chờ giá NCC',
-                description:
-                  'Các dòng chưa có giá nguồn hoặc thiếu tỷ giá. Giá bằng 0 đã xác nhận vẫn được xem là có giá.',
                 queue: queues.pendingPrices,
               },
             ]
@@ -34,8 +32,6 @@ export function SellerQueues({ queues }: { queues: NonNullable<SellerWork['queue
                 key: 'rulePage',
                 id: 'rule-alerts',
                 title: 'Báo giá cần kiểm tra quy tắc',
-                description:
-                  'Giá không còn khớp, lệch quy tắc hiện tại hoặc có cảnh báo về lãi gộp và markup.',
                 queue: queues.ruleAlerts,
               },
             ]
@@ -44,29 +40,24 @@ export function SellerQueues({ queues }: { queues: NonNullable<SellerWork['queue
           key: 'waitingPage',
           id: 'waiting-quotes',
           title: 'Chờ khách phản hồi',
-          description: 'Ưu tiên hạn báo giá gần nhất. Thời gian chờ phản hồi tính riêng từ ngày gửi.',
           queue: queues.waiting,
         },
         {
           key: 'draftPage',
           id: 'draft-quotes',
           title: 'Nháp của tôi',
-          description: 'Phiên bản nháp mới nhất của từng báo giá, kể cả khi bản cũ đã chốt.',
           queue: queues.drafts,
         },
-      ].map(({ key, id, title, description, queue }) => (
+      ].map(({ key, id, title, queue }) => (
         <div key={key} className="flex flex-col gap-3">
           <TaskList
             id={id}
             title={title}
-            description={description}
             tasks={queue.tasks}
             total={queue.meta.total}
-            emptyText={
-              queue.meta.total
-                ? 'Trang này không còn mục nào. Quay về trang trước.'
-                : 'Không có báo giá trong nhóm này.'
-            }
+            compact
+            keepEmpty
+            emptyText={queue.meta.total ? 'Trang này không còn mục nào. Quay về trang trước.' : undefined}
           />
           {(queue.meta.totalPages > 1 || queue.meta.page > 1) && (
             <nav aria-label={`Phân trang ${title}`} className="flex flex-wrap items-center justify-end gap-2">
