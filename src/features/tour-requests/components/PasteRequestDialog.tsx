@@ -1,0 +1,99 @@
+import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Banner } from '@/components/common/Banner';
+import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
+import { useParseTourRequest, useProgressSteps } from '../hooks/use-tour-request-ai';
+import type { ParseResult } from '../services/tour-request-ai.types';
+import { aiErrorMessage } from '../utils/tour-request-ai';
+import s from './TourRequestUi.module.css';
+
+const MIN = 20;
+const MAX = 8000;
+const STEPS = ['Đang đọc yêu cầu…', 'Đang nhận diện khu vực, số khách, ngân sách…', 'Sắp xong…'] as const;
+
+/**
+ * Bước 1 của trợ lý tạo chuyến: saler dán email/WeChat (Trung, Hàn, Anh…) → BE tách thành bản nháp.
+ * Lỗi AI (tắt, hết hạn mức, đọc không được) vẫn cho nhập tay.
+ */
+export function PasteRequestDialog({
+  close,
+  onParsed,
+  onManual,
+}: {
+  close: () => void;
+  onParsed: (source: { text: string; parsed: ParseResult }) => void;
+  onManual: () => void;
+}) {
+  const [text, setText] = useState('');
+  const parse = useParseTourRequest();
+  const step = useProgressSteps(parse.isPending, STEPS);
+  const length = text.trim().length;
+  return (
+    <Dialog
+      open
+      onOpenChange={(open) => {
+        if (!open && !parse.isPending) close();
+      }}
+    >
+      <DialogContent className={s.dialog} onInteractOutside={(e) => e.preventDefault()}>
+        <DialogHeader>
+          <DialogTitle>Dán yêu cầu đối tác</DialogTitle>
+          <DialogDescription>
+            Dán nguyên văn email hoặc tin nhắn (tiếng Trung, Hàn, Anh…). Trợ lý điền sẵn form, bạn xem lại rồi
+            mới lưu. Email, số điện thoại, hộ chiếu được che trước khi gửi AI.
+          </DialogDescription>
+        </DialogHeader>
+        <form
+          className={s.form}
+          onSubmit={(e) => {
+            e.preventDefault();
+            const value = text.trim();
+            parse.mutate({ text: value }, { onSuccess: (parsed) => onParsed({ text: value, parsed }) });
+          }}
+        >
+          <Textarea
+            aria-label="Văn bản yêu cầu của đối tác"
+            className={s.source}
+            rows={10}
+            maxLength={MAX}
+            value={text}
+            disabled={parse.isPending}
+            onChange={(e) => setText(e.target.value)}
+            placeholder="vd 30位台灣旅客 + 2位領隊，1月20–23日，河內–下龍灣–寧平，四星酒店…"
+          />
+          <p className={s.subtle}>
+            {length}/{MAX} ký tự{length > 0 && length < MIN ? ` · cần ít nhất ${MIN} ký tự` : ''}
+          </p>
+          {step && (
+            <p role="status" className={s.progress}>
+              <Sparkles aria-hidden size={16} /> {step}
+            </p>
+          )}
+          {parse.error && (
+            <Banner
+              variant="warning"
+              title="Trợ lý chưa đọc được"
+              detail={aiErrorMessage(parse.error)}
+              action={
+                <Button type="button" size="sm" variant="outline" onClick={onManual}>
+                  Nhập tay
+                </Button>
+              }
+            />
+          )}
+          <div className={s.actions}>
+            <Button type="button" variant="outline" disabled={parse.isPending} onClick={onManual}>
+              Nhập tay
+            </Button>
+            <Button type="submit" disabled={parse.isPending || length < MIN}>
+              <Sparkles aria-hidden />
+              {parse.isPending ? 'Đang đọc…' : 'Đọc yêu cầu'}
+            </Button>
+          </div>
+        </form>
+      </DialogContent>
+    </Dialog>
+  );
+}

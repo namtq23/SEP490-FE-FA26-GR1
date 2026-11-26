@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
-import { Plus, Search } from 'lucide-react';
+import { Plus, Search, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
@@ -9,6 +9,8 @@ import { USE_MOCK } from '@/lib/config';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
 import { useTourRequestAccess, useTourRequests } from '../hooks/use-tour-requests';
 import { TourRequestFormDialog } from '../components/TourRequestFormDialog';
+import { PasteRequestDialog } from '../components/PasteRequestDialog';
+import type { ParseResult } from '../services/tour-request-ai.types';
 import { TourRequestError } from '../components/TourRequestError';
 import s from '../components/TourRequestUi.module.css';
 
@@ -18,6 +20,8 @@ export function TourRequestListPage() {
   const query = useTourRequests({ search: params.get('q') ?? '', page, pageSize: 20 });
   const { canWrite } = useTourRequestAccess();
   const [adding, setAdding] = useState(false);
+  const [pasting, setPasting] = useState(false);
+  const [source, setSource] = useState<{ text: string; parsed: ParseResult }>();
   if (USE_MOCK)
     return (
       <Banner
@@ -39,10 +43,16 @@ export function TourRequestListPage() {
         description="Yêu cầu tour đối tác gửi — lập tour và báo giá từ đây."
         actions={
           canWrite && (
-            <Button onClick={() => setAdding(true)}>
-              <Plus aria-hidden />
-              Ghi nhận yêu cầu
-            </Button>
+            <>
+              <Button variant="outline" onClick={() => setAdding(true)}>
+                <Plus aria-hidden />
+                Ghi nhận yêu cầu
+              </Button>
+              <Button onClick={() => setPasting(true)}>
+                <Sparkles aria-hidden />
+                Dán yêu cầu đối tác
+              </Button>
+            </>
           )
         }
       />
@@ -157,7 +167,29 @@ export function TourRequestListPage() {
           </>
         )
       )}
-      {adding && <TourRequestFormDialog close={() => setAdding(false)} />}
+      {pasting && (
+        <PasteRequestDialog
+          close={() => setPasting(false)}
+          onManual={() => {
+            setPasting(false);
+            setAdding(true);
+          }}
+          onParsed={(parsed) => {
+            setPasting(false);
+            setSource(parsed);
+            setAdding(true);
+          }}
+        />
+      )}
+      {adding && (
+        <TourRequestFormDialog
+          source={source}
+          close={() => {
+            setAdding(false);
+            setSource(undefined);
+          }}
+        />
+      )}
     </div>
   );
 }
