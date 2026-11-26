@@ -14,13 +14,16 @@ export function useParseTourRequest() {
   return useMutation({ mutationFn: tourRequestAiService.parse });
 }
 
-/** Đọc file PDF đối tác gửi → bản nháp (không ghi DB). Kiểm loại/dung lượng trước khi gửi. */
-export function useParseTourRequestFile() {
+/** Đọc file PDF đối tác thành Markdown để saler xem/sửa (không ghi DB). Kiểm loại/dung lượng trước khi gửi. */
+export function usePdfToMarkdown() {
   return useMutation({
     mutationFn: async (file: File) => {
       const problem = pdfFileProblem(file);
       if (problem) throw new Error(problem);
-      return tourRequestAiService.parseFile({ fileName: file.name, contentBase64: await fileToBase64(file) });
+      return tourRequestAiService.pdfToMarkdown({
+        fileName: file.name,
+        contentBase64: await fileToBase64(file),
+      });
     },
   });
 }

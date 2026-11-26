@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { httpClient } from '@/lib/http-client';
 import { tourRequestAiService } from '../services/tour-request-ai.api';
-import { fileToBase64, MAX_PDF_BYTES, pdfFileProblem } from './pdf-file';
+import { fileToBase64, MAX_PDF_BYTES, pageList, pdfFileProblem, pdfSummary } from './pdf-file';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -23,12 +23,19 @@ describe('file PDF đối tác', () => {
     expect(decoded).toEqual(bytes);
   });
 
-  it('gửi file tới endpoint parse-file', async () => {
+  it('gửi file tới endpoint đọc PDF thành Markdown', async () => {
     const post = vi.spyOn(httpClient, 'post').mockResolvedValue({});
-    await tourRequestAiService.parseFile({ fileName: 'yc.pdf', contentBase64: 'JVBERi0=' });
-    expect(post).toHaveBeenCalledWith('/ai/tour-requests/parse-file', {
+    await tourRequestAiService.pdfToMarkdown({ fileName: 'yc.pdf', contentBase64: 'JVBERi0=' });
+    expect(post).toHaveBeenCalledWith('/ai/documents/pdf-to-markdown', {
       fileName: 'yc.pdf',
       contentBase64: 'JVBERi0=',
     });
+  });
+
+  it('tóm tắt trang chữ / trang đọc từ ảnh', () => {
+    expect(pageList([1, 2, 3, 5, 7, 8])).toBe('1–3, 5, 7–8');
+    expect(pdfSummary({ pages: 18, textPages: [11, 12, 13], ocrPages: [1, 2, 4], emptyPages: [3] })).toBe(
+      '18 trang · chữ trang 11–13 · đọc từ ảnh trang 1–2, 4 · ảnh không có chữ trang 3.',
+    );
   });
 });

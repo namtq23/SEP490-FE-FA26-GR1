@@ -60,20 +60,22 @@ export interface ParseResult {
   warnings: string[];
 }
 
-/** Kết quả đọc file PDF đối tác: như parse + chữ đã đọc và các trang AI đã dùng. */
-export interface ParseFileResult extends ParseResult {
-  /** Chữ lấy từ PDF — lưu làm sourceText của yêu cầu. */
-  text: string;
-  source: {
-    fileName: string;
-    pages: number;
-    textPages: number[];
-    /** Trang scan AI đọc từ ảnh. */
-    imagePages: number[];
-    /** Trang chỉ có ảnh bị bỏ qua. */
-    skippedPages: number[];
-    truncated: boolean;
-  };
+/** PDF đối tác đọc thành Markdown (bước 1 của tải PDF) — saler xem/sửa rồi gửi parse như văn bản dán. */
+export interface PdfMarkdownResult {
+  fileName: string;
+  /** Mỗi trang một mục "## Trang n"; trang ảnh ghi "(đọc từ ảnh)". */
+  markdown: string;
+  pages: number;
+  textPages: number[];
+  /** Trang ảnh AI đọc ra chữ. */
+  ocrPages: number[];
+  /** Trang ảnh không có chữ có nghĩa (ảnh phong cảnh…). */
+  emptyPages: number[];
+  /** Trang ảnh chưa đọc (quá số trang, lỗi, hết hạn mức). */
+  skippedPages: number[];
+  warnings: string[];
+  /** Lấy lại kết quả đọc trước đó, không tốn AI. */
+  cached: boolean;
 }
 
 export type ScorePart = 'area' | 'days' | 'stars' | 'market' | 'semantic';
@@ -113,12 +115,8 @@ export interface SuggestionsResult {
 
 export interface TourRequestAiService {
   parse: (input: { text: string; partnerAgentId?: number | null }) => Promise<ParseResult>;
-  /** File PDF ≤ 10 MB gửi base64; BE lấy chữ, PDF scan thì AI đọc ảnh vài trang đầu. */
-  parseFile: (input: {
-    fileName: string;
-    contentBase64: string;
-    partnerAgentId?: number | null;
-  }) => Promise<ParseFileResult>;
+  /** File PDF ≤ 10 MB gửi base64 → Markdown: trang chữ lấy thẳng, trang ảnh AI đọc. */
+  pdfToMarkdown: (input: { fileName: string; contentBase64: string }) => Promise<PdfMarkdownResult>;
   /** Tính (hoặc dùng bản lưu nếu `refresh` = false và yêu cầu chưa sửa). Cần quyền lập báo giá. */
   suggest: (requestId: number, body?: { refresh?: boolean; limit?: number }) => Promise<SuggestionsResult>;
   /** Chỉ đọc bản đã lưu, không gọi model. */
