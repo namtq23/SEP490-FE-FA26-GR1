@@ -1,9 +1,16 @@
 import type { PermissionDef, RoleWithPermissions } from './role-permission.types';
 
-/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012, 0021) cho chế độ mock. */
+/** Bản sao dữ liệu mặc định của BE (migrations 0002, 0006, 0012, 0021, 0037) cho chế độ mock. */
 export const SEED_PERMISSIONS: PermissionDef[] = [
   { id: 1, code: 'quotation.manage', name: 'Tạo/sửa/gửi/xác nhận/huỷ báo giá', module: 'QUOTATION' },
   { id: 2, code: 'quotation.view', name: 'Xem báo giá', module: 'QUOTATION' },
+  {
+    id: 16,
+    code: 'quotation.send_direct',
+    name: 'Gửi báo giá cho khách không cần duyệt',
+    module: 'QUOTATION',
+  },
+  { id: 17, code: 'quotation.approve', name: 'Duyệt / trả về báo giá trước khi gửi', module: 'QUOTATION' },
   { id: 3, code: 'price.manage', name: 'Nhập/sửa hợp đồng và giá dịch vụ', module: 'PRICING' },
   { id: 4, code: 'price.view', name: 'Xem kho giá', module: 'PRICING' },
   { id: 10, code: 'price_sheet.view', name: 'Xem bảng giá', module: 'PRICING' },
@@ -26,6 +33,7 @@ export const SEED_ROLES: RoleWithPermissions[] = [
     name: 'Tổng quản',
     permissions: [
       'quotation.view',
+      'quotation.approve',
       'price.view',
       'supplier.view',
       'catalog.view',
@@ -75,6 +83,7 @@ export const SEED_ROLES: RoleWithPermissions[] = [
     permissions: [
       'quotation.manage',
       'quotation.view',
+      'quotation.send_direct',
       'price.view',
       'supplier.view',
       'catalog.view',

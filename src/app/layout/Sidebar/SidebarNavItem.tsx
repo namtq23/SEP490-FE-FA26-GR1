@@ -9,6 +9,8 @@ import { isVisaTransport } from '@/features/group-operations/role-access';
 import { httpClient } from '@/lib/http-client';
 import type { VisaPrice } from '@/features/transport-pricing/visa-price.types';
 import { isNavActive, type NavItem } from '../../router/nav-config';
+import { CountPill } from './CountPill';
+import { QuoteApprovalCount } from './QuoteApprovalCount';
 
 interface SidebarNavItemProps {
   item: NavItem;
@@ -32,26 +34,7 @@ function PendingApprovals({ collapsed }: { collapsed: boolean }) {
     ? (data?.filter((r) => r.sheet.serviceType === 'vehicle').length ?? 0) +
       (visa.data?.filter((r) => r.status === 'PENDING').length ?? 0)
     : (data?.length ?? 0);
-  if (!n) return null;
-  const label = t.nav.pending(n);
-  if (collapsed) {
-    return (
-      <span
-        role="status"
-        aria-label={label}
-        className="absolute top-1 right-1 size-2 rounded-full bg-gold ring-2 ring-sheet"
-      />
-    );
-  }
-  return (
-    <span
-      role="status"
-      aria-label={label}
-      className="ml-auto min-w-5 rounded-full bg-gold-wash px-1.5 text-center text-caption leading-5 font-semibold text-gold-ink tabular-nums"
-    >
-      {n > 99 ? '99+' : n}
-    </span>
-  );
+  return <CountPill n={n} label={t.nav.pending(n)} collapsed={collapsed} />;
 }
 
 /** Mục menu: đang chọn = nền xanh nhạt, chữ và icon màu thương hiệu. */
@@ -85,6 +68,7 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
       />
       {!collapsed && <span className="truncate">{label}</span>}
       {showBadge && <PendingApprovals collapsed={collapsed} />}
+      {item.key === 'quotes' && <QuoteApprovalCount collapsed={collapsed} />}
     </Link>
   );
   if (!collapsed) return link;

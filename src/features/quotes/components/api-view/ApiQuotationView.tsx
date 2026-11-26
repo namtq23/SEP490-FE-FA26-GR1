@@ -25,6 +25,7 @@ import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
 import { useQuotationPricing } from '../../hooks/use-quotation-pricing';
 import { ApiPricingPanel } from './ApiPricingPanel';
 import { useApiRuleToggle } from './use-api-rule-toggle';
+import { useQuotationApprovalRights } from '../../hooks/use-quotation-approval';
 import styles from '../QuoteBuilder.module.css';
 
 type Props = { quote: Quotation; detail: BackendQuotationDetail };
@@ -49,7 +50,8 @@ export function ApiQuotationView(props: Props) {
 function IncompleteQuote({ quote, detail, message }: Props & { message: string }) {
   const controls = useApiWorkspaceControls(quote.id, detail);
   const { can } = usePermissions();
-  const editable = can('quotes.edit', { ownerId: quote.ownerId }) && !detail.sentAt;
+  const editable =
+    can('quotes.edit', { ownerId: quote.ownerId }) && !detail.sentAt && detail.approvalStatus !== 'PENDING';
   return (
     <div className={styles.root}>
       <ApiStatusBanner quote={quote} detail={detail} />
@@ -76,7 +78,14 @@ function StoredQuoteBuilder({
   const { can } = usePermissions();
   const segments = useSegments();
   const canManage = can('quotes.edit', { ownerId: quote.ownerId });
-  const editable = canManage && !detail.sentAt && ['DRAFT', 'READY'].includes(detail.status);
+  const approvalRights = useQuotationApprovalRights(quote.id);
+  const rights = { ...approvalRights, isOwner: String(approvalRights.userId) === String(quote.ownerId) };
+  // Chờ Quản lý duyệt → khoá sửa (BE cũng chặn); rút yêu cầu duyệt để sửa tiếp.
+  const editable =
+    canManage &&
+    !detail.sentAt &&
+    ['DRAFT', 'READY'].includes(detail.status) &&
+    detail.approvalStatus !== 'PENDING';
   const view = useBuilderView(quote);
   const controls = useApiWorkspaceControls(quote.id, detail, (issue) =>
     jumpToIssue(view.jump, quote, detail, issue),
@@ -98,6 +107,7 @@ function StoredQuoteBuilder({
         controls={controls}
         editable={editable}
         canManage={canManage}
+        rights={rights}
       />
       <GroupInfoStrip
         quote={quote}

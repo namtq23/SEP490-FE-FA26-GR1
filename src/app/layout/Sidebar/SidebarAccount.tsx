@@ -21,6 +21,7 @@ import { useDemoAccounts } from '@/features/auth/hooks/use-demo-accounts';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { initials } from '@/features/auth/utils/initials';
 import { isQuickDemo } from '@/features/auth/utils/quick-demo';
+import { canSendQuotationDirect } from '@/lib/permissions';
 
 const roleLine = (
   t: Messages,
@@ -30,7 +31,7 @@ const roleLine = (
 /** Khối tài khoản ở chân sidebar: bấm mở menu Cài đặt · Đổi tài khoản demo · Đăng xuất. */
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { user, loginAs, logout } = useAuth();
-  const { can } = usePermissions();
+  const { can, codes } = usePermissions();
   const navigate = useNavigate();
   const accounts = useDemoAccounts();
   const { t } = useLanguage();
@@ -83,6 +84,12 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
         <DropdownMenuLabel className="font-normal">
           <span className="block text-body font-semibold">{user.name}</span>
           <span className="block text-caption text-ink-3">{roleLine(t, user)}</span>
+          {/* Sale biết mình gửi thẳng được hay phải qua Quản lý duyệt (Quản trị chỉnh ở Vai trò & quyền). */}
+          {can('quotes.edit') && (
+            <span className="mt-1 block text-caption text-ink-2">
+              {canSendQuotationDirect(user, codes) ? t.account.sendDirect : t.account.sendNeedsApproval}
+            </span>
+          )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {can('catalog.view') && (

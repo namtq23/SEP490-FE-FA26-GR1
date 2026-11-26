@@ -28,6 +28,8 @@ const vi = {
       help: 'Trợ giúp',
     } as Record<string, string>,
     pending: (n: number) => `${n} bảng giá chờ duyệt`,
+    quotesToApprove: (n: number) => `${n} báo giá chờ bạn duyệt`,
+    quotesToAct: (n: number) => `${n} báo giá đã duyệt hoặc bị trả về`,
   },
   roles: {
     department_head: 'Tổng quản',
@@ -54,6 +56,8 @@ const vi = {
     resetDemo: 'Khôi phục dữ liệu mẫu',
     resetDone: 'Đã khôi phục dữ liệu mẫu',
     logout: 'Đăng xuất',
+    sendDirect: 'Gửi báo giá: trực tiếp cho khách',
+    sendNeedsApproval: 'Gửi báo giá: cần Tổng quản duyệt',
   },
   topbar: {
     search: 'Đi tới trang…',
@@ -121,6 +125,8 @@ const zh: Messages = {
       help: '帮助',
     },
     pending: (n) => `${n} 份价格表待审批`,
+    quotesToApprove: (n) => `${n} 份报价待您审批`,
+    quotesToAct: (n) => `${n} 份报价已审批或被退回`,
   },
   roles: {
     department_head: '总经理',
@@ -147,6 +153,8 @@ const zh: Messages = {
     resetDemo: '恢复示例数据',
     resetDone: '已恢复示例数据',
     logout: '退出登录',
+    sendDirect: '发送报价：直接发给客户',
+    sendNeedsApproval: '发送报价：需总经理审批',
   },
   topbar: {
     search: '前往页面…',

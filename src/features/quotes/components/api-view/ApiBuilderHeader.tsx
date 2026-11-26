@@ -5,11 +5,14 @@ import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { SaveIndicator } from '@/components/common/SaveIndicator';
 import { StatusStamp } from '@/components/common/StatusBadge';
+import { ApprovalBadge } from '../QuoteList/ApprovalBadge';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
 import { QuotationVersions } from './QuotationVersions';
 import { ApiStatusBanner } from './ApiStatusBanner';
+import { ApiApprovalBanner } from './ApiApprovalBanner';
+import type { ApprovalRights } from '../../utils/approval-banner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
 import { GroupStatusLink } from '../header/GroupStatusLink';
@@ -21,12 +24,14 @@ export function ApiBuilderHeader({
   controls,
   editable,
   canManage,
+  rights,
 }: {
   quote: Quotation;
   detail: BackendQuotationDetail;
   controls: ReturnType<typeof useApiWorkspaceControls>;
   editable: boolean;
   canManage: boolean;
+  rights: ApprovalRights;
 }) {
   return (
     <PageHeader
@@ -37,6 +42,10 @@ export function ApiBuilderHeader({
       status={
         <>
           <StatusStamp entity="quotation" status={quote.status} />
+          <ApprovalBadge
+            quote={{ status: quote.status, approvalStatus: detail.approvalStatus ?? 'NONE' }}
+            className="inline-flex"
+          />
           {editable && (
             <SaveIndicator
               state={controls.saveState}
@@ -81,6 +90,7 @@ export function ApiBuilderHeader({
             canManage={canManage}
             detail={detail}
             controls={controls}
+            rights={rights}
             hideHeaderEdit
           />
         </>
@@ -94,6 +104,7 @@ export function ApiBuilderHeader({
       />
       {quote.status === 'confirmed' && <GroupStatusLink quote={quote} />}
       <ApiStatusBanner quote={quote} detail={detail} />
+      <ApiApprovalBanner detail={detail} rights={rights} />
       {controls.error && (
         <Banner variant="danger" title="Chưa lưu được thay đổi" detail={controls.error.message} />
       )}
@@ -104,7 +115,7 @@ export function ApiBuilderHeader({
           detail={`${detail.invalidPriceItemIds.length} dòng có giá không phù hợp ngày dùng, phân khúc, đơn vị hoặc dịch vụ. Mở Sửa dịch vụ để chọn lại NCC và giá.`}
         />
       )}
-      {!editable && (
+      {!editable && !(detail.approvalStatus === 'PENDING' && !detail.sentAt) && (
         <Banner
           variant="info"
           title="Chế độ xem báo giá"

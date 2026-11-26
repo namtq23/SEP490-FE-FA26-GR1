@@ -74,7 +74,11 @@ export type QuotationCommand =
   | { kind: 'rule'; ruleId: number; itemId?: number; enabled: boolean; reason?: string }
   // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
   | { kind: 'send' | 'review' | 'confirm'; reason?: string }
-  | { kind: 'cancel'; reason: string };
+  | { kind: 'cancel'; reason: string }
+  // Duyệt báo giá tùy chọn: Sale gửi duyệt / rút lại; Quản lý duyệt / trả về (bắt buộc lý do).
+  | { kind: 'submitApproval' | 'withdrawApproval' }
+  | { kind: 'approve'; comment?: string }
+  | { kind: 'reject'; comment: string };
 
 /** Real API workspace: return server totals after every atomic mutation. No mock calculation. */
 export async function executeQuotationCommand(id: string, command: QuotationCommand) {
@@ -86,7 +90,9 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
         dayNumber: command.dayNumber,
         title: command.title,
         description: command.description,
-        ...(command.administrativeAreaId !== undefined && { administrativeAreaId: command.administrativeAreaId }),
+        ...(command.administrativeAreaId !== undefined && {
+          administrativeAreaId: command.administrativeAreaId,
+        }),
         ...(command.nights !== undefined && { nights: command.nights }),
       });
       break;
@@ -167,6 +173,21 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
               `${path}/versions`,
               versionCreationSchema.parse({ reason: command.reason }),
             );
+      break;
+    case 'submitApproval':
+      raw = await httpClient.post(`${path}/approval/submit`);
+      break;
+    case 'withdrawApproval':
+      raw = await httpClient.post(`${path}/approval/withdraw`);
+      break;
+    case 'approve':
+      raw = await httpClient.post(
+        `${path}/approval/approve`,
+        command.comment ? { comment: command.comment } : {},
+      );
+      break;
+    case 'reject':
+      raw = await httpClient.post(`${path}/approval/reject`, { comment: command.comment });
       break;
     case 'send':
     case 'review':
