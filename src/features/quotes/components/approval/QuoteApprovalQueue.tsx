@@ -40,6 +40,11 @@ export function QuoteApprovalQueue() {
                   {q.quotationNumber} v{q.versionNumber} · {q.tourName}
                 </span>
                 <span className="block truncate text-caption text-ink-3">
+                  {q.createdByName && (
+                    <>
+                      Người tạo: <span className="font-medium text-ink-2">{q.createdByName}</span> ·{' '}
+                    </>
+                  )}
                   {q.partnerName} · khởi hành {formatDate(q.startDate)} · {q.payingGuestCount} khách
                 </span>
               </span>

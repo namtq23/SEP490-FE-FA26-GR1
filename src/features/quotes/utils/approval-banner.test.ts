@@ -49,4 +49,14 @@ describe('approvalBannerConfig', () => {
     expect(approvalBannerConfig('PENDING', approver)?.title).toMatch(/chờ bạn duyệt/);
     expect(approvalBannerConfig('NONE', approver)).toBeNull();
   });
+
+  it('names the seller who created the quotation for the approver', () => {
+    const approver = { canSendDirect: false, canApprove: true, isOwner: false };
+    const config = approvalBannerConfig('PENDING', approver, undefined, {
+      name: 'ST5 Sale Minh',
+      submittedAt: '26/11/2026 18:05',
+    });
+    expect(config?.title).toBe('Báo giá của ST5 Sale Minh đang chờ bạn duyệt');
+    expect(config?.detail).toMatch(/^Do ST5 Sale Minh tạo · gửi duyệt 26\/11\/2026 18:05\. /);
+  });
 });

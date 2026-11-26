@@ -22,14 +22,21 @@ export function approvalBannerConfig(
   status: string,
   rights: ApprovalRights,
   latestReject?: QuotationApprovalEvent,
+  /** Người tạo báo giá + lúc gửi duyệt gần nhất — Tổng quản biết mình đang duyệt báo giá của ai. */
+  creator?: { name?: string | null; submittedAt?: string | null },
 ): Config | null {
   if (!rights.isOwner) {
-    if (status === 'PENDING' && rights.canApprove)
+    if (status === 'PENDING' && rights.canApprove) {
+      const who = creator?.name?.trim();
+      const by = who
+        ? `Do ${who} tạo${creator?.submittedAt ? ` · gửi duyệt ${creator.submittedAt}` : ''}. `
+        : '';
       return {
         variant: 'warning',
-        title: 'Báo giá đang chờ bạn duyệt',
-        detail: 'Kiểm tra giá và lịch trình, rồi bấm “Duyệt” hoặc “Trả về” kèm lý do.',
+        title: who ? `Báo giá của ${who} đang chờ bạn duyệt` : 'Báo giá đang chờ bạn duyệt',
+        detail: `${by}Kiểm tra giá và lịch trình, rồi bấm “Duyệt” hoặc “Trả về” kèm lý do.`,
       };
+    }
     if (status === 'PENDING') return { variant: 'info', title: 'Báo giá đang chờ Tổng quản duyệt' };
     return null;
   }

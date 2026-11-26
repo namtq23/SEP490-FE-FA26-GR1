@@ -36,10 +36,15 @@ export function ApiApprovalBanner({
   const history = useQuotationApprovalHistory(String(detail.id), unsent);
   if (!unsent) return null;
   const events = history.data ?? [];
+  const submitted = events.find((e) => e.action === 'SUBMIT');
   const config = approvalBannerConfig(
     status,
     rights,
     events.find((e) => e.action === 'REJECT'),
+    {
+      name: detail.createdByName,
+      submittedAt: submitted ? formatDateTime(submitted.at) : null,
+    },
   );
   if (!config) return null;
   return (

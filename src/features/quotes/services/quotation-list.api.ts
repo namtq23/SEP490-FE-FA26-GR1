@@ -26,6 +26,8 @@ export interface BackendQuotationHeader {
   partnerName: string;
   marketSegmentId: number;
   createdBy: number;
+  /** Họ tên người tạo (Sale); BE cũ chưa có thì hiện "Sale #id". */
+  createdByName?: string;
   startDate: string;
   endDate: string;
   payingGuestCount: number;
@@ -122,7 +124,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
   };
   return {
     quote,
-    ownerName: `Sale #${q.createdBy}`,
+    ownerName: q.createdByName?.trim() || `Sale #${q.createdBy}`,
     segmentName: `#${q.marketSegmentId}`,
     pricePerPaxUsd: usd(q.pricePerPerson),
     marginPct,
