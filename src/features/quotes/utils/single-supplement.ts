@@ -8,3 +8,20 @@ import type { BackendQuotationDetail } from '../services/quotation-detail.api';
 export function singleSupplementIncluded(detail: BackendQuotationDetail): boolean {
   return !detail.sentAt || detail.items.some((i) => (i.singleRoomCount ?? 0) > 0);
 }
+
+const round2 = (n: number) => Math.round((n + Number.EPSILON) * 100) / 100;
+
+/**
+ * Tổng phụ thu phòng đơn (tiền báo giá) của một phương án, cộng từ chính các dòng đã lưu — không phụ thuộc
+ * API tính giá (bản in vẫn đúng khi API chậm/lỗi, và mỗi phương án có khách sạn riêng). Báo giá chưa có phương
+ * án: mọi dòng đang áp dụng.
+ */
+export function singleSupplementOfOption(detail: BackendQuotationDetail, code?: string): number {
+  const option = code ? detail.options.find((o) => o.code === code) : undefined;
+  const members = option ? new Set(option.itemIds) : null;
+  return round2(
+    detail.items
+      .filter((i) => i.isApplied && (members === null || members.has(i.id)))
+      .reduce((sum, i) => sum + Number(i.singleSupplementTotal ?? 0), 0),
+  );
+}

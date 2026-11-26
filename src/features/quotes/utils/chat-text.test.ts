@@ -67,6 +67,15 @@ describe('Sao chép cho WeChat/Zalo (CAP-24)', () => {
     expect(vi).not.toMatch(COST_WORDS);
   });
 
+  it('E1-06: báo giá API — phụ thu ghi "đã gồm trong giá", không ghi /khách', () => {
+    const model = buildPrintModel(quote, calc, 'vi', lookups, { options: ['A', 'B'], detail: 'price', tiers: null });
+    const included = { ...model, singleSupplementIncluded: true };
+    included.options = included.options.map((o) => ({ ...o, singleSupplementUsd: 207 }));
+    const out = buildChatText({ model: included, code: 'BG-1', lang: 'vi', departureDate: quote.departureDate });
+    expect(out).toContain('Phụ thu phòng đơn (đã gồm trong giá): 207,00 US$');
+    expect(out).not.toMatch(/Phụ thu phòng đơn[^\n]*\/khách/);
+  });
+
   it('tên phương án: VI luôn in, EN/中文 bỏ tên còn chữ Việt', () => {
     expect(customerOptionLabel('B', '4★ trung tâm', 'vi')).toBe('Phương án B · 4★ trung tâm');
     expect(customerOptionLabel('B', '4★ trung tâm', 'en')).toBe('Option B');

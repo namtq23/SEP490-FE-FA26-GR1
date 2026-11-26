@@ -15,7 +15,7 @@ import type { PrintDay, PrintModel, PrintOption } from './print-content';
 import { formatPrintDate, formatPrintWeekday } from './print-format';
 import { PRINT_LABELS } from './print-labels';
 import { customerOptionLabel } from './print-options';
-import { singleSupplementIncluded } from './single-supplement';
+import { singleSupplementIncluded, singleSupplementOfOption } from './single-supplement';
 import { tourLabel, type MissingTranslation } from './print-translation';
 
 /**
@@ -27,8 +27,6 @@ export interface ApiPrintContext {
   today: ISODate;
   /** Phụ thu phòng đơn áp dụng (tiền báo giá) từ BE; thiếu thì dùng số đã lưu trên báo giá. */
   singleSupplement?: number | null;
-  /** E1-06: tổng phụ thu phòng đơn theo mã phương án (tiền báo giá) — mỗi phương án có khách sạn riêng. */
-  singleSupplementByOption?: Record<string, number>;
 }
 
 export interface ApiPrintSelection {
@@ -270,11 +268,10 @@ export function buildApiPrintModel(
   const end = lang === 'zh' ? '。' : '.';
   const singleSupplement = ctx.singleSupplement ?? detail.singleRoomSupplement ?? 0;
   const supplementIncluded = singleSupplementIncluded(detail);
-  // Bản còn soạn: phụ thu riêng từng phương án; bản đã gửi: số đã chốt cho phương án được chọn.
+  // E1-06: phụ thu riêng từng phương án, cộng từ các dòng đã lưu (kể cả bản đã gửi; không chờ API tính giá).
+  // Bản gửi trước 0045 (không dòng nào có phòng đơn): mức cho một khách đã lưu, dùng chung.
   const supplementOf = (code: string) =>
-    supplementIncluded && !detail.sentAt && ctx.singleSupplementByOption?.[code] !== undefined
-      ? ctx.singleSupplementByOption[code]!
-      : singleSupplement;
+    supplementIncluded ? singleSupplementOfOption(detail, code) : singleSupplement;
   const choices = apiOptionChoices(detail).filter(
     (o) => !selection.options || selection.options.includes(o.code),
   );
@@ -359,7 +356,8 @@ export function buildApiPrintModel(
     options,
     tierColumns: tiers ? tiers.map((t) => ({ label: L.paxRange(tierLabel(t.tier)) })) : null,
     tierBasis: L.tierBasis(selection.focPerPaying ?? 15),
-    singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
+    singleSupplementUsd:
+      toUsd(detail, supplementOf(detail.options.find((o) => o.isSelected)?.code ?? '')) ?? 0,
     singleSupplementIncluded: supplementIncluded,
     basedOn: L.basedOn(detail.payingGuestCount, detail.focGuestCount),
     identicalNights,

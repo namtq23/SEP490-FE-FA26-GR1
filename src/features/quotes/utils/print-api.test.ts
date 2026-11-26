@@ -197,42 +197,44 @@ describe('buildApiPrintModel — song ngữ', () => {
   });
 });
 
-describe('UC-Q05: phụ thu phòng đơn trên bản gửi khách', () => {
-  it('dùng số tự tính của BE khi Sale chưa nhập tay (số đã lưu null)', () => {
-    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'en', {
-      ...ctx,
-      singleSupplement: 44.8,
-    });
-    expect(m.singleSupplementUsd).toBe(44.8);
-    expect(m.options[0].singleSupplementUsd).toBe(44.8);
+describe('UC-Q05 / E1-06: phụ thu phòng đơn trên bản gửi khách', () => {
+  // A: Sea Pearl 2 phòng đơn → 92; B: Mường Thanh 1 phòng đơn → 50. Bữa trưa dùng chung, không phụ thu.
+  const singlesA = { ...hotelA, singleRoomCount: 2, singleSupplementTotal: 92 };
+  const singlesB = { ...hotelB, singleRoomCount: 1, singleSupplementTotal: 50 };
+  const optionB = { ...optionA, id: 2, code: 'B', isSelected: false, itemIds: [11, 12] };
+  const twoOptions = (over: Partial<BackendQuotationDetail> = {}) =>
+    detail({ items: [singlesA, singlesB, lunch], options: [optionA, optionB], ...over });
+
+  it('bản nháp: cộng phụ thu từ các dòng theo từng phương án, đã gồm trong giá, bỏ khỏi "Không bao gồm"', () => {
+    const m = buildApiPrintModel(twoOptions({ singleRoomSupplement: null }), 'vi', ctx);
+    expect(m.singleSupplementIncluded).toBe(true);
+    expect(m.singleSupplementUsd).toBe(92);
+    expect(Object.fromEntries(m.options.map((o) => [o.code, o.singleSupplementUsd]))).toEqual({ A: 92, B: 50 });
+    expect(m.notIncluded).not.toContain('Phụ thu phòng đơn');
   });
 
-  it('không có số của BE thì dùng số đã lưu trên báo giá', () => {
-    expect(buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', ctx).singleSupplementUsd).toBe(25);
-    expect(buildApiPrintModel(detail({ singleRoomSupplement: null }), 'en', ctx).singleSupplementUsd).toBe(0);
+  it('không chờ API tính giá và không dùng số cấp báo giá cũ (nhập tay trước đây)', () => {
+    const m = buildApiPrintModel(twoOptions({ singleRoomSupplement: 25 }), 'en', { ...ctx, singleSupplement: 999 });
+    expect(m.options.map((o) => o.singleSupplementUsd)).toEqual([92, 50]);
+    expect(m.notIncluded).not.toContain('Single room supplement');
   });
 
-  it('số áp dụng 0 vẫn là 0, không rơi về số đã lưu', () => {
-    const m = buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', { ...ctx, singleSupplement: 0 });
+  it('bản đã gửi theo 0045: phương án B không nhận số của A', () => {
+    const sent = twoOptions({ singleRoomSupplement: 92, sentAt: '2026-11-26T00:00:00Z' });
+    const m = buildApiPrintModel(sent, 'vi', { ...ctx, singleSupplement: 92 });
+    expect(m.options.find((o) => o.code === 'B')!.singleSupplementUsd).toBe(50);
+  });
+
+  it('không có phòng đơn nào → 0, không còn mục phụ thu', () => {
+    const m = buildApiPrintModel(detail({ singleRoomSupplement: 25 }), 'en', ctx);
     expect(m.singleSupplementUsd).toBe(0);
   });
 
-  it('E1-06: bản nháp — phụ thu đã gồm trong giá, bỏ khỏi "Không bao gồm", mỗi phương án dùng số của mình', () => {
-    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'vi', {
-      ...ctx,
-      singleSupplement: 207,
-      singleSupplementByOption: { A: 207, B: 150 },
-    });
-    expect(m.singleSupplementIncluded).toBe(true);
-    expect(m.singleSupplementUsd).toBe(207);
-    expect(m.notIncluded).not.toContain('Phụ thu phòng đơn');
-    for (const o of m.options) expect(o.singleSupplementUsd).toBe(o.code === 'B' ? 150 : 207);
-  });
-
-  it('E1-06: bản đã gửi trước 0045 (không dòng nào có phòng đơn) — giữ nhãn cũ và mục "Không bao gồm"', () => {
+  it('bản đã gửi trước 0045 (không dòng nào có phòng đơn): mức cho một khách đã lưu, nhãn cũ', () => {
     const sent = detail({ singleRoomSupplement: 44.8, sentAt: '2026-11-20T00:00:00Z' });
     const m = buildApiPrintModel(sent, 'vi', { ...ctx, singleSupplement: 44.8 });
     expect(m.singleSupplementIncluded).toBe(false);
+    expect(m.singleSupplementUsd).toBe(44.8);
     expect(m.notIncluded).toContain('Phụ thu phòng đơn');
   });
 });
