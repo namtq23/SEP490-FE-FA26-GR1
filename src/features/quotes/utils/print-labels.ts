@@ -30,6 +30,8 @@ export interface PrintLabels {
   notIncluded: string;
   includedByType: Record<ServiceType, (nights: number) => string>;
   notIncludedItems: string[];
+  /** Mục phụ thu phòng đơn trong notIncludedItems — bỏ khi phụ thu đã gồm trong giá (E1-06). */
+  notIncludedSingle: string;
   visaFees: string;
   priceTitle: string;
   colOption: string;
@@ -96,6 +98,7 @@ const VI: PrintLabels = {
     'Đồ uống, tiền tip, chi phí cá nhân',
     'Bảo hiểm du lịch',
   ],
+  notIncludedSingle: 'Phụ thu phòng đơn',
   visaFees: 'Phí visa',
   priceTitle: 'Giá tour mỗi khách (USD)',
   colOption: 'Phương án',
@@ -161,6 +164,7 @@ const EN: PrintLabels = {
     'Drinks, tips, personal expenses',
     'Travel insurance',
   ],
+  notIncludedSingle: 'Single room supplement',
   visaFees: 'Visa fees',
   priceTitle: 'Tour price per person (USD)',
   colOption: 'Option',

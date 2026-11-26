@@ -15,14 +15,22 @@ import { usePaxTierPricing, useQuotationPricing } from './use-quotation-pricing'
 export function useApiPrintContext(detail: BackendQuotationDetail): ApiPrintContext {
   const { user } = usePermissions();
   const users = useUsers().data;
-  const supplement = useQuotationPricing(String(detail.id)).data?.singleSupplement.effective;
+  const state = useQuotationPricing(String(detail.id)).data?.singleSupplement;
   return useMemo(() => {
     const owner =
       Number(user?.id) === detail.createdBy
         ? user?.name
         : users?.data?.find((u) => Number(u.id) === detail.createdBy)?.name;
-    return { ownerName: owner ?? 'BBK Travel', today: today(), singleSupplement: supplement };
-  }, [detail.createdBy, user, users, supplement]);
+    return {
+      ownerName: owner ?? 'BBK Travel',
+      today: today(),
+      singleSupplement: state?.effective,
+      // E1-06: phụ thu theo từng phương án (khách sạn khác nhau) cho bản in nhiều phương án.
+      singleSupplementByOption: state?.byOption?.length
+        ? Object.fromEntries(state.byOption.map((o) => [o.code, o.auto]))
+        : undefined,
+    };
+  }, [detail.createdBy, user, users, state]);
 }
 
 /** Hệ số FOC đoàn (vd 15 khách trả tiền + 1 FOC → 15) suy từ bảng bậc BE; mặc định 15. */

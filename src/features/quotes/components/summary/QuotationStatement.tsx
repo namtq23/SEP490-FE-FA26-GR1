@@ -3,6 +3,7 @@ import { MoneyText } from '@/components/common/MoneyText';
 import { formatMoney, formatPercent } from '@/lib/format';
 import type { Quotation } from '../../services/quotation.types';
 import type { QuotationCalculation } from '../../utils/pricing.types';
+import { singleSupplementIncluded } from '../../utils/single-supplement';
 import { supplierFocBenefit } from '../../utils/supplier-foc-benefit';
 import styles from './QuotationStatement.module.css';
 
@@ -46,7 +47,11 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
           </dd>
         </div>
         <div>
-          <dt>{quote.apiDetail ? 'Phụ thu phòng đơn (đã cộng vào tổng)' : 'Phụ thu phòng đơn / pax'}</dt>
+          <dt>
+            {quote.apiDetail && singleSupplementIncluded(quote.apiDetail)
+              ? 'Phụ thu phòng đơn (đã cộng vào tổng)'
+              : 'Phụ thu phòng đơn / pax'}
+          </dt>
           <dd>
             <MoneyText value={t.singleSupplementPerPaxUsd} currency="USD" />
           </dd>

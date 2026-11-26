@@ -32,6 +32,7 @@ export const ZH: PrintLabels = {
     visa: () => '团体电子签证批文',
   },
   notIncludedItems: ['国际及国内机票', '单房差', '酒水、小费及个人消费', '旅游保险'],
+  notIncludedSingle: '单房差',
   visaFees: '签证费',
   priceTitle: '每人团费（美元）',
   colOption: '方案',

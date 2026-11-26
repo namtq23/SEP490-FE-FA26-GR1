@@ -15,6 +15,7 @@ import type { PrintDay, PrintModel, PrintOption } from './print-content';
 import { formatPrintDate, formatPrintWeekday } from './print-format';
 import { PRINT_LABELS } from './print-labels';
 import { customerOptionLabel } from './print-options';
+import { singleSupplementIncluded } from './single-supplement';
 import { tourLabel, type MissingTranslation } from './print-translation';
 
 /**
@@ -26,6 +27,8 @@ export interface ApiPrintContext {
   today: ISODate;
   /** Phụ thu phòng đơn áp dụng (tiền báo giá) từ BE; thiếu thì dùng số đã lưu trên báo giá. */
   singleSupplement?: number | null;
+  /** E1-06: tổng phụ thu phòng đơn theo mã phương án (tiền báo giá) — mỗi phương án có khách sạn riêng. */
+  singleSupplementByOption?: Record<string, number>;
 }
 
 export interface ApiPrintSelection {
@@ -266,6 +269,12 @@ export function buildApiPrintModel(
   const L = PRINT_LABELS[lang];
   const end = lang === 'zh' ? '。' : '.';
   const singleSupplement = ctx.singleSupplement ?? detail.singleRoomSupplement ?? 0;
+  const supplementIncluded = singleSupplementIncluded(detail);
+  // Bản còn soạn: phụ thu riêng từng phương án; bản đã gửi: số đã chốt cho phương án được chọn.
+  const supplementOf = (code: string) =>
+    supplementIncluded && !detail.sentAt && ctx.singleSupplementByOption?.[code] !== undefined
+      ? ctx.singleSupplementByOption[code]!
+      : singleSupplement;
   const choices = apiOptionChoices(detail).filter(
     (o) => !selection.options || selection.options.includes(o.code),
   );
@@ -297,7 +306,7 @@ export function buildApiPrintModel(
       hotels: h.text,
       highlights: h.lines,
       pricePerPaxUsd: o.pricePerPaxUsd,
-      singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
+      singleSupplementUsd: toUsd(detail, supplementOf(o.code)) ?? 0,
       tierPrices: (tiers ?? []).map((t) => t.cells.find((c) => c.code === o.code)?.pricePerPaxUsd ?? 0),
     };
   });
@@ -342,12 +351,16 @@ export function buildApiPrintModel(
     detail: selection.detail ?? 'services',
     days: dayList,
     included: SERVICE_TYPE_ORDER.filter((t) => types.has(t)).map((t) => L.includedByType[t](nights)),
-    notIncluded: types.has('visa') ? L.notIncludedItems : [...L.notIncludedItems, L.visaFees],
+    // E1-06: phụ thu phòng đơn đã gồm trong giá thì không liệt kê ở "Không bao gồm".
+    notIncluded: [
+      ...L.notIncludedItems.filter((x) => !(supplementIncluded && x === L.notIncludedSingle)),
+      ...(types.has('visa') ? [] : [L.visaFees]),
+    ],
     options,
     tierColumns: tiers ? tiers.map((t) => ({ label: L.paxRange(tierLabel(t.tier)) })) : null,
     tierBasis: L.tierBasis(selection.focPerPaying ?? 15),
     singleSupplementUsd: toUsd(detail, singleSupplement) ?? 0,
-    singleSupplementIncluded: true,
+    singleSupplementIncluded: supplementIncluded,
     basedOn: L.basedOn(detail.payingGuestCount, detail.focGuestCount),
     identicalNights,
     terms: termsForLang.length ? termsForLang : L.terms(validUntil),

@@ -217,10 +217,23 @@ describe('UC-Q05: phụ thu phòng đơn trên bản gửi khách', () => {
     expect(m.singleSupplementUsd).toBe(0);
   });
 
-  it('E1-06: bản in báo giá API đánh dấu phụ thu đã gồm trong giá (không ghi /khách)', () => {
-    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'vi', { ...ctx, singleSupplement: 207 });
+  it('E1-06: bản nháp — phụ thu đã gồm trong giá, bỏ khỏi "Không bao gồm", mỗi phương án dùng số của mình', () => {
+    const m = buildApiPrintModel(detail({ singleRoomSupplement: null }), 'vi', {
+      ...ctx,
+      singleSupplement: 207,
+      singleSupplementByOption: { A: 207, B: 150 },
+    });
     expect(m.singleSupplementIncluded).toBe(true);
     expect(m.singleSupplementUsd).toBe(207);
+    expect(m.notIncluded).not.toContain('Phụ thu phòng đơn');
+    for (const o of m.options) expect(o.singleSupplementUsd).toBe(o.code === 'B' ? 150 : 207);
+  });
+
+  it('E1-06: bản đã gửi trước 0045 (không dòng nào có phòng đơn) — giữ nhãn cũ và mục "Không bao gồm"', () => {
+    const sent = detail({ singleRoomSupplement: 44.8, sentAt: '2026-11-20T00:00:00Z' });
+    const m = buildApiPrintModel(sent, 'vi', { ...ctx, singleSupplement: 44.8 });
+    expect(m.singleSupplementIncluded).toBe(false);
+    expect(m.notIncluded).toContain('Phụ thu phòng đơn');
   });
 });
 
