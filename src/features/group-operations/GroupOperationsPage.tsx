@@ -277,9 +277,7 @@ function Workspace({ mode }: { mode: Mode }) {
     <main className={s.page}>
       <PageHeader
         title={seller ? 'Đoàn khách' : 'Yêu cầu Visa'}
-        description={
-          seller ? 'Đoàn của tôi · tự tạo khi khách xác nhận báo giá' : 'Phiếu visa được giao cho tôi'
-        }
+        description={seller ? 'Đoàn tạo ra khi khách xác nhận báo giá' : 'Phiếu visa được giao cho tôi'}
         actions={
           <Button variant="outline" onClick={() => void cache.invalidateQueries({ queryKey: key })}>
             <RefreshCw aria-hidden /> Làm mới

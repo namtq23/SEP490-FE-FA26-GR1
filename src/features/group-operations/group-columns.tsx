@@ -13,15 +13,7 @@ export function groupColumns({ showStatus }: { showStatus: boolean }): ColumnDef
       accessorFn: (g) => g.name,
       cell: ({ row }) => {
         const g = row.original;
-        return (
-          <span className="flex min-w-0 flex-col break-words">
-            <span className="font-medium text-ink">{g.name}</span>
-            <span className="text-caption text-ink-3">
-              {g.partnerName}
-              {g.tourName && ` · ${g.tourName}`}
-            </span>
-          </span>
-        );
+        return <span className="min-w-0 font-medium break-words text-ink">{g.name}</span>;
       },
     },
     {

@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id, ISODate } from '@/types/common';
-import type { MarkupSource } from '../utils/markup-analysis';
 import { ruleService, type ApproveSharedInput } from '../services/rule.service';
 import type {
   PriceExceptionInput,
@@ -18,7 +17,6 @@ export const ruleKeys = {
   shared: () => [...ruleKeys.all, 'shared'] as const,
   pricingContext: (onDate: ISODate) => [...ruleKeys.all, 'pricing-context', onDate] as const,
   samples: () => [...ruleKeys.all, 'samples'] as const,
-  markup: (source: MarkupSource) => [...ruleKeys.all, 'markup-analysis', source] as const,
 };
 
 export const usePriceRules = () => useQuery({ queryKey: ruleKeys.rules(), queryFn: ruleService.listRules });
@@ -28,8 +26,6 @@ export const useSharedRules = () =>
   useQuery({ queryKey: ruleKeys.shared(), queryFn: ruleService.listSharedRules });
 export const useRuleSamples = () =>
   useQuery({ queryKey: ruleKeys.samples(), queryFn: ruleService.listSamples, staleTime: 60_000 });
-export const useMarkupAnalysis = (source: MarkupSource) =>
-  useQuery({ queryKey: ruleKeys.markup(source), queryFn: () => ruleService.markupAnalysis(source) });
 export const usePricingContext = (onDate: ISODate | undefined) =>
   useQuery({
     queryKey: ruleKeys.pricingContext(onDate ?? ''),

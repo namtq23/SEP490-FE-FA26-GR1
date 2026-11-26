@@ -10,6 +10,7 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useUsers } from '@/features/admin/hooks/use-admin';
 import { useRegions, useSegments } from '@/features/settings/hooks/use-catalog';
 import { useBuilderActions } from '../hooks/use-builder-actions';
+import { quoteListHref } from '../utils/list-return';
 import { useBuilderShortcuts } from '../hooks/use-builder-shortcuts';
 import { useBuilderView } from '../hooks/use-builder-view';
 import { usePaxTiers } from '../hooks/use-pax-tiers';
@@ -92,6 +93,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
     <div className={styles.root}>
       <PageHeader
         className="quotation-page-header"
+        back={{ to: quoteListHref(), label: 'Danh sách báo giá' }}
         code={code}
         status={
           <>

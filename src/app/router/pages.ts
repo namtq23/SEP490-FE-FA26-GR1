@@ -65,7 +65,6 @@ export const P = {
   Rules: lazyPage(() => import('@/features/rules/pages/RulesPage'), 'RulesPage'),
   Help: lazyPage(() => import('@/features/help/pages/HelpPage'), 'HelpPage'),
   RuleExceptions: lazyPage(() => import('@/features/rules/pages/RuleExceptionsPage'), 'RuleExceptionsPage'),
-  MarkupAnalysis: lazyPage(() => import('@/features/rules/pages/MarkupAnalysisPage'), 'MarkupAnalysisPage'),
   SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),
   Reports: lazyPage(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage'),
   FeedbackReport: lazyPage(() => import('@/features/reports/pages/FeedbackReportPage'), 'FeedbackReportPage'),

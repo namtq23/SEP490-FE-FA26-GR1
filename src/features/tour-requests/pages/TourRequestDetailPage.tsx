@@ -47,7 +47,7 @@ export function TourRequestDetailPage() {
       <PageHeader
         code={r.requestCode}
         title={r.partnerName}
-        description={`Yêu cầu tour của đối tác ${r.partnerCode} · ghi nhận ${formatDateTime(r.createdAt)}`}
+        description={`Yêu cầu tour của đối tác ${r.partnerName} · ghi nhận ${formatDateTime(r.createdAt)}`}
         actions={
           <>
             <Button variant="outline" asChild>
@@ -63,7 +63,7 @@ export function TourRequestDetailPage() {
         }
       />
       <section className={`${s.panel} ${s.grid}`} aria-label="Thông tin yêu cầu">
-        {cell('Đối tác', `${r.partnerCode} · ${r.partnerName}`)}
+        {cell('Đối tác', r.partnerName)}
         {cell('Khởi hành dự kiến', r.startDate ? formatDate(r.startDate) : null)}
         {cell(
           'Số khách',

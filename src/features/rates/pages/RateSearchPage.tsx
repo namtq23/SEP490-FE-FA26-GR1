@@ -101,12 +101,7 @@ function RateSearchContent({ transportOnly = false }: { transportOnly?: boolean 
 
   return (
     <div className="flex min-h-[calc(100dvh-var(--size-topbar)-3rem)] flex-col gap-4">
-      {!transportOnly && (
-        <PageHeader
-          title="Kho giá"
-          description="Giá NET đã duyệt theo ngày dùng — so ngay tại chỗ theo NCC, xem nhanh và so sánh tối đa 4 mục."
-        />
-      )}
+      {!transportOnly && <PageHeader title="Kho giá" description="Tra cứu và so sánh giá NET đã duyệt" />}
       <div className="flex">
         <RateFilters
           values={values}

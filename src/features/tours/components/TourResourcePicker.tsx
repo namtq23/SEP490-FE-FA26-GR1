@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { tourResourcesService } from '../services/tour-resources.api';
 import { PICKABLE_SERVICE_CATEGORIES, SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
 import {
-  hasSampleSupplierArea,
+  areaChoices,
   matchesSupplierArea,
   normalizeAddress,
   type AreaFilter,
@@ -28,6 +28,7 @@ export function TourResourcePicker({
   single?: boolean;
 }) {
   const [search, setSearch] = useState('');
+  const [searchOpen, setSearchOpen] = useState(false);
   const [category, setCategory] = useState('');
   const [area, setArea] = useState<AreaFilter>({ mode: 'current', province: '' });
   const [supplierId, setSupplierId] = useState(0);
@@ -55,11 +56,45 @@ export function TourResourcePicker({
       normalizeAddress(text ?? '').includes(searchText),
     );
   });
-  const currentSupplier = options.find((supplier) => supplier.id === supplierId);
   function chooseSupplier(id: number) {
     setSupplierId(id);
     setSelected([]);
     setVehicleTypeId(0);
+    if (id) {
+      const picked = (suppliers.data ?? []).find((s) => s.id === id);
+      if (picked?.address) {
+        const stripPrefix = (s: string) =>
+          normalizeAddress(s)
+            .replace(/\./g, ' ')
+            .replace(/\b(tp|thanh pho|tinh)\b/g, ' ')
+            .replace(/\s+/g, ' ')
+            .trim();
+        const normAddr = stripPrefix(picked.address);
+        const { provinces } = areaChoices({ mode: 'current', province: '' });
+        const matched = [...provinces]
+          .sort((a, b) => b.name.length - a.name.length)
+          .find((p) => {
+            const needle = stripPrefix(p.name);
+            return needle.length >= 2 && normAddr.includes(needle);
+          });
+        if (matched) {
+          const stripLocality = (s: string) =>
+            stripPrefix(s)
+              .replace(/\b(xa|phuong|thi tran|dac khu)\b/g, ' ')
+              .replace(/\s+/g, ' ')
+              .trim();
+          const { localities } = areaChoices({ mode: 'current', province: matched.code });
+          const normLocalityAddr = stripLocality(picked.address);
+          const matchedLocality = [...localities]
+            .sort((a, b) => b.name.length - a.name.length)
+            .find((l) => {
+              const needle = stripLocality(l.name);
+              return needle.length >= 2 && normLocalityAddr.includes(needle);
+            });
+          setArea({ mode: 'current', province: matched.code, locality: matchedLocality?.code });
+        }
+      }
+    }
   }
   return (
     <Sheet
@@ -75,31 +110,73 @@ export function TourResourcePicker({
           </SheetTitle>
           <SheetDescription>Chọn nhà cung cấp và dịch vụ dự kiến cho ngày này.</SheetDescription>
         </SheetHeader>
-        <div className={s.filters}>
+        <div role="radiogroup" aria-label="Loại NCC" className="flex flex-wrap gap-2">
+          {[
+            ['', 'Tất cả loại'],
+            ...Object.entries(PICKABLE_SERVICE_CATEGORIES),
+          ].map(([key, value]) => (
+            <label
+              key={key || 'all'}
+              className="flex cursor-pointer items-center gap-1.5 rounded-md border border-rule px-2.5 py-1.5 text-caption has-[:checked]:border-primary has-[:checked]:bg-primary-wash"
+            >
+              <input
+                type="radio"
+                name="tour-resource-category"
+                value={key}
+                checked={category === key}
+                onChange={() => {
+                  setCategory(key);
+                  chooseSupplier(0);
+                  setSearch('');
+                }}
+                className="accent-primary"
+              />
+              <span>{value}</span>
+            </label>
+          ))}
+        </div>
+        <div className="relative">
           <Input
             aria-label="Tìm NCC cho lịch trình"
             value={search}
             placeholder="Tìm tên, mã NCC hoặc địa chỉ…"
+            onFocus={() => setSearchOpen(true)}
             onChange={(e) => {
               setSearch(e.target.value);
-              chooseSupplier(0);
+              setSearchOpen(true);
+              if (supplierId) chooseSupplier(0);
             }}
           />
-          <select
-            aria-label="Loại NCC"
-            value={category}
-            onChange={(e) => {
-              setCategory(e.target.value);
-              chooseSupplier(0);
-            }}
-          >
-            <option value="">Tất cả loại</option>
-            {Object.entries(PICKABLE_SERVICE_CATEGORIES).map(([key, value]) => (
-              <option key={key} value={key}>
-                {value}
-              </option>
-            ))}
-          </select>
+          {searchOpen && !suppliers.isPending && options.length > 0 && (
+            <ul
+              role="listbox"
+              aria-label="Gợi ý NCC"
+              className="absolute z-20 mt-1 max-h-56 w-full overflow-y-auto rounded-md border border-rule bg-sheet p-1 shadow-lg"
+            >
+              {options.map((supplier) => (
+                <li key={supplier.id}>
+                  <button
+                    type="button"
+                    role="option"
+                    aria-selected={supplier.id === supplierId}
+                    onClick={() => {
+                      chooseSupplier(supplier.id);
+                      setSearch(`${supplier.code} · ${supplier.name}`);
+                      setSearchOpen(false);
+                    }}
+                    className="flex w-full flex-col rounded-sm px-2.5 py-1.5 text-left text-table hover:bg-sheet-2"
+                  >
+                    <span className="font-medium text-ink">
+                      {supplier.code} · {supplier.name}
+                    </span>
+                    {supplier.address && (
+                      <span className="truncate text-caption text-ink-3">{supplier.address}</span>
+                    )}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
         <TourSupplierAreaFilter
           value={area}
@@ -108,20 +185,7 @@ export function TourResourcePicker({
             chooseSupplier(0);
           }}
         />
-        <select
-          aria-label="Nhà cung cấp cho ngày tour"
-          value={supplierId || ''}
-          onChange={(e) => chooseSupplier(Number(e.target.value))}
-          disabled={!category || suppliers.isPending || options.length === 0}
-        >
-          <option value="">{suppliers.isPending ? 'Đang tải NCC…' : 'Chọn NCC'}</option>
-          {options.map((supplier) => (
-            <option key={supplier.id} value={supplier.id}>
-              {supplier.code} · {supplier.name}
-            </option>
-          ))}
-        </select>
-        {category && !suppliers.isPending && !suppliers.error && options.length === 0 && (
+        {!supplierId && !suppliers.isPending && !suppliers.error && options.length === 0 && (
           <TourNotice>
             {areaActive
               ? 'Chưa tìm thấy NCC phù hợp. Thử nới bộ lọc hoặc tìm theo tên và địa chỉ đã lưu.'
@@ -130,14 +194,6 @@ export function TourResourcePicker({
         )}
         {searchText && options.length > 0 && (
           <TourNotice>{options.length} NCC phù hợp. Mở danh sách để chọn.</TourNotice>
-        )}
-        {currentSupplier?.address && (
-          <TourNotice>
-            {currentSupplier.address}
-            {areaActive &&
-              hasSampleSupplierArea(currentSupplier) &&
-              ' · Dùng địa bàn mẫu của điểm tham quan Tràng An'}
-          </TourNotice>
         )}
         <TourError
           error={suppliers.error ?? resources.error}

@@ -4,7 +4,6 @@ import type { ServiceType } from '@/types/common';
 import { buildSeed } from '@/mocks/seed';
 import { mockStore } from '@/mocks/store';
 import { quotationService } from '@/features/quotes/services/quotation.service';
-import { markupAnalysis } from '@/features/rules/utils/markup-analysis';
 import { reportService } from '../services/report.service';
 import { buildDashboard, coverageSeasonFor } from './report-dashboard';
 import { buildReportCsv } from './report-csv';
@@ -85,30 +84,5 @@ describe('Báo cáo tính từ kho mock dùng chung', () => {
     expect(csv).toContain('Tỷ lệ chốt (%),75,');
     expect(csv).toContain('BG-2026-0131,Golden Route,Đông Á,Trần Thu Hà,confirmed');
     expect(csv).not.toContain('BG-2026-0142');
-  });
-});
-
-describe('Phân tích markup: phân khúc × hạng sao × mùa', () => {
-  it('nhóm báo giá đã xác nhận; thêm Đã gửi khi chọn nguồn "sent"', () => {
-    const db = buildSeed();
-    const confirmed = markupAnalysis({
-      quotes: db.quotations,
-      segments: db.segments,
-      seasons: db.seasons,
-      source: 'confirmed',
-    });
-    const sent = markupAnalysis({
-      quotes: db.quotations,
-      segments: db.segments,
-      seasons: db.seasons,
-      source: 'sent',
-    });
-    const count = (a: typeof confirmed) => a.bySegment.reduce((s, g) => s + g.quotesCount, 0);
-    expect(count(confirmed)).toBe(3);
-    expect(count(sent)).toBe(count(confirmed) + 1);
-    const cell = confirmed.cells.find((c) => c.segmentId === 'seg-eu-us')!;
-    expect(cell).toMatchObject({ starTierId: expect.any(String), seasonId: 'ss-td26', verdict: 'within' });
-    expect(cell.quotes[0].code).toBe('BG-2026-0110');
-    expect(confirmed.cells.reduce((s, c) => s + c.quotesCount, 0)).toBe(count(confirmed));
   });
 });

@@ -1,3 +1,4 @@
+import { Route } from 'lucide-react';
 import { toast } from 'sonner';
 import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
@@ -12,6 +13,7 @@ import { ApiStatusBanner } from './ApiStatusBanner';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
 import { GroupStatusLink } from '../header/GroupStatusLink';
+import { quoteListHref } from '../../utils/list-return';
 
 export function ApiBuilderHeader({
   quote,
@@ -29,13 +31,11 @@ export function ApiBuilderHeader({
   return (
     <PageHeader
       className="quotation-page-header"
+      back={{ to: quoteListHref(), label: 'Danh sách báo giá' }}
       code={`${quote.code} · v${detail.versionNumber}`}
       title={quote.tourName}
       status={
         <>
-          <Button variant="outline" size="sm" asChild>
-            <Link to={`/quotes/${detail.id}/program`}>← Chương trình đoàn</Link>
-          </Button>
           <StatusStamp entity="quotation" status={quote.status} />
           {editable && (
             <SaveIndicator
@@ -49,6 +49,18 @@ export function ApiBuilderHeader({
       }
       actions={
         <>
+          {/* Trang con của báo giá: nút rõ ràng, không mũi tên "←" để khỏi nhầm với quay lại (#113). */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="border-primary/50 bg-primary/10 font-medium text-primary-ink hover:bg-primary/15"
+            asChild
+          >
+            <Link to={`/quotes/${detail.id}/program`}>
+              <Route aria-hidden />
+              Chương trình đoàn
+            </Link>
+          </Button>
           {editable && (
             <Button
               variant="outline"

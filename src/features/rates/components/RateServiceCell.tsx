@@ -17,7 +17,10 @@ export function RateServiceCell({ entry, ctx }: { entry: RateEntry; ctx: RateCol
           </span>
         )}
       </span>
-      {ctx.showSegment && <span className="text-caption text-ink-3">{ctx.segmentName(entry.segmentId)}</span>}
+      {/* Giá áp mọi phân khúc: không ghi "Mọi phân khúc"; chỉ ghi khi giá riêng một phân khúc. */}
+      {ctx.showSegment && entry.segmentId !== 'all' && (
+        <span className="text-caption text-ink-3">{ctx.segmentName(entry.segmentId)}</span>
+      )}
     </span>
   );
 }

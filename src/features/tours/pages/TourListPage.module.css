@@ -88,25 +88,39 @@
 .search input {
   padding-left: 36px;
 }
+/* Khung bảng + chân phân trang, đồng bộ với DataTable: bo góc, viền nhạt, nền giấy, đổ bóng nhẹ. */
+.card {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  background: var(--sheet);
+  box-shadow: var(--shadow-card);
+}
 .table {
   overflow-x: auto;
-  border: 1px solid var(--rule-strong);
 }
 .table table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 13px;
 }
-.table th {
-  text-align: left;
-  background: var(--sheet-2);
-  font-weight: 500;
-}
+/* Cỡ chữ như DataTable (.data-table): ô 14px, tiêu đề cột 13px. */
 .table th,
 .table td {
-  padding: 14px 12px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.table th {
+  height: var(--size-row);
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+  text-align: left;
+  font: 500 13px/1.3 var(--font-family-sans);
+  color: var(--ink-3);
+  background: var(--sheet-2);
 }
 .table td {
   background: var(--sheet);
