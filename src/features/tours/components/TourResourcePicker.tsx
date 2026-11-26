@@ -112,7 +112,7 @@ export function TourResourcePicker({
           aria-label="Nhà cung cấp cho ngày tour"
           value={supplierId || ''}
           onChange={(e) => chooseSupplier(Number(e.target.value))}
-          disabled={suppliers.isPending || options.length === 0}
+          disabled={!category || suppliers.isPending || options.length === 0}
         >
           <option value="">{suppliers.isPending ? 'Đang tải NCC…' : 'Chọn NCC'}</option>
           {options.map((supplier) => (
@@ -121,7 +121,7 @@ export function TourResourcePicker({
             </option>
           ))}
         </select>
-        {!suppliers.isPending && !suppliers.error && options.length === 0 && (
+        {category && !suppliers.isPending && !suppliers.error && options.length === 0 && (
           <TourNotice>
             {areaActive
               ? 'Chưa tìm thấy NCC phù hợp. Thử nới bộ lọc hoặc tìm theo tên và địa chỉ đã lưu.'
