@@ -3,6 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { HttpError } from '@/lib/http-client';
 import { USE_MOCK } from '@/lib/config';
 import { tourRequestAiService } from '../services/tour-request-ai.api';
+import { documentFileProblem, fileToBase64 } from '../utils/document-file';
 import { useTourRequestAccess } from './use-tour-requests';
 
 const suggestionKey = (userId: number | string | undefined, requestId: number) =>
@@ -11,6 +12,20 @@ const suggestionKey = (userId: number | string | undefined, requestId: number) =
 /** Tách văn bản đối tác → bản nháp yêu cầu tour (không ghi DB). */
 export function useParseTourRequest() {
   return useMutation({ mutationFn: tourRequestAiService.parse });
+}
+
+/** Đọc file PDF/Word đối tác thành Markdown để saler xem/sửa (không ghi DB). Kiểm loại/dung lượng trước khi gửi. */
+export function useDocumentToMarkdown() {
+  return useMutation({
+    mutationFn: async (file: File) => {
+      const problem = documentFileProblem(file);
+      if (problem) throw new Error(problem);
+      return tourRequestAiService.documentToMarkdown({
+        fileName: file.name,
+        contentBase64: await fileToBase64(file),
+      });
+    },
+  });
 }
 
 /**
