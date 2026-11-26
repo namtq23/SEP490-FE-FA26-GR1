@@ -35,7 +35,7 @@ export function toMealItem(m: ApiMenuPackage, supplierId: Id, cuisine = '', sort
     type: 'restaurant',
     code: `MENU-${m.id}`,
     name: m.name,
-    active: true,
+    active: (m as { isActive?: boolean }).isActive ?? true,
     sortOrder,
     mealType: (m.mealType?.toLowerCase() as MealType | undefined) ?? 'set',
     standardUsd: 0,
