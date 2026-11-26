@@ -67,6 +67,10 @@ export function ApiItemForm({
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
   const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
   const [category, setCategory] = useState(item?.serviceCategory ?? initialCategory ?? '');
+  const isAccommodation = category === 'ACCOMMODATION';
+  const occurrenceValue = isAccommodation
+    ? String(item?.serviceCategory === 'ACCOMMODATION' ? (item.occurrenceCount ?? 1) : 1)
+    : occurrenceText;
   const [changingSupplier, setChangingSupplier] = useState(false);
   const [supplierSelection, setSupplierSelection] = useState<SupplierSelection | null>(null);
   function resetSupplier() {
@@ -290,7 +294,7 @@ export function ApiItemForm({
             currency={detail.currencyCode}
             basis={{
               costQuantity: Number(costQtyText) || 0,
-              occurrenceCount: Number(occurrenceText) || 0,
+              occurrenceCount: Number(occurrenceValue) || 0,
             }}
             awaitingPrice={awaitingPrice}
             autoFoc={autoFoc}
@@ -400,13 +404,14 @@ export function ApiItemForm({
             required
           />
         </FormField>
-        <FormField label="Số lần / số đêm">
+        <FormField label={isAccommodation ? "Số đêm" : "Số lần / số đêm"}>
           <input
             name="occurrenceCount"
             type="number"
             min="0.000001"
             step="any"
-            value={occurrenceText}
+            value={occurrenceValue}
+            readOnly={isAccommodation}
             onChange={(e) => setOccurrenceText(e.target.value)}
             required
           />
