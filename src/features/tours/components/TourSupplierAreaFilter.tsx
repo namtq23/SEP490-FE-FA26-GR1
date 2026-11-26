@@ -1,5 +1,4 @@
-import { Button } from '@/components/ui/button';
-import { areaChoices, type AddressMode, type AreaFilter } from '../utils/supplier-area';
+import { areaChoices, type AreaFilter } from '../utils/supplier-area';
 import { TourAreaPicker } from './TourAreaPicker';
 import s from './TourResourcePicker.module.css';
 
@@ -26,17 +25,6 @@ export function TourSupplierAreaFilter({
     <fieldset className={s.area}>
       <legend>Địa bàn NCC</legend>
       <div className={s.areaFields}>
-        <label>
-          Địa giới
-          <select
-            aria-label="Địa giới"
-            value={mode}
-            onChange={(e) => onChange({ mode: e.target.value as AddressMode, province: '' })}
-          >
-            <option value="current">Hiện hành</option>
-            <option value="legacy">Trước sắp xếp 2025</option>
-          </select>
-        </label>
         <TourAreaPicker
           label="Tỉnh / Thành phố"
           value={province}
@@ -64,11 +52,6 @@ export function TourSupplierAreaFilter({
       </div>
       <div className={s.areaFooter}>
         <p>NCC thiếu địa chỉ chi tiết có thể chỉ xuất hiện khi lọc ở cấp tỉnh.</p>
-        {province && (
-          <Button type="button" variant="ghost" size="sm" onClick={() => onChange({ mode, province: '' })}>
-            Xoá lọc địa bàn
-          </Button>
-        )}
       </div>
     </fieldset>
   );
