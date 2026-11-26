@@ -60,6 +60,22 @@ export interface ParseResult {
   warnings: string[];
 }
 
+/** Kết quả đọc file PDF đối tác: như parse + chữ đã đọc và các trang AI đã dùng. */
+export interface ParseFileResult extends ParseResult {
+  /** Chữ lấy từ PDF — lưu làm sourceText của yêu cầu. */
+  text: string;
+  source: {
+    fileName: string;
+    pages: number;
+    textPages: number[];
+    /** Trang scan AI đọc từ ảnh. */
+    imagePages: number[];
+    /** Trang chỉ có ảnh bị bỏ qua. */
+    skippedPages: number[];
+    truncated: boolean;
+  };
+}
+
 export type ScorePart = 'area' | 'days' | 'stars' | 'market' | 'semantic';
 
 export interface SuggestionEstimate {
@@ -97,6 +113,12 @@ export interface SuggestionsResult {
 
 export interface TourRequestAiService {
   parse: (input: { text: string; partnerAgentId?: number | null }) => Promise<ParseResult>;
+  /** File PDF ≤ 10 MB gửi base64; BE lấy chữ, PDF scan thì AI đọc ảnh vài trang đầu. */
+  parseFile: (input: {
+    fileName: string;
+    contentBase64: string;
+    partnerAgentId?: number | null;
+  }) => Promise<ParseFileResult>;
   /** Tính (hoặc dùng bản lưu nếu `refresh` = false và yêu cầu chưa sửa). Cần quyền lập báo giá. */
   suggest: (requestId: number, body?: { refresh?: boolean; limit?: number }) => Promise<SuggestionsResult>;
   /** Chỉ đọc bản đã lưu, không gọi model. */
