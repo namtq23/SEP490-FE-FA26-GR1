@@ -32,10 +32,10 @@ describe('levelsFromCodes — quyền BE mặc định khớp ma trận FE', () 
     expect(can(admin, 'tours.moderate', { matrix })).toBe(true);
   });
 
-  it('Tổng quản không có price_sheet.approve → Duyệt giá chỉ xem; vẫn giữ Nhật ký', () => {
+  it('Tổng quản không có price_sheet.approve → Duyệt giá chỉ xem; không vào được Quản trị', () => {
     const l = levelsFromCodes('department_head', codesOf('TONG_QUAN'));
     expect(l.price_approval).toBe('R');
-    expect(l.admin).toBe('R');
+    expect(l.admin).toBe('none');
   });
 });
 

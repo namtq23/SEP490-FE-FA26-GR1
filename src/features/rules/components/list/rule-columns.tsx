@@ -1,10 +1,9 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { Copy, Pencil, Send } from 'lucide-react';
+import { Copy, Pencil, Send, Trash2 } from 'lucide-react';
 import { RowMenu } from '@/components/common/RowMenu';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { RULE_KIND_LABELS, type PriceException, type PriceRule } from '../../services/rule.types';
-import { ruleValueText, serviceTypesText, validityText, type CatalogName } from '../../utils/rule-format';
-import { ConditionsText } from '../shared/ConditionsText';
+import { ruleValueText, validityText, type CatalogName } from '../../utils/rule-format';
 import { ruleDisplayStatus } from '../../utils/rule-validation';
 import { RuleSwitch } from './RuleSwitch';
 
@@ -16,11 +15,14 @@ export interface RuleColumnOptions {
   name: CatalogName;
   supplierName?: (id: string) => string;
   canEdit: boolean;
+  /** Quản lý chỉ sửa quy tắc thuộc bộ phận mình; mặc định = canEdit. */
+  canEditRow?: (row: Row) => boolean;
   canPropose: boolean;
   onToggle: (row: Row, on: boolean) => void;
   onEdit: (row: Row) => void;
   onDuplicate: (row: Row) => void;
   onPropose: (row: Row) => void;
+  onDelete: (row: Row) => void;
   /** Hiện loại dịch vụ ở dòng phụ — tắt khi bộ lọc đã chọn đúng một loại (khỏi lặp trên mọi dòng). */
   showService?: boolean;
 }
@@ -36,6 +38,7 @@ const STATE_NOTE = { paused: 'Tạm tắt', expired: 'Hết hạn' } as const;
  */
 export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
   const cols: ColumnDef<Row, unknown>[] = [];
+  const editable = (r: Row) => o.canEdit && (o.canEditRow?.(r) ?? true);
   if (o.canEdit) {
     cols.push({
       id: 'enabled',
@@ -46,10 +49,17 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
           name={row.original.name}
           status={statusOf(row.original, o.today)}
           onChange={(on) => o.onToggle(row.original, on)}
+          locked={!editable(row.original)}
         />
       ),
     });
   }
+  cols.push({
+    accessorKey: 'code',
+    header: 'Mã',
+    meta: { className: 'w-28' },
+    cell: ({ row }) => <span className="font-mono whitespace-nowrap text-ink-2">{row.original.code}</span>,
+  });
   cols.push({
     accessorKey: 'name',
     header: o.variant === 'rule' ? 'Quy tắc' : 'Ngoại lệ',
@@ -62,12 +72,6 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
           <div className="flex items-baseline gap-2">
             <span className={off ? 'font-medium text-ink-2' : 'font-medium text-ink'}>{r.name}</span>
             {o.canEdit && off && <span className="text-caption text-ink-3">· {STATE_NOTE[status]}</span>}
-          </div>
-          <div className="text-caption text-ink-3">
-            {o.showService !== false && `${serviceTypesText(r.serviceTypes)} · `}
-            <ConditionsText conditions={r.conditions} name={o.name} />
-            {' · '}
-            {r.code}
           </div>
         </div>
       );
@@ -132,7 +136,7 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
               label: expired ? 'Sửa hiệu lực' : 'Sửa',
               icon: Pencil,
               onSelect: () => o.onEdit(r),
-              hidden: !o.canEdit,
+              hidden: !editable(r),
             },
             {
               key: 'copy',
@@ -146,7 +150,16 @@ export function ruleColumns(o: RuleColumnOptions): ColumnDef<Row, unknown>[] {
               label: 'Đề xuất dùng chung',
               icon: Send,
               onSelect: () => o.onPropose(r),
-              hidden: !o.canPropose || o.variant === 'exception',
+              hidden: !o.canPropose || o.variant === 'exception' || !editable(r),
+            },
+            {
+              key: 'delete',
+              label: 'Xoá',
+              icon: Trash2,
+              onSelect: () => o.onDelete(r),
+              hidden: !editable(r),
+              destructive: true,
+              separatorBefore: true,
             },
           ]}
         />

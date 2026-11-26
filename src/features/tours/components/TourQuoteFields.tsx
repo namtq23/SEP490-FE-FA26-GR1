@@ -25,6 +25,7 @@ export function TourQuoteFields({
   setFoc,
   segmentId,
   setSegmentId,
+  defaultMarkup = 15,
   errors = {},
 }: {
   partnerId?: number;
@@ -40,6 +41,8 @@ export function TourQuoteFields({
   /** Thị trường khách (phân khúc) điều khiển từ trang cha để xem trước giá theo thị trường. */
   segmentId: number | null;
   setSegmentId: (id: number | null) => void;
+  /** Markup ban đầu (%) — mặc định 15; mở từ gợi ý chuyến thì là markup tối thiểu của phân khúc. */
+  defaultMarkup?: number;
   /** Lỗi từng ô (sau khi bấm Tạo). */
   errors?: QuoteHeaderErrors;
 }) {
@@ -53,7 +56,6 @@ export function TourQuoteFields({
     if (segmentId === null && suggested) setSegmentId(Number(suggested.id));
   }, [suggested, segmentId, setSegmentId]);
   const today = new Date().toISOString().slice(0, 10);
-  const past = !!startDate && startDate < today;
   const guests = Math.max(0, paying ?? 0) + Math.max(0, foc ?? 0);
   return (
     <>
@@ -105,9 +107,9 @@ export function TourQuoteFields({
             <Input
               name="startDate"
               type="date"
+              min={today}
               value={startDate}
               aria-invalid={!!errors.startDate || undefined}
-              aria-describedby={past ? 'start-past' : undefined}
               onChange={(e) => setStartDate(e.target.value)}
             />
             <FieldError message={errors.startDate} />
@@ -120,12 +122,6 @@ export function TourQuoteFields({
             />
           </TourField>
         </div>
-        {past && (
-          <p id="start-past" role="note" className={s.warn}>
-            Ngày khởi hành đã qua — chỉ dùng khi nhập lại báo giá cũ. Giá được lấy theo ngày này trong Kho
-            giá.
-          </p>
-        )}
         <div className={s.guests}>
           <CountField
             label="Khách trả tiền *"
@@ -179,7 +175,7 @@ export function TourQuoteFields({
               name="markupPercent"
               inputMode="decimal"
               autoComplete="off"
-              defaultValue={15}
+              defaultValue={defaultMarkup}
               aria-invalid={!!errors.markupPercent || undefined}
             />
             <FieldError message={errors.markupPercent} />

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FilterBar } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
-import { RULE_KIND_LABELS, RULE_KINDS, type RuleKind } from '../../services/rule.types';
+import { RULE_KIND_LABELS, RULE_KINDS, RULE_SERVICE_TYPES, type RuleKind } from '../../services/rule.types';
 import type { RuleFilterValues } from './rule-filter';
 
 interface RuleFiltersProps {
@@ -56,7 +56,7 @@ export function RuleFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Dịch vụ: Tất cả</SelectItem>
-          {SERVICE_TYPE_ORDER.map((t) => (
+          {SERVICE_TYPE_ORDER.filter((t) => RULE_SERVICE_TYPES.includes(t)).map((t) => (
             <SelectItem key={t} value={t}>
               {SERVICE_TYPE_LABELS[t]}
             </SelectItem>

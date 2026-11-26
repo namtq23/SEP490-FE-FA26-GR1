@@ -1,6 +1,6 @@
 .band {
   height: var(--quote-day-row);
-  padding: var(--quote-space-1) 7px;
+  padding: var(--quote-space-1) 12px;
   gap: 0;
   box-shadow: none;
   border: 0;

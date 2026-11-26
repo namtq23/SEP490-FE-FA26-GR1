@@ -6,26 +6,29 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { Button } from '@/components/ui/button';
 import { today } from '@/lib/clock';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useSuppliers } from '@/features/suppliers/hooks/use-suppliers';
 import type { EditableRule } from '../components/editor/editor-config';
 import { RuleEditorSheet } from '../components/editor/RuleEditorSheet';
+import { DeleteRuleDialog } from '../components/list/DeleteRuleDialog';
 import { ruleColumns } from '../components/list/rule-columns';
 import { filterRules, RULE_FILTER_DEFAULTS } from '../components/list/rule-filter';
 import { RuleFilters } from '../components/list/RuleFilters';
 import { RulesHeader } from '../components/RulesHeader';
+import { useRuleEditScope } from '../hooks/use-rule-edit-scope';
 import { useRuleLookup } from '../hooks/use-rule-lookup';
-import { usePriceExceptions, useSetExceptionStatus } from '../hooks/use-rules';
+import { useDeleteException, usePriceExceptions, useSetExceptionStatus } from '../hooks/use-rules';
 import { EXCEPTION_RULE_KINDS, type PriceException } from '../services/rule.types';
 
 /** S21 — Quy tắc giá › Ngoại lệ NCC: ngoại lệ thắng quy tắc chung cùng loại; quá hạn → Hết hạn. */
 export function RuleExceptionsPage() {
-  const { can } = usePermissions();
-  const canEdit = can('rules.edit');
+  const scope = useRuleEditScope();
+  const canEdit = scope.canEdit;
   const exceptions = usePriceExceptions();
   const suppliers = useSuppliers();
   const lookup = useRuleLookup();
   const setStatus = useSetExceptionStatus();
+  const remove = useDeleteException();
+  const [deleting, setDeleting] = useState<PriceException | null>(null);
   const { values, setFilter, clear, isFiltered } = useUrlFilters(RULE_FILTER_DEFAULTS);
   const [editor, setEditor] = useState<{ open: boolean; rule?: EditableRule; template?: EditableRule }>({
     open: false,
@@ -53,14 +56,16 @@ export function RuleExceptionsPage() {
         name: lookup.name,
         supplierName,
         canEdit,
+        canEditRow: scope.canEditRule,
         canPropose: false,
         onToggle: (r, on) => setStatus.mutate({ id: r.id, status: on ? 'active' : 'paused' }),
         onEdit: (rule) => setEditor({ open: true, rule }),
         onDuplicate: (template) => setEditor({ open: true, template }),
         onPropose: () => undefined,
+        onDelete: (r) => setDeleting(r as PriceException),
         showService: values.type === 'all',
       }),
-    [now, lookup.name, supplierName, canEdit, setStatus, values.type],
+    [now, lookup.name, supplierName, scope, canEdit, setStatus, values.type],
   );
 
   const createButton = canEdit && (
@@ -135,10 +140,18 @@ export function RuleExceptionsPage() {
         open={editor.open}
         rule={editor.rule}
         template={editor.template}
-        readOnly={!canEdit}
+        readOnly={!canEdit || (!!editor.rule && !scope.canEditRule(editor.rule))}
+        allowedServices={scope.serviceTypes}
         lookup={lookup}
         suppliers={supplierOptions}
         onOpenChange={(open) => setEditor((s) => ({ ...s, open }))}
+      />
+      <DeleteRuleDialog
+        rule={deleting}
+        noun="ngoại lệ"
+        pending={remove.isPending}
+        onCancel={() => setDeleting(null)}
+        onConfirm={() => deleting && remove.mutate(deleting.id, { onSettled: () => setDeleting(null) })}
       />
     </div>
   );

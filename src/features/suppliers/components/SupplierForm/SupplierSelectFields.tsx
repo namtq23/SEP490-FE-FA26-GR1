@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Controller, type UseFormReturn } from 'react-hook-form';
 import { errorAt, fieldA11y, FormField } from '@/components/common/Form';
 import { SearchableSelect } from '@/components/common/SearchableSelect';
@@ -7,6 +8,7 @@ import type { ServiceType } from '@/types/common';
 import { countryService } from '@/features/admin/services/country.service';
 import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import type { Region, StarTier, VehicleRegion } from '@/features/settings/services/catalog.types';
+import { inferVehicleRegionFromArea } from '../../utils/address-area-match';
 import type { SupplierFormValues } from '../../utils/supplier-schemas';
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   starTiers: StarTier[];
   /** Sửa NCC: không đổi loại (dịch vụ và bảng giá đã theo loại). */
   lockType: boolean;
+  /** Ô Địa chỉ đặt trước Tỉnh/thành và Vùng miền để chọn gợi ý xong tự điền xuống dưới. */
+  addressSlot?: ReactNode;
 }
 
 /** Giá trị giả cho mục "Chưa chọn" (Select không nhận value rỗng). */
@@ -30,6 +34,7 @@ export function SupplierSelectFields({
   vehicleRegions,
   starTiers,
   lockType,
+  addressSlot,
 }: Props) {
   const { control, formState, watch, setValue } = form;
   const areas = useAreas();
@@ -111,11 +116,16 @@ export function SupplierSelectFields({
           )}
         />
       </FormField>
+      {addressSlot}
       <FormField
         id="sup-area"
         label="Tỉnh/thành"
         error={err('areaId')}
-        hint={!countryId ? 'Chọn khu vực trước' : 'Để seller lọc nhà cung cấp theo tỉnh/thành khi ghép tour'}
+        hint={
+          !countryId
+            ? 'Chọn khu vực trước'
+            : 'Tự điền khi chọn gợi ý Địa chỉ (hoặc chọn tay để seller lọc theo tỉnh/thành)'
+        }
       >
         <Controller
           control={control}
@@ -123,7 +133,15 @@ export function SupplierSelectFields({
           render={({ field }) => (
             <Select
               value={field.value || NO_AREA}
-              onValueChange={(v) => field.onChange(v === NO_AREA ? '' : v)}
+              onValueChange={(v) => {
+                const nextId = v === NO_AREA ? '' : v;
+                field.onChange(nextId);
+                if (isVehicle && nextId) {
+                  const chosenArea = countryAreas.find((a) => a.id === nextId);
+                  const inferred = chosenArea && inferVehicleRegionFromArea(chosenArea.name, vehicleRegions);
+                  if (inferred) setValue('vehicleRegionId', inferred.id, { shouldDirty: true, shouldValidate: true });
+                }
+              }}
               disabled={!countryId || areas.isPending}
             >
               <SelectTrigger

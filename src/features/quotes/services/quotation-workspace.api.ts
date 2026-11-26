@@ -13,6 +13,8 @@ export interface ApiQuotationHeaderPatch {
   singleRoomSupplement: number | null;
   validUntil: string;
   isNoShopping: boolean;
+  /** true = FOC NCC trừ cả vào SL tính bán (lợi ích chuyển cho khách); false = chỉ giảm vốn. */
+  supplierFocToCustomer?: boolean;
 }
 
 export interface ApiQuotationItemInput {

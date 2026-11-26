@@ -40,7 +40,7 @@ export function toVisaItem(v: ApiVisaService, sortOrder = 0): VisaService {
     type: 'visa',
     code: `VISA-${v.id}`,
     name: v.name,
-    active: true,
+    active: (v as { isActive?: boolean }).isActive ?? true,
     sortOrder,
     visaKind: 'evisa',
     countries: [v.countryName ?? v.country].filter((c): c is string => !!c),

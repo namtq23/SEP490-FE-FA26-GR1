@@ -47,12 +47,15 @@ export function ServiceTypePicker({
   onChange,
   disabled,
   invalid,
+  allowed = RULE_SERVICE_TYPES,
 }: {
   id: string;
   value: ServiceType[];
   onChange: (types: ServiceType[]) => void;
   disabled?: boolean;
   invalid?: boolean;
+  /** Dịch vụ người dùng được tạo quy tắc (Quản lý: theo bộ phận). */
+  allowed?: readonly ServiceType[];
 }) {
   if (disabled && value.length > 1)
     return <p className="text-table">{value.map((type) => SERVICE_TYPE_LABELS[type]).join(' · ')}</p>;
@@ -69,14 +72,14 @@ export function ServiceTypePicker({
       aria-label="Loại dịch vụ"
       aria-invalid={invalid}
     >
-      {SERVICE_TYPE_ORDER.map((t) => {
-        const supported = RULE_SERVICE_TYPES.includes(t);
+      {SERVICE_TYPE_ORDER.filter((t) => RULE_SERVICE_TYPES.includes(t)).map((t) => {
+        const inScope = allowed.includes(t);
         return (
           <ToggleGroupItem
             key={t}
             value={t}
-            disabled={!supported}
-            title={supported ? undefined : 'Chưa hỗ trợ — nghiệp vụ quy tắc cho loại dịch vụ này chưa chốt'}
+            disabled={!inScope}
+            title={inScope ? undefined : 'Ngoài bộ phận của bạn — chỉ Tổng quản tạo quy tắc cho mọi bộ phận'}
             className={`h-7 text-table ${ON}`}
           >
             {SERVICE_TYPE_LABELS[t]}

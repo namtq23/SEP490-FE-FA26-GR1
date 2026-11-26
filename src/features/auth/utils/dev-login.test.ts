@@ -10,6 +10,7 @@ describe('devLoginFor', () => {
       'u-minh': 'QL-LT',
       'u-lan': 'NV-LT',
       'u-thuha': 'SALE-01',
+      'u-linh': 'SALE-02',
       'u-quan': 'QT-ADMIN',
       'u-hung': 'QL-XV',
       'u-duc': 'NV-XV',
@@ -21,9 +22,15 @@ describe('devLoginFor', () => {
   it('returns null for a manager or staff without a department', () => {
     expect(devLoginFor({ role: 'manager', department: null })).toBeNull();
   });
-  it('offers the restaurant-attraction employee as a primary quick-login card', () => {
+  it('keeps the restaurant-attraction employee out of the primary quick-login cards', () => {
     const user = SEED_USERS.find((u) => u.id === 'u-mai')!;
-    expect(user.isDemoPrimary).toBe(true);
+    expect(user.isDemoPrimary).toBe(false);
     expect(devLoginFor(user)).toBe('NV-NH');
+  });
+
+  it('gives each active seller card a separate BE account and removes Vy from demo login', () => {
+    expect(devLoginFor({ id: 'u-thuha', role: 'seller' })).toBe('SALE-01');
+    expect(devLoginFor({ id: 'u-linh', role: 'seller' })).toBe('SALE-02');
+    expect(devLoginFor({ id: 'u-vy', role: 'seller' })).toBeNull();
   });
 });

@@ -18,19 +18,17 @@ export const SHARED_RULE_KINDS = [...RULE_KINDS, 'margin_floor'] as const;
  */
 export const EXCEPTION_RULE_KINDS: readonly RuleKind[] = RULE_KINDS.filter((k) => k !== 'markup');
 
-/**
- * Loại dịch vụ đã có luồng đối chiếu quy tắc: Lưu trú, Cảnh điểm, Xe và Visa.
- * Nhà hàng chưa mở rộng nghiệp vụ.
- */
-export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'attraction', 'vehicle', 'visa'];
-/** Min-stay là số đêm lưu trú, không áp dụng cho vé tham quan, xe và visa. */
+/** Loại dịch vụ có quy tắc giá. Không có visa: visa không còn trong báo giá (UC-D09, xử lý ở bước đoàn khách). */
+export const RULE_SERVICE_TYPES: readonly ServiceType[] = ['hotel', 'restaurant', 'attraction', 'vehicle'];
+/** Min-stay là số đêm lưu trú, không áp dụng cho nhà hàng, vé tham quan và xe. */
 export const RULE_KINDS_BY_SERVICE: Record<ServiceType, readonly SharedRuleKind[]> = {
   hotel: SHARED_RULE_KINDS,
   attraction: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
   vehicle: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
-  restaurant: [],
-  // Visa tính theo khách hoặc đoàn: phụ thu, giảm giá đoàn, FOC (vd 15+1), markup. Không có min-stay.
-  visa: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
+  // Nhà hàng tính theo suất: phụ thu (lễ Tết, phòng riêng), giảm giá đoàn, FOC (vd 15+1 suất), markup.
+  restaurant: ['surcharge', 'discount', 'foc', 'markup', 'margin_floor'],
+  // UC-D09: visa không còn trong báo giá → không có quy tắc giá.
+  visa: [],
 };
 export type SharedRuleKind = (typeof SHARED_RULE_KINDS)[number];
 
@@ -91,6 +89,32 @@ interface RuleCore {
   createdBy: Id;
   createdAt: ISODateTime;
   updatedAt: ISODateTime;
+}
+
+/** Báo giá đang có dòng điều chỉnh từ một quy tắc (`GET /rules/:id/quotations`). */
+export interface RuleQuotation {
+  id: number;
+  quotationNumber: string;
+  versionNumber: number;
+  /** Trạng thái BE: DRAFT, READY, SENT, UNDER_REVIEW, CONFIRMED, CANCELLED, ARCHIVED. */
+  status: string;
+  startDate: ISODate;
+  endDate: ISODate;
+  partnerName: string;
+  /** Tên tour của báo giá (null nếu báo giá không gắn tour). */
+  tourName: string | null;
+  currencyCode: string;
+  itemCount: number;
+  /** Còn ít nhất một dòng đang bật quy tắc. */
+  enabled: boolean;
+  totalDelta: number | null;
+}
+export interface RuleQuotations {
+  quotations: RuleQuotation[];
+  /** Nháp của Sale khác: chỉ đếm, không lộ chi tiết. */
+  hiddenDrafts: number;
+  /** Báo giá đã huỷ / lưu trữ hoặc phiên bản cũ đã bị thay: chỉ đếm (vẫn là lý do không xoá được quy tắc). */
+  inactive: number;
 }
 
 export interface PriceRule extends RuleCore {

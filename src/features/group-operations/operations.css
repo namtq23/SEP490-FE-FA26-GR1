@@ -6,6 +6,8 @@
   margin: auto;
   padding: 24px;
   display: grid;
+  /* minmax(0,1fr): bảng/Kanban bên trong không đẩy trang tràn ngang. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
 }
 .bbk-group-header,
@@ -16,31 +18,31 @@
   gap: 12px;
   flex-wrap: wrap;
 }
-.bbk-group-page h1 {
+.bbk-group-page h1:where(:not(.bbk-group-plain *)) {
   font-size: 24px;
   font-weight: 700;
 }
-.bbk-group-page h2 {
+.bbk-group-page h2:where(:not(.bbk-group-plain *)) {
   font-size: 18px;
   font-weight: 600;
 }
-.bbk-group-page h3 {
+.bbk-group-page h3:where(:not(.bbk-group-plain *)) {
   font-weight: 600;
 }
 .bbk-group-card {
   min-width: 0;
   padding: 20px;
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   border-radius: 12px;
-  background: var(--c-sheet);
+  background: var(--sheet);
   display: grid;
   gap: 14px;
 }
 .bbk-group-notice {
   padding: 12px;
-  border: 1px dashed var(--c-rule);
+  border: 1px dashed var(--rule);
   border-radius: 8px;
-  background: var(--c-sheet-2);
+  background: var(--sheet-2);
 }
 .bbk-group-grid {
   display: grid;
@@ -52,24 +54,24 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
-.bbk-group-page label {
+.bbk-group-page label:where(:not(.bbk-group-plain *)) {
   display: grid;
   gap: 5px;
   font-size: 14px;
 }
-.bbk-group-page input,
-.bbk-group-page select,
-.bbk-group-page textarea {
+.bbk-group-page input:where(:not(.bbk-group-plain *)),
+.bbk-group-page select:where(:not(.bbk-group-plain *)),
+.bbk-group-page textarea:where(:not(.bbk-group-plain *)) {
   min-width: 0;
   width: 100%;
   padding: 8px 10px;
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   border-radius: 6px;
-  background: var(--c-sheet);
+  background: var(--sheet);
   color: inherit;
   min-height: 38px;
 }
-.bbk-group-page input[type='checkbox'] {
+.bbk-group-page input[type='checkbox']:where(:not(.bbk-group-plain *)) {
   width: 18px;
   min-height: 18px;
 }
@@ -92,31 +94,31 @@
 .bbk-group-steps span {
   display: grid;
   place-items: center;
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   border-radius: 50%;
   width: 24px;
   height: 24px;
-  background: var(--c-sheet-2);
+  background: var(--sheet-2);
 }
 .bbk-group-table {
   min-width: 0;
   max-width: 100%;
   overflow: auto;
 }
-.bbk-group-page table {
+.bbk-group-page table:where(:not(.bbk-group-plain *)) {
   width: 100%;
   font-size: 14px;
   border-collapse: collapse;
 }
-.bbk-group-page th,
-.bbk-group-page td {
+.bbk-group-page th:where(:not(.bbk-group-plain *)),
+.bbk-group-page td:where(:not(.bbk-group-plain *)) {
   padding: 10px;
   text-align: left;
-  border-bottom: 1px solid var(--c-rule);
+  border-bottom: 1px solid var(--rule);
   vertical-align: top;
 }
-.bbk-group-page th {
-  background: var(--c-sheet-2);
+.bbk-group-page th:where(:not(.bbk-group-plain *)) {
+  background: var(--sheet-2);
 }
 .bbk-group-actions {
   display: flex;
@@ -126,16 +128,16 @@
 }
 .bbk-group-muted {
   font-size: 13px;
-  color: var(--c-ink-3);
+  color: var(--ink-3);
 }
 .bbk-group-error {
-  color: var(--c-danger);
+  color: var(--danger);
   padding: 12px;
   border: 1px solid currentColor;
   border-radius: 6px;
 }
 .bbk-group-message {
-  border-left: 2px solid var(--c-rule);
+  border-left: 2px solid var(--rule);
   padding: 8px 12px;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
@@ -143,32 +145,181 @@
 .bbk-group-badge {
   font-size: 12px;
   padding: 4px 8px;
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   border-radius: 20px;
+}
+.bbk-group-tab-panel {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bbk-group-next-step {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  border-left: 4px solid var(--ink);
+  border-radius: 8px;
+  background: var(--sheet-2);
+}
+.bbk-group-next-step > p {
+  flex: 1 1 240px;
+  font-weight: 500;
+}
+.bbk-group-doc-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(160px, 220px) auto;
+  align-items: end;
+  gap: 8px 12px;
+}
+.bbk-group-doc-hint {
+  grid-column: 1 / -1;
+  margin-top: -4px;
+}
+.bbk-group-doc-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bbk-group-doc-filters button {
+  padding: 3px 10px;
+  font-size: 13px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: var(--sheet);
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.bbk-group-doc-filters button[aria-pressed='true'] {
+  border-color: var(--rule-strong);
+  background: var(--sheet-2);
+  color: var(--ink);
+  font-weight: 600;
+}
+.bbk-group-doc-filters button span {
+  margin-left: 2px;
+  opacity: 0.7;
 }
 .bbk-group-documents {
   list-style: none;
   padding: 0;
   margin: 0;
-  display: grid;
-  gap: 8px;
+  max-height: 360px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
 }
 .bbk-group-documents li {
-  display: flex;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto auto;
   align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--c-rule);
-  overflow-wrap: anywhere;
+  gap: 10px;
+  padding: 4px 6px 4px 12px;
+  font-size: 14px;
+}
+.bbk-group-documents li + li {
+  border-top: 1px solid var(--rule);
+}
+.bbk-group-documents li:hover {
+  background: var(--sheet-2);
+}
+.bbk-group-doc-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--ink-3);
+}
+.bbk-group-doc-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 500;
+}
+.bbk-group-doc-kind {
+  font-size: 12px;
+  padding: 1px 8px;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+.bbk-group-doc-meta {
+  font-size: 12px;
+  color: var(--ink-3);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .bbk-group-inline {
   display: flex !important;
   align-items: center;
   gap: 8px;
 }
+.bbk-group-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 38%) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+.bbk-group-detail-images,
+.bbk-group-detail-info {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.bbk-group-image-card {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+}
+.bbk-group-image-card figcaption {
+  font-weight: 600;
+  font-size: 14px;
+}
+.bbk-group-guest-image {
+  display: block;
+  width: 100%;
+  max-height: 360px;
+  object-fit: contain;
+  background: var(--sheet-2);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+}
+.bbk-group-description {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.bbk-group-description dt {
+  color: var(--ink-3);
+  font-size: 13px;
+}
+.bbk-group-description dd {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.bbk-group-paste-target {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px dashed var(--rule);
+  border-radius: 8px;
+  font-size: 13px;
+}
+.bbk-group-paste-target:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.bbk-group-image-thumb {
+  display: block;
+  width: 100px;
+  height: 70px;
+  object-fit: contain;
+}
 .bbk-group-section {
-  border: 1px solid var(--c-rule);
+  border: 1px solid var(--rule);
   border-radius: 8px;
   padding: 16px;
   min-width: 0;
@@ -194,15 +345,19 @@
 .bbk-group-editor-actions {
   position: sticky;
   bottom: 0;
-  background: var(--c-sheet);
+  background: var(--sheet);
   padding: 12px 0;
-  border-top: 1px solid var(--c-rule);
+  border-top: 1px solid var(--rule);
   z-index: 5;
 }
-.bbk-group-page button:disabled {
+.bbk-group-page button:disabled:where(:not(.bbk-group-plain *)) {
   opacity: 0.5;
 }
 @media (max-width: 800px) {
+  .bbk-group-detail-layout,
+  .bbk-group-description {
+    grid-template-columns: 1fr;
+  }
   .bbk-group-page {
     padding: 0;
   }
@@ -216,8 +371,23 @@
     padding: 12px;
   }
   .bbk-group-grid,
-  .bbk-group-form {
+  .bbk-group-form,
+  .bbk-group-doc-upload {
     grid-template-columns: 1fr;
+  }
+  .bbk-group-documents li {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+  .bbk-group-doc-kind,
+  .bbk-group-doc-meta {
+    grid-column: 2;
+  }
+  .bbk-group-doc-kind {
+    justify-self: start;
+  }
+  .bbk-group-documents li > button {
+    grid-column: 3;
+    grid-row: 1;
   }
   .bbk-group-checklist {
     columns: 1;
@@ -229,4 +399,103 @@
     height: auto;
     min-height: 32px;
   }
+}
+
+/* #135 — danh sách khách gọn: lọc, chọn khách ngay trên bảng, tiến độ hồ sơ */
+.bbk-group-guest-list {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+.bbk-group-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+.bbk-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.bbk-group-page .bbk-group-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: min(100%, 280px);
+  padding: 0 10px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+  background: var(--sheet);
+}
+.bbk-group-page .bbk-group-search input {
+  border: 0;
+  padding: 7px 0;
+  background: transparent;
+  outline: none;
+}
+.bbk-group-page .bbk-group-check-cell {
+  width: 36px;
+  vertical-align: middle;
+}
+.bbk-group-link-button {
+  font-weight: 600;
+  text-align: left;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.bbk-group-link-button:hover {
+  text-decoration-color: currentColor;
+}
+.bbk-group-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--danger);
+  white-space: nowrap;
+}
+.bbk-group-progress meter {
+  width: 72px;
+  height: 8px;
+}
+.bbk-group-ok {
+  font-size: 13px;
+  color: var(--success);
+  white-space: nowrap;
+}
+.bbk-group-row-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+.bbk-group-selection-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 10px 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--rule-strong);
+  border-radius: 10px;
+  background: var(--sheet);
+  box-shadow: 0 -6px 16px -10px rgb(0 0 0 / 0.25);
+}
+.bbk-group-selection-bar > label {
+  flex: 1 1 260px;
+}
+.bbk-group-header-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  font-size: 14px;
+  color: var(--ink-2);
 }

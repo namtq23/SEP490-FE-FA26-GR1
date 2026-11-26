@@ -34,6 +34,7 @@ export function TourDayForm({
     title: day.title ?? '',
     description: day.description,
     administrativeAreaId: day.administrativeAreaId,
+    administrativeAreaIds: day.administrativeAreaIds ?? (day.administrativeAreaId ? [day.administrativeAreaId] : []),
     nights: day.nights,
     items: day.items.map(({ id, description, serviceCategory, quantity, unit, meals }) => ({
       id,
@@ -93,7 +94,9 @@ export function TourDayForm({
                 />
               </TourField>
               <DayPlaceFields
-                areaId={input.administrativeAreaId ?? null}
+                areaIds={
+                  input.administrativeAreaIds ?? (input.administrativeAreaId ? [input.administrativeAreaId] : [])
+                }
                 nights={input.nights ?? 0}
                 onChange={change}
               />

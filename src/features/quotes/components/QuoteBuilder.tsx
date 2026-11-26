@@ -10,6 +10,7 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { useUsers } from '@/features/admin/hooks/use-admin';
 import { useRegions, useSegments } from '@/features/settings/hooks/use-catalog';
 import { useBuilderActions } from '../hooks/use-builder-actions';
+import { quoteListHref } from '../utils/list-return';
 import { useBuilderShortcuts } from '../hooks/use-builder-shortcuts';
 import { useBuilderView } from '../hooks/use-builder-view';
 import { usePaxTiers } from '../hooks/use-pax-tiers';
@@ -28,7 +29,7 @@ import { EditableTitle } from './header/EditableTitle';
 import { GroupInfoStrip } from './header/GroupInfoStrip';
 import { QuoteActions } from './header/QuoteActions';
 import { QuoteStateBanner } from './header/QuoteStateBanner';
-import { StageProgress } from './header/StageProgress';
+
 import { useRuleToggle } from './use-rule-toggle';
 
 /** S18 — Trình tạo báo giá (khuôn Lịch trình + panel): sửa tại chỗ, tự lưu 2 giây, panel tổng dính phải. */
@@ -92,6 +93,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
     <div className={styles.root}>
       <PageHeader
         className="quotation-page-header"
+        back={{ to: quoteListHref(), label: 'Danh sách báo giá' }}
         code={code}
         status={
           <>
@@ -118,9 +120,6 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
           />
         }
       >
-        {quote.status === 'confirmed' && quote.fulfilmentStage && (
-          <StageProgress stage={quote.fulfilmentStage} quoteId={quote.id} />
-        )}
         <QuoteStateBanner quote={quote} revisions={revisions} canAct={canAct} ownerName={ownerName} />
       </PageHeader>
       <GroupInfoStrip

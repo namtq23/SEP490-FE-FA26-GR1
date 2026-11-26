@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id, ISODate } from '@/types/common';
-import type { MarkupSource } from '../utils/markup-analysis';
 import { ruleService, type ApproveSharedInput } from '../services/rule.service';
 import type {
   PriceExceptionInput,
@@ -18,7 +17,6 @@ export const ruleKeys = {
   shared: () => [...ruleKeys.all, 'shared'] as const,
   pricingContext: (onDate: ISODate) => [...ruleKeys.all, 'pricing-context', onDate] as const,
   samples: () => [...ruleKeys.all, 'samples'] as const,
-  markup: (source: MarkupSource) => [...ruleKeys.all, 'markup-analysis', source] as const,
 };
 
 export const usePriceRules = () => useQuery({ queryKey: ruleKeys.rules(), queryFn: ruleService.listRules });
@@ -28,8 +26,6 @@ export const useSharedRules = () =>
   useQuery({ queryKey: ruleKeys.shared(), queryFn: ruleService.listSharedRules });
 export const useRuleSamples = () =>
   useQuery({ queryKey: ruleKeys.samples(), queryFn: ruleService.listSamples, staleTime: 60_000 });
-export const useMarkupAnalysis = (source: MarkupSource) =>
-  useQuery({ queryKey: ruleKeys.markup(source), queryFn: () => ruleService.markupAnalysis(source) });
 export const usePricingContext = (onDate: ISODate | undefined) =>
   useQuery({
     queryKey: ruleKeys.pricingContext(onDate ?? ''),
@@ -53,6 +49,17 @@ export const useSetRuleStatus = () =>
       successMessage: (r) => (r.status === 'active' ? 'Đã bật quy tắc' : 'Đã tạm tắt quy tắc'),
     },
   );
+export const useRuleQuotations = (variant: 'rule' | 'exception', id: Id | undefined) =>
+  useQuery({
+    queryKey: [...ruleKeys.all, 'quotations', variant, id ?? ''],
+    queryFn: () => ruleService.listRuleQuotations(variant, id ?? ''),
+    enabled: !!id,
+  });
+export const useDeleteRule = () =>
+  useServiceMutation((id: Id) => ruleService.deleteRule(id), {
+    invalidate,
+    successMessage: 'Đã xoá quy tắc',
+  });
 export const useSaveException = () =>
   useServiceMutation(
     ({ id, input }: { id?: Id; input: PriceExceptionInput }) => ruleService.saveException(input, id),
@@ -66,6 +73,11 @@ export const useSetExceptionStatus = () =>
       successMessage: (r) => (r.status === 'active' ? 'Đã bật ngoại lệ' : 'Đã tạm tắt ngoại lệ'),
     },
   );
+export const useDeleteException = () =>
+  useServiceMutation((id: Id) => ruleService.deleteException(id), {
+    invalidate,
+    successMessage: 'Đã xoá ngoại lệ',
+  });
 export const useSaveSharedDraft = () =>
   useServiceMutation(
     ({ id, input }: { id?: Id; input: SharedRuleInput }) => ruleService.saveSharedDraft(input, id),

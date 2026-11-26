@@ -3,7 +3,6 @@ import { logAudit } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import { diffFields, initialFields } from '@/features/admin/utils/audit-diff';
-import { markupAnalysis } from '../utils/markup-analysis';
 import { buildPricingContext } from '../utils/pricing-context';
 import { assertValid, nextCode, ruleFields as fields } from './rule-mock-utils';
 import { ruleSamples } from './rule-samples.mock';
@@ -72,6 +71,21 @@ export const ruleMock: RuleService = {
         return rule;
       }),
     ),
+  deleteRule: (id) =>
+    respond(() =>
+      mockStore.write(['rules', 'auditLogs'], (db) => {
+        const rule = byId(db.rules, id, 'quy tắc');
+        db.rules = db.rules.filter((r) => r.id !== id);
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'rules',
+          action: 'xoá quy tắc',
+          target: rule.name,
+        });
+      }),
+    ),
+  // Mock không lưu dòng điều chỉnh của báo giá theo quy tắc.
+  listRuleQuotations: () => respond(() => ({ quotations: [], hiddenDrafts: 0, inactive: 0 })),
   listExceptions: () => respond(() => mockStore.read((db) => db.exceptions)),
   saveException: (input, id) =>
     respond(() =>
@@ -130,6 +144,19 @@ export const ruleMock: RuleService = {
         return ex;
       }),
     ),
+  deleteException: (id) =>
+    respond(() =>
+      mockStore.write(['exceptions', 'auditLogs'], (db) => {
+        const ex = byId(db.exceptions, id, 'ngoại lệ');
+        db.exceptions = db.exceptions.filter((e) => e.id !== id);
+        logAudit(db, {
+          actorId: requireActor(db).id,
+          area: 'rules',
+          action: 'xoá ngoại lệ nhà cung cấp',
+          target: ex.name,
+        });
+      }),
+    ),
   ...sharedRuleMock,
   getPricingContext: (onDate) =>
     respond(
@@ -146,10 +173,4 @@ export const ruleMock: RuleService = {
       0,
     ),
   listSamples: () => respond(() => mockStore.read(ruleSamples)),
-  markupAnalysis: (source) =>
-    respond(() =>
-      mockStore.read((db) =>
-        markupAnalysis({ quotes: db.quotations, segments: db.segments, seasons: db.seasons, source }),
-      ),
-    ),
 };

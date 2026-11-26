@@ -79,7 +79,8 @@
 }
 .table th {
   height: var(--quote-table-head);
-  padding: 7px;
+  /* Đệm ô như các bảng còn lại (.data-table): 10px dọc · 12px ngang. */
+  padding: 0 12px;
   text-align: left;
   color: var(--ink-2);
   background: var(--sheet-2);
@@ -97,7 +98,7 @@
   font-size: var(--quote-text-body);
   font-weight: 400;
   text-align: left;
-  padding-inline: 7px;
+  padding: 10px 12px;
 }
 .table th:last-child,
 .table td:last-child {
@@ -115,7 +116,7 @@
 .table :global(.totals-row) td {
   font-size: 12px;
   vertical-align: top;
-  padding: var(--quote-space-2) 7px;
+  padding: 10px 12px;
   border-top: 1px solid var(--rule-strong);
 }
 .table :global(.totals-row) :global(.num) {

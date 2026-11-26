@@ -7,11 +7,33 @@ export function RuleSwitch({
   name,
   status,
   onChange,
+  locked,
 }: {
   name: string;
   status: RuleStatus | 'expired';
   onChange: (on: boolean) => void;
+  /** Quy tắc của bộ phận khác: chỉ xem trạng thái. */
+  locked?: boolean;
 }) {
+  if (locked) {
+    return (
+      <Tooltip>
+        <TooltipTrigger asChild>
+          <span
+            tabIndex={0}
+            className="inline-flex rounded-full focus-visible:outline-2 focus-visible:outline-ring"
+          >
+            <Switch
+              checked={status === 'active'}
+              disabled
+              aria-label={`${name}: thuộc bộ phận khác, chỉ xem`}
+            />
+          </span>
+        </TooltipTrigger>
+        <TooltipContent>Thuộc bộ phận khác — chỉ Tổng quản bật/tắt được</TooltipContent>
+      </Tooltip>
+    );
+  }
   if (status === 'expired') {
     return (
       <Tooltip>

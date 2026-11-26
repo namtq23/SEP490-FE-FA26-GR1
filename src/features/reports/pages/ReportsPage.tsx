@@ -1,5 +1,6 @@
 import { Lock } from 'lucide-react';
 import { useEffect, useMemo } from 'react';
+import { Link } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { statusMeta } from '@/components/common/StatusBadge/status-map';
@@ -9,7 +10,6 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { today } from '@/lib/clock';
 import { DEPARTMENT_LABELS, DEPARTMENT_SERVICE_TYPES } from '@/lib/labels';
 import { downloadBlob } from '@/lib/xlsx/download';
-import { useUsers } from '@/features/admin/hooks/use-admin';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import type { QuotationStatus } from '@/features/quotes/services/quotation.types';
 import { useRegions, useSegments } from '@/features/settings/hooks/use-catalog';
@@ -41,10 +41,8 @@ export function ReportsPage() {
   const report = useReportDashboard(filter);
   const segments = useSegments();
   const regions = useRegions();
-  const users = useUsers();
   const segmentName = (id: string) => segments.data?.find((s) => s.id === id)?.name ?? id;
   const regionName = (id: string) => regions.data?.find((r) => r.id === id)?.name ?? id;
-  const userName = (id: string) => users.data?.data?.find((u) => u.id === id)?.name ?? '';
   const deptLabel = dept ? DEPARTMENT_LABELS[dept] : 'chưa gắn bộ phận';
   const scopeLabel = scoped ? `Bộ phận ${deptLabel}` : 'Toàn công ty';
   const data = report.data;
@@ -59,7 +57,6 @@ export function ReportsPage() {
     if (!data) return;
     const csv = buildReportCsv(data, scopeLabel, {
       segment: segmentName,
-      user: userName,
       status: (s) => statusMeta('quotation', s as QuotationStatus).label,
     });
     downloadBlob(
@@ -74,18 +71,23 @@ export function ReportsPage() {
         title="Báo cáo"
         description={`${data?.periodLabel ?? ''} · ${scopeLabel} · số liệu từ tổng chốt của báo giá đã gửi/xác nhận`}
         actions={
-          <ReportToolbar
-            period={params.period}
-            periodLabel={data?.periodLabel ?? '…'}
-            onPeriod={(period) => params.update({ period, month: null })}
-            onPrev={() =>
-              params.update({ anchor: previousAnchor(params.period, params.anchor), month: null })
-            }
-            onNext={() => params.update({ anchor: nextAnchor(params.period, params.anchor), month: null })}
-            canNext={nextAnchor(params.period, params.anchor) <= today()}
-            onExport={exportCsv}
-            exportDisabled={!data}
-          />
+          <>
+            <Button variant="outline" asChild>
+              <Link to="/reports/feedback">Feedback</Link>
+            </Button>
+            <ReportToolbar
+              period={params.period}
+              periodLabel={data?.periodLabel ?? '…'}
+              onPeriod={(period) => params.update({ period, month: null })}
+              onPrev={() =>
+                params.update({ anchor: previousAnchor(params.period, params.anchor), month: null })
+              }
+              onNext={() => params.update({ anchor: nextAnchor(params.period, params.anchor), month: null })}
+              canNext={nextAnchor(params.period, params.anchor) <= today()}
+              onExport={exportCsv}
+              exportDisabled={!data}
+            />
+          </>
         }
       >
         {scoped && (
@@ -139,7 +141,6 @@ export function ReportsPage() {
             metric={params.metric ?? 'revenue'}
             month={params.month}
             segmentName={segmentName}
-            userName={userName}
             regionName={regionName}
             canOpenQuotes={can('quotes.view')}
             filtered={!!params.metric || !!params.month}

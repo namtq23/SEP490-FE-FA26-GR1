@@ -1,5 +1,5 @@
 import { addDays, parseISODate, toISODate } from '@/lib/dates';
-import type { ISODate } from '@/types/common';
+import type { Id, ISODate } from '@/types/common';
 import type { Quotation } from '@/features/quotes/services/quotation.types';
 import type { MarketSegment, Season } from '@/features/settings/services/catalog.types';
 import type {
@@ -103,6 +103,7 @@ export function reportQuoteRows(
   quotes: Quotation[],
   range: PeriodRange,
   scope: QuoteScope,
+  ownerName: (id: Id) => string,
 ): ReportQuoteRow[] {
   return liveQuotes(quotes)
     .filter(scope.includes)
@@ -117,6 +118,7 @@ export function reportQuoteRows(
         partnerName: q.partnerName,
         segmentId: q.segmentId,
         ownerId: q.ownerId,
+        ownerName: ownerName(q.ownerId),
         status: q.status,
         createdAt: q.createdAt,
         sentAt: q.sentAt,

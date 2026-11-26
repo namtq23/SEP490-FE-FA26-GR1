@@ -8,6 +8,7 @@ import {
   type ApiRule,
 } from './rule.mapper';
 import type { RuleService } from './rule.service';
+import type { RuleQuotations } from './rule.types';
 
 /**
  * Quy tắc chung & quy tắc riêng KS — BE có API (spec quy-tac-gia §5).
@@ -15,7 +16,15 @@ import type { RuleService } from './rule.service';
  */
 export type RuleCrudApi = Pick<
   RuleService,
-  'listRules' | 'saveRule' | 'setRuleStatus' | 'listExceptions' | 'saveException' | 'setExceptionStatus'
+  | 'listRules'
+  | 'saveRule'
+  | 'setRuleStatus'
+  | 'deleteRule'
+  | 'listExceptions'
+  | 'saveException'
+  | 'setExceptionStatus'
+  | 'deleteException'
+  | 'listRuleQuotations'
 >;
 
 export const ruleApi: RuleCrudApi = {
@@ -28,6 +37,9 @@ export const ruleApi: RuleCrudApi = {
     ),
   setRuleStatus: async (id, status) =>
     toPriceRule(await httpClient.post<ApiRule>(`/rules/${id}/status`, { status: toApiStatus(status) })),
+  deleteRule: async (id) => {
+    await httpClient.delete<void>(`/rules/${id}`);
+  },
   listExceptions: async () => (await httpClient.get<ApiRule[]>('/rule-exceptions')).map(toPriceException),
   saveException: async (input, id) =>
     toPriceException(
@@ -39,4 +51,9 @@ export const ruleApi: RuleCrudApi = {
     toPriceException(
       await httpClient.post<ApiRule>(`/rule-exceptions/${id}/status`, { status: toApiStatus(status) }),
     ),
+  listRuleQuotations: (variant, id) =>
+    httpClient.get<RuleQuotations>(`/${variant === 'rule' ? 'rules' : 'rule-exceptions'}/${id}/quotations`),
+  deleteException: async (id) => {
+    await httpClient.delete<void>(`/rule-exceptions/${id}`);
+  },
 };

@@ -1,4 +1,5 @@
 import { ListChecks, Send } from 'lucide-react';
+import { useEffect } from 'react';
 import { Controller, useWatch } from 'react-hook-form';
 import { DatePicker } from '@/components/common/DatePicker';
 import { EditSheet } from '@/components/common/EditSheet';
@@ -7,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import type { ServiceType } from '@/types/common';
 import type { RuleLookup } from '../../hooks/use-rule-lookup';
 import { AdjustmentFields } from './AdjustmentFields';
 import { ConditionBuilder } from './ConditionBuilder';
@@ -20,6 +22,7 @@ import {
 } from './editor-config';
 import { KindPicker, ServiceTypePicker } from './KindPicker';
 import { RuleExampleBox } from './RuleExampleBox';
+import { RuleQuotationsSection } from './RuleQuotationsSection';
 import { ScopeFields } from './ScopeFields';
 import { StatusField } from './StatusField';
 import { SupplierFields, type SupplierOption } from './SupplierFields';
@@ -37,6 +40,8 @@ interface RuleEditorSheetProps {
   lookup: RuleLookup;
   suppliers?: SupplierOption[];
   onSaved?: (id: string) => void;
+  /** Dịch vụ được chọn (Quản lý: theo bộ phận); bỏ trống = mọi dịch vụ. */
+  allowedServices?: readonly ServiceType[];
 }
 
 const SECTION = 'text-label text-ink-3 uppercase';
@@ -52,6 +57,7 @@ export function RuleEditorSheet({
   lookup,
   suppliers = [],
   onSaved,
+  allowedServices,
 }: RuleEditorSheetProps) {
   const { can } = usePermissions();
   const { form, submit, proposeShared, saveAndPropose, pending, changeService } = useRuleEditor({
@@ -64,6 +70,17 @@ export function RuleEditorSheet({
   });
   // useWatch không tên trả đủ giá trị form (có mặc định); đối tượng mới mỗi lần đổi → ô Ví dụ tính lại.
   const values = useWatch({ control: form.control }) as RuleFormValues;
+  // Tạo mới / nhân bản: mặc định Khách sạn — Quản lý bộ phận khác chuyển sang dịch vụ đầu tiên của mình.
+  const firstAllowed = allowedServices?.[0];
+  useEffect(() => {
+    if (!open || rule || readOnly || !allowedServices || !firstAllowed) return;
+    const current = form.getValues('serviceTypes');
+    if (current.every((t) => allowedServices.includes(t))) return;
+    changeService(firstAllowed);
+    // Dịch vụ mặc định của người dùng, không phải thay đổi của họ → không hỏi "Bỏ thay đổi" khi đóng.
+    form.reset(form.getValues());
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- chỉ chạy khi mở trình sửa
+  }, [open, rule, template]);
   const { errors, isDirty } = form.formState;
   const exception = mode === 'exception';
   const titles = MODE_TITLES[mode];
@@ -114,6 +131,7 @@ export function RuleEditorSheet({
                 value={field.value}
                 onChange={(types) => types[0] && changeService(types[0])}
                 disabled={readOnly}
+                allowed={allowedServices}
                 invalid={!!errors.serviceTypes}
               />
             )}
@@ -221,6 +239,11 @@ export function RuleEditorSheet({
         {/* Dòng mẫu là của khách sạn khác → với ngoại lệ luôn "không áp", không có ích. */}
         {!exception && <RuleExampleBox values={values} samples={lookup.samples} lookup={lookup.lookup} />}
       </fieldset>
+      {rule && mode !== 'shared' && (
+        <div className="mt-5">
+          <RuleQuotationsSection variant={exception ? 'exception' : 'rule'} ruleId={rule.id} />
+        </div>
+      )}
     </EditSheet>
   );
 }

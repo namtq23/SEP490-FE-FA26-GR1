@@ -16,7 +16,6 @@ export function landingPath(user: PermissionSubject | null | undefined, matrix?:
     ['rates.view', '/rates'],
     ['suppliers.view', '/suppliers'],
     ['catalog.view', '/settings/seasons'],
-    ['audit.view', '/admin/audit-log'],
   ];
   return candidates.find(([p]) => can(user, p, ctx))?.[1] ?? '/403';
 }

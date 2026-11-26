@@ -65,7 +65,7 @@ export const SEED_RULES: PriceRule[] = [
     name: 'Markup Âu–Mỹ–Úc 20%',
     kind: 'markup',
     value: { mode: 'percent', amount: 20 },
-    serviceTypes: ['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'],
+    serviceTypes: ['hotel', 'vehicle', 'restaurant', 'attraction'],
     conditions: [{ attribute: 'segment', operator: 'in', values: ['seg-eu-us'] }],
     validFrom: '2026-07-01',
     validTo: '2027-06-30',

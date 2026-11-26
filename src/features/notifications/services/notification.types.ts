@@ -20,7 +20,10 @@ export type NotificationKind =
   // Duyệt báo giá: Tổng quản nhận khi Sale gửi duyệt; Sale nhận khi được duyệt / bị trả về.
   | 'quotation_approval_requested'
   | 'quotation_approved'
-  | 'quotation_rejected';
+  | 'quotation_rejected'
+  // UC-D08 — nhắc việc sau chốt báo giá (Sale: thiếu feedback; nhân viên visa: đoàn sắp đi chưa xong visa).
+  | 'feedback_missing'
+  | 'group_visa_pending';
 
 export interface Notification {
   id: Id;

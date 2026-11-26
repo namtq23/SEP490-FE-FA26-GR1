@@ -2,8 +2,8 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
-import { StageAdvanceButton } from '../header/StageAdvanceButton';
 import type { ApprovalRights } from '../../utils/approval-banner';
+import { groupHref } from '../../utils/group-link';
 import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 
 export function WorkspaceButtons({
@@ -63,6 +63,9 @@ export function WorkspaceButtons({
       {detail.status === 'CONFIRMED' && (
         <>
           <Button variant="outline" size="sm" asChild>
+            <Link to={`/quotes/${detail.id}/guide-print`}>PDF cho HDV</Link>
+          </Button>
+          <Button variant="outline" size="sm" asChild>
             <Link to={`/quotes/${detail.id}/estimate`}>Dự toán</Link>
           </Button>
           <Button variant="outline" size="sm" asChild>
@@ -98,7 +101,11 @@ export function WorkspaceButtons({
           {button('confirm', 'Xác nhận chốt', true)}
         </>
       )}
-      {detail.status === 'CONFIRMED' && <StageAdvanceButton quote={quote} canAct={canManage} />}
+      {detail.status === 'CONFIRMED' && quote.groupId && (
+        <Button size="sm" asChild>
+          <Link to={groupHref(quote.groupId)}>Mở đoàn</Link>
+        </Button>
+      )}
     </>
   );
 }

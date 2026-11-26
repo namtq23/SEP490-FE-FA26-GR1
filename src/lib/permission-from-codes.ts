@@ -71,8 +71,8 @@ export function levelsFromCodes(
       ? 'R'
       : 'none';
 
-  // Quản trị: user.admin → F; không có thì chỉ giữ R (Nhật ký) nếu mặc định là R.
-  levels.admin = has('user.admin') ? 'F' : d.admin === 'R' ? 'R' : 'none';
+  // Quản trị: user.admin → F; không có thì không thấy khu vực này.
+  levels.admin = has('user.admin') ? 'F' : 'none';
 
   // Quản trị không lập báo giá/tour, kể cả khi tài khoản kiêm thêm vai trò Sale (seed QT-ADMIN).
   // Tour dùng chung xem và gỡ qua `tours.moderate` (khu vực admin).

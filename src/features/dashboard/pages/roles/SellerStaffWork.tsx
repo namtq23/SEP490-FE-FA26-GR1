@@ -6,12 +6,12 @@ import { DeparturesPanel } from '../../components/panels/DeparturesPanel';
 import { TaskGroups, TaskList } from '../../components/TaskCard';
 import { SellerQueues } from '../../components/SellerQueues';
 import { SellerFinance, SellerReminders } from '../../components/SellerOverview';
+import { SellerGroupsPanel } from '../../components/SellerGroupsPanel';
 
-/** S02 — Sale: số báo giá tháng · Cần xử lý (nháp, đã gửi chờ phản hồi) · Đoàn sắp khởi hành. */
+/** S02 — Sale: khối Báo giá (số tháng, cần xử lý) tách khỏi khối Đoàn (đếm theo trạng thái vận hành). */
 export function SellerWorkView({ work }: { work: SellerWork }) {
   return (
     <>
-      {work.monthlyFinance && <SellerFinance finance={work.monthlyFinance} />}
       <div className="grid items-start gap-section-gap xl:grid-cols-3">
         <div className="xl:col-span-2">
           {work.queues ? (
@@ -23,6 +23,8 @@ export function SellerWorkView({ work }: { work: SellerWork }) {
           )}
         </div>
         <div className="flex flex-col gap-section-gap">
+          {work.monthlyFinance && <SellerFinance finance={work.monthlyFinance} />}
+          <SellerGroupsPanel />
           {work.reminders && <SellerReminders reminders={work.reminders} />}
           <DeparturesPanel rows={work.departures} link={work.departuresLink} />
         </div>

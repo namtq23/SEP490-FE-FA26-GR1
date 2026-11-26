@@ -53,6 +53,20 @@ export const routes: RouteObject[] = [
         ],
       },
       {
+        path: '/quotes/:quoteId/guide-print',
+        ...guarded(['quotes.view']),
+        children: [
+          {
+            index: true,
+            element: (
+              <Suspense fallback={<AppLoading />}>
+                <P.GuidePrint />
+              </Suspense>
+            ),
+          },
+        ],
+      },
+      {
         element: <AppShell />,
         children: [
           { index: true, handle: crumb('Việc của tôi'), element: <LandingRedirect /> },
@@ -222,7 +236,6 @@ export const routes: RouteObject[] = [
                     handle: crumb('Ngoại lệ nhà cung cấp'),
                     element: <P.RuleExceptions />,
                   },
-                  { path: 'markup', handle: crumb('Phân tích markup'), element: <P.MarkupAnalysis /> },
                 ],
               },
               {
@@ -235,7 +248,10 @@ export const routes: RouteObject[] = [
           {
             path: 'reports',
             ...guarded(['reports.view'], 'Báo cáo'),
-            children: [{ index: true, element: <P.Reports /> }],
+            children: [
+              { index: true, element: <P.Reports /> },
+              { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackReport /> },
+            ],
           },
           {
             path: 'settings',
@@ -271,12 +287,12 @@ export const routes: RouteObject[] = [
                   { path: 'users', handle: crumb('Người dùng'), element: <P.Users /> },
                   { path: 'roles', handle: crumb('Vai trò & quyền'), element: <P.RolesPermissions /> },
                   { path: 'regions', handle: crumb('Khu vực'), element: <P.Regions /> },
+                  {
+                    path: 'audit-log',
+                    handle: crumb('Nhật ký'),
+                    children: [{ index: true, element: <P.AuditLog /> }],
+                  },
                 ],
-              },
-              {
-                path: 'audit-log',
-                ...guarded(['audit.view'], 'Nhật ký'),
-                children: [{ index: true, element: <P.AuditLog /> }],
               },
             ],
           },

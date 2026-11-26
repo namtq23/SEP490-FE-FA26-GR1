@@ -6,7 +6,7 @@ import type {
   BackendQuotationItem,
 } from '@/features/quotes/services/quotation-detail.api';
 import { dayPlace } from '@/features/quotes/utils/day-place';
-import { mealText } from '../utils/meals';
+import { mealNote } from '../utils/meals';
 import s from './ProgramTable.module.css';
 
 /** Shared program view; never renders internal quotation-item notes or cost data. */
@@ -33,13 +33,9 @@ export function ProgramTable({
     items.map((item) => (
       <div key={item.id} className={s.service}>
         <span>{item.name}</span>
-        {item.meals?.length ? (
-          <small>
-            {item.serviceCategory === 'ACCOMMODATION'
-              ? 'Ăn sáng gồm trong giá phòng'
-              : `Bữa: ${mealText(item.meals)}`}
-          </small>
-        ) : null}
+        {mealNote(item.serviceCategory, item.meals) && (
+          <small>{mealNote(item.serviceCategory, item.meals)}</small>
+        )}
         {!customer && (
           <small>
             {item.quantity} {item.unit} × {item.occurrenceCount}

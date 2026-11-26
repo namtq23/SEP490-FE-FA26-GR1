@@ -70,7 +70,7 @@ function crc32(data: Uint8Array): number {
 }
 
 /** Đóng gói các file thành zip (không nén — file bảng giá nhỏ, Excel mở bình thường). */
-export function writeZip(entries: { name: string; content: string }[]): Blob {
+export function writeZip(entries: { name: string; content: string | Uint8Array }[]): Blob {
   const encoder = new TextEncoder();
   const localParts: BlobPart[] = [];
   const centralParts: Uint8Array<ArrayBuffer>[] = [];
@@ -78,7 +78,8 @@ export function writeZip(entries: { name: string; content: string }[]): Blob {
 
   for (const entry of entries) {
     const name = encoder.encode(entry.name);
-    const data = encoder.encode(entry.content) as Uint8Array<ArrayBuffer>;
+    const data =
+      typeof entry.content === 'string' ? encoder.encode(entry.content) : new Uint8Array(entry.content);
     const crc = crc32(data);
 
     const local = new Uint8Array(30 + name.length);

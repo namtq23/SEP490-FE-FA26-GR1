@@ -3,6 +3,7 @@ import { MoneyText } from '@/components/common/MoneyText';
 import { formatMoney, formatPercent } from '@/lib/format';
 import type { Quotation } from '../../services/quotation.types';
 import type { QuotationCalculation } from '../../utils/pricing.types';
+import { supplierFocBenefit } from '../../utils/supplier-foc-benefit';
 import styles from './QuotationStatement.module.css';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 export function QuotationStatement({ quote, calculation, floorPct }: Props) {
   const t = calculation.totals;
   const below = calculation.floorGapPerPaxUsd !== null && floorPct !== null;
+  const focBenefit = quote.apiDetail ? supplierFocBenefit(quote.apiDetail) : 0;
   return (
     <section id="statement-card" tabIndex={-1} className={styles.root} aria-live="polite">
       <h3 className={styles.heading}>GIÁ BÁN / PAX · PHƯƠNG ÁN {quote.selectedOption}</h3>
@@ -50,6 +52,13 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
           </dd>
         </div>
       </dl>
+      {focBenefit > 0 && quote.apiDetail && (
+        <p className="text-caption text-ink-3" role="note">
+          Đã chuyển {formatMoney(focBenefit, quote.apiDetail.currencyCode === 'VND' ? 'VND' : 'USD')} lợi
+          ích FOC NCC cho khách (giảm
+          giá bán theo suất NCC tặng).
+        </p>
+      )}
       {below && (
         <p className={styles.warning} role="status">
           <TriangleAlert aria-hidden />

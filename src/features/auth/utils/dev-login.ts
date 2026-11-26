@@ -13,13 +13,19 @@ const STAFF_BY_DEPARTMENT: Partial<Record<Department, { manager: string; staff: 
  * Thẻ "Tài khoản demo nhanh" (người dùng mock) → mã nhân viên dev có thật ở BE cùng vai trò và bộ phận
  * (db/seed/01_dev_users.sql, 02_dev_department_users.sql). Không có tài khoản tương ứng → null.
  */
-export function devLoginFor(user: { role: Role; department?: Department | null }): string | null {
+export function devLoginFor(user: {
+  id?: string;
+  role: Role;
+  department?: Department | null;
+}): string | null {
   switch (user.role) {
     case 'admin':
       return 'QT-ADMIN';
     case 'department_head':
       return 'TQ-01';
     case 'seller':
+      if (user.id === 'u-linh') return 'SALE-02';
+      if (user.id === 'u-vy') return null;
       return 'SALE-01';
     case 'manager':
     case 'staff':

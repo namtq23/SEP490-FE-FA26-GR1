@@ -1,4 +1,5 @@
 import type { EvisaProfile } from './guest-profile';
+import type { GroupStatus } from './group-status';
 export interface Group {
   id: number;
   name: string;
@@ -13,6 +14,24 @@ export interface Group {
   quotationNumber?: string | null;
   versionNumber?: number | null;
   quotationStatus?: string | null;
+  /** Vòng đời đoàn (tách khỏi báo giá). */
+  status: GroupStatus;
+  completedAt: string | null;
+  cancelledAt: string | null;
+  cancelReason: string | null;
+  /** Chỉ có ở danh sách đoàn. */
+  guestCount?: number;
+  hasFeedback?: boolean;
+}
+export interface StatusHistoryEntry {
+  id: number;
+  fromStatus: GroupStatus | null;
+  toStatus: GroupStatus;
+  reason: string | null;
+  /** null = hệ thống tự chuyển theo ngày. */
+  actorId: number | null;
+  actorName: string | null;
+  createdAt: string;
 }
 export interface Guest {
   profile?: Partial<EvisaProfile>;
@@ -74,7 +93,8 @@ export interface TransportOptions {
 export interface Request {
   id: number;
   kind: 'VISA' | 'TRANSPORT';
-  assignedTo: number;
+  /** null = phiếu mở, ai trong bộ phận Xe–Visa nhận việc trước thì phụ trách. */
+  assignedTo: number | null;
   status: string;
   details: Details;
   revision: number;
@@ -101,6 +121,8 @@ export interface Message {
 }
 export interface Detail extends Group {
   canSell: boolean;
+  hasFeedback: boolean;
+  statusHistory: StatusHistoryEntry[];
   guests: Guest[];
   requests: Request[];
   messages: Message[];
@@ -133,16 +155,3 @@ export const labels: Record<string, string> = {
   RESULT_READY: 'Có kết quả',
   DELIVERED: 'Đã bàn giao',
 };
-export interface Options {
-  tours: { id: number; name: string }[];
-  partners: { id: number; name: string }[];
-  quotations: {
-    id: number;
-    quotationNumber: string;
-    versionNumber: number;
-    tourId: number;
-    partnerAgentId: number;
-    startDate: string;
-    endDate: string;
-  }[];
-}

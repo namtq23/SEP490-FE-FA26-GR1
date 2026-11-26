@@ -69,6 +69,7 @@ export function ApiHeaderForm({
             manualSupplement === null || manualSupplement === '' ? null : Number(manualSupplement),
           validUntil: String(data.get('validUntil')),
           isNoShopping: data.has('isNoShopping'),
+          supplierFocToCustomer: data.has('supplierFocToCustomer'),
         });
       }}
     >
@@ -184,6 +185,18 @@ export function ApiHeaderForm({
       </FormField>
       <FormField label="No-shopping">
         <input name="isNoShopping" type="checkbox" defaultChecked={d.isNoShopping} />
+      </FormField>
+      <FormField label="FOC NCC giảm giá bán" wide>
+        <input
+          name="supplierFocToCustomer"
+          type="checkbox"
+          aria-describedby="supplier-foc-hint"
+          defaultChecked={d.supplierFocToCustomer ?? false}
+        />
+        <small id="supplier-foc-hint">
+          Không tích: suất NCC tặng (vd 15 trả tặng 1) chỉ giảm vốn, BBK giữ làm lãi. Tích: trừ cả vào số
+          lượng tính bán của mọi dòng dịch vụ, giá/khách giảm theo. Khác FOC đoàn (BBK tặng khách).
+        </small>
       </FormField>
     </WorkspaceForm>
   );

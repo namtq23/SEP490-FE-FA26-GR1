@@ -6,7 +6,6 @@ import { ruleKeys } from '@/features/rules/hooks/use-rules';
 import { ruleService } from '@/features/rules/services/rule.service';
 import { quotationService, type QuotationItemPatch } from '../services/quotation.service';
 import type {
-  FulfilmentStage,
   ManualItemInput,
   OptionCode,
   Quotation,
@@ -147,10 +146,10 @@ export const useSetRuleDecision = () =>
     quiet,
   );
 export const useMarkQuotationSent = () =>
-  useServiceMutation(
-    ({ id, reason }: { id: Id; reason?: string }) => quotationService.markSent(id, reason),
-    { invalidate, successMessage: 'Đã ghi nhận gửi đối tác' },
-  );
+  useServiceMutation(({ id, reason }: { id: Id; reason?: string }) => quotationService.markSent(id, reason), {
+    invalidate,
+    successMessage: 'Đã ghi nhận gửi đối tác',
+  });
 export const useMarkQuotationUnderReview = () =>
   useServiceMutation(
     ({ id, reason }: { id: Id; reason: string }) => quotationService.markUnderReview(id, reason),
@@ -162,21 +161,15 @@ export const useReopenQuotation = () =>
     successMessage: (q) => `Đã tạo Bản sửa ${q.revision}`,
   });
 export const useConfirmQuotation = () =>
-  useServiceMutation(
-    ({ id, reason }: { id: Id; reason?: string }) => quotationService.confirm(id, reason),
-    { invalidate, successMessage: 'Đã xác nhận báo giá' },
-  );
+  useServiceMutation(({ id, reason }: { id: Id; reason?: string }) => quotationService.confirm(id, reason), {
+    invalidate,
+    successMessage: 'Đã xác nhận báo giá',
+  });
 export const useCancelQuotation = () =>
   useServiceMutation(({ id, reason }: { id: Id; reason: string }) => quotationService.cancel(id, reason), {
     invalidate,
     successMessage: 'Đã huỷ báo giá',
   });
-export const useAdvanceQuotationStage = () =>
-  useServiceMutation(
-    ({ id, to, reason }: { id: Id; to: FulfilmentStage; reason?: string }) =>
-      quotationService.advanceStage(id, to, reason),
-    { invalidate, successMessage: 'Đã chuyển bước vận hành' },
-  );
 export const useDuplicateQuotation = () =>
   useServiceMutation(quotationService.duplicate, {
     invalidate,

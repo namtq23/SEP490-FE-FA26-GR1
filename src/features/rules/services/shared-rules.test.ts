@@ -12,7 +12,7 @@ const floor = (pct: number): SharedRuleInput => ({
   name: `Sàn lãi gộp ${pct}%`,
   kind: 'margin_floor',
   value: { mode: 'percent', amount: pct },
-  serviceTypes: ['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'],
+  serviceTypes: ['hotel', 'vehicle', 'restaurant', 'attraction'],
   conditions: [],
   validFrom: '2026-10-01',
   validTo: '2027-12-31',

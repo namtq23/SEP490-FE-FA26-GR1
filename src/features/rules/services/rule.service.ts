@@ -1,7 +1,6 @@
 import { isMock } from '@/lib/config';
 import type { Id, ISODate } from '@/types/common';
 import type { PricingContext } from '@/features/quotes/utils/pricing.types';
-import type { MarkupAnalysis, MarkupSource } from '../utils/markup-analysis';
 import type { RuleSample } from './rule-sample.types';
 import type {
   PriceException,
@@ -9,6 +8,7 @@ import type {
   PriceRule,
   PriceRuleInput,
   RejectSharedInput,
+  RuleQuotations,
   RuleStatus,
   SharedRule,
   SharedRuleInput,
@@ -27,9 +27,14 @@ export interface RuleService {
   listRules(): Promise<PriceRule[]>;
   saveRule(input: PriceRuleInput, id?: Id): Promise<PriceRule>;
   setRuleStatus(id: Id, status: RuleStatus): Promise<PriceRule>;
+  /** Xoá hẳn — BE từ chối (409) nếu quy tắc đã được áp vào báo giá. */
+  deleteRule(id: Id): Promise<void>;
   listExceptions(): Promise<PriceException[]>;
   saveException(input: PriceExceptionInput, id?: Id): Promise<PriceException>;
   setExceptionStatus(id: Id, status: RuleStatus): Promise<PriceException>;
+  deleteException(id: Id): Promise<void>;
+  /** Báo giá đang có dòng điều chỉnh từ quy tắc / ngoại lệ. */
+  listRuleQuotations(variant: 'rule' | 'exception', id: Id): Promise<RuleQuotations>;
   listSharedRules(): Promise<SharedRule[]>;
   saveSharedDraft(input: SharedRuleInput, id?: Id): Promise<SharedRule>;
   /** Nháp → Chờ Tổng quản duyệt. */
@@ -43,12 +48,10 @@ export interface RuleService {
   getPricingContext(onDate: ISODate): Promise<PricingContext>;
   /** Dòng mẫu để tính "Ví dụ" trước/sau. */
   listSamples(): Promise<RuleSample[]>;
-  /** Markup mục tiêu vs thực tế theo phân khúc × hạng sao × mùa. */
-  markupAnalysis(source: MarkupSource): Promise<MarkupAnalysis>;
 }
 
 /**
  * Bật API thật bằng cờ `rules` trong `VITE_REAL_API_FEATURES`. Khi bật, chỉ quy tắc chung/riêng KS gọi BE;
- * các phần BE chưa có (dùng chung, ngữ cảnh báo giá, mẫu, markup) vẫn chạy mock.
+ * các phần BE chưa có (dùng chung, ngữ cảnh báo giá, mẫu) vẫn chạy mock.
  */
 export const ruleService: RuleService = isMock('rules') ? ruleMock : { ...ruleMock, ...ruleApi };

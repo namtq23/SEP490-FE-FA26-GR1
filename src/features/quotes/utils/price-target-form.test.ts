@@ -56,6 +56,8 @@ describe('headerPatchOf (áp dụng gợi ý qua PATCH đầy đủ)', () => {
       singleRoomSupplement: null,
       validUntil: '2026-12-23',
       isNoShopping: true,
+      // BE cũ chưa trả trường này → gửi false (giữ hành vi mặc định).
+      supplierFocToCustomer: false,
     });
   });
 

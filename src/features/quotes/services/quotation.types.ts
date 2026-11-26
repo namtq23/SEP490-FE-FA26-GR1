@@ -8,8 +8,11 @@ import type { BackendQuotationDetail } from './quotation-detail.api';
  */
 export type QuotationStatus = 'draft' | 'sent' | 'under_review' | 'confirmed' | 'cancelled';
 
-/** UC-D01: bước vận hành sau xác nhận. Khớp enum BE, chỉ có giá trị khi status = confirmed. */
-export type FulfilmentStage = 'CONFIRMED' | 'PREPARING' | 'RUNNING' | 'AWAITING_FEEDBACK' | 'DONE';
+/**
+ * Trạng thái đoàn (vòng đời vận hành tách khỏi báo giá). Đoàn tự tạo khi khách xác nhận báo giá
+ * và luôn gắn bản đang áp dụng; báo giá chỉ hiển thị để dẫn sang trang đoàn.
+ */
+export type GroupStatus = 'PREPARING' | 'RUNNING' | 'AWAITING_FEEDBACK' | 'DONE' | 'CANCELLED';
 
 /** Nguồn giá của dòng: Kho giá (đã duyệt) hoặc nhập tay rủi ro. */
 export type PriceSource = 'repository' | 'estimate' | 'pending_supplier';
@@ -159,6 +162,8 @@ export interface Quotation {
   /** VND / USD. */
   exchangeRate: number;
   noShopping: boolean;
+  /** FOC NCC chuyển thành giảm giá bán cho khách (mặc định false: giữ làm lãi). */
+  supplierFocToCustomer?: boolean;
   markupPct: number;
   status: QuotationStatus;
   /** Phương án tour (A luôn có). Thay `hotelOptions` cũ — xem migrateQuotation. */
@@ -180,9 +185,9 @@ export interface Quotation {
   cancelReason?: string;
   /** Lý do của trạng thái hiện tại (vì sao đang ở trạng thái này). */
   statusReason?: string;
-  /** UC-D01: bước vận hành sau xác nhận; chỉ có khi status = confirmed. */
-  fulfilmentStage?: FulfilmentStage;
-  completedAt?: ISODateTime;
+  /** Đoàn của mã báo giá (tạo khi khách xác nhận). */
+  groupId?: Id;
+  groupStatus?: GroupStatus;
   /** Duyệt trước khi gửi khách (chỉ với Sale cần duyệt). */
   approvalStatus?: QuotationApprovalStatus;
   totalsSnapshot?: QuotationTotalsSnapshot;

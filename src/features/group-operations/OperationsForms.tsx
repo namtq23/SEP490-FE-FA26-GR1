@@ -1,40 +1,12 @@
-import { useState, type FormEvent } from 'react';
+import type { FormEvent } from 'react';
 import { Button } from '@/components/ui/button';
 import type { Detail, Rate, Staff } from './types';
 import s from './operations-styles';
-import { GuestEditor } from './GuestEditor';
 type Save = (path: string, input: object) => Promise<unknown>;
 const values = (e: FormEvent<HTMLFormElement>) => {
   e.preventDefault();
   return new FormData(e.currentTarget);
 };
-export function GuestForm({ group, save, pending }: { group: Detail; save: Save; pending: boolean }) {
-  const [message, setMessage] = useState('');
-  const [formKey, setFormKey] = useState(0);
-  const blocked =
-    group.canSell ||
-    !group.requests.some((req) => req.kind === 'VISA' && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status));
-  return (
-    <details className={s.card}>
-      <summary>Thêm khách vào đoàn</summary>
-      <GuestEditor
-        key={formKey}
-        group={group}
-        pending={pending || blocked}
-        save={(input) => save(`/group-operations/${group.id}/guests`, input)}
-        onSaved={() => {
-          setMessage('Đã thêm khách.');
-          setFormKey((k) => k + 1);
-        }}
-      />
-      {message && (
-        <p role="status" className={s.notice}>
-          {message}
-        </p>
-      )}
-    </details>
-  );
-}
 export function RequestForm({
   group,
   staff,
@@ -50,7 +22,10 @@ export function RequestForm({
   if (group.requests.some((r) => r.kind === 'VISA')) return null;
   return (
     <>
-      <p>Chọn người phụ trách và lưu nháp. Sau đó bấm Gửi yêu cầu trên phiếu.</p>
+      <p>
+        Giao cho một nhân viên cụ thể, hoặc để mở cho cả bộ phận Xe–Visa. Lưu nháp rồi bấm Gửi yêu cầu trên
+        phiếu.
+      </p>
       <form
         className={s.form}
         onSubmit={async (e) => {
@@ -58,7 +33,7 @@ export function RequestForm({
           const f = values(e);
           const result = await save(`/group-operations/${group.id}/requests`, {
             kind: 'VISA',
-            assignedTo: Number(f.get('assigned')),
+            assignedTo: Number(f.get('assigned')) || null,
             details: {
               title: f.get('title'),
               deadline: f.get('deadline'),
@@ -75,8 +50,8 @@ export function RequestForm({
       >
         <label>
           Người phụ trách
-          <select name="assigned" required>
-            <option value="">Chọn nhân viên visa</option>
+          <select name="assigned" defaultValue="">
+            <option value="">Để mở: ai trong bộ phận Xe–Visa nhận trước thì làm</option>
             {staff.map((v) => (
               <option key={v.id} value={v.id}>
                 {v.lastName} {v.firstName} · {v.employeeCode}

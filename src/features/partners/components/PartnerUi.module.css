@@ -30,27 +30,39 @@
   flex: 1;
   min-width: 220px;
 }
+/* Khung bảng + chân phân trang, đồng bộ với DataTable: bo góc, viền nhạt, nền giấy, đổ bóng nhẹ. */
+.card {
+  overflow: hidden;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  background: var(--sheet);
+  box-shadow: var(--shadow-card);
+}
 .table {
   overflow-x: auto;
-  border: 1px solid var(--rule);
-  background: var(--sheet);
 }
 .table table {
   width: 100%;
   border-collapse: collapse;
   min-width: 720px;
-  font-size: 14px;
 }
+/* Cỡ chữ như DataTable (.data-table): ô 14px, tiêu đề cột 13px chữ thường. */
 .table th,
 .table td {
-  padding: 14px 16px;
+  padding: 10px 12px;
   text-align: left;
   border-bottom: 1px solid var(--rule);
   vertical-align: top;
+  font-size: 14px;
+  line-height: 1.4;
 }
 .table th {
-  font-size: 12px;
-  text-transform: uppercase;
+  height: var(--size-row);
+  padding-top: 0;
+  padding-bottom: 0;
+  vertical-align: middle;
+  font: 500 13px/1.3 var(--font-family-sans);
+  white-space: nowrap;
   color: var(--ink-3);
   background: var(--sheet-2);
 }

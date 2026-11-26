@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { allowedMeals, mealText, normalizeMeals, toggleMeal } from './meals';
+import { allowedMeals, mealNote, mealText, normalizeMeals, toggleMeal } from './meals';
 import { changeCategory } from './tour-items';
 
 describe('meals (UC-T03)', () => {
@@ -28,6 +28,15 @@ describe('meals (UC-T03)', () => {
     expect(mealText(['B', 'L', 'D'])).toBe('Sáng · Trưa · Tối');
     expect(mealText([])).toBe('');
     expect(mealText()).toBe('');
+  });
+
+  it('mealNote cho nhãn bữa theo từng dòng (E1-03)', () => {
+    expect(mealNote('DINING', ['L', 'B'])).toBe('Bữa: Sáng · Trưa');
+    expect(mealNote('DINING', ['D'])).toBe('Bữa: Tối');
+    expect(mealNote('ACCOMMODATION', ['B'])).toBe('Ăn sáng gồm trong giá phòng');
+    expect(mealNote('DINING', [])).toBe('');
+    expect(mealNote('DINING')).toBe('');
+    expect(mealNote('ATTRACTION', ['B'])).toBe('');
   });
 
   it('đổi loại dịch vụ thì bữa không còn hợp lệ tự rơi', () => {

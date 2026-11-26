@@ -95,7 +95,7 @@ export function typeColumns(type: ServiceType): Col[] {
             id: 'minGuests',
             header: 'Khách tối thiểu',
             meta: right,
-            accessorFn: (i) => (i.type === 'restaurant' ? (i.minimumGuests ?? 0) : 0),
+            accessorFn: (i) => (i.type === 'restaurant' ? (i.minimumGuests || i.menuItems?.minPax || 0) : 0),
             cell: ({ getValue }) =>
               getValue<number>() ? (
                 <span className="tabular-nums">{getValue<number>()} khách</span>

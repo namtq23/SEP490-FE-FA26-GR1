@@ -21,7 +21,6 @@ interface ReportDetailProps {
   metric: ReportMetric;
   month: string | null;
   segmentName: (id: string) => string;
-  userName: (id: string) => string;
   regionName: (id: string) => string;
   canOpenQuotes: boolean;
   /** Đang lọc từ thẻ KPI / cột tháng → hiện "Bỏ lọc chi tiết". */

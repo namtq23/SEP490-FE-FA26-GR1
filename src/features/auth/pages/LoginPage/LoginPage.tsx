@@ -201,7 +201,6 @@ export function LoginPage() {
                     <DemoAccountCard
                       key={u.id}
                       user={u}
-                      destination={u.role === 'admin' ? t.login.destUsers : t.login.destMyWork}
                       onSelect={enter}
                       pending={pending}
                     />

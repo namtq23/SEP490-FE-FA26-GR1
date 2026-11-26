@@ -2,7 +2,7 @@ import { httpClient } from '@/lib/http-client';
 import { diffDays } from '@/lib/dates';
 import type { QuotationRow } from './quotation.service';
 import type {
-  FulfilmentStage,
+  GroupStatus,
   Quotation,
   QuotationApprovalStatus,
   QuotationFilter,
@@ -17,8 +17,8 @@ export interface BackendQuotationHeader {
   appliedVersionId?: number | null;
   appliedVersionNumber?: number | null;
   status: 'DRAFT' | 'READY' | 'SENT' | 'UNDER_REVIEW' | 'CONFIRMED' | 'CANCELLED' | 'ARCHIVED';
-  fulfilmentStage?: FulfilmentStage | null;
-  completedAt?: string | null;
+  groupId?: number | null;
+  groupStatus?: GroupStatus | null;
   /** Duyệt trước khi gửi (Sale không có quyền `quotation.send_direct`). Thiếu ở BE cũ = NONE. */
   approvalStatus?: QuotationApprovalStatus;
 
@@ -35,6 +35,8 @@ export interface BackendQuotationHeader {
   exchangeRate: number;
   markupPercent: number | null;
   isNoShopping: boolean;
+  /** Có từ migration BE 0042; thiếu = false. */
+  supplierFocToCustomer?: boolean;
   totalCostAmount: number;
   totalAmount: number;
   pricePerPerson: number;
@@ -87,6 +89,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     groupFoc: q.focGuestCount,
     exchangeRate: q.exchangeRate,
     noShopping: q.isNoShopping,
+    supplierFocToCustomer: q.supplierFocToCustomer ?? false,
     markupPct: q.markupPercent ?? 0,
     status: statuses[q.status],
     options: [],
@@ -103,8 +106,8 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     cancelledAt: q.cancelledAt ?? undefined,
     cancelReason: q.cancelReason ?? undefined,
     statusReason: q.statusReason ?? undefined,
-    fulfilmentStage: q.fulfilmentStage ?? undefined,
-    completedAt: q.completedAt ?? undefined,
+    groupId: q.groupId != null ? String(q.groupId) : undefined,
+    groupStatus: q.groupStatus ?? undefined,
     approvalStatus: q.approvalStatus ?? 'NONE',
 
     totalsSnapshot: {
