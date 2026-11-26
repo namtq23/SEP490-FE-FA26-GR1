@@ -6,9 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { PartnerPicker } from '@/features/partners/components/PartnerPicker';
-import { useTourRequestMutation } from '../hooks/use-tour-requests';
 import type { TourRequest, TourRequestInput } from '../services/tour-requests.types';
 import { TourRequestError } from './TourRequestError';
+import { HttpError } from '@/lib/http-client';
+import { useDebouncedValue } from '@/lib/use-debounced-value';
+import { useTourRequestMutation, useTourRequests } from '../hooks/use-tour-requests';
 import s from './TourRequestUi.module.css';
 
 const count = (value: string) => (value.trim() ? Number(value) : null);
@@ -24,9 +26,35 @@ export function TourRequestFormDialog({ request, close }: { request?: TourReques
     childCount: request?.childCount?.toString() ?? '',
     requirements: request?.requirements ?? '',
   });
+  const [guestTouched, setGuestTouched] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const trimmedCode = values.requestCode.trim().toUpperCase();
+  const debouncedCode = useDebouncedValue(trimmedCode, 250);
+  const codeCheck = useTourRequests({ search: debouncedCode || undefined, page: 1, pageSize: 10 });
+  const isLiveDuplicate =
+    Boolean(debouncedCode) &&
+    debouncedCode === trimmedCode &&
+    (codeCheck.data?.data ?? []).some(
+      (item) => item.requestCode.toUpperCase() === trimmedCode && item.id !== request?.id,
+    );
   const adultCount = count(values.adultCount);
   const childCount = count(values.childCount);
-  const guestError = (adultCount ?? 0) + (childCount ?? 0) > 0 ? undefined : 'Nhập ít nhất một khách.';
+  const today = new Date().toISOString().slice(0, 10);
+  const pastStartDate = !!values.startDate && values.startDate < today;
+  const duplicateCodeError = isLiveDuplicate
+    ? 'Mã yêu cầu đã tồn tại.'
+    : save.error instanceof HttpError &&
+        (save.error.status === 409 || save.error.message.toLowerCase().includes('mã yêu cầu'))
+      ? save.error.message
+      : undefined;
+  const guestError =
+    (adultCount ?? 0) + (childCount ?? 0) <= 0
+      ? 'Nhập ít nhất một khách.'
+      : (adultCount !== null && (adultCount < 0 || adultCount > 100)) ||
+          (childCount !== null && (childCount < 0 || childCount > 100))
+        ? 'Số người lớn và trẻ em tối đa 100 mỗi loại.'
+        : undefined;
+  const showGuestError = (guestTouched || submitted) && !!guestError;
   const field = (key: keyof typeof values, label: string, max: number, type = 'text') => (
     <label className={s.field}>
       <span>{label}</span>
@@ -34,11 +62,31 @@ export function TourRequestFormDialog({ request, close }: { request?: TourReques
         aria-label={label}
         type={type}
         min={type === 'number' ? 0 : undefined}
-        max={type === 'number' ? 10000 : undefined}
+        max={type === 'number' ? 100 : undefined}
         maxLength={type === 'number' ? undefined : max}
+        aria-invalid={(key === 'requestCode' && !!duplicateCodeError) || undefined}
         value={values[key]}
-        onChange={(e) => setValues((old) => ({ ...old, [key]: e.target.value }))}
+        onChange={(e) => {
+          if (key === 'requestCode' && save.error) save.reset();
+          if (key === 'adultCount' || key === 'childCount') setGuestTouched(true);
+          let next = e.target.value;
+          if (type === 'number') {
+            next = next.replace(/\D/g, '');
+            if (next && Number(next) > 100) next = '100';
+          }
+          setValues((old) => ({ ...old, [key]: next }));
+        }}
       />
+      {key === 'requestCode' && duplicateCodeError && (
+        <span role="alert" className="text-caption text-danger">
+          {duplicateCodeError}
+        </span>
+      )}
+      {key === 'startDate' && pastStartDate && (
+        <span role="note" className="text-caption text-amber-600 dark:text-amber-400">
+          Ngày khởi hành dự kiến đã qua — chỉ dùng khi nhập lại yêu cầu cũ.
+        </span>
+      )}
     </label>
   );
   return (
@@ -59,7 +107,8 @@ export function TourRequestFormDialog({ request, close }: { request?: TourReques
           className={s.form}
           onSubmit={(e) => {
             e.preventDefault();
-            if (!partnerAgentId || guestError) return;
+            setSubmitted(true);
+            if (!partnerAgentId || guestError || duplicateCodeError) return;
             const input: TourRequestInput = {
               partnerAgentId,
               requestCode: values.requestCode.trim().toUpperCase(),
@@ -107,19 +156,21 @@ export function TourRequestFormDialog({ request, close }: { request?: TourReques
               placeholder="Ví dụ: 4 sao gần biển, ăn chay 3 suất, đón sân bay Nội Bài…"
             />
           </label>
-          {guestError && (
+          {showGuestError && (
             <p role="alert" className={s.error}>
               {guestError}
             </p>
           )}
-          <TourRequestError error={save.error} />
+          {!duplicateCodeError && <TourRequestError error={save.error} />}
           <div className={s.actions}>
             <Button variant="outline" type="button" disabled={save.isPending} onClick={close}>
               Huỷ
             </Button>
             <Button
               type="submit"
-              disabled={save.isPending || !partnerAgentId || !values.requestCode.trim() || !!guestError}
+              disabled={
+                save.isPending || !partnerAgentId || !values.requestCode.trim() || !!guestError || !!duplicateCodeError
+              }
             >
               {save.isPending ? 'Đang lưu…' : request ? 'Lưu yêu cầu' : 'Ghi nhận yêu cầu'}
             </Button>
