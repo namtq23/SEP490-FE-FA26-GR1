@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PricingRule } from '@/features/quotes/utils/pricing.types';
-import { buildPeekMatrix, peekColumns, peekRules } from './price-peek';
+import { buildPeekMatrix, peekColumns, peekReference, peekRules } from './price-peek';
 import { rateEntry } from './rate-fixtures';
 
 const prev = {
@@ -50,6 +50,28 @@ describe('Xem nhanh NCC (PricePeek)', () => {
     expect(peekColumns(mixed, segments).map((c) => c.id)).toEqual(['all', 'seg-ea']);
     const segmented = buildPeekMatrix([rateEntry('s1', 90, { serviceItemId: 'dlx' })])!;
     expect(peekColumns(segmented, segments).map((c) => c.id)).toEqual(['seg-ea']);
+  });
+
+  it('E1-04: dòng chỉ có giá Đông Á vẫn có FOC / PT đơn khi cột đầu là Mọi phân khúc', () => {
+    const segments = [{ id: 'seg-ea', name: 'Đông Á' }];
+    const m = buildPeekMatrix([
+      rateEntry('s1', 500_000, { serviceItemId: 'shared', serviceName: 'Giá chung', segmentId: 'all' }),
+      rateEntry('e1', 90, {
+        serviceItemId: 'ea-only',
+        serviceName: 'Chỉ Đông Á',
+        singleSupplement: 20,
+        focPolicy: { paid: 15, free: 1 },
+      }),
+    ])!;
+    const cols = peekColumns(m, segments);
+    const refSeg = cols[0]!.id;
+    expect(refSeg).toBe('all');
+    const eaOnly = m.rows.find((r) => r.serviceItemId === 'ea-only')!;
+    expect(peekReference(eaOnly, cols, refSeg)).toMatchObject({ singleSupplement: 20, focPolicy: { paid: 15, free: 1 } });
+    const shared = m.rows.find((r) => r.serviceItemId === 'shared')!;
+    expect(peekReference(shared, cols, refSeg)?.net).toBe(500_000);
+    // Phân khúc đang xem được ưu tiên khi dòng có ô ở đó.
+    expect(peekReference(eaOnly, cols, 'seg-ea')?.net).toBe(90);
   });
 
   it('không có mùa hiệu lực → mùa gần nhất (hết hiệu lực), không có mùa trước', () => {

@@ -57,6 +57,17 @@ export function peekColumns(matrix: PeekMatrix, segments: readonly PeekColumn[])
   return has(ALL_SEGMENTS_ID) ? [{ id: ALL_SEGMENTS_ID, name: 'Mọi phân khúc' }, ...cols] : cols;
 }
 
+/**
+ * Ô tham chiếu của một dòng cho cột PT đơn / FOC / km: ô ở phân khúc đang xem; dòng không có ô ở cột đó
+ * (vd chỉ có giá Đông Á khi cột đầu là Mọi phân khúc) thì lấy ô đầu tiên có giá của chính dòng.
+ */
+export function peekReference(row: PeekRow, cols: readonly PeekColumn[], refSegmentId?: Id) {
+  return (
+    (refSegmentId ? row.cells[refSegmentId]?.entry : undefined) ??
+    cols.map((c) => row.cells[c.id]?.entry).find((e) => e !== undefined)
+  );
+}
+
 function seasonsOf(entries: readonly RateEntry[]): PeekSeason[] {
   const map = new Map<Id, PeekSeason>();
   for (const e of entries) {

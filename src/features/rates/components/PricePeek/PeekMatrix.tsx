@@ -5,7 +5,12 @@ import { cn } from '@/lib/utils';
 import type { Id, ServiceType } from '@/types/common';
 import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import { formatFocPolicy } from '@/features/quotes/utils/foc';
-import { peekColumns, type PeekCell, type PeekMatrix as Matrix } from '../../utils/price-peek';
+import {
+  peekColumns,
+  peekReference,
+  type PeekCell,
+  type PeekMatrix as Matrix,
+} from '../../utils/price-peek';
 
 interface PeekMatrixProps {
   matrix: Matrix;
@@ -66,7 +71,7 @@ export function PeekMatrix({
         </thead>
         <tbody>
           {matrix.rows.map((r) => {
-            const ref = refSeg ? r.cells[refSeg]?.entry : undefined;
+            const ref = peekReference(r, cols, refSeg);
             const extraValue = serviceType === 'hotel' ? ref?.singleSupplement : ref?.extraKmPrice;
             return (
               <tr key={r.serviceItemId} data-state={r.serviceItemId === focusItemId ? 'selected' : undefined}>
