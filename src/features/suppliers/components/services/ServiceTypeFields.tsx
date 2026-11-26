@@ -96,7 +96,6 @@ export function ServiceTypeFields({ form }: { form: ServiceForm }) {
           {SUPPLIERS_API ? (
             <>
               {/* API thật: gói menu (menu_package). Giá suất nhập ở bảng giá, ẩm thực thuộc nhà hàng. */}
-              <TextInput form={form} name="minimumGuests" label="Khách tối thiểu" unit="khách" numeric />
               <MenuItemsEditor form={form} />
               <FormField
                 id="svc-menu"
