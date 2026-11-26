@@ -1,12 +1,15 @@
-/** BE nhận PDF tối đa 10 MB (spec BE-AIR-10). */
-export const MAX_PDF_BYTES = 10 * 1024 * 1024;
+/** BE nhận file tối đa 10 MB (spec BE-AIR-10). */
+export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+/** Đuôi/kiểu file chọn được: PDF và Word (.doc 97–2003, .docx). BE nhận loại theo nội dung. */
+export const DOCUMENT_ACCEPT =
+  'application/pdf,.pdf,application/msword,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx';
 
 /** Lý do không gửi được file (null = hợp lệ). */
-export function pdfFileProblem(file: Pick<File, 'name' | 'type' | 'size'>): string | null {
-  const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
-  if (!isPdf) return 'Chỉ nhận file PDF. File Word/ảnh: mở ra, copy nội dung rồi dán vào ô.';
-  if (file.size === 0) return 'File PDF rỗng.';
-  if (file.size > MAX_PDF_BYTES) return 'File PDF tối đa 10 MB.';
+export function documentFileProblem(file: Pick<File, 'name' | 'type' | 'size'>): string | null {
+  if (!/\.(pdf|docx?)$/i.test(file.name))
+    return 'Chỉ nhận file PDF hoặc Word (.doc, .docx). File ảnh/khác: mở ra, copy nội dung rồi dán vào ô.';
+  if (file.size === 0) return 'File rỗng.';
+  if (file.size > MAX_DOCUMENT_BYTES) return 'File tối đa 10 MB.';
   return null;
 }
 
@@ -31,13 +34,18 @@ export function pageList(list: number[]): string {
   return out.join(', ');
 }
 
-/** Tóm tắt AI đã dựa vào trang nào: "18 trang · chữ trang 11–18 · đọc từ ảnh trang 1–10." */
-export function pdfSummary(r: {
+/**
+ * Tóm tắt đã đọc từ đâu: PDF "18 trang · chữ trang 11–18 · đọc từ ảnh trang 1–10."; Word "File Word · lấy chữ và
+ * bảng (ảnh trong file chưa đọc)."
+ */
+export function documentSummary(r: {
+  kind: 'PDF' | 'DOC' | 'DOCX';
   pages: number;
   textPages: number[];
   ocrPages: number[];
   emptyPages: number[];
 }): string {
+  if (r.kind !== 'PDF') return 'File Word · lấy chữ và bảng (ảnh trong file chưa đọc).';
   const parts = [`${r.pages} trang`];
   if (r.textPages.length) parts.push(`chữ trang ${pageList(r.textPages)}`);
   if (r.ocrPages.length) parts.push(`đọc từ ảnh trang ${pageList(r.ocrPages)}`);

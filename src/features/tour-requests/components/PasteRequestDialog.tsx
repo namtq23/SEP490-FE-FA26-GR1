@@ -4,10 +4,10 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { useParseTourRequest, usePdfToMarkdown, useProgressSteps } from '../hooks/use-tour-request-ai';
-import type { ParseResult, PdfMarkdownResult } from '../services/tour-request-ai.types';
+import { useDocumentToMarkdown, useParseTourRequest, useProgressSteps } from '../hooks/use-tour-request-ai';
+import type { DocumentMarkdownResult, ParseResult } from '../services/tour-request-ai.types';
 import { aiErrorMessage } from '../utils/tour-request-ai';
-import { pdfSummary } from '../utils/pdf-file';
+import { DOCUMENT_ACCEPT, documentSummary } from '../utils/document-file';
 import s from './TourRequestUi.module.css';
 
 const MIN = 20;
@@ -16,15 +16,15 @@ const MAX = 8000;
 const EDIT_MAX = 60_000;
 const STEPS = ['Đang đọc yêu cầu…', 'Đang nhận diện khu vực, số khách, ngân sách…', 'Sắp xong…'] as const;
 const FILE_STEPS = [
-  'Đang tải file PDF…',
+  'Đang tải file…',
   'Đang lấy chữ và bảng từ các trang…',
   'Đang đọc chữ trong các trang ảnh…',
   'PDF nhiều trang ảnh đọc lâu hơn, chờ thêm chút…',
 ] as const;
 
 /**
- * Bước 1 của trợ lý tạo chuyến: saler dán email/WeChat (Trung, Hàn, Anh…) hoặc tải PDF đối tác gửi.
- * PDF được đọc thành Markdown (trang ảnh do AI đọc) và đổ vào ô văn bản để saler xem/sửa trước khi
+ * Bước 1 của trợ lý tạo chuyến: saler dán email/WeChat (Trung, Hàn, Anh…) hoặc tải file PDF/Word đối tác gửi.
+ * File được đọc thành Markdown (PDF: trang ảnh do AI đọc; Word: lấy chữ + bảng) và đổ vào ô văn bản để saler xem/sửa trước khi
  * bấm "Đọc yêu cầu". Lỗi AI (tắt, hết hạn mức, đọc không được) vẫn cho nhập tay.
  */
 export function PasteRequestDialog({
@@ -37,9 +37,9 @@ export function PasteRequestDialog({
   onManual: () => void;
 }) {
   const [text, setText] = useState('');
-  const [pdf, setPdf] = useState<PdfMarkdownResult>();
+  const [pdf, setPdf] = useState<DocumentMarkdownResult>();
   const parse = useParseTourRequest();
-  const toMarkdown = usePdfToMarkdown();
+  const toMarkdown = useDocumentToMarkdown();
   const fileRef = useRef<HTMLInputElement>(null);
   const busy = parse.isPending || toMarkdown.isPending;
   const textStep = useProgressSteps(parse.isPending, STEPS);
@@ -59,9 +59,9 @@ export function PasteRequestDialog({
         <DialogHeader>
           <DialogTitle>Dán yêu cầu đối tác</DialogTitle>
           <DialogDescription>
-            Dán nguyên văn email/tin nhắn (tiếng Trung, Hàn, Anh…) hoặc tải file PDF. PDF được chuyển thành
-            văn bản để bạn xem, sửa rồi mới bấm Đọc yêu cầu. Email, số điện thoại, hộ chiếu trong văn bản được
-            che trước khi gửi AI.
+            Dán nguyên văn email/tin nhắn (tiếng Trung, Hàn, Anh…) hoặc tải file PDF/Word. File được chuyển
+            thành văn bản để bạn xem, sửa rồi mới bấm Đọc yêu cầu. Email, số điện thoại, hộ chiếu trong văn
+            bản được che trước khi gửi AI.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -77,7 +77,7 @@ export function PasteRequestDialog({
             <Banner
               variant={pdf.warnings.length ? 'warning' : 'info'}
               title={`Đã đọc ${pdf.fileName}${pdf.cached ? ' (kết quả đọc trước đó)' : ''}`}
-              detail={[pdfSummary(pdf), ...pdf.warnings].join(' ')}
+              detail={[documentSummary(pdf), ...pdf.warnings].join(' ')}
             />
           )}
           <Textarea
@@ -95,14 +95,14 @@ export function PasteRequestDialog({
             {length > 0 && length < MIN ? ` · cần ít nhất ${MIN} ký tự` : ''}
             {tooLong
               ? ' · chỉ gửi 8000 ký tự đầu: xoá bớt phần quảng cáo, ảnh để AI đọc đủ lịch trình'
-              : ' · hoặc tải PDF ≤ 10 MB'}
+              : ' · hoặc tải file PDF/Word ≤ 10 MB'}
           </p>
           <input
             ref={fileRef}
             type="file"
-            accept="application/pdf,.pdf"
+            accept={DOCUMENT_ACCEPT}
             hidden
-            aria-label="Chọn file PDF yêu cầu của đối tác"
+            aria-label="Chọn file PDF hoặc Word yêu cầu của đối tác"
             onChange={(e) => {
               const file = e.target.files?.[0];
               e.target.value = '';
@@ -139,7 +139,7 @@ export function PasteRequestDialog({
             </Button>
             <Button type="button" variant="outline" disabled={busy} onClick={() => fileRef.current?.click()}>
               <FileUp aria-hidden />
-              {toMarkdown.isPending ? 'Đang đọc PDF…' : pdf ? 'Tải PDF khác' : 'Tải file PDF'}
+              {toMarkdown.isPending ? 'Đang đọc file…' : pdf ? 'Tải file khác' : 'Tải file PDF/Word'}
             </Button>
             <Button type="submit" disabled={busy || length < MIN}>
               <Sparkles aria-hidden />

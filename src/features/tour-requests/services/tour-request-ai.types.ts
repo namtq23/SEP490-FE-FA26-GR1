@@ -60,9 +60,11 @@ export interface ParseResult {
   warnings: string[];
 }
 
-/** PDF đối tác đọc thành Markdown (bước 1 của tải PDF) — saler xem/sửa rồi gửi parse như văn bản dán. */
-export interface PdfMarkdownResult {
+/** File đối tác (PDF/Word) đọc thành Markdown (bước 1 của tải file) — saler xem/sửa rồi gửi parse. */
+export interface DocumentMarkdownResult {
   fileName: string;
+  /** Loại file BE nhận theo nội dung. */
+  kind: 'PDF' | 'DOC' | 'DOCX';
   /** Mỗi trang một mục "## Trang n"; trang ảnh ghi "(đọc từ ảnh)". */
   markdown: string;
   pages: number;
@@ -115,8 +117,8 @@ export interface SuggestionsResult {
 
 export interface TourRequestAiService {
   parse: (input: { text: string; partnerAgentId?: number | null }) => Promise<ParseResult>;
-  /** File PDF ≤ 10 MB gửi base64 → Markdown: trang chữ lấy thẳng, trang ảnh AI đọc. */
-  pdfToMarkdown: (input: { fileName: string; contentBase64: string }) => Promise<PdfMarkdownResult>;
+  /** File PDF/Word ≤ 10 MB gửi base64 → Markdown: PDF trang chữ lấy thẳng, trang ảnh AI đọc; Word lấy chữ + bảng. */
+  documentToMarkdown: (input: { fileName: string; contentBase64: string }) => Promise<DocumentMarkdownResult>;
   /** Tính (hoặc dùng bản lưu nếu `refresh` = false và yêu cầu chưa sửa). Cần quyền lập báo giá. */
   suggest: (requestId: number, body?: { refresh?: boolean; limit?: number }) => Promise<SuggestionsResult>;
   /** Chỉ đọc bản đã lưu, không gọi model. */
