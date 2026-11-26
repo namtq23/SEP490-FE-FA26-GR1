@@ -16,7 +16,7 @@
 .shell > div > header > div:last-child > button {
   padding: 0;
 }
-.shell > div > header > div:last-child > button > span:last-child {
+.shell > div > header > div:last-child > button:last-child > span:last-child {
   display: none;
 }
 .shell > div > header > div:nth-child(2) button {
