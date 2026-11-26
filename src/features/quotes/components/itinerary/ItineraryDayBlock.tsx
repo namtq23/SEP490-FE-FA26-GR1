@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MoneyText } from '@/components/common/MoneyText';
 import { Plus } from 'lucide-react';
+import { Dialog, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { addDays } from '@/lib/dates';
 import { formatDayMonth } from '@/lib/format';
@@ -135,10 +136,39 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
               return [
                 <tr key={`meals-${item.id}`} className="border-b border-rule bg-sheet-2 text-table">
                   <td className="px-2 py-1">
+                    <Dialog>
+                      <DialogTrigger asChild>
+                        <button type="button" className="block text-left hover:underline" title="Xem chi tiết dòng tổng">
+                          {item.serviceName} · {item.supplierName}
+                        </button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogTitle>Chi tiết dịch vụ nhà hàng</DialogTitle>
+                        <DialogDescription>{item.serviceName} · {item.supplierName}</DialogDescription>
+                        <dl className="grid grid-cols-[1fr_auto] gap-x-4 gap-y-2 text-sm">
+                          <dt>Ngày lịch trình</dt><dd>{day.dayNo} · {day.title}</dd>
+                          <dt>Số lần</dt><dd>{mealCount}</dd>
+                          <dt>Số suất mỗi bữa</dt><dd>{item.quantity}</dd>
+                          <dt>Tổng số suất</dt><dd>{item.quantity * mealCount}</dd>
+                          <dt>Tổng FOC nhà cung cấp</dt><dd>{calc.focQty * mealCount}</dd>
+                          <dt>Giá vốn / suất</dt><dd><MoneyText value={calc.adjustedCostUnitUsd} currency="USD" /></dd>
+                          <dt>Markup</dt><dd>{calc.markupPct.toFixed(2)} %</dd>
+                          <dt>Giá bán / suất</dt><dd><MoneyText value={calc.quotedUnitUsd} currency="USD" /></dd>
+                          <dt>Tổng giá vốn</dt>
+                          <dd><MoneyText value={meals.reduce((total, meal) => {
+                            const line = calcs.get(meal.id)!;
+                            return total + line.subtotalCostUsd +
+                              line.adjustments.filter((adjustment) => adjustment.enabled)
+                                .reduce((sum, adjustment) => sum + adjustment.totalUsd, 0);
+                          }, 0)} currency="USD" /></dd>
+                          <dt>Thành tiền</dt><dd><MoneyText value={amount} currency="USD" /></dd>
+                        </dl>
+                      </DialogContent>
+                    </Dialog>
                     <button
                       type="button"
                       aria-expanded={expanded}
-                      className="text-left underline-offset-2 hover:underline"
+                      className="text-caption text-ink-3 underline-offset-2 hover:underline"
                       onClick={() => setOpenMeals((previous) => {
                         const next = new Set(previous);
                         if (next.has(item.id)) next.delete(item.id);
@@ -146,10 +176,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
                         return next;
                       })}
                     >
-                      {item.serviceName} · {item.supplierName}
-                      <span className="block text-caption text-ink-3">
-                        {expanded ? 'Thu gọn các bữa' : 'Xem các bữa'}
-                      </span>
+                      {expanded ? 'Thu gọn các bữa' : 'Mở rộng các bữa'}
                     </button>
                   </td>
                   <td className="px-2">{item.quantity} × {mealCount}</td>
