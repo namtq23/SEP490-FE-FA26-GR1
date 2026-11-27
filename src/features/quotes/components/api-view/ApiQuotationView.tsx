@@ -1,5 +1,4 @@
 import { ApiBuilderHeader } from './ApiBuilderHeader';
-import { useState } from 'react';
 
 import { Banner } from '@/components/common/Banner';
 
@@ -19,6 +18,9 @@ import { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { jumpToIssue } from './send-check-jump';
 
 import { ApiOptionComparison } from './ApiOptionComparison';
+import { ApiOptionTabs } from './ApiOptionTabs';
+import { useOptionWorkspace } from './use-option-workspace';
+import { optionView } from '../../utils/option-scope';
 import { ApiStatusBanner } from './ApiStatusBanner';
 import { PriceDrawer } from '../drawer/PriceDrawer';
 import { useApiBuilderDrawer } from '../../hooks/use-api-builder-drawer';
@@ -90,14 +92,28 @@ function StoredQuoteBuilder({
   const controls = useApiWorkspaceControls(quote.id, detail, (issue) =>
     jumpToIssue(view.jump, quote, detail, issue),
   );
-  const drawer = useApiBuilderDrawer(detail, controls.act);
+  // #176: phương án đang sửa tách khỏi phương án chọn vào tổng; bảng lịch trình hiện đúng phương án đó.
+  const options = useOptionWorkspace(detail, controls.act, view.showItem);
+  const drawer = useApiBuilderDrawer(
+    detail,
+    controls.act,
+    detail.options.length ? options.targetOptionIds : undefined,
+  );
   const rawItem = (id: string) => detail.items.find((i) => i.id === Number(id.split('@')[0]));
   const select = (code: string) => {
     const option = detail.options.find((o) => o.code === code);
     if (option) controls.run({ kind: 'select', optionId: option.id });
   };
-  const [comparing, setComparing] = useState(false);
   const pricing = useQuotationPricing(base.id);
+  const shown = (() => {
+    if (!options.multi || !options.activeCode) return model;
+    try {
+      return toApiBuilderModel(base, optionView(detail, options.activeCode), pricing.data);
+    } catch {
+      return model;
+    }
+  })();
+  const showTabs = detail.options.length > 0 || editable;
   const rules = useApiRuleToggle(controls.run);
   return (
     <div className={styles.root}>
@@ -153,21 +169,46 @@ function StoredQuoteBuilder({
         run={controls.run}
         toggle={(ruleId, enabled, name) => rules.toggle(ruleId, enabled, name)}
       />
-      {comparing ? (
+      {showTabs && (
+        <div id="option-tabs" className="scroll-mt-20">
+          <ApiOptionTabs
+            detail={detail}
+            totals={calculation.options}
+            activeCode={options.activeCode}
+            comparing={options.comparing}
+            editable={editable}
+            pending={controls.pending || options.busy}
+            mode={options.mode}
+            savedAt={controls.savedAt}
+            onMode={options.setMode}
+            onOpen={options.open}
+            onCompare={options.compare}
+            onSelect={select}
+            onEditItems={(option) => controls.open({ kind: 'optionItems', option })}
+            onCreate={async (input) => {
+              await controls.act({ kind: 'option', ...input });
+              options.open(input.code);
+            }}
+          />
+        </div>
+      )}
+      {options.comparing ? (
         <ApiOptionComparison
           quote={quote}
           detail={detail}
           calculation={calculation}
           editable={editable && !controls.pending}
           select={select}
-          back={() => setComparing(false)}
+          open={options.open}
         />
       ) : (
         <ItineraryTable
-          quote={quote}
-          calculation={calculation}
+          quote={shown.quote}
+          calculation={shown.calculation}
           floorPct={pricing.data?.marginFloorPct ?? null}
-          editable={editable && !controls.pending}
+          editable={editable && !controls.pending && !options.busy}
+          rowTag={options.rowTag}
+          rowActions={options.rowActions}
           selectedDay={view.selectedDay}
           collapsed={view.collapsed}
           highlightId={view.highlightId}
@@ -230,35 +271,12 @@ function StoredQuoteBuilder({
         floorPct={pricing.data?.marginFloorPct ?? null}
         editable={editable && !controls.pending}
         onSelect={select}
-        onCompare={() => setComparing(true)}
+        onCompare={() => {
+          options.compare();
+          document.getElementById('option-tabs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }}
         compareLabel="So sánh chi tiết phương án"
-      >
-        {editable && (
-          <div className="mt-3 flex flex-wrap gap-2 border-t border-rule pt-3">
-            {detail.options.map((option) => (
-              <Button
-                size="sm"
-                variant="outline"
-                key={option.id}
-                disabled={controls.pending}
-                onClick={() => controls.open({ kind: 'optionItems', option })}
-              >
-                Dịch vụ phương án {option.code}
-              </Button>
-            ))}
-            {detail.options.length < 3 && (
-              <Button
-                size="sm"
-                variant="outline"
-                disabled={controls.pending}
-                onClick={() => controls.open({ kind: 'option' })}
-              >
-                + Thêm phương án
-              </Button>
-            )}
-          </div>
-        )}
-      </BottomSummary>
+      />
       {controls.dialog}
       {rules.dialog}
       <PriceDrawer
