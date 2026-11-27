@@ -59,6 +59,17 @@ export interface PrintLabels {
   services: string;
   /** Ngày rút gọn cho text chat: "N1", "D1", "第1天". */
   dayShort: (n: number) => string;
+  /** Nhãn đầu dòng của điều khoản Sale nhập (#176): "Thanh toán: …". */
+  termTypes: Record<'PAYMENT' | 'CANCELLATION' | 'CHILD' | 'GIFT' | 'NOTE', string>;
+  /** Bảng "Phương án khác nhau ở đâu" (#176). */
+  diffTitle: string;
+  diffIntro: string;
+  colDay: string;
+  colItem: string;
+  diffPrice: string;
+  diffVsFirst: (code: string) => string;
+  notIncludedInOption: string;
+  categoryShort: Record<ServiceType, string>;
 }
 
 const VI: PrintLabels = {
@@ -79,8 +90,7 @@ const VI: PrintLabels = {
   day: (n) => `Ngày ${n}`,
   overnight: 'Nghỉ đêm',
   overnightIn: (place) => `Nghỉ đêm tại ${place}`,
-  mealsLine: (meals) =>
-    `Bữa ăn: ${meals.map((m) => ({ B: 'Sáng', L: 'Trưa', D: 'Tối' })[m]).join(' · ')}`,
+  mealsLine: (meals) => `Bữa ăn: ${meals.map((m) => ({ B: 'Sáng', L: 'Trưa', D: 'Tối' })[m]).join(' · ')}`,
   option: (c) => `Phương án ${c}`,
   or: 'hoặc',
   included: 'Bao gồm',
@@ -126,6 +136,27 @@ const VI: PrintLabels = {
   colSingle: 'Phụ thu phòng đơn',
   services: 'Dịch vụ',
   dayShort: (n) => `N${n}`,
+  termTypes: {
+    PAYMENT: 'Thanh toán',
+    CANCELLATION: 'Huỷ tour',
+    CHILD: 'Trẻ em',
+    GIFT: 'Quà tặng',
+    NOTE: 'Ghi chú',
+  },
+  diffTitle: 'Các phương án khác nhau ở đâu',
+  diffIntro: 'Bảng chỉ liệt kê dịch vụ khác nhau; các dịch vụ còn lại giống nhau ở mọi phương án.',
+  colDay: 'Ngày',
+  colItem: 'Hạng mục',
+  diffPrice: 'Giá mỗi khách (USD)',
+  diffVsFirst: (c) => `So với phương án ${c}`,
+  notIncludedInOption: 'Không có',
+  categoryShort: {
+    hotel: 'Khách sạn',
+    vehicle: 'Xe',
+    restaurant: 'Bữa ăn',
+    attraction: 'Tham quan',
+    visa: 'Visa',
+  },
 };
 
 const EN: PrintLabels = {
@@ -192,6 +223,27 @@ const EN: PrintLabels = {
   colSingle: 'Single supplement',
   services: 'Services',
   dayShort: (n) => `D${n}`,
+  termTypes: {
+    PAYMENT: 'Payment',
+    CANCELLATION: 'Cancellation',
+    CHILD: 'Children',
+    GIFT: 'Complimentary',
+    NOTE: 'Note',
+  },
+  diffTitle: 'What differs between options',
+  diffIntro: 'Only services that differ are listed; everything else is the same in every option.',
+  colDay: 'Day',
+  colItem: 'Item',
+  diffPrice: 'Price per person (USD)',
+  diffVsFirst: (c) => `vs. option ${c}`,
+  notIncludedInOption: 'Not included',
+  categoryShort: {
+    hotel: 'Hotel',
+    vehicle: 'Transport',
+    restaurant: 'Meal',
+    attraction: 'Sightseeing',
+    visa: 'Visa',
+  },
 };
 
 export const PRINT_LABELS: Record<PrintLanguage, PrintLabels> = { vi: VI, en: EN, zh: ZH };

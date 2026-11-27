@@ -183,6 +183,66 @@ export function PrintPricing({ model, L, lang, heading }: SectionProps) {
   );
 }
 
+/** #176 — Bảng "Các phương án khác nhau ở đâu": khách thấy chọn phương án nào thì nhận gì, ở ngày nào, giá bao nhiêu. */
+export function PrintOptionDiff({ model, L, lang, heading }: SectionProps) {
+  const rows = model.optionDiff ?? [];
+  if (model.options.length < 2 || rows.length === 0) return null;
+  const first = model.options[0];
+  return (
+    <section className="quote-print-keep mt-8">
+      <h2 className={cn('quote-print-heading mb-1 text-section text-ink', heading)}>{L.diffTitle}</h2>
+      <p className="mb-3 text-caption text-ink-3">{L.diffIntro}</p>
+      <table className="w-full table-fixed border-collapse border border-rule text-table">
+        <thead>
+          <tr className="bg-sheet-2 text-left text-label tracking-[0.06em] text-ink-3">
+            <th className="w-16 px-2 py-2 font-semibold">{L.colDay}</th>
+            <th className="w-24 px-2 py-2 font-semibold">{L.colItem}</th>
+            {model.options.map((o) => (
+              <th key={o.code} className="px-3 py-2 font-semibold text-ink">
+                {o.label}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={`${r.day}-${r.item}`} className="border-t border-rule align-top">
+              <td className="px-2 py-2 whitespace-nowrap text-ink-3">{r.day}</td>
+              <td className="px-2 py-2 text-ink-3">{r.item}</td>
+              {r.cells.map((c, k) => (
+                <td key={model.options[k]?.code ?? k} className="px-3 py-2 text-ink">
+                  {c}
+                </td>
+              ))}
+            </tr>
+          ))}
+          <tr className="border-t-2 border-rule-strong align-top">
+            <td colSpan={2} className="px-2 py-2 font-semibold text-ink">
+              {L.diffPrice}
+            </td>
+            {model.options.map((o) => {
+              const delta = o.pricePerPaxUsd - first.pricePerPaxUsd;
+              return (
+                <td key={o.code} className="px-3 py-2">
+                  <span className="num font-semibold text-ink">
+                    {formatPrintAmount(o.pricePerPaxUsd, lang)}
+                  </span>
+                  {o.code !== first.code && delta !== 0 && (
+                    <span className="block text-caption text-ink-3">
+                      {delta > 0 ? '+' : '−'}
+                      {formatPrintAmount(Math.abs(delta), lang)} {L.diffVsFirst(first.code)}
+                    </span>
+                  )}
+                </td>
+              );
+            })}
+          </tr>
+        </tbody>
+      </table>
+    </section>
+  );
+}
+
 export function PrintTerms({ model, L, heading }: SectionProps) {
   return (
     <section className="quote-print-keep mt-8 border-t border-rule pt-5">

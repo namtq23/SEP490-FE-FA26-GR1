@@ -11,12 +11,13 @@ import { dayMeals } from './day-meals';
 import { localISODate } from './local-date';
 import type { TierRow } from './pax-tiers';
 import { tierLabel } from './pax-tiers';
-import type { PrintDay, PrintModel, PrintOption } from './print-content';
+import type { PrintDay, PrintModel, PrintOption, PrintOptionDiffRow } from './print-content';
 import { formatPrintDate, formatPrintWeekday } from './print-format';
 import { PRINT_LABELS } from './print-labels';
 import { customerOptionLabel } from './print-options';
 import { singleSupplementIncluded, singleSupplementOfOption } from './single-supplement';
 import { tourLabel, type MissingTranslation } from './print-translation';
+import { printTerms } from './quote-terms';
 
 /**
  * Bản gửi khách song ngữ cho báo giá THẬT (UC-Q01): dựng PrintModel từ chi tiết BE.
@@ -120,11 +121,24 @@ const isHotel = (item: BackendQuotationItem) => item.serviceCategory === 'ACCOMM
 const textOf = (item: BackendQuotationItem, lang: PrintLanguage) =>
   isHotel(item) ? supplierText(item, lang) : itemLabel(item, lang).text;
 
-/** Các lựa chọn thay thế nhau cùng một mục tour mẫu gom thành một "slot"; dòng lẻ tự thành slot. */
-function groupSlots(items: BackendQuotationItem[]): BackendQuotationItem[][] {
+/**
+ * Các lựa chọn thay thế nhau gom thành một "slot": cùng một mục tour mẫu, hoặc (#176) dòng riêng của phương án
+ * cùng ngày, cùng loại dịch vụ — để bản in ghép "KS X (Phương án A) hoặc KS Y (Phương án B)" thay vì in rời.
+ * Dòng chung của mọi phương án tự thành slot.
+ */
+function groupSlots(
+  items: BackendQuotationItem[],
+  members: Map<OptionCode, Set<number>>,
+  codes: OptionCode[],
+): BackendQuotationItem[][] {
+  const shared = (item: BackendQuotationItem) => codes.every((c) => members.get(c)?.has(item.id));
   const slots = new Map<string, BackendQuotationItem[]>();
   for (const item of items) {
-    const key = item.tourItemId ? `t${item.tourItemId}` : `i${item.id}`;
+    const key = item.tourItemId
+      ? `t${item.tourItemId}`
+      : shared(item)
+        ? `i${item.id}`
+        : `d${item.dayNumber ?? 0}-${item.serviceCategory ?? ''}`;
     slots.set(key, [...(slots.get(key) ?? []), item]);
   }
   return [...slots.values()];
@@ -149,7 +163,7 @@ function dayLines(
   const order = (slot: BackendQuotationItem[]) =>
     (isHotel(slot[0]) ? 1000 : 0) + Math.min(...slot.map((m) => m.itemOrder));
   const lines: DayLine[] = [];
-  for (const slot of groupSlots(items).sort((a, b) => order(a) - order(b))) {
+  for (const slot of groupSlots(items, members, codes).sort((a, b) => order(a) - order(b))) {
     const variants = new Map<string, { names: string; codes: OptionCode[] }>();
     for (const code of codes) {
       const own = slot.filter((m) => members.get(code)?.has(m.id));
@@ -185,7 +199,7 @@ function optionHighlights(
   lang: PrintLanguage,
 ) {
   const L = PRINT_LABELS[lang];
-  const slots = groupSlots(items);
+  const slots = groupSlots(items, members, codes);
   const signature = (slot: BackendQuotationItem[], c: OptionCode) =>
     slot
       .filter((m) => members.get(c)?.has(m.id))
@@ -250,12 +264,58 @@ function missingTranslations(
 }
 
 /** Tên khu vực của ngày để in "Nghỉ đêm tại …" (chỉ khi ngày có nghỉ đêm); EN/中文 dịch địa danh, không dịch được thì bỏ dấu. */
-function placeName(day: { areaName?: string | null; nights?: number }, lang: PrintLanguage): string | undefined {
+function placeName(
+  day: { areaName?: string | null; nights?: number },
+  lang: PrintLanguage,
+): string | undefined {
   const name = day.areaName?.trim();
   if (!name || (day.nights ?? 0) <= 0) return undefined;
   if (lang === 'vi') return name;
   const translated = translatePlaces(name, lang);
   return hasVietnameseMarks(translated) ? properName(name, lang) : translated;
+}
+
+/**
+ * #176 — "Các phương án khác nhau ở đâu": mỗi hàng một ngày × loại dịch vụ có khác biệt, mỗi cột một phương án,
+ * để khách thấy chọn A hay B thì nhận được gì, ở ngày nào.
+ */
+function optionDiff(
+  items: BackendQuotationItem[],
+  members: Map<OptionCode, Set<number>>,
+  codes: OptionCode[],
+  lang: PrintLanguage,
+): PrintOptionDiffRow[] {
+  const L = PRINT_LABELS[lang];
+  const keys = new Map<string, { day: number; type: ServiceType }>();
+  for (const item of items) {
+    const type = CATEGORY_TYPE[item.serviceCategory ?? ''];
+    if (type) keys.set(`${item.dayNumber ?? 0}|${type}`, { day: item.dayNumber ?? 0, type });
+  }
+  const rows: PrintOptionDiffRow[] = [];
+  for (const { day, type } of [...keys.values()].sort(
+    (a, b) => a.day - b.day || SERVICE_TYPE_ORDER.indexOf(a.type) - SERVICE_TYPE_ORDER.indexOf(b.type),
+  )) {
+    const here = items.filter(
+      (i) => (i.dayNumber ?? 0) === day && CATEGORY_TYPE[i.serviceCategory ?? ''] === type,
+    );
+    const cells = codes.map((c) => {
+      const own = here.filter((i) => members.get(c)?.has(i.id));
+      return own.length ? [...new Set(own.map((i) => textOf(i, lang)))].join(', ') : '';
+    });
+    const ids = codes.map((c) =>
+      here
+        .filter((i) => members.get(c)?.has(i.id))
+        .map((i) => i.id)
+        .join('|'),
+    );
+    if (new Set(ids).size <= 1) continue;
+    rows.push({
+      day: day > 0 ? L.day(day) : '—',
+      item: L.categoryShort[type],
+      cells: cells.map((c) => c || L.notIncludedInOption),
+    });
+  }
+  return rows;
 }
 
 export function buildApiPrintModel(
@@ -288,9 +348,7 @@ export function buildApiPrintModel(
   const validUntil = formatPrintDate(detail.validUntil.slice(0, 10), lang);
   const tiers = selection.tiers?.length ? selection.tiers : null;
   const types = new Set(items.map((i) => CATEGORY_TYPE[i.serviceCategory ?? '']).filter(Boolean));
-  const termsForLang = detail.terms
-    .filter((t) => t.languageCode.toLowerCase().startsWith(lang))
-    .map((t) => t.content);
+  const custom = printTerms(detail, lang, L, validUntil);
   const draft = !!detail.unpricedItemIds?.length || !!detail.invalidPriceItemIds?.length;
 
   let identicalNights = false;
@@ -347,12 +405,17 @@ export function buildApiPrintModel(
     validUntil,
     detail: selection.detail ?? 'services',
     days: dayList,
-    included: SERVICE_TYPE_ORDER.filter((t) => types.has(t)).map((t) => L.includedByType[t](nights)),
+    included: [
+      ...SERVICE_TYPE_ORDER.filter((t) => types.has(t)).map((t) => L.includedByType[t](nights)),
+      ...custom.extraIncluded,
+    ],
+    // #176: Sale đã soạn "Không bao gồm" thì in đúng danh sách đó.
     // E1-06: phụ thu phòng đơn đã gồm trong giá thì không liệt kê ở "Không bao gồm".
-    notIncluded: [
+    notIncluded: custom.notIncluded ?? [
       ...L.notIncludedItems.filter((x) => !(supplementIncluded && x === L.notIncludedSingle)),
       ...(types.has('visa') ? [] : [L.visaFees]),
     ],
+    optionDiff: codes.length > 1 ? optionDiff(items, members, codes, lang) : [],
     options,
     tierColumns: tiers ? tiers.map((t) => ({ label: L.paxRange(tierLabel(t.tier)) })) : null,
     tierBasis: L.tierBasis(selection.focPerPaying ?? 15),
@@ -361,7 +424,7 @@ export function buildApiPrintModel(
     singleSupplementIncluded: supplementIncluded,
     basedOn: L.basedOn(detail.payingGuestCount, detail.focGuestCount),
     identicalNights,
-    terms: termsForLang.length ? termsForLang : L.terms(validUntil),
+    terms: custom.terms,
     missing: missingTranslations(detail, items, lang, tour.missing),
     draftNotice: draft ? DRAFT_NOTICE[lang] : undefined,
   };
