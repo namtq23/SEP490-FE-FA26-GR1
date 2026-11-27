@@ -1,4 +1,6 @@
+import type { ReactNode } from 'react';
 import { MoneyText } from '@/components/common/MoneyText';
+import type { RowMenuItem } from '@/components/common/RowMenu';
 import { cn } from '@/lib/utils';
 import type { Id } from '@/types/common';
 import type { QuotationItemPatch } from '../../services/quotation.service';
@@ -22,6 +24,10 @@ export interface RowHandlers {
   onRemove: (itemId: Id) => void;
   onPeek: (item: QuotationItem) => void;
   onDetail?: (item: QuotationItem) => void;
+  /** #176: nhãn phạm vi phương án sau tên dịch vụ (Chung / Riêng B). */
+  rowTag?: (item: QuotationItem) => ReactNode;
+  /** #176: thao tác theo phương án trong menu ⋯ (tách riêng, bỏ khỏi phương án, dùng chung). */
+  rowActions?: (item: QuotationItem) => RowMenuItem[];
 }
 
 interface ItineraryRowProps extends RowHandlers {
@@ -102,6 +108,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
                 {secondary && <span> · {secondary}</span>}
               </span>
             )}
+            {props.rowTag?.(item)}
             {legacyVisa && (
               <span className="shrink-0 rounded bg-sheet-2 px-1 text-caption text-ink-3">
                 {VISA_MOVED_HINT}
@@ -199,6 +206,7 @@ export function ItineraryRow(props: ItineraryRowProps) {
             onRemove={() => props.onRemove(item.id)}
             onPeek={() => props.onPeek(item)}
             onDetail={props.onDetail ? () => props.onDetail?.(item) : undefined}
+            extra={canEdit ? props.rowActions?.(item) : undefined}
           />
         </td>
       </tr>

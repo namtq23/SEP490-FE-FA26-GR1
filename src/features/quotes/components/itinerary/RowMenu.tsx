@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { RowMenu as CommonRowMenu } from '@/components/common/RowMenu';
+import type { RowMenuItem } from '@/components/common/RowMenu';
 import type { QuotationDay, QuotationItem } from '../../services/quotation.types';
 import { itemNames } from './item-meta';
 
@@ -19,6 +20,8 @@ interface RowMenuProps {
   /** Xem nhanh NCC (PricePeek của Kho giá) — không rời trang. */
   onPeek: () => void;
   onDetail?: () => void;
+  /** Mục thêm trước "Xoá dòng" (vd thao tác theo phương án — #176). */
+  extra?: RowMenuItem[];
 }
 
 /**
@@ -36,6 +39,7 @@ export function RowMenu({
   onRemove,
   onPeek,
   onDetail,
+  extra = [],
 }: RowMenuProps) {
   const navigate = useNavigate();
   const { can } = usePermissions();
@@ -86,6 +90,7 @@ export function RowMenu({
             disabled: !item.sheetId,
             onSelect: () => item.sheetId && navigate(`/price-sheets/${item.sheetId}`),
           },
+          ...extra.map((e, i) => (i === 0 ? { ...e, separatorBefore: true } : e)),
           {
             key: 'remove',
             label: 'Xoá dòng',

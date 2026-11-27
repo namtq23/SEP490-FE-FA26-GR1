@@ -5,9 +5,6 @@ import { SEED_SEGMENTS } from '@/mocks/seed/catalog';
 import { headerToFormValues } from '../../utils/quote-form-schema';
 import { useHeaderForm } from './use-header-form';
 
-const EAST_ASIA = SEED_SEGMENTS.find((s) => s.id === 'seg-east-asia')!; // markup 12–18 → mặc định 15
-const EU_US = SEED_SEGMENTS.find((s) => s.id === 'seg-eu-us')!; // markup 15–25 → mặc định 20
-
 function baseValues(overrides: Partial<ReturnType<typeof headerToFormValues>> = {}) {
   return {
     ...headerToFormValues({
