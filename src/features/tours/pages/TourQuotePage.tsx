@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCurrentExchangeRate } from '@/features/settings/hooks/use-exchange-rates';
 import { useNavigate, useParams, useSearchParams, Link } from 'react-router';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
@@ -32,7 +33,6 @@ const FIELD_BY_NAME: Record<string, QuoteHeaderField> = {
   startDate: 'startDate',
   payingGuestCount: 'paying',
   focGuestCount: 'foc',
-  exchangeRate: 'exchangeRate',
   markupPercent: 'markupPercent',
   singleRoomSupplement: 'singleRoomSupplement',
   validUntil: 'validUntil',
@@ -128,7 +128,6 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
       startDate,
       paying,
       foc,
-      exchangeRate: text('exchangeRate'),
       markupPercent: text('markupPercent'),
       singleRoomSupplement: text('singleRoomSupplement'),
       validUntil: text('validUntil'),
@@ -193,6 +192,8 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
     setRestore(payload.fields ?? {});
     draft.resume();
   }
+  // Chưa có kỳ tỷ giá cho hôm nay → không tạo được (BE cũng chặn); ô tỷ giá hiện lời nhắc Tổng quản.
+  const rate = useCurrentExchangeRate();
   const create = useMutation({
     mutationFn: (input: Parameters<typeof tourQuotationService.create>[1]) =>
       tourQuotationService.create(String(tour.id), input),
@@ -280,7 +281,6 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             payingGuestCount: paying ?? 0,
             focGuestCount: foc ?? 0,
             currencyCode: 'USD',
-            exchangeRate: parseDecimal(String(data.get('exchangeRate')))!,
             markupPercent: parseDecimal(String(data.get('markupPercent')))!,
             singleRoomSupplement: parseDecimal(String(data.get('singleRoomSupplement') ?? '')),
             isNoShopping: data.has('isNoShopping'),
@@ -417,7 +417,10 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             >
               Lưu nháp
             </Button>
-            <Button type="submit" disabled={services.some((i) => !i.serviceCategory)}>
+            <Button
+              type="submit"
+              disabled={services.some((i) => !i.serviceCategory) || rate.data?.period === null}
+            >
               {create.isPending ? 'Đang tạo…' : 'Tạo & mở chương trình đoàn'}
             </Button>
           </div>

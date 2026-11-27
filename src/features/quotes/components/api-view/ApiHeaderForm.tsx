@@ -59,7 +59,6 @@ export function ApiHeaderForm({
           endDate: String(data.get('endDate')),
           payingGuestCount: Number(data.get('payingGuestCount')),
           focGuestCount: Number(data.get('focGuestCount')),
-          exchangeRate: Number(data.get('exchangeRate')),
           markupPercent: Number(data.get('markupPercent')),
           // Giữ nguyên số cũ (BE không còn dùng cho báo giá đang soạn; bản đã gửi giữ số đã chốt).
           singleRoomSupplement: d.singleRoomSupplement,
@@ -108,15 +107,9 @@ export function ApiHeaderForm({
           required
         />
       </FormField>
+      {/* Tỷ giá chốt lúc lập báo giá theo Cấu hình › Tỷ giá (Tổng quản) — seller không sửa. */}
       <FormField label={`Tỷ giá (${d.exchangeRateBaseCurrency} / ${d.currencyCode})`}>
-        <input
-          name="exchangeRate"
-          type="number"
-          min="0.000001"
-          step="any"
-          defaultValue={d.exchangeRate}
-          required
-        />
+        <input value={d.exchangeRate.toLocaleString('vi-VN')} readOnly aria-readonly tabIndex={-1} />
       </FormField>
       <FormField label="Markup mặc định (%)">
         <input

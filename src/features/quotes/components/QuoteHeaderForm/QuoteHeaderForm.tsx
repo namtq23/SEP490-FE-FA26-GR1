@@ -134,9 +134,13 @@ export function QuoteHeaderForm(props: QuoteHeaderFormProps) {
           {...fieldA11y('q-foc', errors.groupFoc?.message, true)}
         />
       </FormField>
-      <FormField id="q-rate" label="Tỷ giá (₫/US$)" required error={errors.exchangeRate?.message}>
+      {/* Tỷ giá chốt lúc lập báo giá theo Cấu hình › Tỷ giá (Tổng quản) — seller không sửa. */}
+      <FormField id="q-rate" label="Tỷ giá (₫/US$)" error={errors.exchangeRate?.message}>
         <Input
           inputMode="numeric"
+          readOnly
+          tabIndex={-1}
+          className="bg-sheet-2"
           {...reg('exchangeRate')}
           {...fieldA11y('q-rate', errors.exchangeRate?.message)}
         />

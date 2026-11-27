@@ -44,7 +44,7 @@ export const quoteHeaderFields = z.object({
   nights: intField('số đêm', 0, 30),
   pax: intField('số khách', 0, 500),
   groupFoc: intField('FOC đoàn', 0, 50),
-  exchangeRate: intField('tỷ giá', 10_000, 60_000, 'Tỷ giá VND/USD từ 10.000 đến 60.000'),
+  exchangeRate: intField('tỷ giá', 1_000, 1_000_000, 'Tỷ giá VND/USD từ 1.000 đến 1.000.000'),
   noShopping: z.boolean(),
   markupPct: z
     .string()
