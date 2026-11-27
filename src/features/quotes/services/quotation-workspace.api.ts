@@ -45,6 +45,8 @@ export interface ApiQuotationItemInput {
   baseCostUnitPrice?: number;
   salePriceMode?: 'AUTO' | 'MANUAL';
   focMode?: 'AUTO' | 'MANUAL';
+  /** UC-T03: bữa dịch vụ đảm nhận (B/L/D); BE lưu trên dòng lịch trình của báo giá. Không gửi = giữ nguyên. */
+  meals?: string[];
   /** #175: tên lựa chọn tương đương (tối đa 5); [] để xoá. Chỉ hiển thị, không đổi giá. */
   alternatives?: string[];
 }

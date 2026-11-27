@@ -1,6 +1,8 @@
 import { z } from 'zod';
 import type { ManualItemInput } from '../services/quotation.types';
 import { parseCellNumber } from './cell-number';
+import { normalizeMeals } from '@/features/tours/utils/meals';
+import { backendCategory } from '../services/quotation-builder.adapter';
 
 /**
  * Dòng nhập tay (nguồn rủi ro "Ước tính" / "Đang hỏi NCC") khi Kho giá chưa có giá —
@@ -21,6 +23,8 @@ export const manualItemSchema = z.object({
     return typeof n === 'number' && n > 0;
   }, 'Số lượng là số nguyên lớn hơn 0'),
   hotelOption: z.enum(['A', 'B', 'C']),
+  /** UC-T03: bữa của suất ăn / ăn sáng của khách sạn (in trên bản gửi khách). */
+  meals: z.array(z.enum(['B', 'L', 'D'])),
 });
 
 export type ManualItemValues = z.infer<typeof manualItemSchema>;
@@ -36,5 +40,6 @@ export function toManualInput(values: ManualItemValues, dayNo: number): ManualIt
     net: parseCellNumber(values.net, 2) ?? 0,
     quantity: parseCellNumber(values.quantity, 0) ?? 1,
     hotelOption: values.serviceType === 'hotel' ? values.hotelOption : undefined,
+    meals: normalizeMeals(backendCategory[values.serviceType], values.meals),
   };
 }

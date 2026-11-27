@@ -10,6 +10,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { QUOTE_SERVICE_TYPES } from '@/features/tours/services/tours.types';
 import type { ManualItemInput } from '../../services/quotation.types';
+import { MealPicker } from '@/features/tours/components/MealPicker';
+import { backendCategory } from '../../services/quotation-builder.adapter';
 import { manualItemSchema, toManualInput, type ManualItemValues } from '../../utils/manual-item-schema';
 
 interface ManualItemFormProps {
@@ -34,6 +36,7 @@ export function ManualItemForm({ dayNo, persons, onBack, onSubmit, showOption = 
       net: '',
       quantity: String(persons),
       hotelOption: 'A',
+      meals: [],
     },
   });
   const e = form.formState.errors;
@@ -142,6 +145,23 @@ export function ManualItemForm({ dayNo, persons, onBack, onSubmit, showOption = 
             {...fieldA11y('m-qty', e.quantity?.message)}
           />
         </FormField>
+        {(type === 'restaurant' || type === 'hotel') && (
+          <div className="col-span-full">
+            <Controller
+              control={form.control}
+              name="meals"
+              render={({ field }) => (
+                <MealPicker
+                  category={backendCategory[type]}
+                  meals={field.value}
+                  disabled={form.formState.isSubmitting}
+                  index={1}
+                  onChange={field.onChange}
+                />
+              )}
+            />
+          </div>
+        )}
         {type === 'hotel' && showOption && (
           <FormField id="m-option" label="Phương án khách sạn">
             <Controller
