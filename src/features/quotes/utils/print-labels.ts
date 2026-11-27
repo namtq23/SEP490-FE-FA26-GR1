@@ -61,6 +61,8 @@ export interface PrintLabels {
   dayShort: (n: number) => string;
   /** Nhãn đầu dòng của điều khoản Sale nhập (#176): "Thanh toán: …". */
   termTypes: Record<'PAYMENT' | 'CANCELLATION' | 'CHILD' | 'GIFT' | 'NOTE', string>;
+  /** #175: đuôi danh sách lựa chọn tương đương: "X hoặc Y hoặc tương đương". */
+  orEquivalent: string;
   /** Bảng "Phương án khác nhau ở đâu" (#176). */
   diffTitle: string;
   diffIntro: string;
@@ -143,6 +145,7 @@ const VI: PrintLabels = {
     GIFT: 'Quà tặng',
     NOTE: 'Ghi chú',
   },
+  orEquivalent: 'hoặc tương đương',
   diffTitle: 'Các phương án khác nhau ở đâu',
   diffIntro: 'Bảng chỉ liệt kê dịch vụ khác nhau; các dịch vụ còn lại giống nhau ở mọi phương án.',
   colDay: 'Ngày',
@@ -230,6 +233,7 @@ const EN: PrintLabels = {
     GIFT: 'Complimentary',
     NOTE: 'Note',
   },
+  orEquivalent: 'or similar',
   diffTitle: 'What differs between options',
   diffIntro: 'Only services that differ are listed; everything else is the same in every option.',
   colDay: 'Day',

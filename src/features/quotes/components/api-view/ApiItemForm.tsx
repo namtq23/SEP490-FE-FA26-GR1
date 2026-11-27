@@ -9,6 +9,7 @@ import type { QuotationPriceOption } from '../../services/quotation-price-option
 import { Button } from '@/components/ui/button';
 import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
 import { SupplierChangeDiff } from './SupplierChangeDiff';
+import { AlternativesField } from './AlternativesField';
 
 export function ApiItemForm({
   detail,
@@ -67,6 +68,8 @@ export function ApiItemForm({
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
   const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
   const [category, setCategory] = useState(item?.serviceCategory ?? initialCategory ?? '');
+  // #175: lựa chọn tương đương (chỉ hiển thị trên bản gửi khách, giá theo dòng chính).
+  const [alternatives, setAlternatives] = useState<string[]>(item?.alternatives ?? []);
   const isAccommodation = category === 'ACCOMMODATION';
   const occurrenceValue = isAccommodation
     ? String(item?.serviceCategory === 'ACCOMMODATION' ? (item.occurrenceCount ?? 1) : 1)
@@ -150,13 +153,18 @@ export function ApiItemForm({
             ? { salePriceMode: 'AUTO' as const }
             : { unitPrice: price, salePriceMode: 'MANUAL' as const }),
           isApplied: data.has('isApplied'),
+          alternatives,
           // Chỉ dòng khách sạn có phòng đơn; đổi sang loại khác thì về 0.
-          singleRoomCount: category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
+          singleRoomCount:
+            category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
           singleSupplementOverride:
             category === 'ACCOMMODATION' && singleOverrideText.trim() !== ''
               ? Math.round(
-                  (Number(singleOverrideText) * Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) *
-                    Number(data.get('occurrenceCount')) + Number.EPSILON) * 100,
+                  (Number(singleOverrideText) *
+                    Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) *
+                    Number(data.get('occurrenceCount')) +
+                    Number.EPSILON) *
+                    100,
                 ) / 100
               : null,
           ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
@@ -404,7 +412,7 @@ export function ApiItemForm({
             required
           />
         </FormField>
-        <FormField label={isAccommodation ? "Số đêm" : "Số lần / số đêm"}>
+        <FormField label={isAccommodation ? 'Số đêm' : 'Số lần / số đêm'}>
           <input
             name="occurrenceCount"
             type="number"
@@ -496,10 +504,22 @@ export function ApiItemForm({
               onChange={(e) => setSingleOverrideText(e.target.value)}
             />
             <small id="single-override-hint">
-              Đơn giá nhập tay × số phòng đơn × số đêm. Thành tiền được cộng vào tổng báo giá. Markup cho đơn giá nhập tay là 0%.
+              Đơn giá nhập tay × số phòng đơn × số đêm. Thành tiền được cộng vào tổng báo giá. Markup cho đơn
+              giá nhập tay là 0%.
             </small>
           </FormField>
         )}
+      </FormSection>
+      <FormSection title="Lựa chọn tương đương">
+        <AlternativesField
+          detail={detail}
+          dayNumber={dayNumber}
+          category={category}
+          supplierId={item?.supplierId}
+          cost={cost}
+          value={alternatives}
+          onChange={setAlternatives}
+        />
       </FormSection>
       <FormSection title="Ghi chú và áp dụng">
         <FormField label="Ghi chú" wide>

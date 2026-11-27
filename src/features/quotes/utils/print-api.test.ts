@@ -211,6 +211,16 @@ describe('buildApiPrintModel — song ngữ', () => {
     expect(model.notIncluded).toEqual(['Tiền tip HDV']);
   });
 
+  it('#175: lựa chọn tương đương in "X hoặc Y hoặc tương đương" (EN bỏ dấu tên riêng)', () => {
+    const d = detail({ items: [{ ...hotelA, alternatives: ['Novotel Hạ Long', 'Wyndham'] }, lunch] });
+    const vi = buildApiPrintModel(d, 'vi', ctx).days.find((x) => x.dayNo === 1)!;
+    expect(vi.services.join(' ')).toContain(
+      'Sea Pearl Hạ Long hoặc Novotel Hạ Long hoặc Wyndham hoặc tương đương',
+    );
+    const en = buildApiPrintModel(d, 'en', ctx).days.find((x) => x.dayNo === 1)!;
+    expect(en.services.join(' ')).toContain('Sea Pearl Ha Long or Novotel Halong or Wyndham or similar');
+  });
+
   it('#176: hai phương án → ghép khách sạn A/B cùng đêm và bảng khác biệt có giá', () => {
     // Khách sạn thêm tay (không có tourItemId) vẫn phải ghép cặp theo ngày + loại dịch vụ.
     const a = { ...hotelA, tourItemId: null };
