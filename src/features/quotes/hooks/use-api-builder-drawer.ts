@@ -49,7 +49,8 @@ export function useApiBuilderDrawer(
               : NaN;
         if (!Number.isFinite(cost)) throw new Error('Thiếu tỷ giá cho tiền tệ nguồn.');
         let optionIds = selectedIds();
-        if (input.hotelOption) {
+        // #175: báo giá có tab phương án (#176) → dịch vụ nhập tay theo phương án đang mở, không theo ô cũ.
+        if (input.hotelOption && !targetOptionIds) {
           const option = detail.options.find((o) => o.code === input.hotelOption);
           if (option) optionIds = [option.id];
           else if (input.hotelOption !== 'A') {

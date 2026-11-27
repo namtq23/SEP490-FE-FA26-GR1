@@ -17,10 +17,12 @@ interface ManualItemFormProps {
   persons: number;
   onBack: () => void;
   onSubmit: (input: ManualItemInput) => Promise<unknown>;
+  /** Ô "Phương án khách sạn" — báo giá có tab phương án (#176) thì ẩn: dịch vụ vào phương án đang mở. */
+  showOption?: boolean;
 }
 
 /** "Thêm dòng nhập tay" trong ngăn: giá ước tính hoặc đang hỏi NCC → dòng bị gắn cờ nguồn rủi ro. */
-export function ManualItemForm({ dayNo, persons, onBack, onSubmit }: ManualItemFormProps) {
+export function ManualItemForm({ dayNo, persons, onBack, onSubmit, showOption = true }: ManualItemFormProps) {
   const form = useForm<ManualItemValues>({
     resolver: zodResolver(manualItemSchema),
     defaultValues: {
@@ -140,7 +142,7 @@ export function ManualItemForm({ dayNo, persons, onBack, onSubmit }: ManualItemF
             {...fieldA11y('m-qty', e.quantity?.message)}
           />
         </FormField>
-        {type === 'hotel' && (
+        {type === 'hotel' && showOption && (
           <FormField id="m-option" label="Phương án khách sạn">
             <Controller
               control={form.control}
