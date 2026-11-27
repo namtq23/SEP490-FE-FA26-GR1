@@ -18,7 +18,11 @@ async function fillAllCells(sheetId: string): Promise<void> {
   if (progress.missing.length === 0) return;
   await priceSheetMock.saveCells(
     sheetId,
-    progress.missing.map((m) => ({ serviceItemId: m.serviceItemId, segmentId: m.segmentId, commonPrice: 1_000_000 })),
+    progress.missing.map((m) => ({
+      serviceItemId: m.serviceItemId,
+      segmentId: m.segmentId,
+      commonPrice: 1_000_000,
+    })),
   );
 }
 
@@ -161,7 +165,13 @@ describe('priceSheetMock', () => {
         supplierId: 'sup-furama',
         contractId: 'ct-fur-2026',
         seasonId: 'ss-td26',
-        contractFile: { name: 'hd.pdf', url: 'http://x/hd.pdf' },
+        contractFile: {
+          name: 'hd.pdf',
+          sizeBytes: 1024,
+          pages: 1,
+          mimeType: 'application/pdf',
+          url: 'http://x/hd.pdf',
+        },
       });
       expect(sheet.contractId).toBe('ct-fur-2026');
       const detail = await priceSheetMock.get(sheet.id);
@@ -196,11 +206,11 @@ describe('priceSheetMock', () => {
 
     it('ghi lịch sử theo action khi sao chép mùa', async () => {
       const source = await priceSheetMock.getSourceCells('sh-bamboo-td26');
-      await priceSheetMock.saveCells(
-        'sh-bamboo-td26',
-        copySeasonCells(source, 10),
-        { action: 'copied', sourceSeasonId: 'ss-td26', percent: 10 },
-      );
+      await priceSheetMock.saveCells('sh-bamboo-td26', copySeasonCells(source, 10), {
+        action: 'copied',
+        sourceSeasonId: 'ss-td26',
+        percent: 10,
+      });
       const history = await priceSheetMock.history('sh-bamboo-td26');
       expect(history[0]).toMatchObject({ action: 'copied', sourceSeasonId: 'ss-td26', percent: 10 });
     });
@@ -208,11 +218,12 @@ describe('priceSheetMock', () => {
 
   describe('saveFile / saveContractFile', () => {
     it('saveFile báo lỗi khi bảng đang khoá, thành công khi còn mở', async () => {
-      await expect(priceSheetMock.saveFile('sh-lasiesta-td26', null)).rejects.toThrow(
-        'Bảng giá đang khoá',
-      );
+      await expect(priceSheetMock.saveFile('sh-lasiesta-td26', null)).rejects.toThrow('Bảng giá đang khoá');
       const sheet = await priceSheetMock.saveFile('sh-bamboo-td26', {
         name: 'ncc.pdf',
+        sizeBytes: 1024,
+        pages: 1,
+        mimeType: 'application/pdf',
         url: 'http://x/ncc.pdf',
       });
       expect(sheet.file).toMatchObject({ name: 'ncc.pdf' });
@@ -220,10 +231,19 @@ describe('priceSheetMock', () => {
 
     it('saveContractFile báo lỗi khi bảng đang khoá, thành công khi còn mở', async () => {
       await expect(
-        priceSheetMock.saveContractFile('sh-lasiesta-td26', { name: 'a.pdf', url: 'http://x/a.pdf' }),
+        priceSheetMock.saveContractFile('sh-lasiesta-td26', {
+          name: 'a.pdf',
+          sizeBytes: 1024,
+          pages: 1,
+          mimeType: 'application/pdf',
+          url: 'http://x/a.pdf',
+        }),
       ).rejects.toThrow('Bảng giá đang khoá');
       const sheet = await priceSheetMock.saveContractFile('sh-bamboo-td26', {
         name: 'b.pdf',
+        sizeBytes: 1024,
+        pages: 1,
+        mimeType: 'application/pdf',
         url: 'http://x/b.pdf',
       });
       expect(sheet.id).toBe('sh-bamboo-td26');
