@@ -282,6 +282,7 @@ export const routes: RouteObject[] = [
               { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
               { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
               { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackSettings /> },
+              { path: 'exchange-rates', handle: crumb('Tỷ giá'), element: <P.ExchangeRates /> },
             ],
           },
           {

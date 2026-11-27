@@ -9,6 +9,7 @@ import type { QuoteHeaderErrors } from '../utils/quote-header';
 import { PartnerPicker } from '@/features/partners/components/PartnerPicker';
 import { usePartner } from '@/features/partners/hooks/use-partners';
 import { useSegments } from '@/features/settings/hooks/use-catalog';
+import { ExchangeRateReadout } from '@/features/settings/components/exchange-rates/ExchangeRateReadout';
 import { TourError, TourField, TourPanel } from './TourUi';
 import { addDays } from '@/lib/dates';
 import s from './TourQuoteFields.module.css';
@@ -160,15 +161,8 @@ export function TourQuoteFields({
       </TourPanel>
       <TourPanel title="Giá & chính sách áp dụng · USD">
         <div className={s.policy}>
-          <TourField label="Tỷ giá VND / USD *">
-            <Input
-              name="exchangeRate"
-              inputMode="decimal"
-              autoComplete="off"
-              aria-invalid={!!errors.exchangeRate || undefined}
-              placeholder="vd 25400"
-            />
-            <FieldError message={errors.exchangeRate} />
+          <TourField label="Tỷ giá VND / USD">
+            <ExchangeRateReadout />
           </TourField>
           <TourField label="Markup mặc định (%) *">
             <Input

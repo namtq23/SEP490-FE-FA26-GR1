@@ -5,7 +5,6 @@ export type QuoteHeaderField =
   | 'startDate'
   | 'paying'
   | 'foc'
-  | 'exchangeRate'
   | 'markupPercent'
   | 'singleRoomSupplement'
   | 'validUntil';
@@ -17,7 +16,6 @@ export interface QuoteHeaderInput {
   startDate: string;
   paying: number | null;
   foc: number | null;
-  exchangeRate: string;
   markupPercent: string;
   singleRoomSupplement: string;
   validUntil: string;
@@ -50,15 +48,6 @@ export function validateQuoteHeader(v: QuoteHeaderInput): QuoteHeaderErrors {
   if (v.foc === null) e.foc = 'Nhập số FOC (0 nếu không có).';
   else if (!Number.isInteger(v.foc) || v.foc < 0) e.foc = 'FOC là số nguyên từ 0.';
   else if (v.foc > MAX_GUESTS) e.foc = `Tối đa ${MAX_GUESTS} khách.`;
-
-  const rate = parseDecimal(v.exchangeRate);
-  if (rate === null) e.exchangeRate = 'Nhập tỷ giá VND / USD.';
-  else if (Number.isNaN(rate)) e.exchangeRate = 'Tỷ giá phải là số (vd 25400).';
-  else if (rate <= 0) e.exchangeRate = 'Tỷ giá phải lớn hơn 0.';
-  else if (rate < 1000)
-    e.exchangeRate =
-      'Tỷ giá quá nhỏ — 1 USD khoảng 25.000 VND; gõ số liền, không dùng dấu chấm phân cách nghìn.';
-  else if (rate > 1_000_000) e.exchangeRate = 'Tỷ giá quá lớn — kiểm tra lại.';
 
   const markup = parseDecimal(v.markupPercent);
   if (markup === null) e.markupPercent = 'Nhập markup (%).';

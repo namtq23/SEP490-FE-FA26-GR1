@@ -9,7 +9,6 @@ export interface TourQuoteInput {
   payingGuestCount: number;
   focGuestCount: number;
   currencyCode: 'USD';
-  exchangeRate: number;
   markupPercent: number;
   singleRoomSupplement: number | null;
   isNoShopping: boolean;

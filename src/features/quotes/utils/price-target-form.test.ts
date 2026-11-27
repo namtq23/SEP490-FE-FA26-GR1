@@ -51,7 +51,7 @@ describe('headerPatchOf (áp dụng gợi ý qua PATCH đầy đủ)', () => {
       endDate: '2027-01-24',
       payingGuestCount: 22,
       focGuestCount: 1,
-      exchangeRate: 25000,
+      // Tỷ giá chốt lúc lập báo giá (Cấu hình › Tỷ giá) — không gửi lại khi sửa đầu báo giá.
       markupPercent: 12,
       singleRoomSupplement: null,
       validUntil: '2026-12-23',
