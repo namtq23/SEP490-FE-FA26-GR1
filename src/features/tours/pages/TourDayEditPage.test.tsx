@@ -102,7 +102,7 @@ describe('TourDayEditPage', () => {
   it('shows a loading state while the tour is being fetched', () => {
     vi.mocked(toursService.get).mockReturnValue(new Promise(() => {}));
     renderPage();
-    expect(screen.getByRole('status')).toHaveTextContent('Đang tải lịch trình…');
+    expect(screen.getByRole('status')).toHaveTextContent('Đang tải chương trình…');
   });
 
   it('shows an error with retry when the tour fails to load', async () => {
@@ -113,18 +113,18 @@ describe('TourDayEditPage', () => {
 
   it('shows a not-found message for a day number that does not exist', async () => {
     renderPage('1', '9');
-    expect(await screen.findByText('Ngày không tồn tại hoặc lịch trình đã lưu trữ.')).toBeInTheDocument();
+    expect(await screen.findByText('Ngày không tồn tại hoặc chương trình đã lưu trữ.')).toBeInTheDocument();
   });
 
   it('shows a not-found message when the tour is archived even for a valid day', async () => {
     vi.mocked(toursService.get).mockResolvedValue(makeTour({ status: 'ARCHIVED' }));
     renderPage();
-    expect(await screen.findByText('Ngày không tồn tại hoặc lịch trình đã lưu trữ.')).toBeInTheDocument();
+    expect(await screen.findByText('Ngày không tồn tại hoặc chương trình đã lưu trữ.')).toBeInTheDocument();
   });
 
   it('shows a read-only notice for a user who did not create the tour', async () => {
     renderPage('1', '1', { id: '2' } as User);
-    expect(await screen.findByText(/Lịch trình này của Lan\. Chỉ người tạo được sửa/)).toBeInTheDocument();
+    expect(await screen.findByText(/Chương trình này của Lan\. Chỉ người tạo được sửa/)).toBeInTheDocument();
     expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
   });
 
@@ -175,11 +175,11 @@ describe('TourDayEditPage', () => {
     expect(await screen.findByDisplayValue('Hạ Long')).toBeInTheDocument();
   });
 
-  it('navigates to the tour detail page from "Xong — xem lịch trình" on the last day when unchanged', async () => {
+  it('navigates to the tour detail page from "Xong — xem chương trình" on the last day when unchanged', async () => {
     const user = userEvent.setup();
     renderPage('1', '2');
     await screen.findByDisplayValue('Hạ Long');
-    await user.click(screen.getByRole('button', { name: 'Xong — xem lịch trình' }));
+    await user.click(screen.getByRole('button', { name: 'Xong — xem chương trình' }));
     expect(await screen.findByText('Chi tiết tour trang')).toBeInTheDocument();
   });
 });

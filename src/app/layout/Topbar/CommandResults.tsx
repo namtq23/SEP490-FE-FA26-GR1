@@ -21,7 +21,7 @@ export function CommandResults({ onDone }: { onDone: () => void }) {
 
   const actions = [
     { key: 'new-quote', label: 'Tạo báo giá', to: '/quotes/new', icon: FilePlus2, show: can('quotes.edit') },
-    { key: 'new-tour', label: 'Tạo lịch trình', to: '/tours/new', icon: MapPlus, show: can('quotes.edit') },
+    { key: 'new-tour', label: 'Tạo chương trình', to: '/tours/new', icon: MapPlus, show: can('quotes.edit') },
     {
       key: 'new-sheet',
       label: 'Tạo bảng giá',

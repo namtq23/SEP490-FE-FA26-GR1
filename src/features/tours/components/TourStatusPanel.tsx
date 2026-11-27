@@ -11,7 +11,7 @@ const missingDays = (tour: TourDetail) =>
   tour.days.filter((d) => !d.title?.trim() || !d.items.length).map((d) => d.dayNumber);
 
 /**
- * Lịch trình riêng / dùng chung. Đa số tour là lịch trình riêng của một đoàn khách (khoảng 90% báo giá
+ * Chương trình riêng / dùng chung. Đa số tour là chương trình riêng của một đoàn khách (khoảng 90% báo giá
  * BBK) — dùng báo giá ngay, không cần chia sẻ. "Chia sẻ cho cả phòng" là quyết định chủ động
  * khi tour đủ tốt để seller khác dùng lại, không phải bước bắt buộc.
  */
@@ -33,11 +33,11 @@ export function TourStatusPanel({ tour, owner }: { tour: TourDetail; owner: bool
       {owner && tour.status === 'DRAFT' && (
         <div className={s.panel} data-tone="draft" role="status">
           <div>
-            <strong>Lịch trình riêng — chỉ bạn thấy.</strong>{' '}
+            <strong>Chương trình riêng — chỉ bạn thấy.</strong>{' '}
             <span className={s.muted}>
               {missing.length
                 ? `Để chia sẻ cho cả phòng, ngày ${missing.join(', ')} cần có tiêu đề và dịch vụ.`
-                : 'Chia sẻ nếu muốn cả phòng dùng lại lịch trình này.'}
+                : 'Chia sẻ nếu muốn cả phòng dùng lại chương trình này.'}
             </span>
             {mutation.error && <p className={s.error}>{mutation.error.message}</p>}
           </div>
@@ -53,7 +53,7 @@ export function TourStatusPanel({ tour, owner }: { tour: TourDetail; owner: bool
               onClick={() =>
                 mutation.mutate(
                   { kind: 'status', status: 'ACTIVE' },
-                  { onSuccess: () => toast.success('Đã chia sẻ — seller khác thấy và dùng được lịch trình này.') },
+                  { onSuccess: () => toast.success('Đã chia sẻ — seller khác thấy và dùng được chương trình này.') },
                 )
               }
             >
@@ -85,7 +85,7 @@ function CopyOrigin({
         <strong>Bản sao của {root.data ? <Link to={`/tours/${rootId}`}>{label}</Link> : label}</strong>
         {fresh && (
           <p>
-            Bạn vừa nhân bản lịch trình này. Bản sao là lịch trình riêng của bạn — đổi tên, mô tả và dịch vụ cho phù hợp.
+            Bạn vừa nhân bản chương trình này. Bản sao là chương trình riêng của bạn — đổi tên, mô tả và dịch vụ cho phù hợp.
           </p>
         )}
       </div>
@@ -122,18 +122,18 @@ export function UnpublishButton({
       size="sm"
       className={className}
       disabled={mutation.isPending}
-      title="Seller khác sẽ không thấy lịch trình này nữa"
+      title="Seller khác sẽ không thấy chương trình này nữa"
       onClick={() => {
         const question = moderating
-          ? `Gỡ chia sẻ lịch trình của ${ownerName}? Lịch trình trở về bản nháp riêng của người tạo; seller khác không thấy nữa (báo giá đã tạo vẫn giữ nguyên).`
-          : 'Thôi chia sẻ? Seller khác sẽ không thấy lịch trình này nữa (báo giá họ đã tạo vẫn giữ nguyên).';
+          ? `Gỡ chia sẻ chương trình của ${ownerName}? Chương trình trở về bản nháp riêng của người tạo; seller khác không thấy nữa (báo giá đã tạo vẫn giữ nguyên).`
+          : 'Thôi chia sẻ? Seller khác sẽ không thấy chương trình này nữa (báo giá họ đã tạo vẫn giữ nguyên).';
         if (window.confirm(question))
           mutation.mutate(
             { kind: 'status', status: 'DRAFT' },
             {
               onSuccess: () => {
                 toast.success(
-                  moderating ? `Đã gỡ chia sẻ lịch trình của ${ownerName}.` : 'Lịch trình đã trở về chế độ riêng tư.',
+                  moderating ? `Đã gỡ chia sẻ chương trình của ${ownerName}.` : 'Chương trình đã trở về chế độ riêng tư.',
                 );
                 onDone?.();
               },

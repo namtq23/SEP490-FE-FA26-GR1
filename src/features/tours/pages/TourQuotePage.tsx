@@ -66,7 +66,7 @@ export function TourQuotePage() {
   if (q.isPending)
     return (
       <TourPage>
-        <p>Đang tải lịch trình…</p>
+        <p>Đang tải chương trình…</p>
       </TourPage>
     );
   if (q.error || !q.data)
@@ -209,10 +209,10 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
     <TourPage>
       <TourHeading
         title="Tạo báo giá cho đoàn"
-        description={`Lịch trình gốc: ${tour.code} · ${tour.name} · ${tour.durationDays} ngày`}
+        description={`Chương trình gốc: ${tour.code} · ${tour.name} · ${tour.durationDays} ngày`}
         actions={
           <Button asChild variant="outline">
-            <Link to={`/tours/${tour.id}`}>← Chi tiết lịch trình</Link>
+            <Link to={`/tours/${tour.id}`}>← Chi tiết chương trình</Link>
           </Button>
         }
       />
@@ -231,7 +231,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
       {draft.offer && (
         <div className={s.draftOffer} role="status">
           <div>
-            <strong>Bạn có bản nháp báo giá cho lịch trình này</strong>
+            <strong>Bạn có bản nháp báo giá cho chương trình này</strong>
             <p>Lưu lúc {formatDateTime(draft.offer.updatedAt)}. Tiếp tục từ nháp hay bắt đầu form mới?</p>
           </div>
           <div className={s.draftActions}>
@@ -321,7 +321,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
                   {' '}
                   hoặc{' '}
                   <Link to={`/tours/${tour.id}/days/${emptyDays[0]!.dayNumber}/edit`}>
-                    soạn ngày {emptyDays[0]!.dayNumber} trong lịch trình
+                    soạn ngày {emptyDays[0]!.dayNumber} trong chương trình
                   </Link>
                 </>
               )}
@@ -362,7 +362,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             />
             {!services.length && (
               <TourNotice>
-                Lịch trình chưa có dịch vụ. Bạn có thể thêm dịch vụ trong chi tiết báo giá sau khi tạo.
+                Chương trình chưa có dịch vụ. Bạn có thể thêm dịch vụ trong chi tiết báo giá sau khi tạo.
               </TourNotice>
             )}
           </TourPanel>
@@ -393,7 +393,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
                 className="text-danger"
                 disabled={draft.saving}
                 onClick={() => {
-                  if (!window.confirm('Xoá nháp form báo giá này và quay về lịch trình? Không khôi phục được.'))
+                  if (!window.confirm('Xoá nháp form báo giá này và quay về chương trình? Không khôi phục được.'))
                     return;
                   void draft
                     .discard()
@@ -425,7 +425,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
             </Button>
           </div>
           {services.some((i) => !i.serviceCategory) && (
-            <TourNotice>Cần phân loại dịch vụ trong lịch trình mẫu trước khi tạo báo giá.</TourNotice>
+            <TourNotice>Cần phân loại dịch vụ trong chương trình mẫu trước khi tạo báo giá.</TourNotice>
           )}
         </fieldset>
       </form>

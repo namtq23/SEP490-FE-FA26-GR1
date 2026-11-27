@@ -144,7 +144,7 @@ export const NAV_GROUPS: NavGroup[] = [
       },
       {
         key: 'tours',
-        label: 'Lịch trình tour',
+        label: 'Chương trình tour',
         icon: Map,
         to: () => '/tours',
         visible: (c) => c('quotes.view') || c('tours.moderate'),

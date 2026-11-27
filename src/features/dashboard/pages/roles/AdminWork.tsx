@@ -39,7 +39,7 @@ const SHORTCUTS: { label: string; hint: string; to: string; icon: LucideIcon; pe
     permission: 'catalog.view',
   },
   {
-    label: 'Lịch trình dùng chung',
+    label: 'Chương trình dùng chung',
     hint: 'Xem và gỡ chia sẻ',
     to: '/tours',
     icon: Map,
@@ -55,8 +55,8 @@ const SHORTCUTS: { label: string; hint: string; to: string; icon: LucideIcon; pe
 ];
 
 /**
- * Quản trị: việc về tài khoản và lịch trình dùng chung. Không có tạo tour/báo giá — Quản trị chỉ giữ hệ thống
- * chạy đúng người, đúng quyền, và gỡ lịch trình dùng chung không còn ai chịu trách nhiệm.
+ * Quản trị: việc về tài khoản và chương trình dùng chung. Không có tạo tour/báo giá — Quản trị chỉ giữ hệ thống
+ * chạy đúng người, đúng quyền, và gỡ chương trình dùng chung không còn ai chịu trách nhiệm.
  */
 export function AdminWorkView({ work }: { work: AdminWork }) {
   const { can } = usePermissions();
@@ -70,11 +70,11 @@ export function AdminWorkView({ work }: { work: AdminWork }) {
             <TaskList
               id="admin-todo"
               title="Cần xử lý"
-              description="lịch trình của người đã nghỉ · tài khoản bị khoá · chưa đăng nhập"
+              description="chương trình của người đã nghỉ · tài khoản bị khoá · chưa đăng nhập"
               tasks={work.todo}
             />
           ) : (
-            <AllClear role="admin" description="Không có tài khoản hay lịch trình dùng chung nào cần xử lý." />
+            <AllClear role="admin" description="Không có tài khoản hay chương trình dùng chung nào cần xử lý." />
           )}
         </div>
         <Panel id="admin-shortcuts" title="Quản trị nhanh">

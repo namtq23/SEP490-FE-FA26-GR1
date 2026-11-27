@@ -44,7 +44,7 @@ export function DuplicateTourButton({
     onSuccess: (copy) => {
       setOpen(false);
       void cache.invalidateQueries({ queryKey: ['tours'] });
-      toast.success(`Đã tạo ${copy.code} "${copy.name}" — lịch trình riêng của bạn.`);
+      toast.success(`Đã tạo ${copy.code} "${copy.name}" — chương trình riêng của bạn.`);
       navigate(`/tours/${copy.id}?copied=1`);
     },
   });
@@ -53,7 +53,7 @@ export function DuplicateTourButton({
       <Button
         type="button"
         variant={variant}
-        aria-label={`Nhân bản lịch trình ${tourName}`}
+        aria-label={`Nhân bản chương trình ${tourName}`}
         onClick={() => {
           setName('');
           mutation.reset();
@@ -75,7 +75,7 @@ export function DuplicateTourButton({
             <DialogHeader>
               <DialogTitle>Nhân bản {tourCode}</DialogTitle>
               <DialogDescription>
-                Bản sao chép đủ ngày, dịch vụ và liên kết NCC, là <strong>lịch trình riêng của bạn</strong> để sửa
+                Bản sao chép đủ ngày, dịch vụ và liên kết NCC, là <strong>chương trình riêng của bạn</strong> để sửa
                 theo đoàn khách. Mã sẽ là <code>{root}-BS…</code> (BS = Bản sao của {root}).
               </DialogDescription>
             </DialogHeader>

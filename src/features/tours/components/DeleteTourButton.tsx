@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { toursService } from '../services/tours.api';
 
 /**
- * Xoá lịch trình mẫu của chính mình (vd bản sao nhân bản nhầm). Chỉ hiện cho người tạo; BE còn chặn
+ * Xoá chương trình mẫu của chính mình (vd bản sao nhân bản nhầm). Chỉ hiện cho người tạo; BE còn chặn
  * tour đã dùng tạo báo giá (409) — lỗi hiện ngay trong hộp xác nhận.
  */
 export function DeleteTourButton({
@@ -42,7 +42,7 @@ export function DeleteTourButton({
         type="button"
         variant={variant}
         className="text-danger"
-        aria-label={`Xoá lịch trình ${tourName}`}
+        aria-label={`Xoá chương trình ${tourName}`}
         onClick={() => {
           remove.reset();
           setOpen(true);
@@ -54,9 +54,9 @@ export function DeleteTourButton({
       <ConfirmDialog
         open={open}
         onOpenChange={(o) => !remove.isPending && setOpen(o)}
-        title={`Xoá lịch trình "${tourName}"?`}
-        description="Xoá cả các ngày và dịch vụ trong lịch trình mẫu này. Báo giá đã tạo trước đó không bị ảnh hưởng, nhưng lịch trình đã dùng tạo báo giá thì không xoá được. Xoá xong không khôi phục được."
-        confirmLabel={remove.isPending ? 'Đang xoá…' : 'Xoá lịch trình'}
+        title={`Xoá chương trình "${tourName}"?`}
+        description="Xoá cả các ngày và dịch vụ trong chương trình mẫu này. Báo giá đã tạo trước đó không bị ảnh hưởng, nhưng chương trình đã dùng tạo báo giá thì không xoá được. Xoá xong không khôi phục được."
+        confirmLabel={remove.isPending ? 'Đang xoá…' : 'Xoá chương trình'}
         destructive
         pending={remove.isPending}
         onConfirm={() => remove.mutate()}

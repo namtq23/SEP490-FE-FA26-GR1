@@ -54,10 +54,10 @@ export function TourListPage() {
   return (
     <TourPage>
       <TourHeading
-        title={moderator ? 'Lịch trình dùng chung' : 'Lịch trình tour'}
+        title={moderator ? 'Chương trình dùng chung' : 'Chương trình tour'}
         description={
           moderator
-            ? 'Lịch trình đã được Sale chia sẻ cho cả phòng. Quản trị có thể xem và gỡ chia sẻ lịch trình không còn phù hợp.'
+            ? 'Chương trình đã được Sale chia sẻ cho cả phòng. Quản trị có thể xem và gỡ chia sẻ chương trình không còn phù hợp.'
             : 'Chương trình mẫu theo ngày để lập báo giá'
         }
         actions={
@@ -65,19 +65,19 @@ export function TourListPage() {
             <Button asChild>
               <Link to="/tours/new">
                 <Plus aria-hidden />
-                Tạo lịch trình
+                Tạo chương trình
               </Link>
             </Button>
           )
         }
       />
       <div className={s.filters}>
-        <TourField label="Tìm lịch trình">
+        <TourField label="Tìm chương trình">
           <div className={s.search}>
             <Search size={16} aria-hidden />
             <Input
-              aria-label="Tìm lịch trình"
-              placeholder="Tên hoặc mã lịch trình (vd TM-0131)…"
+              aria-label="Tìm chương trình"
+              placeholder="Tên hoặc mã chương trình (vd TM-0131)…"
               value={params.get('q') ?? ''}
               onChange={(e) => filter('q', e.target.value)}
             />
@@ -174,7 +174,7 @@ export function TourListPage() {
       )}
       <TourError error={query.error} retry={() => void query.refetch()} />
       {query.isPending ? (
-        <p role="status">Đang tải lịch trình…</p>
+        <p role="status">Đang tải chương trình…</p>
       ) : (
         !query.isError && (
           <>
@@ -183,8 +183,8 @@ export function TourListPage() {
                 <table>
                   <thead>
                     <tr>
-                      <th>Mã lịch trình</th>
-                      <th>Tên lịch trình</th>
+                      <th>Mã chương trình</th>
+                      <th>Tên chương trình</th>
                       <th>Thời lượng</th>
                       <th>Lịch trình</th>
                       <th>Người tạo</th>
@@ -202,7 +202,7 @@ export function TourListPage() {
                         <td>
                           <Link to={`/tours/${tour.id}`}>{tour.name}</Link>
                           {tour.status === 'DRAFT' && (
-                            <span className={s.draft} title="Lịch trình riêng — chỉ bạn thấy">
+                            <span className={s.draft} title="Chương trình riêng — chỉ bạn thấy">
                               Riêng
                             </span>
                           )}
@@ -243,11 +243,11 @@ export function TourListPage() {
                       <tr>
                         <td colSpan={6}>
                           <div className={s.empty}>
-                            <h2>Chưa có lịch trình phù hợp</h2>
+                            <h2>Chưa có chương trình phù hợp</h2>
                             <p>
                               {moderator
-                                ? 'Chưa có lịch trình nào đang dùng chung, hoặc thay đổi bộ lọc.'
-                                : 'Tạo lịch trình đầu tiên hoặc thay đổi bộ lọc.'}
+                                ? 'Chưa có chương trình nào đang dùng chung, hoặc thay đổi bộ lọc.'
+                                : 'Tạo chương trình đầu tiên hoặc thay đổi bộ lọc.'}
                             </p>
                             {(active.length > 0 || page > 1) && (
                               <Button variant="outline" onClick={() => setParams({})}>
