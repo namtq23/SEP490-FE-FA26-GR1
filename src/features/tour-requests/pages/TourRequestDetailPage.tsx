@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { PageHeader } from '@/components/common/PageHeader';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { Button } from '@/components/ui/button';
+import { AskDocumentsButton } from '@/features/ai-qa';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
 import { isNotFound } from '@/lib/query';
 import { USE_MOCK } from '@/lib/config';
@@ -53,6 +54,11 @@ export function TourRequestDetailPage() {
             <Button variant="outline" asChild>
               <Link to="/tour-requests">← Danh sách</Link>
             </Button>
+            <AskDocumentsButton
+              size="default"
+              scope={r.startDate ? { date: r.startDate } : {}}
+              chips={r.startDate ? [{ key: 'date', label: `Ngày dùng ${formatDate(r.startDate)}` }] : []}
+            />
             {canWrite && <Button onClick={() => setEditing(true)}>Sửa yêu cầu</Button>}
             {canWrite && (
               <Button asChild>
