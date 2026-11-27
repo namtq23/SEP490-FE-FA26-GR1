@@ -27,6 +27,8 @@ export interface ApiRepositoryPrice {
   extraKmPrice: number | null;
   focPaidQuantity: number | null;
   focFreeQuantity: number | null;
+  /** Hạng sao KS (số sao + hạng tương đương), BE tự tính; null ở dịch vụ khác. */
+  starTierId?: number | null;
 }
 const serviceType = new Map(
   Object.entries(backendCategory).map(([type, category]) => [category, type as ServiceType]),
@@ -71,6 +73,7 @@ export async function quotationRepositoryPrices(
       serviceType: type,
       regionId: r.countryId ? String(r.countryId) : '',
       vehicleRegionId: r.vehicleRegionId ? String(r.vehicleRegionId) : undefined,
+      starTierId: r.starTierId ? String(r.starTierId) : undefined,
       segmentId: r.marketSegmentId ? String(r.marketSegmentId) : 'all',
       seasonId: r.seasonId ? String(r.seasonId) : '',
       contractId: r.priceContractId ? String(r.priceContractId) : '',
