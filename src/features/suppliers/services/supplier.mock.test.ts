@@ -150,7 +150,10 @@ describe('supplierMock', () => {
       const oldContactId = before.supplier.contacts[0].id;
       const updated = await supplierMock.update('sup-furama', {
         ...newSupplierInput({ code: before.supplier.code, name: 'Furama Đổi Tên' }),
-        contacts: [{ ...baseContact, name: 'Liên hệ 1' }, { ...baseContact, name: 'Liên hệ 2' }],
+        contacts: [
+          { ...baseContact, name: 'Liên hệ 1' },
+          { ...baseContact, name: 'Liên hệ 2' },
+        ],
       });
       expect(updated.name).toBe('Furama Đổi Tên');
       expect(updated.contacts[0].id).toBe(oldContactId);
@@ -207,9 +210,9 @@ describe('supplierMock', () => {
     });
 
     it('báo lỗi khi NCC không tồn tại', async () => {
-      await expect(
-        supplierMock.saveContacts('sup-khong-ton-tai', [{ ...baseContact }]),
-      ).rejects.toThrow('Không tìm thấy nhà cung cấp');
+      await expect(supplierMock.saveContacts('sup-khong-ton-tai', [{ ...baseContact }])).rejects.toThrow(
+        'Không tìm thấy nhà cung cấp',
+      );
     });
   });
 
@@ -226,15 +229,15 @@ describe('supplierMock', () => {
         sortOrder: 99,
         pricing: { foc: { paid: 15, free: 1 } },
         ...overrides,
-      }) as ServiceItemInput;
+      }) as unknown as ServiceItemInput;
 
     it('lấy mục dịch vụ theo id', async () => {
-      const item = await supplierMock.getServiceItem('svc-furama-dlx');
+      const item = await supplierMock.getServiceItem('svc-furama-dlx', 'hotel');
       expect(item.code).toBe('DLX');
     });
 
     it('báo lỗi khi mục dịch vụ không tồn tại', async () => {
-      await expect(supplierMock.getServiceItem('svc-khong-ton-tai')).rejects.toThrow(
+      await expect(supplierMock.getServiceItem('svc-khong-ton-tai', 'hotel')).rejects.toThrow(
         'Không tìm thấy dịch vụ',
       );
     });
@@ -246,15 +249,18 @@ describe('supplierMock', () => {
     });
 
     it('sửa mục dịch vụ khi truyền id', async () => {
-      const updated = await supplierMock.saveServiceItem(itemInput({ name: 'Deluxe đổi tên' }), 'svc-furama-dlx');
+      const updated = await supplierMock.saveServiceItem(
+        itemInput({ name: 'Deluxe đổi tên' }),
+        'svc-furama-dlx',
+      );
       expect(updated.id).toBe('svc-furama-dlx');
       expect(updated.name).toBe('Deluxe đổi tên');
     });
 
     it('báo lỗi khi loại dịch vụ không khớp loại NCC', async () => {
-      await expect(
-        supplierMock.saveServiceItem(itemInput({ type: 'vehicle' } as never)),
-      ).rejects.toThrow('Loại dịch vụ không khớp loại NCC');
+      await expect(supplierMock.saveServiceItem(itemInput({ type: 'vehicle' } as never))).rejects.toThrow(
+        'Loại dịch vụ không khớp loại NCC',
+      );
     });
 
     it('báo lỗi khi mã dịch vụ đã tồn tại ở NCC này', async () => {

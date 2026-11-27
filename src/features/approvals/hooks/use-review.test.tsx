@@ -2,6 +2,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
+import type * as ReactRouter from 'react-router';
 import { MemoryRouter } from 'react-router';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { setSessionUserId } from '@/lib/session';
@@ -15,7 +16,7 @@ import { useReview } from './use-review';
 const navigateMock = vi.fn();
 
 vi.mock('react-router', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('react-router')>();
+  const actual = await importOriginal<typeof ReactRouter>();
   return { ...actual, useNavigate: () => navigateMock };
 });
 

@@ -60,16 +60,21 @@ beforeEach(() => {
   vi.clearAllMocks();
 });
 
+const query = { page: 1, pageSize: 20 };
+
 describe('useTours', () => {
   it('fetches the tour list when a user is signed in', async () => {
-    vi.mocked(toursService.list).mockResolvedValue({ items: [], total: 0 });
-    const { result } = renderHook(() => useTours({}), { wrapper: makeWrapper() });
+    vi.mocked(toursService.list).mockResolvedValue({
+      data: [],
+      meta: { page: 1, pageSize: 20, total: 0, totalPages: 0 },
+    });
+    const { result } = renderHook(() => useTours(query), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(toursService.list).toHaveBeenCalledWith({});
+    expect(toursService.list).toHaveBeenCalledWith(query);
   });
 
   it('does not fetch when there is no signed-in user', () => {
-    const { result } = renderHook(() => useTours({}), { wrapper: makeWrapper(null) });
+    const { result } = renderHook(() => useTours(query), { wrapper: makeWrapper(null) });
     expect(result.current.fetchStatus).toBe('idle');
     expect(toursService.list).not.toHaveBeenCalled();
   });
@@ -77,10 +82,10 @@ describe('useTours', () => {
 
 describe('useTourCreators', () => {
   it('fetches creators list', async () => {
-    vi.mocked(toursService.creators).mockResolvedValue([{ id: 'u-1', name: 'Lan' }]);
+    vi.mocked(toursService.creators).mockResolvedValue([{ id: 1, name: 'Lan', tourCount: 3 }]);
     const { result } = renderHook(() => useTourCreators(), { wrapper: makeWrapper() });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
-    expect(result.current.data).toEqual([{ id: 'u-1', name: 'Lan' }]);
+    expect(result.current.data).toEqual([{ id: 1, name: 'Lan', tourCount: 3 }]);
   });
 });
 
