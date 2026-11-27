@@ -76,112 +76,111 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
 
   const matrixSection = (
     <section
-        className={cn(
-          'flex min-h-0 flex-col overflow-hidden rounded-md border border-rule bg-sheet',
-          bySegment ? 'flex-1' : 'h-[clamp(480px,60dvh,720px)]',
-        )}
-      >
-        <div ref={wb.pdf.containerRef} className="flex min-h-0 flex-1">
-          <PriceMatrix
-            label={`Ma trận giá ${supplier.name} — ${season.name}`}
-            className="min-w-0 flex-1 border-0"
-            items={visibleItems}
-            columns={columns}
-            serviceType={sheet.serviceType}
-            currency={sheet.currency}
-            cellAt={draft.cellAt}
-            flags={wb.flags}
-            previousSeasonName={previous?.season.name}
-            conflictDetail="short"
-            ctrl={ctrl}
-            locked={!wb.editable}
-            hide={{
-              onHideColumn: bySegment ? wb.actions.hideColumn : undefined,
-              onHideSegment: bySegment ? wb.actions.hideSegment : undefined,
-              onHideRow: wb.actions.hideRow,
-            }}
-          />
-          <ContractPdfPanel
-            panel={wb.pdf}
-            contract={contract}
-            supplierName={supplier.name}
-            season={season}
-            items={items}
-            segments={segments}
-            cellAt={draft.cellAt}
-            activeRow={ctrl.grid.active.row}
-            tab={panelTab}
-            onTabChange={setPanelTab}
-            rules={
-              canSeeRules
-                ? {
-                    count: sheetRules.data?.rules.length,
-                    content: (
-                      <SheetRulesPane
-                        sheetId={sheet.id}
-                        currency={sheet.currency}
-                        segments={segments}
-                        active={{
-                          segmentId: activeSeg?.id,
-                          label:
-                            activeItem && activeSeg ? `${activeItem.name} × ${activeSeg.name}` : undefined,
-                          commonPrice: activeCell?.commonPrice ?? null,
-                          offerPrice: activeCell?.offerPrice ?? null,
-                        }}
-                      />
-                    ),
-                  }
-                : undefined
-            }
-            sheetFile={{
-              file: sheet.file,
-              editable: wb.editable,
-              saving: wb.savingFile,
-              onSave: wb.actions.saveSheetFile,
-            }}
-            contractFile={{ saving: wb.savingContractFile, onSave: wb.actions.saveContractFile }}
-            history={
-              <ActivityLog
-                history={detail.history}
-                people={detail.people}
-                seasonName={seasonName}
-                context={{ contractCode: contract.code, seasonName: season.name }}
-              />
-            }
-          />
-        </div>
-        <SigmaBar
-          progress={wb.progress}
+      className={cn(
+        'flex min-h-0 flex-col overflow-hidden rounded-md border border-rule bg-sheet',
+        bySegment ? 'flex-1' : 'h-[clamp(480px,60dvh,720px)]',
+      )}
+    >
+      <div ref={wb.pdf.containerRef} className="flex min-h-0 flex-1">
+        <PriceMatrix
+          label={`Ma trận giá ${supplier.name} — ${season.name}`}
+          className="min-w-0 flex-1 border-0"
+          items={visibleItems}
+          columns={columns}
+          serviceType={sheet.serviceType}
           currency={sheet.currency}
+          cellAt={draft.cellAt}
+          flags={wb.flags}
+          previousSeasonName={previous?.season.name}
+          conflictDetail="short"
+          ctrl={ctrl}
           locked={!wb.editable}
-          sigma={
-            multi
-              ? rangeSigma(
-                  ctrl.range,
-                  visibleItems.map((i) => i.id),
-                  columns,
-                  draft.cellAt,
-                )
-              : null
-          }
-          activeLabel={
-            activeItem &&
-            activeCol && (
-              <>
-                Ô đang chọn: {activeItem.name}
-                {bySegment && ` × ${activeSeg?.name ?? ''}`} ·{' '}
-                <span className="font-semibold text-ink-2">{fieldTitle(activeCol.field)}</span> ·{' '}
-                <span className="font-semibold text-primary-ink">
-                  {activeValue === null
-                    ? 'chưa có giá'
-                    : `${moneyLabel(activeValue, sheet.currency)}${SERVICE_UNIT_LABELS[sheet.serviceType]}`}
-                </span>
-              </>
-            )
-          }
-          hints={wb.editable ? EDIT_HINTS : VIEW_HINTS}
+          hide={{
+            onHideColumn: bySegment ? wb.actions.hideColumn : undefined,
+            onHideSegment: bySegment ? wb.actions.hideSegment : undefined,
+            onHideRow: wb.actions.hideRow,
+          }}
         />
-      </section>
+        <ContractPdfPanel
+          panel={wb.pdf}
+          contract={contract}
+          supplierName={supplier.name}
+          season={season}
+          items={items}
+          segments={segments}
+          cellAt={draft.cellAt}
+          activeRow={ctrl.grid.active.row}
+          tab={panelTab}
+          onTabChange={setPanelTab}
+          rules={
+            canSeeRules
+              ? {
+                  count: sheetRules.data?.rules.length,
+                  content: (
+                    <SheetRulesPane
+                      sheetId={sheet.id}
+                      currency={sheet.currency}
+                      segments={segments}
+                      active={{
+                        segmentId: activeSeg?.id,
+                        label: activeItem && activeSeg ? `${activeItem.name} × ${activeSeg.name}` : undefined,
+                        commonPrice: activeCell?.commonPrice ?? null,
+                        offerPrice: activeCell?.offerPrice ?? null,
+                      }}
+                    />
+                  ),
+                }
+              : undefined
+          }
+          sheetFile={{
+            file: sheet.file,
+            editable: wb.editable,
+            saving: wb.savingFile,
+            onSave: wb.actions.saveSheetFile,
+          }}
+          contractFile={{ saving: wb.savingContractFile, onSave: wb.actions.saveContractFile }}
+          history={
+            <ActivityLog
+              history={detail.history}
+              people={detail.people}
+              seasonName={seasonName}
+              context={{ contractCode: contract.code, seasonName: season.name }}
+            />
+          }
+        />
+      </div>
+      <SigmaBar
+        progress={wb.progress}
+        currency={sheet.currency}
+        locked={!wb.editable}
+        sigma={
+          multi
+            ? rangeSigma(
+                ctrl.range,
+                visibleItems.map((i) => i.id),
+                columns,
+                draft.cellAt,
+              )
+            : null
+        }
+        activeLabel={
+          activeItem &&
+          activeCol && (
+            <>
+              Ô đang chọn: {activeItem.name}
+              {bySegment && ` × ${activeSeg?.name ?? ''}`} ·{' '}
+              <span className="font-semibold text-ink-2">{fieldTitle(activeCol.field)}</span> ·{' '}
+              <span className="font-semibold text-primary-ink">
+                {activeValue === null
+                  ? 'chưa có giá'
+                  : `${moneyLabel(activeValue, sheet.currency)}${SERVICE_UNIT_LABELS[sheet.serviceType]}`}
+              </span>
+            </>
+          )
+        }
+        hints={wb.editable ? EDIT_HINTS : VIEW_HINTS}
+      />
+    </section>
   );
 
   return (
@@ -200,6 +199,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
         canEdit={wb.canEditType}
         save={{ state: draft.state, savedAt: draft.savedAt, onRetry: draft.retry }}
         submitCheck={wb.submitCheck}
+        submitDirect={wb.submitDirect}
         submitting={wb.submitting}
         creatingVersion={wb.creatingVersion}
         onSaveDraft={() => void wb.actions.saveDraft()}
@@ -229,7 +229,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
           contract={contract}
           seasonName={season.name}
           progress={wb.progress}
-          serviceType={sheet.serviceType}
+          submitDirect={wb.submitDirect}
           submitted={!wb.editable && sheet.status !== 'draft' && sheet.status !== 'returned'}
           submitCheck={wb.submitCheck}
           onJumpNext={wb.actions.jumpNext}
@@ -239,6 +239,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
         detail={detail}
         canEdit={wb.canEditType}
         canApprove={wb.canApprove}
+        submitDirect={wb.submitDirect}
         outOfDepartment={wb.outOfDepartment}
         flaggedLabels={flaggedLabels}
         onJumpFlagged={wb.actions.jumpFlagged}

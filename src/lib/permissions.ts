@@ -182,6 +182,21 @@ export function canSendQuotationDirect(
   return codes ? codes.includes('quotation.send_direct') : user.role === 'seller';
 }
 
+/**
+ * Gửi bảng giá có hiệu lực ngay, không qua hàng đợi duyệt: mã quyền BE `price_sheet.submit_direct` — mặc
+ * định Nhân viên giá và Quản lý; Quản trị bớt cho từng tài khoản ở màn Vai trò & quyền → bảng giá của người
+ * đó phải chờ Quản lý bộ phận duyệt. Mock (không có mã quyền): Nhân viên giá và Quản lý.
+ */
+export function canSubmitPriceSheetDirect(
+  user: PermissionSubject | null | undefined,
+  codes: readonly string[] | null,
+): boolean {
+  if (!user) return false;
+  return codes
+    ? codes.includes('price_sheet.submit_direct')
+    : user.role === 'staff' || user.role === 'manager';
+}
+
 /** Duyệt / trả về báo giá trước khi gửi: mã quyền BE `quotation.approve` — mặc định Tổng quản. */
 export function canApproveQuotation(
   user: PermissionSubject | null | undefined,
