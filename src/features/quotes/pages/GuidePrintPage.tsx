@@ -10,7 +10,8 @@ import { formatDate } from '@/lib/format';
 import { httpClient } from '@/lib/http-client';
 import '../components/print/quote-print.css';
 import { useChinesePrintFonts } from '../hooks/use-print-fonts';
-import { useQuotationFeedbackLinks } from '../hooks/use-quotation-feedback';
+import { feedbackFormUrl } from '@/features/feedback-form/utils/feedback-form';
+import { useGroupFeedbackForm } from '../hooks/use-quotation-feedback';
 import { useQuotation } from '../hooks/use-quotes';
 import type { PrintLanguage } from '../services/quotation.types';
 import { PRINT_LANGUAGES } from '../utils/print-labels';
@@ -140,7 +141,7 @@ export function GuidePrintPage() {
 
   const t = GUIDE_LABELS[lang];
   const { data: quote, isLoading, error } = useQuotation(quoteId);
-  const links = useQuotationFeedbackLinks(quoteId);
+  const feedbackForm = useGroupFeedbackForm(quoteId);
 
   const groupsQuery = useQuery({
     queryKey: ['group-operations', 'by-quote', quoteId],
@@ -160,7 +161,11 @@ export function GuidePrintPage() {
   if (error || !quote?.apiDetail) {
     return (
       <div className="m-6">
-        <Banner variant="danger" title="Không tải được báo giá" detail={error?.message ?? 'Báo giá không tồn tại.'} />
+        <Banner
+          variant="danger"
+          title="Không tải được báo giá"
+          detail={error?.message ?? 'Báo giá không tồn tại.'}
+        />
       </div>
     );
   }
@@ -169,8 +174,7 @@ export function GuidePrintPage() {
   const guests = groupDetailQuery.data?.guests ?? [];
   const missingPassportGuests = guests.filter((g) => !g.passportReceived);
 
-  const googleLink = links.data?.find((l) => l.source === 'GOOGLE_FORM')?.url;
-  const wjxLink = links.data?.find((l) => l.source === 'WENJUANXING')?.url;
+  const feedbackLink = feedbackForm.data ? feedbackFormUrl(feedbackForm.data.token) : undefined;
 
   const groupedDays = Array.from(
     detail.items.reduce((map, item) => {
@@ -197,9 +201,7 @@ export function GuidePrintPage() {
               <ArrowLeft aria-hidden /> Quay lại báo giá
             </Link>
           </Button>
-          <span className="text-body-sm font-semibold">
-            Bản in HDV · {detail.quotationNumber}
-          </span>
+          <span className="text-body-sm font-semibold">Bản in HDV · {detail.quotationNumber}</span>
         </div>
         <div className="flex items-center gap-2">
           <div className="flex rounded-md border border-rule bg-sheet-2 p-0.5">
@@ -209,7 +211,7 @@ export function GuidePrintPage() {
                 type="button"
                 onClick={() => setLang(l.value)}
                 className={`rounded px-2.5 py-1 text-caption font-medium transition-colors ${
-                  lang === l.value ? 'bg-primary text-white' : 'text-ink-2 hover:text-ink'
+                  lang === l.value ? 'text-white bg-primary' : 'text-ink-2 hover:text-ink'
                 }`}
               >
                 {l.label}
@@ -226,13 +228,9 @@ export function GuidePrintPage() {
       <div className="mx-auto my-6 flex w-full max-w-[210mm] flex-col gap-6 bg-print-paper p-[16mm] shadow-sm print:my-0 print:p-0 print:shadow-none">
         {/* Header */}
         <header className="border-b-2 border-ink pb-4">
-          <div className="text-caption font-semibold uppercase tracking-wider text-ink-3">
-            {t.eyebrow}
-          </div>
-          <h1 className="mt-1 text-2xl font-bold text-ink">
-            {detail.tourName ?? quote.tourName}
-          </h1>
-          <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1 text-body-sm text-ink-2">
+          <div className="text-caption font-semibold tracking-wider text-ink-3 uppercase">{t.eyebrow}</div>
+          <h1 className="mt-1 text-2xl font-bold text-ink">{detail.tourName ?? quote.tourName}</h1>
+          <div className="text-body-sm mt-2 flex flex-wrap gap-x-6 gap-y-1 text-ink-2">
             <span>
               <b>{t.tourCode}:</b> {detail.quotationNumber}
             </span>
@@ -259,7 +257,7 @@ export function GuidePrintPage() {
 
         {/* Lịch trình & NCC (không giá) */}
         <section>
-          <h2 className="mb-2 border-b border-rule pb-1 text-base font-bold uppercase text-ink">
+          <h2 className="mb-2 border-b border-rule pb-1 text-base font-bold text-ink uppercase">
             {t.sectionItinerary}
           </h2>
           {groupedDays.length > 0 ? (
@@ -293,7 +291,7 @@ export function GuidePrintPage() {
 
         {/* Danh sách đoàn khách */}
         <section>
-          <h2 className="mb-2 border-b border-rule pb-1 text-base font-bold uppercase text-ink">
+          <h2 className="mb-2 border-b border-rule pb-1 text-base font-bold text-ink uppercase">
             {t.sectionGuests} ({guests.length})
           </h2>
           {guests.length > 0 ? (
@@ -326,40 +324,24 @@ export function GuidePrintPage() {
           )}
         </section>
 
-        {/* Trang cuối: 2 mã QR Feedback */}
+        {/* Trang cuối: mã QR form feedback của hệ thống (khách tự chọn Tiếng Việt / English / 中文). */}
         <section className="mt-4 break-before-page rounded-lg border border-rule p-5">
-          <h2 className="mb-4 text-center text-base font-bold uppercase text-ink">
-            {t.feedbackTitle}
-          </h2>
-          <div className="grid grid-cols-2 gap-6">
-            <div className="flex flex-col items-center rounded border border-rule p-4 text-center">
-              <div className="text-body-sm font-bold">Feedback · Phản hồi (Quốc tế)</div>
-              <p className="mt-1 text-caption text-ink-3">Quét mã bằng camera / Google Form</p>
-              <div className="my-4 rounded bg-white p-2">
-                {googleLink ? (
-                  <QRCodeSVG value={googleLink} size={132} />
-                ) : (
-                  <div className="flex size-[132px] items-center justify-center border border-dashed border-rule text-caption text-ink-3">
-                    Chưa có link Google Form
-                  </div>
-                )}
-              </div>
-              <div className="text-caption font-medium">Mã tour: {detail.quotationNumber}</div>
+          <h2 className="mb-4 text-center text-base font-bold text-ink uppercase">{t.feedbackTitle}</h2>
+          <div className="mx-auto flex max-w-sm flex-col items-center rounded border border-rule p-4 text-center">
+            <div className="text-body-sm font-bold">
+              Quét mã để đánh giá · Scan to give feedback · 扫码填写反馈
             </div>
-
-            <div className="flex flex-col items-center rounded border border-rule p-4 text-center">
-              <div className="text-body-sm font-bold">中国游客请扫此码</div>
-              <p className="mt-1 text-caption text-ink-3">问卷星 · 请扫码填写反馈</p>
-              <div className="my-4 rounded bg-white p-2">
-                {wjxLink ? (
-                  <QRCodeSVG value={wjxLink} size={132} />
-                ) : (
-                  <div className="flex size-[132px] items-center justify-center border border-dashed border-rule text-caption text-ink-3">
-                    Chưa có link 问卷星
-                  </div>
-                )}
-              </div>
-              <div className="text-caption font-medium">团号: {detail.quotationNumber}</div>
+            <div className="bg-white my-4 rounded p-2">
+              {feedbackLink ? (
+                <QRCodeSVG value={feedbackLink} size={180} />
+              ) : (
+                <div className="flex size-[180px] items-center justify-center border border-dashed border-rule text-caption text-ink-3">
+                  Báo giá chưa có đoàn
+                </div>
+              )}
+            </div>
+            <div className="text-caption font-medium">
+              Mã tour · Tour code · 团号: {detail.quotationNumber}
             </div>
           </div>
         </section>

@@ -1,12 +1,8 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
-import { useServiceMutation } from '@/lib/query';
+import { useQuery } from '@tanstack/react-query';
 import {
+  getGroupFeedbackForm,
   getQuotationFeedback,
-  getQuotationFeedbackLinks,
-  importFeedback,
   listFeedbackQuestions,
-  previewFeedbackImport,
-  type FeedbackImportInput,
 } from '../services/quotation-feedback.api';
 
 const feedbackKeys = {
@@ -19,25 +15,21 @@ export function useFeedbackQuestions() {
   return useQuery({ queryKey: feedbackKeys.questions, queryFn: listFeedbackQuestions, staleTime: Infinity });
 }
 
-/** Link form riêng của báo giá (đã điền sẵn mã tour), cấu hình ở Cấu hình › Feedback. */
-export function useQuotationFeedbackLinks(id: string) {
-  return useQuery({ queryKey: ['quotation-feedback-links', id], queryFn: () => getQuotationFeedbackLinks(id) });
-}
-
-export function useQuotationFeedback(id: string) {
-  return useQuery({ queryKey: feedbackKeys.summary(id), queryFn: () => getQuotationFeedback(id) });
-}
-
-/** Xem trước không ghi gì nên không làm mới cache; lỗi hiện ngay trong khung import. */
-export function usePreviewFeedback(id: string) {
-  return useMutation({
-    mutationFn: (input: Omit<FeedbackImportInput, 'assignRowNumbers'>) => previewFeedbackImport(id, input),
+/** Link form feedback của đoàn gắn với báo giá (token); báo giá chưa có đoàn thì lỗi 422. */
+export function useGroupFeedbackForm(quotationId: string) {
+  return useQuery({
+    queryKey: ['group-feedback-form', quotationId],
+    queryFn: () => getGroupFeedbackForm(quotationId),
+    enabled: !!quotationId,
+    retry: false,
   });
 }
 
-export function useImportFeedback(id: string) {
-  return useServiceMutation((input: FeedbackImportInput) => importFeedback(id, input), {
-    invalidate: [feedbackKeys.summary(id)],
-    successMessage: (r) => `Đã nhập ${r.imported} phản hồi${r.skipped ? `, bỏ qua ${r.skipped} dòng` : ''}`,
+/** Phản hồi khách gửi qua form → làm mới mỗi 30 giây khi màn đang mở. */
+export function useQuotationFeedback(id: string) {
+  return useQuery({
+    queryKey: feedbackKeys.summary(id),
+    queryFn: () => getQuotationFeedback(id),
+    refetchInterval: 30_000,
   });
 }
