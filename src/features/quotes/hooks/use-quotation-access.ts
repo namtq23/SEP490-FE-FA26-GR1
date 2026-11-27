@@ -38,9 +38,12 @@ export function useSetQuotationCollaborators(id: string) {
  * Quyền trên một báo giá, khớp BE (issue #110):
  * - Người tạo + người được cấp: xem và thao tác (sửa, gửi, xác nhận, huỷ, phiên bản, dự toán).
  * - Chỉ người tạo: xoá nháp, cấp/thu hồi quyền.
- * - quotes.view_all (Quản lý/Tổng quản): chỉ xem.
+ * - quotes.view_all (Quản lý/Tổng quản): chỉ xem. Tổng quản thấy cả nháp (BE lọc).
+ * - Báo giá đã chốt: ai cũng xem được (dữ liệu cho AI), chỉ xem.
  */
-export function useQuotationAccess(quote: { id: string; ownerId: string; apiDetail?: unknown } | undefined) {
+export function useQuotationAccess(
+  quote: { id: string; ownerId: string; status?: string; apiDetail?: unknown } | undefined,
+) {
   const { can, user } = usePermissions();
   const isOwner = !!quote && !!user && quote.ownerId === user.id;
   const real = !!quote?.apiDetail;
@@ -53,7 +56,7 @@ export function useQuotationAccess(quote: { id: string; ownerId: string; apiDeta
     isCollaborator,
     /** Đang chờ biết mình có được cấp hay không — tránh hiện "Không có quyền" chớp nhoáng. */
     isLoading: real && !isOwner && collaborators.isLoading,
-    canView: isOwner || isCollaborator || can('quotes.view_all'),
+    canView: isOwner || isCollaborator || can('quotes.view_all') || quote?.status === 'confirmed',
     canManage: canEdit && (isOwner || isCollaborator),
     canShare: canEdit && isOwner && real,
   };
