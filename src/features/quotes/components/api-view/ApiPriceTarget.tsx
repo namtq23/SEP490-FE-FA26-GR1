@@ -3,13 +3,17 @@ import { Target } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePriceTarget } from '../../hooks/use-price-advice';
+import type { PriceTargetInput } from '../../services/quotation-price-advice.api';
 import { ROUND_STEPS, parseTargetInput, type TargetMode } from '../../utils/price-target-form';
+
+const NOTHING_TO_ADJUST =
+  'Không thể tính giá mục tiêu vì các dòng đang dùng giá bán nhập tay hoặc markup riêng.';
+const NO_INCLUDED_LINES = 'Không thể tính giá mục tiêu vì báo giá chưa có dòng nào được tính vào giá.';
 
 const REASON: Record<string, string> = {
   BELOW_COST: 'Giá mục tiêu thấp hơn giá vốn, không thể đạt bằng markup.',
   UNREACHABLE: 'Không đạt được dù markup tối đa.',
-  NOTHING_TO_ADJUST:
-    'Mọi dòng đều giá bán nhập tay hoặc theo quy tắc markup riêng, markup chung không đổi được giá.',
+  NOTHING_TO_ADJUST,
 };
 
 const MODES: { value: TargetMode; label: string }[] = [
@@ -21,6 +25,9 @@ const MODES: { value: TargetMode; label: string }[] = [
 /**
  * Giá mục tiêu & làm tròn (UC-Q08): nhập giá/khách hoặc % lãi mong muốn (có thể làm tròn lên bội 1/5/10)
  * → BE chia lại markup chung cho các dòng giá bán tự động, xem trước rồi mới "Áp dụng".
+ * `includedCount` / `adjustableCount`: số dòng tính vào giá / số dòng theo markup chung (từ GET /pricing
+ * nên tự cập nhật khi sửa bảng). Không có dòng markup chung thì BE không tính được (kể cả chỉ làm tròn)
+ * → khoá cả form, không gọi BE.
  */
 export function ApiPriceTarget({
   quotationId,
@@ -28,6 +35,8 @@ export function ApiPriceTarget({
   pending,
   money,
   currency,
+  includedCount,
+  adjustableCount,
   applyMarkup,
 }: {
   quotationId: string;
@@ -35,19 +44,26 @@ export function ApiPriceTarget({
   pending: boolean;
   money: (n: number) => string;
   currency: string;
+  includedCount: number;
+  adjustableCount: number;
   applyMarkup: (markupPercent: number) => void;
 }) {
   const [open, setOpen] = useState(false);
   const [mode, setMode] = useState<TargetMode>('price');
   const [value, setValue] = useState('');
   const [roundTo, setRoundTo] = useState<number | null>(null);
-  const target = usePriceTarget(quotationId);
+  // Yêu cầu đã bấm "Xem trước"; đổi ô nhập thì bỏ để không hiện phương án của số cũ.
+  const [submitted, setSubmitted] = useState<PriceTargetInput | null>(null);
+  const locked = adjustableCount === 0;
   const input = parseTargetInput(mode, value, roundTo);
-  const plan = target.data;
+  // Khoá thì tạm dừng truy vấn; mở lại thì tính lại đúng yêu cầu đang hiện trên form.
+  const target = usePriceTarget(quotationId, locked ? null : submitted);
+  // Tính lại lỗi thì react-query vẫn giữ `data` cũ (của bảng trước khi sửa) → không hiện, không cho áp.
+  const plan = !locked && submitted && !target.isError ? target.data : undefined;
   const pct = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 2 });
   // Markup lưu tới 4 chữ số lẻ: hiện đủ để không "làm tròn" khác với số sẽ áp dụng.
   const markup = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 4 });
-  const stale = () => target.reset();
+  const stale = () => setSubmitted(null);
 
   return (
     <div className="mt-3 border-t border-rule pt-2">
@@ -57,7 +73,16 @@ export function ApiPriceTarget({
       </Button>
       {open && (
         <div className="mt-2 flex flex-col gap-2">
-          <div className="flex flex-wrap items-end gap-2">
+          {locked && (
+            <p className="text-warning text-caption" role="status">
+              {includedCount === 0 ? NO_INCLUDED_LINES : NOTHING_TO_ADJUST}
+            </p>
+          )}
+          <fieldset
+            disabled={locked}
+            className="m-0 flex min-w-0 flex-wrap items-end gap-2 border-0 p-0"
+            aria-label="Giá mục tiêu"
+          >
             <fieldset className="flex items-center gap-1" aria-label="Đích cần đạt">
               {MODES.map((m) => (
                 <Button
@@ -111,13 +136,15 @@ export function ApiPriceTarget({
             </label>
             <Button
               size="sm"
-              disabled={!input || target.isPending}
-              onClick={() => input && target.mutate(input)}
+              disabled={locked || !input || target.isFetching}
+              onClick={() => setSubmitted(input)}
             >
               Xem trước
             </Button>
-          </div>
-          {target.isError && <p className="text-caption text-danger">Chưa tính được giá mục tiêu.</p>}
+          </fieldset>
+          {!locked && submitted && target.isError && (
+            <p className="text-caption text-danger">Chưa tính được giá mục tiêu.</p>
+          )}
           {plan && !plan.feasible && (
             <p className="text-warning text-caption" role="status">
               {REASON[plan.reason ?? ''] ?? 'Không tính được.'}
@@ -125,6 +152,14 @@ export function ApiPriceTarget({
           )}
           {plan?.feasible && (
             <div className="rounded-sm border border-rule bg-sheet-2 px-3 py-2" role="status">
+              {plan.roundingAdded > 0 && submitted?.targetPricePerPerson !== undefined && (
+                <p className="text-table text-ink">
+                  Mục tiêu {money(submitted.targetPricePerPerson)} {currency}/khách → Sau làm tròn{' '}
+                  <b>
+                    {money(plan.requestedPricePerPerson)} {currency}/khách
+                  </b>
+                </p>
+              )}
               <p className="text-table text-ink">
                 Markup{' '}
                 <b>
@@ -153,10 +188,10 @@ export function ApiPriceTarget({
                 <Button
                   size="sm"
                   className="mt-2"
-                  disabled={pending}
+                  disabled={pending || target.isFetching}
                   onClick={() => {
                     applyMarkup(plan.proposed.markupPercent);
-                    target.reset();
+                    setSubmitted(null);
                   }}
                 >
                   Áp dụng markup {markup(plan.proposed.markupPercent)}%
