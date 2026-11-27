@@ -1,4 +1,4 @@
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import {
   getPriceSuggestions,
   solvePriceTarget,
@@ -18,7 +18,16 @@ export function usePriceSuggestions(id: string, enabled: boolean) {
   });
 }
 
-/** Tính ngược markup từ giá mục tiêu: là phép tính (POST) nhưng không ghi gì nên dùng mutation chỉ để gọi theo yêu cầu. */
-export function usePriceTarget(id: string) {
-  return useMutation({ mutationFn: (input: PriceTargetInput) => solvePriceTarget(id, input) });
+/**
+ * Tính ngược markup từ giá mục tiêu (POST nhưng không ghi gì). Chỉ chạy khi đã bấm "Xem trước"
+ * (`input` khác null). Nằm dưới khoá `['quotation-pricing', id]` nên sửa dòng ở bảng dưới
+ * thì phương án xem trước tự tính lại, không giữ số cũ.
+ */
+export function usePriceTarget(id: string, input: PriceTargetInput | null) {
+  return useQuery({
+    queryKey: ['quotation-pricing', id, 'target', input],
+    queryFn: () => solvePriceTarget(id, input!),
+    enabled: input !== null,
+    staleTime: 30_000,
+  });
 }
