@@ -45,6 +45,14 @@ export interface PrintOption {
   tierPrices: number[];
 }
 
+/** Một hàng của bảng "Các phương án khác nhau ở đâu" (#176). */
+export interface PrintOptionDiffRow {
+  day: string;
+  item: string;
+  /** Theo thứ tự `options`. */
+  cells: string[];
+}
+
 export interface PrintTierColumn {
   label: string;
 }
@@ -63,6 +71,8 @@ export interface PrintModel {
   included: string[];
   notIncluded: string[];
   options: PrintOption[];
+  /** Hàng khác biệt giữa các phương án (báo giá API, ≥ 2 phương án); rỗng/không có thì không in bảng. */
+  optionDiff?: PrintOptionDiffRow[];
   /** Có bảng bậc pax → cột theo bậc; null → một cột giá theo số khách hiện tại. */
   tierColumns: PrintTierColumn[] | null;
   tierBasis: string;

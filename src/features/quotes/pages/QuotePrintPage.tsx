@@ -30,7 +30,11 @@ export function QuotePrintPage() {
   if (error) return <Banner variant="danger" title="Chưa tải được báo giá" detail={error.message} />;
   if (isLoading || !quote || access.isLoading) return <Skeleton className="h-96 w-full" />;
   if (!access.canView) return <ForbiddenPage />;
-  return quote.apiDetail ? <ApiQuotePrintPage detail={quote.apiDetail} /> : <MockQuotePrintPage />;
+  return quote.apiDetail ? (
+    <ApiQuotePrintPage detail={quote.apiDetail} canManage={access.canManage} />
+  ) : (
+    <MockQuotePrintPage />
+  );
 }
 
 /**

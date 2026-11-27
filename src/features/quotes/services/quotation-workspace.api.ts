@@ -70,6 +70,8 @@ export type QuotationCommand =
   // Giá theo quy tắc: áp lại, bật/tắt một quy tắc trên một dòng hoặc cả báo giá (tắt cần lý do).
   | { kind: 'reprice'; itemIds?: number[] }
   | { kind: 'paxTiers'; tiers: { minPayingGuests: number; maxPayingGuests: number }[] }
+  // #176: điều kiện & ghi chú gửi khách, thay toàn bộ theo thứ tự mảng.
+  | { kind: 'terms'; terms: { termType: string; content: string; languageCode: string }[] }
   | { kind: 'rule'; ruleId: number; itemId?: number; enabled: boolean; reason?: string }
   // Lý do kèm theo khi đổi trạng thái (không bắt buộc trừ khi huỷ).
   | { kind: 'send' | 'review' | 'confirm'; reason?: string }
@@ -149,6 +151,9 @@ export async function executeQuotationCommand(id: string, command: QuotationComm
       break;
     case 'paxTiers':
       raw = await httpClient.put(`${path}/pax-tiers`, { tiers: command.tiers });
+      break;
+    case 'terms':
+      raw = await httpClient.put(`${path}/terms`, { terms: command.terms });
       break;
     case 'reprice':
       raw = await httpClient.post(`${path}/pricing/reprice`, { itemIds: command.itemIds });

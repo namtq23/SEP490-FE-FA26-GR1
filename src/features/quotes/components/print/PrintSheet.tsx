@@ -1,8 +1,9 @@
+import logoUrl from '@/assets/bbk-logo.png';
 import { cn } from '@/lib/utils';
 import type { PrintLanguage } from '../../services/quotation.types';
 import type { PrintModel } from '../../utils/print-content';
 import { PRINT_LABELS } from '../../utils/print-labels';
-import { PrintInclusions, PrintItinerary, PrintPricing, PrintTerms } from './PrintSections';
+import { PrintInclusions, PrintItinerary, PrintOptionDiff, PrintPricing, PrintTerms } from './PrintSections';
 import './quote-print.css';
 
 interface PrintSheetProps {
@@ -48,11 +49,12 @@ export function PrintSheet({ model, code, lang }: PrintSheetProps) {
         </p>
       )}
       <header className="flex items-start justify-between gap-6 border-b border-rule-strong pb-5">
-        <div>
-          <p className="inline-block border border-gold px-3 py-1.5 font-print-serif text-title text-ink">
-            BBK Travel
-          </p>
-          <p className="mt-2 text-caption text-ink-3">{L.tagline}</p>
+        <div className="flex items-center gap-3">
+          <img src={logoUrl} alt="BBK Travel" className="size-16 shrink-0" />
+          <div>
+            <p className="font-print-serif text-title leading-tight text-ink">BBK Travel</p>
+            <p className="mt-1 text-caption text-ink-3">{L.tagline}</p>
+          </div>
         </div>
         <div className="text-right">
           <h1 className={cn('text-title tracking-wide text-ink', heading)}>{L.quotation}</h1>
@@ -73,6 +75,7 @@ export function PrintSheet({ model, code, lang }: PrintSheetProps) {
       </dl>
 
       <PrintItinerary model={model} L={L} lang={lang} heading={heading} />
+      <PrintOptionDiff model={model} L={L} lang={lang} heading={heading} />
       <PrintInclusions model={model} L={L} lang={lang} heading={heading} />
       <PrintPricing model={model} L={L} lang={lang} heading={heading} />
       <PrintTerms model={model} L={L} lang={lang} heading={heading} />

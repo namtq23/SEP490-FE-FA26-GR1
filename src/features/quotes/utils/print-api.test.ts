@@ -190,10 +190,53 @@ describe('buildApiPrintModel — song ngữ', () => {
     expect(apiOptionChoices(d)).toEqual([]);
   });
 
-  it('điều khoản theo ngôn ngữ nếu có, không thì dùng điều khoản chuẩn của bản in', () => {
+  it('điều khoản theo ngôn ngữ nếu có (luôn giữ dòng hiệu lực), không thì dùng điều khoản chuẩn của bản in', () => {
     const d = detail({ terms: [{ termType: 'GENERAL', content: 'Pay 50% deposit.', languageCode: 'en' }] });
-    expect(buildApiPrintModel(d, 'en', ctx).terms).toEqual(['Pay 50% deposit.']);
+    const terms = buildApiPrintModel(d, 'en', ctx).terms;
+    expect(terms).toHaveLength(2);
+    expect(terms[0]).toMatch(/^Valid until/);
+    expect(terms[1]).toBe('Pay 50% deposit.');
     expect(buildApiPrintModel(d, 'vi', ctx).terms.length).toBeGreaterThan(0);
+  });
+
+  it('#176: Sale thêm "đã bao gồm VAT" và thay danh sách không bao gồm', () => {
+    const d = detail({
+      terms: [
+        { termType: 'INCLUSION', content: 'Đã bao gồm VAT', languageCode: 'vi' },
+        { termType: 'EXCLUSION', content: 'Tiền tip HDV', languageCode: 'vi' },
+      ],
+    });
+    const model = buildApiPrintModel(d, 'vi', ctx);
+    expect(model.included.at(-1)).toBe('Đã bao gồm VAT');
+    expect(model.notIncluded).toEqual(['Tiền tip HDV']);
+  });
+
+  it('#176: hai phương án → ghép khách sạn A/B cùng đêm và bảng khác biệt có giá', () => {
+    // Khách sạn thêm tay (không có tourItemId) vẫn phải ghép cặp theo ngày + loại dịch vụ.
+    const a = { ...hotelA, tourItemId: null };
+    const b = { ...hotelB, tourItemId: null };
+    const d = detail({
+      items: [a, b, lunch],
+      options: [
+        { ...optionA, name: 'Tiêu chuẩn', itemIds: [10, 12] },
+        {
+          ...optionA,
+          id: 2,
+          code: 'B',
+          name: 'Cao cấp',
+          isSelected: false,
+          itemIds: [11, 12],
+          pricePerPerson: 200,
+        },
+      ],
+    });
+    const model = buildApiPrintModel(d, 'vi', ctx);
+    const day1 = model.days.find((x) => x.dayNo === 1)!;
+    expect(day1.services.filter((x) => x.includes('Sea Pearl') || x.includes('Mường Thanh'))).toHaveLength(1);
+    expect(day1.services.join(' ')).toMatch(/Sea Pearl.*\(Phương án A\) hoặc Mường Thanh.*\(Phương án B\)/);
+    expect(model.optionDiff).toEqual([
+      { day: 'Ngày 1', item: 'Khách sạn', cells: ['Sea Pearl Hạ Long', 'Mường Thanh Hạ Long'] },
+    ]);
   });
 });
 
@@ -209,12 +252,18 @@ describe('UC-Q05 / E1-06: phụ thu phòng đơn trên bản gửi khách', () =
     const m = buildApiPrintModel(twoOptions({ singleRoomSupplement: null }), 'vi', ctx);
     expect(m.singleSupplementIncluded).toBe(true);
     expect(m.singleSupplementUsd).toBe(92);
-    expect(Object.fromEntries(m.options.map((o) => [o.code, o.singleSupplementUsd]))).toEqual({ A: 92, B: 50 });
+    expect(Object.fromEntries(m.options.map((o) => [o.code, o.singleSupplementUsd]))).toEqual({
+      A: 92,
+      B: 50,
+    });
     expect(m.notIncluded).not.toContain('Phụ thu phòng đơn');
   });
 
   it('không chờ API tính giá và không dùng số cấp báo giá cũ (nhập tay trước đây)', () => {
-    const m = buildApiPrintModel(twoOptions({ singleRoomSupplement: 25 }), 'en', { ...ctx, singleSupplement: 999 });
+    const m = buildApiPrintModel(twoOptions({ singleRoomSupplement: 25 }), 'en', {
+      ...ctx,
+      singleSupplement: 999,
+    });
     expect(m.options.map((o) => o.singleSupplementUsd)).toEqual([92, 50]);
     expect(m.notIncluded).not.toContain('Single room supplement');
   });
