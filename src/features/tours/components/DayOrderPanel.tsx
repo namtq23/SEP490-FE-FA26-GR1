@@ -221,7 +221,7 @@ export function DayOrderPanel({ tour }: { tour: TourDetail }) {
             </DropdownMenuItem>
           ))}
           <DropdownMenuItem onSelect={() => insertAt(list.length + 1)}>
-            Vào cuối tour (N{list.length + 1})
+            Vào cuối lịch trình (N{list.length + 1})
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

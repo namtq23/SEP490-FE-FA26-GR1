@@ -205,3 +205,15 @@ export function canApproveQuotation(
   if (!user) return false;
   return codes ? codes.includes('quotation.approve') : user.role === 'department_head';
 }
+
+/**
+ * Cấu hình tỷ giá VND/USD theo kỳ: mã quyền BE `exchange_rate.manage` — mặc định chỉ Tổng quản.
+ * Mock (không có mã quyền): Tổng quản.
+ */
+export function canManageExchangeRates(
+  user: PermissionSubject | null | undefined,
+  codes: readonly string[] | null,
+): boolean {
+  if (!user) return false;
+  return codes ? codes.includes('exchange_rate.manage') : user.role === 'department_head';
+}

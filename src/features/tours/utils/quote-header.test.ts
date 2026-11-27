@@ -7,7 +7,6 @@ const ok: QuoteHeaderInput = {
   startDate: '2026-12-10',
   paying: 20,
   foc: 1,
-  exchangeRate: '25400',
   markupPercent: '15',
   singleRoomSupplement: '',
   validUntil: '2026-11-30',
@@ -37,8 +36,6 @@ describe('validateQuoteHeader', () => {
     expect(v('200000')).toMatch('quá lớn');
   });
   it('catches a thousands-separated exchange rate and bad markup', () => {
-    expect(validateQuoteHeader({ ...ok, exchangeRate: '25.400' }).exchangeRate).toMatch('quá nhỏ');
-    expect(validateQuoteHeader({ ...ok, exchangeRate: '' }).exchangeRate).toBeDefined();
     expect(validateQuoteHeader({ ...ok, markupPercent: '1200' }).markupPercent).toBeDefined();
   });
   it('requires partner, segment, dates and valid guest counts', () => {

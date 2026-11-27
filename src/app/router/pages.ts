@@ -58,6 +58,10 @@ export const P = {
     () => import('@/features/quotes/pages/QuoteComparisonPage'),
     'QuoteComparisonPage',
   ),
+  PublicFeedback: lazyPage(
+    () => import('@/features/feedback-form/pages/PublicFeedbackPage'),
+    'PublicFeedbackPage',
+  ),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   GuidePrint: lazyPage(() => import('@/features/quotes/pages/GuidePrintPage'), 'GuidePrintPage'),
   QuoteEstimate: lazyPage(() => import('@/features/quotes/pages/QuoteEstimatePage'), 'QuoteEstimatePage'),
@@ -68,6 +72,7 @@ export const P = {
   SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),
   Reports: lazyPage(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage'),
   FeedbackReport: lazyPage(() => import('@/features/reports/pages/FeedbackReportPage'), 'FeedbackReportPage'),
+  ExchangeRates: lazyPage(() => import('@/features/settings/pages/ExchangeRatesPage'), 'ExchangeRatesPage'),
   Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
   Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),
   StarTiers: lazyPage(() => import('@/features/settings/pages/StarTiersPage'), 'StarTiersPage'),

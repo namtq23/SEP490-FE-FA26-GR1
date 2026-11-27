@@ -7,7 +7,8 @@ import { formatDate, formatPercent } from '@/lib/format';
 import type { QuotationRow } from '../../services/quotation.service';
 import { formatMarginPct } from '../../utils/margin-format';
 import { QuoteRowMenu } from './QuoteRowMenu';
-import { GroupStatusLink } from '../header/GroupStatusLink';
+import { statusMeta } from '@/components/common/StatusBadge/status-map';
+import { groupHref } from '../../utils/group-link';
 import { ApprovalBadge } from './ApprovalBadge';
 
 const versionStatus: Record<string, string> = {
@@ -36,46 +37,52 @@ export function quoteColumns({
 }: ColumnOptions): ColumnDef<QuotationRow, unknown>[] {
   const columns: ColumnDef<QuotationRow, unknown>[] = [
     {
-      // Một hàng: tên tour (cắt … nếu dài) + liên kết phiên bản — mọi dòng cao bằng nhau.
+      // Hai hàng (mật độ comfort): tên tour + liên kết phiên bản · đối tác bên dưới — mọi dòng cao bằng nhau.
+      // Đối tác nằm chung ô (như "Mã / đối tác" ở Yêu cầu tour) để bảng của Quản lý/Tổng quản không tràn ngang.
       id: 'tour',
-      header: 'Báo giá',
+      header: 'Báo giá / đối tác',
       accessorFn: (r) => r.quote.tourName,
       meta: { className: 'min-w-72' },
       cell: ({ row }) => {
         const q = row.original.quote;
         return (
-          <span className="flex max-w-[24rem] items-center gap-2 whitespace-nowrap">
-            <Link
-              to={`/quotes/${q.id}`}
-              title={q.tourName}
-              className="min-w-0 truncate font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
-            >
-              {q.tourName}
-            </Link>
-            <ApprovalBadge quote={q} />
-            {!showStatus && row.original.versionInfo?.appliedId && (
+          <div className="max-w-[22rem] min-w-0">
+            <span className="flex h-6 items-center gap-2 whitespace-nowrap">
               <Link
-                to={`/quotes/${row.original.versionInfo.appliedId}`}
-                onClick={(e) => e.stopPropagation()}
-                className="shrink-0 text-xs text-primary hover:underline"
+                to={`/quotes/${q.id}`}
+                title={q.tourName}
+                className="min-w-0 truncate font-medium text-ink underline-offset-2 hover:underline focus-visible:underline"
               >
-                Đang áp dụng v{row.original.versionInfo.appliedNumber}
+                {q.tourName}
               </Link>
-            )}
-            {row.original.versionInfo?.latestId !== undefined &&
-              String(row.original.versionInfo.latestId) !== q.id &&
-              row.original.versionInfo.latestStatus !== 'ARCHIVED' && (
+              <ApprovalBadge quote={q} className="shrink-0 py-0 leading-5" />
+              {!showStatus && row.original.versionInfo?.appliedId && (
                 <Link
-                  to={`/quotes/${row.original.versionInfo.latestId}`}
+                  to={`/quotes/${row.original.versionInfo.appliedId}`}
                   onClick={(e) => e.stopPropagation()}
                   className="shrink-0 text-xs text-primary hover:underline"
                 >
-                  Bản mới nhất v{row.original.versionInfo.latestNumber} ·{' '}
-                  {versionStatus[row.original.versionInfo.latestStatus ?? ''] ??
-                    row.original.versionInfo.latestStatus}
+                  Đang áp dụng v{row.original.versionInfo.appliedNumber}
                 </Link>
               )}
-          </span>
+              {row.original.versionInfo?.latestId !== undefined &&
+                String(row.original.versionInfo.latestId) !== q.id &&
+                row.original.versionInfo.latestStatus !== 'ARCHIVED' && (
+                  <Link
+                    to={`/quotes/${row.original.versionInfo.latestId}`}
+                    onClick={(e) => e.stopPropagation()}
+                    className="shrink-0 text-xs text-primary hover:underline"
+                  >
+                    Bản mới nhất v{row.original.versionInfo.latestNumber} ·{' '}
+                    {versionStatus[row.original.versionInfo.latestStatus ?? ''] ??
+                      row.original.versionInfo.latestStatus}
+                  </Link>
+                )}
+            </span>
+            <span title={q.partnerName} className="block truncate text-caption text-ink-3">
+              {q.partnerName}
+            </span>
+          </div>
         );
       },
     },
@@ -141,21 +148,36 @@ export function quoteColumns({
       header: 'Trạng thái',
       accessorFn: (r) => r.quote.status,
       cell: ({ row }) => (
-        // Một hàng để mọi dòng cao bằng nhau (trước: dòng đã xác nhận cao gấp đôi).
-        <div className="flex items-center gap-2 whitespace-nowrap">
-          <StatusBadge entity="quotation" status={row.original.quote.status} />
-          {row.original.quote.status === 'confirmed' && (
-            <GroupStatusLink quote={row.original.quote} compact />
-          )}
-          {row.original.versionInfo?.appliedId && (
-            <Link
-              to={`/quotes/${row.original.versionInfo.appliedId}`}
-              onClick={(e) => e.stopPropagation()}
-              className="text-xs text-primary hover:underline"
-              title={`Đang áp dụng v${row.original.versionInfo.appliedNumber}`}
-            >
-              Áp dụng v{row.original.versionInfo.appliedNumber}
-            </Link>
+        // Hai hàng như ô Báo giá / đối tác: trạng thái ở trên, đoàn + phiên bản áp dụng ở dưới — cột hẹp lại,
+        // mọi dòng vẫn cao bằng nhau (mật độ comfort).
+        <div className="flex flex-col items-start whitespace-nowrap">
+          <StatusBadge entity="quotation" status={row.original.quote.status} className="h-6 py-0" />
+          {(row.original.quote.status === 'confirmed' || row.original.versionInfo?.appliedId) && (
+            <div className="flex items-center gap-2 text-caption">
+              {/* Chữ nhỏ không viền (thay badge) để dòng 2 thấp như dòng đối tác — mọi dòng cao bằng nhau. */}
+              {row.original.quote.status === 'confirmed' &&
+                row.original.quote.groupId &&
+                row.original.quote.groupStatus && (
+                  <Link
+                    to={groupHref(row.original.quote.groupId)}
+                    onClick={(e) => e.stopPropagation()}
+                    className="text-ink-2 hover:text-primary hover:underline"
+                    aria-label="Mở đoàn của báo giá này"
+                  >
+                    Đoàn: {statusMeta('groupStatus', row.original.quote.groupStatus).label}
+                  </Link>
+                )}
+              {row.original.versionInfo?.appliedId && (
+                <Link
+                  to={`/quotes/${row.original.versionInfo.appliedId}`}
+                  onClick={(e) => e.stopPropagation()}
+                  className="text-primary hover:underline"
+                  title={`Đang áp dụng v${row.original.versionInfo.appliedNumber}`}
+                >
+                  Áp dụng v{row.original.versionInfo.appliedNumber}
+                </Link>
+              )}
+            </div>
           )}
         </div>
       ),

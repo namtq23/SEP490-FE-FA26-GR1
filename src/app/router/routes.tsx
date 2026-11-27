@@ -35,6 +35,15 @@ export const routes: RouteObject[] = [
   { element: <PublicOnly canOpen={canOpen} />, children: [{ path: '/login', element: <LoginPage /> }] },
   // Link trong email mở được cả khi đã đăng nhập (không chặn bởi PublicOnly).
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  // Form feedback công khai cho khách (QR của HDV): không đăng nhập, không AppShell.
+  {
+    path: '/f/:token',
+    element: (
+      <Suspense fallback={<AppLoading />}>
+        <P.PublicFeedback />
+      </Suspense>
+    ),
+  },
   {
     element: <RequireAuth />,
     children: [
@@ -169,18 +178,17 @@ export const routes: RouteObject[] = [
           },
           {
             path: 'tours',
-            ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),
+            ...guarded(['quotes.view', 'tours.moderate'], 'Lịch trình tour'),
             children: [
               { index: true, element: <P.TourList /> },
               {
                 path: 'new',
-                ...guarded(['quotes.edit'], 'Tạo tour'),
+                ...guarded(['quotes.edit'], 'Tạo lịch trình'),
                 children: [{ index: true, element: <P.TourForm /> }],
               },
               {
-                // Lồng dưới tour để breadcrumb có đủ cấp: Tour › <tên tour> › Ngày n.
                 path: ':tourId',
-                handle: crumb('Chi tiết tour'),
+                handle: crumb('Chi tiết lịch trình'),
                 children: [
                   { index: true, element: <P.TourDetail /> },
                   {
@@ -274,6 +282,7 @@ export const routes: RouteObject[] = [
               { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
               { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
               { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackSettings /> },
+              { path: 'exchange-rates', handle: crumb('Tỷ giá'), element: <P.ExchangeRates /> },
             ],
           },
           {

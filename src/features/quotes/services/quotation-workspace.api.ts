@@ -8,7 +8,6 @@ export interface ApiQuotationHeaderPatch {
   endDate: string;
   payingGuestCount: number;
   focGuestCount: number;
-  exchangeRate: number;
   markupPercent: number;
   singleRoomSupplement: number | null;
   validUntil: string;

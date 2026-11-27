@@ -6,7 +6,6 @@ import type { TourRequestInput } from './tour-requests.types';
 afterEach(() => vi.restoreAllMocks());
 const input: TourRequestInput = {
   partnerAgentId: 7,
-  requestCode: 'YC-001',
   startDate: '2027-03-01',
   adultCount: 20,
   childCount: 5,

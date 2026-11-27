@@ -11,7 +11,6 @@ export function headerPatchOf(
     endDate: d.endDate,
     payingGuestCount: d.payingGuestCount,
     focGuestCount: d.focGuestCount,
-    exchangeRate: d.exchangeRate,
     markupPercent: d.markupPercent ?? 0,
     singleRoomSupplement: d.singleRoomSupplement,
     validUntil: d.validUntil,

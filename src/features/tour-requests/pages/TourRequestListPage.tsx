@@ -1,8 +1,10 @@
-import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { Plus, Search, Sparkles } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import type { ColumnDef } from '@tanstack/react-table';
+import { ClipboardList, Plus, Search, Sparkles } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
-import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
+import { DataTable, pageSizeFromParams } from '@/components/common/DataTable';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -12,8 +14,71 @@ import { useTourRequestAccess, useTourRequests } from '../hooks/use-tour-request
 import { TourRequestFormDialog } from '../components/TourRequestFormDialog';
 import { PasteRequestDialog } from '../components/PasteRequestDialog';
 import type { ParseResult } from '../services/tour-request-ai.types';
+import type { TourRequest } from '../services/tour-requests.types';
 import { TourRequestError } from '../components/TourRequestError';
 import s from '../components/TourRequestUi.module.css';
+
+/** Cột bảng yêu cầu tour — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
+const columns: ColumnDef<TourRequest, unknown>[] = [
+  {
+    id: 'code',
+    header: 'Mã / đối tác',
+    meta: { className: 'min-w-72' },
+    cell: ({ row }) => (
+      <div className="min-w-0">
+        <code className="num text-ink-2">{row.original.requestCode}</code>
+        <Link
+          to={`/tour-requests/${row.original.id}`}
+          title={row.original.partnerName}
+          className="block max-w-[28rem] truncate font-medium text-primary-ink underline-offset-2 hover:underline"
+        >
+          {row.original.partnerName}
+        </Link>
+      </div>
+    ),
+  },
+  {
+    id: 'startDate',
+    header: 'Khởi hành dự kiến',
+    cell: ({ row }) => (
+      <span className="num">{row.original.startDate ? formatDate(row.original.startDate) : '—'}</span>
+    ),
+  },
+  {
+    id: 'guests',
+    header: 'Số khách',
+    cell: ({ row }) => (
+      <div className="whitespace-nowrap">
+        <span className="num">{formatNumber(row.original.guestCount)}</span> khách
+        <div className="text-caption text-ink-3">
+          {formatNumber(row.original.adultCount ?? 0)} NL · {formatNumber(row.original.childCount ?? 0)} TE
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'tours',
+    header: 'Đã lập tour',
+    cell: ({ row }) => (row.original.tourCount ? `${row.original.tourCount} tour` : 'Chưa lập'),
+  },
+  {
+    id: 'createdAt',
+    header: 'Ghi nhận lúc',
+    cell: ({ row }) => (
+      <span className="num whitespace-nowrap">{formatDateTime(row.original.createdAt)}</span>
+    ),
+  },
+  {
+    id: 'open',
+    header: () => <span className="sr-only">Mở</span>,
+    meta: { align: 'right' },
+    cell: ({ row }) => (
+      <Button variant="link" size="sm" asChild>
+        <Link to={`/tour-requests/${row.original.id}`}>Xem →</Link>
+      </Button>
+    ),
+  },
+];
 
 export function TourRequestListPage() {
   const [params, setParams] = useSearchParams();
@@ -24,6 +89,17 @@ export function TourRequestListPage() {
   const [adding, setAdding] = useState(false);
   const [pasting, setPasting] = useState(false);
   const [source, setSource] = useState<{ text: string; parsed: ParseResult }>();
+  const navigate = useNavigate();
+  const empty = useMemo(
+    () => (
+      <EmptyState
+        icon={ClipboardList}
+        title="Chưa có yêu cầu tour phù hợp"
+        description="Thay đổi bộ lọc hoặc ghi nhận yêu cầu đầu tiên."
+      />
+    ),
+    [],
+  );
   if (USE_MOCK)
     return (
       <Banner
@@ -32,24 +108,53 @@ export function TourRequestListPage() {
         detail="Thoát chế độ demo báo giá và đăng nhập tài khoản API để sử dụng."
       />
     );
-  const changePage = (next: number) =>
+  const changePage = (next: number, size: number) =>
     setParams((old) => {
       const p = new URLSearchParams(old);
-      p.set('page', String(next));
+      if (size !== pageSize) {
+        p.set('pageSize', String(size));
+        p.delete('page');
+      } else p.set('page', String(next));
       return p;
     });
-  const changePageSize = (size: number) =>
-    setParams((old) => {
-      const p = new URLSearchParams(old);
-      p.set('pageSize', String(size));
-      p.delete('page');
-      return p;
-    });
+  const filters = (
+    <form
+      key={params.get('q')}
+      className={s.filters}
+      onSubmit={(e) => {
+        e.preventDefault();
+        const data = new FormData(e.currentTarget);
+        const next = new URLSearchParams();
+        const value = String(data.get('q') ?? '').trim();
+        if (value) next.set('q', value);
+        setParams(next);
+      }}
+    >
+      <label className={`${s.field} ${s.search}`}>
+        <span className="sr-only">Tìm yêu cầu</span>
+        <Input
+          name="q"
+          aria-label="Tìm yêu cầu tour"
+          defaultValue={params.get('q') ?? ''}
+          maxLength={255}
+          placeholder="Mã yêu cầu, mã hoặc tên đối tác…"
+        />
+      </label>
+      <Button type="submit" variant="outline">
+        <Search aria-hidden />
+        Tìm kiếm
+      </Button>
+      {params.has('q') && (
+        <Button variant="ghost" type="button" onClick={() => setParams({})}>
+          Xoá lọc
+        </Button>
+      )}
+    </form>
+  );
   return (
     <div className={s.page}>
       <PageHeader
         title="Yêu cầu tour"
-        description="Yêu cầu tour đối tác gửi — lập tour và báo giá từ đây."
         actions={
           canWrite && (
             <>
@@ -65,106 +170,25 @@ export function TourRequestListPage() {
           )
         }
       />
-      <form
-        key={params.get('q')}
-        className={s.filters}
-        onSubmit={(e) => {
-          e.preventDefault();
-          const data = new FormData(e.currentTarget);
-          const next = new URLSearchParams();
-          const value = String(data.get('q') ?? '').trim();
-          if (value) next.set('q', value);
-          setParams(next);
-        }}
-      >
-        <label className={`${s.field} ${s.search}`}>
-          <span>Tìm yêu cầu</span>
-          <Input
-            name="q"
-            aria-label="Tìm yêu cầu tour"
-            defaultValue={params.get('q') ?? ''}
-            maxLength={255}
-            placeholder="Mã yêu cầu, mã hoặc tên đối tác…"
-          />
-        </label>
-        <Button type="submit" variant="outline">
-          <Search aria-hidden />
-          Tìm kiếm
-        </Button>
-        {params.has('q') && (
-          <Button variant="ghost" type="button" onClick={() => setParams({})}>
-            Xoá lọc
-          </Button>
-        )}
-      </form>
       <TourRequestError error={query.error} retry={() => void query.refetch()} />
-      {query.isPending ? (
-        <p role="status">Đang tải yêu cầu tour…</p>
-      ) : (
-        !query.isError && (
-          <>
-            <div className={s.card}>
-              <div className={s.table}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Mã / đối tác</th>
-                      <th>Khởi hành dự kiến</th>
-                      <th>Số khách</th>
-                      <th>Đã lập tour</th>
-                      <th>Ghi nhận lúc</th>
-                      <th />
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {query.data?.data.map((r) => (
-                      <tr key={r.id}>
-                        <td>
-                          <code>{r.requestCode}</code>
-                          <div>
-                            <Link to={`/tour-requests/${r.id}`}>{r.partnerName}</Link>
-                          </div>
-                        </td>
-                        <td>{r.startDate ? formatDate(r.startDate) : '—'}</td>
-                        <td>
-                          {formatNumber(r.guestCount)} khách
-                          <div className={s.subtle}>
-                            {formatNumber(r.adultCount ?? 0)} NL · {formatNumber(r.childCount ?? 0)} TE
-                          </div>
-                        </td>
-                        <td>{r.tourCount ? `${r.tourCount} tour` : 'Chưa lập'}</td>
-                        <td>{formatDateTime(r.createdAt)}</td>
-                        <td>
-                          <Button variant="link" size="sm" asChild>
-                            <Link to={`/tour-requests/${r.id}`}>Xem →</Link>
-                          </Button>
-                        </td>
-                      </tr>
-                    ))}
-                    {!query.data?.data.length && (
-                      <tr>
-                        <td colSpan={6}>
-                          <div className={s.empty}>
-                            <h2>Chưa có yêu cầu tour phù hợp</h2>
-                            <p className={s.subtle}>Thay đổi bộ lọc hoặc ghi nhận yêu cầu đầu tiên.</p>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <PaginationBar
-                page={page}
-                pageCount={query.data?.meta.totalPages ?? 0}
-                pageSize={pageSize}
-                total={query.data?.meta.total ?? 0}
-                onPageChange={changePage}
-                onPageSizeChange={changePageSize}
-              />
-            </div>
-          </>
-        )
+      {!query.isError && (
+        <DataTable
+          caption="Danh sách yêu cầu tour"
+          density="comfort"
+          toolbar={filters}
+          columns={columns}
+          data={query.data?.data}
+          isLoading={query.isPending}
+          getRowId={(r) => String(r.id)}
+          onRowClick={(r) => navigate(`/tour-requests/${r.id}`)}
+          empty={empty}
+          serverPagination={{
+            page,
+            pageSize,
+            total: query.data?.meta.total ?? 0,
+            onChange: changePage,
+          }}
+        />
       )}
       {pasting && (
         <PasteRequestDialog

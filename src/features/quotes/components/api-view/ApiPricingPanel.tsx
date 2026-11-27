@@ -56,6 +56,7 @@ export function ApiPricingPanel({
   const changedLines = new Set(pricing.drift.map((d) => d.itemId)).size;
   const warnings = pricing.warnings.filter((w) => w.code !== 'RULE_DRIFT');
   const t = pricing.totals;
+  const included = pricing.items.filter((i) => i.included);
   const current = calendar.data?.days.find((d) => d.startDate === startDate)?.pricePerPerson;
 
   return (
@@ -169,6 +170,8 @@ export function ApiPricingPanel({
           editable={editable}
           pending={pending}
           run={run}
+          includedCount={included.length}
+          adjustableCount={included.filter((i) => i.markup.source === 'QUOTATION').length}
         />
       </div>
     </section>

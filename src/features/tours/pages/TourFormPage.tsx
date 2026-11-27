@@ -13,7 +13,7 @@ import { DayCountField } from '../components/DayCountField';
 import { validateTourHeader } from '../utils/tour-header';
 import s from './TourFormPage.module.css';
 
-const DESCRIPTION_HINT = 'Nhập mô tả ngắn gọn về tour, điểm nổi bật hoặc lưu ý...';
+const DESCRIPTION_HINT = 'Nhập mô tả ngắn gọn về lịch trình, điểm nổi bật hoặc lưu ý...';
 
 export function TourFormPage() {
   const { tourId } = useParams();
@@ -23,7 +23,7 @@ export function TourFormPage() {
   if (tourId && query.isPending)
     return (
       <TourPage>
-        <p role="status">Đang tải tour…</p>
+        <p role="status">Đang tải lịch trình…</p>
       </TourPage>
     );
   if (tourId && query.error)
@@ -39,10 +39,10 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
   return (
     <TourPage>
       <TourNotice>
-        Tour mẫu này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ tour.
+        Lịch trình này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ lịch trình này.
       </TourNotice>
       <Button variant="outline" asChild>
-        <Link to={`/tours/${tour.id}`}>← Chi tiết tour</Link>
+        <Link to={`/tours/${tour.id}`}>← Chi tiết lịch trình</Link>
       </Button>
     </TourPage>
   );
@@ -51,7 +51,7 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
 function TourForm({ tour }: { tour?: TourDetail }) {
   const navigate = useNavigate();
   const [params] = useSearchParams();
-  // Mở từ "Tạo tour từ yêu cầu" (UC-T02): điền sẵn tên và gắn tour với yêu cầu đối tác.
+  // Mở từ "Tạo lịch trình từ yêu cầu" (UC-T02): điền sẵn tên và gắn tour với yêu cầu đối tác.
   const tourRequestId = tour ? null : Number(params.get('tourRequestId')) || null;
   const mutation = useTourMutation(tour ? String(tour.id) : undefined);
   const [name, setName] = useState(tour?.name ?? params.get('name') ?? '');
@@ -79,7 +79,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
   return (
     <TourPage>
       <TourHeading
-        title={tour ? 'Sửa thông tin tour' : 'Tạo tour'}
+        title={tour ? 'Sửa thông tin lịch trình' : 'Tạo lịch trình'}
         description={
           tour
             ? `${tour.code} · ${tour.name}`
@@ -87,7 +87,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
         }
         actions={
           <Button variant="outline" asChild>
-            <Link to={back}>← {tour ? 'Chi tiết tour' : 'Danh sách tour'}</Link>
+            <Link to={back}>← {tour ? 'Chi tiết lịch trình' : 'Danh sách lịch trình'}</Link>
           </Button>
         }
       />
@@ -110,7 +110,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                   },
                 },
             {
-              // Tạo mới → soạn luôn ngày 1 (tour riêng); sửa thông tin → về chi tiết.
+              // Tạo mới → soạn luôn ngày 1 (lịch trình riêng); sửa thông tin → về chi tiết.
               onSuccess: (result) =>
                 navigate(tour ? `/tours/${result.id}` : `/tours/${result.id}/days/1/edit`),
             },
@@ -122,18 +122,18 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           <TourPanel title="Thông tin cơ bản">
             {tourRequestId && (
               <TourNotice>
-                Đang lập tour từ <Link to={`/tour-requests/${tourRequestId}`}>yêu cầu tour #{tourRequestId}</Link>
-                . Tour tạo xong sẽ được gắn với yêu cầu này.
+                Đang lập lịch trình từ <Link to={`/tour-requests/${tourRequestId}`}>yêu cầu tour #{tourRequestId}</Link>
+                . Lịch trình sau khi tạo sẽ được gắn với yêu cầu này.
               </TourNotice>
             )}
-            <TourField label="Tên tour *">
+            <TourField label="Tên lịch trình *">
               <Input
                 autoFocus={!tour}
                 maxLength={255}
                 value={name}
                 aria-invalid={!!errors.name || undefined}
                 onChange={(e) => setName(e.target.value)}
-                placeholder="Nhập tên tour"
+                placeholder="Nhập tên lịch trình"
               />
             </TourField>
             {errors.name && (
@@ -153,7 +153,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
                 màn soạn ngày trước khi giảm xuống {days} ngày.
               </p>
             )}
-            <TourField label={`Mô tả tour (${description.length}/2000)`}>
+            <TourField label={`Mô tả lịch trình (${description.length}/2000)`}>
               <Textarea
                 className={s.description}
                 maxLength={2000}
@@ -167,7 +167,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
           {!tour && (
             <TourPanel title="Tiêu đề từng ngày">
               <TourNotice>
-                Không bắt buộc ngay — có thể đặt sau ở màn soạn ngày. Tour mới là <strong>tour riêng</strong>{' '}
+                Không bắt buộc ngay — có thể đặt sau ở màn soạn ngày. Lịch trình mới là <strong>lịch trình riêng</strong>{' '}
                 (chỉ bạn thấy), dùng tạo báo giá được ngay; chia sẻ cho cả phòng khi muốn dùng lại.
               </TourNotice>
               <ol className={s.days}>
@@ -203,7 +203,7 @@ function TourForm({ tour }: { tour?: TourDetail }) {
               <Link to={back}>Huỷ</Link>
             </Button>
             <Button type="submit">
-              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin tour' : 'Tạo tour & soạn ngày 1 →'}
+              {mutation.isPending ? 'Đang lưu…' : tour ? 'Lưu thông tin lịch trình' : 'Tạo lịch trình & soạn ngày 1 →'}
             </Button>
           </div>
         </fieldset>

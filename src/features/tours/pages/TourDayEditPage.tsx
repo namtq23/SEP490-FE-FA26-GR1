@@ -42,7 +42,7 @@ export function TourDayEditPage() {
   if (!day || query.data.status === 'ARCHIVED')
     return (
       <TourPage>
-        <p>Ngày không tồn tại hoặc tour đã lưu trữ.</p>
+        <p>Ngày không tồn tại hoặc lịch trình đã lưu trữ.</p>
       </TourPage>
     );
   if (!isTourOwner(query.data, user?.id)) return <NotOwnerNotice tour={query.data} />;
@@ -54,10 +54,10 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
   return (
     <TourPage>
       <TourNotice>
-        Tour mẫu này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ tour.
+        Lịch trình này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ lịch trình này.
       </TourNotice>
       <Button variant="outline" asChild>
-        <Link to={`/tours/${tour.id}`}>← Chi tiết tour</Link>
+        <Link to={`/tours/${tour.id}`}>← Chi tiết lịch trình</Link>
       </Button>
     </TourPage>
   );
@@ -234,10 +234,10 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
         actions={
           <>
             <Button variant="outline" asChild>
-              <Link to={`/tours/${tour.id}/edit`}>Sửa thông tin tour</Link>
+              <Link to={`/tours/${tour.id}/edit`}>Sửa thông tin lịch trình</Link>
             </Button>
             <Button variant="outline" asChild>
-              <Link to={`/tours/${tour.id}`}>Xem toàn bộ tour</Link>
+              <Link to={`/tours/${tour.id}`}>Xem toàn bộ lịch trình</Link>
             </Button>
           </>
         }
@@ -267,8 +267,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                   ? `Xoá cả ${confirmDelete.items.length} dịch vụ và nội dung của ngày này.`
                   : 'Ngày này chưa có dịch vụ.',
                 confirmDelete.dayNumber < total
-                  ? `Các ngày sau dồn lên (ngày ${confirmDelete.dayNumber + 1} thành ngày ${confirmDelete.dayNumber}); tour còn ${total - 1} ngày.`
-                  : `Tour còn ${total - 1} ngày.`,
+                  ? `Các ngày sau dồn lên (ngày ${confirmDelete.dayNumber + 1} thành ngày ${confirmDelete.dayNumber}); lịch trình còn ${total - 1} ngày.`
+                  : `Lịch trình còn ${total - 1} ngày.`,
                 confirmDelete.dayNumber === day.dayNumber && dirty
                   ? 'Thay đổi chưa lưu của ngày này cũng bị bỏ.'
                   : '',
@@ -386,7 +386,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                   dirty ? save(() => navigate(`/tours/${tour.id}`)) : navigate(`/tours/${tour.id}`)
                 }
               >
-                {dirty ? 'Lưu & xem tour' : 'Xong — xem tour'}
+                {dirty ? 'Lưu & xem lịch trình' : 'Xong — xem lịch trình'}
               </Button>
             )}
           </div>

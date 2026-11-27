@@ -7,6 +7,7 @@ import { SaveIndicator } from '@/components/common/SaveIndicator';
 import { StatusStamp } from '@/components/common/StatusBadge';
 import { ApprovalBadge } from '../QuoteList/ApprovalBadge';
 import { Button } from '@/components/ui/button';
+import { AskDocumentsButton } from '@/features/ai-qa';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { Quotation } from '../../services/quotation.types';
 import { QuotationVersions } from './QuotationVersions';
@@ -65,6 +66,10 @@ export function ApiBuilderHeader({
       }
       actions={
         <>
+          <AskDocumentsButton
+            scope={{ quotationId: Number(detail.id) }}
+            chips={[{ key: 'quotationId', label: `Báo giá ${quote.code}` }]}
+          />
           {/* Trang con của báo giá: nút rõ ràng, không mũi tên "←" để khỏi nhầm với quay lại (#113). */}
           <Button
             variant="outline"

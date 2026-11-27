@@ -457,9 +457,7 @@ function Workspace({ mode }: { mode: Mode }) {
                   </>
                 }
               />
-              {seller && showsFeedback(d.status) && (
-                <GroupFeedbackPanel ref={feedbackSection} group={d} canManage={d.canSell} />
-              )}
+              {seller && showsFeedback(d.status) && <GroupFeedbackPanel ref={feedbackSection} group={d} />}
               <PriceTabs
                 label="Nội dung đoàn"
                 value={
