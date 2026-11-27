@@ -45,7 +45,8 @@ export interface AskResult {
   notFound: boolean;
   confidence: number | null;
   citations: AskCitation[];
-  /** `mayBeIncomplete` (hỏi chéo nhiều NCC), `unverifiedNumbers` (số tiền chưa đối chiếu được với nguồn). */
+  /** `mayBeIncomplete` (hỏi chéo nhiều NCC), `unverifiedNumbers` (số tiền chưa đối chiếu được với nguồn),
+   * `outsideValidity` (có nguồn hiệu lực ở khoảng khác ngày sử dụng). */
   warnings: string[];
   followUps: string[];
   suggestContact: { departmentCode: string; departmentName: string } | null;

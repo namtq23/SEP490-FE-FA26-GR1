@@ -59,6 +59,8 @@ export function citationTitle(c: Pick<AskCitation, 'sourceType' | 'title'>): str
 const WARNING_TEXT: Record<string, string> = {
   unverifiedNumbers: 'Có số liệu chưa đối chiếu được với nguồn — kiểm lại trước khi dùng.',
   mayBeIncomplete: 'Hỏi trên nhiều nhà cung cấp: câu trả lời có thể chưa đủ.',
+  outsideValidity:
+    'Có nguồn không hiệu lực đúng ngày sử dụng — kiểm lại điều kiện của kỳ đó với bộ phận giá.',
 };
 export const warningTexts = (r: Pick<AskResult, 'warnings'>) =>
   r.warnings.map((w) => WARNING_TEXT[w]).filter((t): t is string => !!t);
