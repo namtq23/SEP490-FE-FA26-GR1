@@ -202,7 +202,7 @@ export function TourRequestSuggestions({
               budgetLabel={budgetLabel}
               onClose={() => select(null)}
               action={
-                canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ lịch trình này →</Button>
+                canWrite && <Button onClick={() => openQuote(selected.tourId)}>Tạo báo giá từ lịch trình này →</Button>
               }
             />
           )}

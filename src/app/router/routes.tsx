@@ -187,7 +187,6 @@ export const routes: RouteObject[] = [
                 children: [{ index: true, element: <P.TourForm /> }],
               },
               {
-                 › Ngày n.> › Ngày n.
                 path: ':tourId',
                 handle: crumb('Chi tiết lịch trình'),
                 children: [

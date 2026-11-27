@@ -8,7 +8,7 @@ describe('validateTourHeader', () => {
     expect(validateTourHeader(ok)).toEqual({});
   });
   it('requires a name and caps lengths', () => {
-    expect(validateTourHeader({ ...ok, name: '   ' }).name).toBe('Nhập tên tour.');
+    expect(validateTourHeader({ ...ok, name: '   ' }).name).toBe('Nhập tên lịch trình.');
     expect(validateTourHeader({ ...ok, name: 'x'.repeat(256) }).name).toMatch('255');
     expect(validateTourHeader({ ...ok, description: 'x'.repeat(2001) }).description).toMatch('2000');
   });
