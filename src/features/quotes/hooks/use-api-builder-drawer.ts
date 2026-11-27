@@ -17,6 +17,8 @@ const units: Record<ServiceType, string> = {
 export function useApiBuilderDrawer(
   detail: BackendQuotationDetail,
   act: (command: QuotationCommand) => Promise<Quotation>,
+  /** #176: phương án nhận dịch vụ mới (phương án đang sửa, hoặc mọi phương án). Mặc định: phương án đang chọn. */
+  targetOptionIds?: () => number[],
 ) {
   const [drawer, setDrawer] = useState<{ open: boolean; dayNo: number; type?: ServiceType }>({
     open: false,
@@ -29,6 +31,7 @@ export function useApiBuilderDrawer(
       .map((i) => String(i.id));
   };
   const selectedIds = () => {
+    if (targetOptionIds) return targetOptionIds();
     const o = detail.options.find((o) => o.isSelected) ?? detail.options[0];
     return o ? [o.id] : [];
   };
