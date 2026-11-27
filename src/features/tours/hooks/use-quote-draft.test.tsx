@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { describe, expect, it, vi, beforeEach, afterEach } from 'vitest';
+import { describe, expect, it, vi, beforeEach } from 'vitest';
 import { renderHook, waitFor, act } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -55,7 +55,7 @@ describe('useQuoteDraft', () => {
       updatedAt: '2026-10-01T00:00:00Z',
     };
     vi.mocked(tourQuotationService.draft).mockResolvedValue(existingDraft);
-    const { result } = renderHook(() => useQuoteDraft('1', () => ({} as never)), {
+    const { result } = renderHook(() => useQuoteDraft('1', () => ({}) as never), {
       wrapper: makeWrapper(),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -70,7 +70,7 @@ describe('useQuoteDraft', () => {
       updatedAt: '2026-10-01T00:00:00Z',
     };
     vi.mocked(tourQuotationService.draft).mockResolvedValue(existingDraft);
-    const { result } = renderHook(() => useQuoteDraft('1', () => ({} as never)), {
+    const { result } = renderHook(() => useQuoteDraft('1', () => ({}) as never), {
       wrapper: makeWrapper(),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -87,7 +87,7 @@ describe('useQuoteDraft', () => {
     };
     vi.mocked(tourQuotationService.draft).mockResolvedValue(existingDraft);
     vi.mocked(tourQuotationService.removeDraft).mockResolvedValue(undefined);
-    const { result } = renderHook(() => useQuoteDraft('1', () => ({} as never)), {
+    const { result } = renderHook(() => useQuoteDraft('1', () => ({}) as never), {
       wrapper: makeWrapper(),
     });
     await waitFor(() => expect(result.current.loading).toBe(false));
@@ -105,7 +105,14 @@ describe('useQuoteDraft', () => {
       payload: {} as never,
       updatedAt: '2026-10-02T00:00:00Z',
     });
-    const collect = () => ({ startDate: '2026-10-10', paying: 20, foc: 1, segmentId: 1, rows: {}, fields: {} });
+    const collect = () => ({
+      startDate: '2026-10-10',
+      paying: 20,
+      foc: 1,
+      segmentId: 1,
+      rows: {},
+      fields: {},
+    });
     const { result } = renderHook(() => useQuoteDraft('1', collect), { wrapper: makeWrapper() });
     await vi.waitFor(() => expect(result.current.loading).toBe(false));
     act(() => result.current.markDirty());

@@ -78,23 +78,19 @@ describe('LoginPage', () => {
     await user.type(passwordInput, 'whatever');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
 
-    await waitFor(() =>
-      expect(errorSpy).toHaveBeenCalledWith('Sai mã nhân viên/email hoặc mật khẩu'),
-    );
+    await waitFor(() => expect(errorSpy).toHaveBeenCalledWith('Sai mã nhân viên/email hoặc mật khẩu'));
     expect(getSessionUserId()).toBeNull();
     await waitFor(() => expect(passwordInput).toHaveValue(''));
   });
 
   it('rejects login for a locked account via the demo accounts list', async () => {
-    const errorSpy = vi.spyOn(toast, 'error').mockImplementation(() => '');
+    vi.spyOn(toast, 'error').mockImplementation(() => '');
     const user = userEvent.setup();
     renderLogin();
 
     // Open the quick-demo section and the "other accounts" list, which includes locked u-bao.
     await user.click(screen.getByRole('button', { name: /Tài khoản demo nhanh/ }));
-    await waitFor(() =>
-      expect(screen.getByRole('button', { name: /Tài khoản khác/ })).toBeInTheDocument(),
-    );
+    await waitFor(() => expect(screen.getByRole('button', { name: /Tài khoản khác/ })).toBeInTheDocument());
     await user.click(screen.getByRole('button', { name: /Tài khoản khác/ }));
 
     const lockedButton = await screen.findByRole('button', { name: /Phan Quốc Bảo/ });
@@ -122,7 +118,9 @@ describe('LoginPage', () => {
     await user.type(within(dialog).getByLabelText('Email'), 'quan.do@bbktravel.vn');
     await user.click(within(dialog).getByRole('button', { name: 'Gửi mật khẩu mới' }));
 
-    await waitFor(() => expect(successSpy).toHaveBeenCalledWith('Link đặt lại mật khẩu đã được gửi đến email của bạn'));
+    await waitFor(() =>
+      expect(successSpy).toHaveBeenCalledWith('Link đặt lại mật khẩu đã được gửi đến email của bạn'),
+    );
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
   });
 

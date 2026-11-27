@@ -84,7 +84,7 @@ describe('useBuilderView', () => {
     const item = quote.items.find((i) => i.dayNo === 2)!;
     const { result } = renderHook(() => useBuilderView(quote), { wrapper: wrapperWith() });
 
-    act(() => result.current.jump({ code: 'margin_below_floor', severity: 'error', message: 'x', itemId: item.id }));
+    act(() => result.current.jump({ code: 'margin_below_floor', message: 'x', itemId: item.id }));
     expect(result.current.selectedDay).toBe(2);
     await waitFor(() => expect(result.current.highlightId).toBe(item.id));
   });
@@ -93,7 +93,7 @@ describe('useBuilderView', () => {
     const quote = await bg0142();
     const { result } = renderHook(() => useBuilderView(quote), { wrapper: wrapperWith() });
 
-    act(() => result.current.jump({ code: 'night_without_hotel', severity: 'warning', message: 'x', dayNo: 5 }));
+    act(() => result.current.jump({ code: 'night_without_hotel', message: 'x', dayNo: 5 }));
     expect(result.current.selectedDay).toBe(5);
   });
 

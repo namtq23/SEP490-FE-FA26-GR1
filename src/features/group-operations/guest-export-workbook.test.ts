@@ -1,6 +1,13 @@
 // @vitest-environment jsdom
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { writeZip, readZip } from '@/lib/xlsx';
+
+/** Base64 không cần Buffer (tsconfig app không nạp kiểu Node); chia khúc để không tràn tham số. */
+function toBase64(bytes: Uint8Array): string {
+  let s = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return btoa(s);
+}
 import type { Guest } from './types';
 
 vi.mock('@/lib/http-client', () => ({ httpClient: { get: vi.fn() } }));
@@ -99,7 +106,7 @@ describe('exportGuestWorkbook', () => {
   it('embeds an attached passport/portrait photo as a drawing anchor', async () => {
     const { httpClient } = await import('@/lib/http-client');
     const bytes = new Uint8Array(16).fill(1);
-    const contentBase64 = Buffer.from(bytes).toString('base64');
+    const contentBase64 = toBase64(bytes);
     (httpClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
       mimeType: 'image/jpeg',
       contentBase64,
@@ -120,7 +127,7 @@ describe('exportGuestWorkbook', () => {
     const bytes = new Uint8Array(16).fill(2);
     (httpClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
       mimeType: 'image/png',
-      contentBase64: Buffer.from(bytes).toString('base64'),
+      contentBase64: toBase64(bytes),
     });
     const { exportGuestWorkbook } = await import('./guest-export');
     const guest = {
@@ -144,10 +151,10 @@ describe('exportGuestWorkbook', () => {
 
   it('rejects a single photo that exceeds the 2 MB per-image limit', async () => {
     const { httpClient } = await import('@/lib/http-client');
-    const bytes = Buffer.alloc(2097152 + 1, 7);
+    const bytes = new Uint8Array(2097152 + 1).fill(7);
     (httpClient.get as ReturnType<typeof vi.fn>).mockResolvedValue({
       mimeType: 'image/jpeg',
-      contentBase64: bytes.toString('base64'),
+      contentBase64: toBase64(bytes),
     });
     const { exportGuestWorkbook } = await import('./guest-export');
     const guest = { ...base(), profile: { ...base().profile, passportDocumentId: 5 } };
