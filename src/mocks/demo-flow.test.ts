@@ -4,7 +4,6 @@ import { setSessionUserId } from '@/lib/session';
 import { adminService } from '@/features/admin/services/admin.service';
 import { approvalService } from '@/features/approvals/services/approval.service';
 import { authService } from '@/features/auth/services/auth.service';
-import { notificationService } from '@/features/notifications/services/notification.service';
 import { priceSheetService } from '@/features/price-sheets/services/price-sheet.service';
 import { copySeasonCells } from '@/features/price-sheets/utils/copy-season';
 import { quotationService } from '@/features/quotes/services/quotation.service';
@@ -14,7 +13,8 @@ import { mockStore } from './store';
 
 /**
  * Luồng demo nối end-to-end qua service (SPEC › Success signal):
- * Lan nhập & gửi duyệt → Lê Minh duyệt → Kho giá có giá → Thu Hà báo giá → gửi → xác nhận → KPI đổi.
+ * Lan nhập & gửi (Nhân viên giá có quyền gửi thẳng mặc định → duyệt luôn) → Kho giá có giá →
+ * Thu Hà báo giá → gửi → xác nhận → KPI đổi.
  */
 describe('Kho mock dùng chung — luồng demo', () => {
   beforeAll(() => mockStore.reset());
@@ -22,7 +22,7 @@ describe('Kho mock dùng chung — luồng demo', () => {
   let sheetId = '';
   let quoteId = '';
 
-  it('Lan tạo bảng giá Furama Thu–Đông 2026, sao chép Thu–Đông 2025 +12% và gửi duyệt', async () => {
+  it('Lan tạo bảng giá Furama Thu–Đông 2026, sao chép Thu–Đông 2025 +12% và gửi — duyệt luôn vì Nhân viên giá có quyền gửi thẳng', async () => {
     setSessionUserId('u-lan');
     const sheet = await priceSheetService.create({
       supplierId: 'sup-furama',
@@ -40,21 +40,15 @@ describe('Kho mock dùng chung — luồng demo', () => {
     expect(detail.cells).toHaveLength(16);
     expect(detail.previous?.season.id).toBe('ss-td25');
     const submitted = await priceSheetService.submit(sheetId);
-    expect(submitted.status).toBe('pending');
+    expect(submitted.status).toBe('approved');
+    expect(submitted).toMatchObject({ effectiveFrom: '2026-10-01', effectiveTo: '2026-12-19' });
     await expect(priceSheetService.saveCells(sheetId, [])).rejects.toThrow('Bảng giá đang khoá');
   });
 
-  it('Lê Minh thấy bảng trong hàng đợi + thông báo, duyệt → ô vào Kho giá', async () => {
+  it('Bảng đã duyệt không còn trong hàng đợi, Kho giá đã có giá ngay', async () => {
     setSessionUserId('u-minh');
-    const notes = await notificationService.list();
-    expect(notes.some((n) => n.link === `/approvals/${sheetId}` && !n.read)).toBe(true);
     const queue = await approvalService.queue({ serviceTypes: ['hotel'] });
-    expect(queue.map((r) => r.sheet.id)).toContain(sheetId);
-    await approvalService.approve(sheetId, {
-      effectiveFrom: '2026-10-01',
-      effectiveTo: '2026-12-19',
-      note: 'Khớp HĐ trang 3',
-    });
+    expect(queue.map((r) => r.sheet.id)).not.toContain(sheetId);
     const rates = await rateService.search({
       serviceType: 'hotel',
       regionId: 'rg-dn',
