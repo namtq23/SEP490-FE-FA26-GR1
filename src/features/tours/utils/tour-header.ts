@@ -18,8 +18,8 @@ export interface TourHeaderErrors {
 export function validateTourHeader(input: { name: string; daysText: string; description: string }) {
   const errors: TourHeaderErrors = {};
   const name = input.name.trim();
-  if (!name) errors.name = 'Nhập tên tour.';
-  else if (name.length > 255) errors.name = 'Tên tour tối đa 255 ký tự.';
+  if (!name) errors.name = 'Nhập tên lịch trình.';
+  else if (name.length > 255) errors.name = 'Tên lịch trình tối đa 255 ký tự.';
   if (input.description.trim().length > 2000) errors.description = 'Mô tả tối đa 2000 ký tự.';
   const text = input.daysText.trim();
   const days = Number(text);

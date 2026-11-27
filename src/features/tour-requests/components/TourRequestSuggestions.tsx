@@ -52,7 +52,7 @@ const STEPS = ['Đang tìm chuyến giống…', 'Đang tính giá theo bảng g
 
 /**
  * "Chuyến gợi ý" (UC-AI-01, spec BE-AIR §10): 3 tour gần yêu cầu nhất, mỗi thẻ có điểm, giá/khách ước tính so
- * ngân sách, lý do và khác biệt. "Tạo báo giá từ tour này" mở form báo giá của tour với dữ liệu yêu cầu điền sẵn.
+ * ngân sách, lý do và khác biệt. "Tạo báo giá từ lịch trình này" mở form báo giá của tour với dữ liệu yêu cầu điền sẵn.
  */
 export function TourRequestSuggestions({
   request: r,
@@ -102,9 +102,11 @@ export function TourRequestSuggestions({
       <div className={s.footer}>
         <div>
           <h2>Chuyến gợi ý</h2>
-          {result && candidates.length > 0 && (
-            <p className={s.subtle}>Tính lúc {formatDateTime(result.computedAt)}</p>
-          )}
+          <p className={s.subtle}>
+            {result && candidates.length
+              ? `Tính lúc ${formatDateTime(result.computedAt)} · giá do bảng giá tính, trợ lý chỉ viết lý do.`
+              : 'Trợ lý tìm 3 lịch trình mẫu / chương trình đã chốt giống yêu cầu nhất và ước tính giá mỗi khách.'}
+          </p>
         </div>
         {canWrite && (
           <Button
@@ -135,7 +137,7 @@ export function TourRequestSuggestions({
         <Banner variant="warning" title="Chưa tìm được chuyến" detail={aiErrorMessage(suggest.error)} />
       )}
       {noMatch && (
-        <Banner variant="info" title="Chưa có tour phù hợp" detail={result?.excluded.note ?? undefined} />
+        <Banner variant="info" title="Chưa có lịch trình phù hợp" detail={result?.excluded.note ?? undefined} />
       )}
       {candidates.length > 0 && (
         <div className={s.toolbar} role="group" aria-label="So giá với ngân sách">
@@ -200,9 +202,7 @@ export function TourRequestSuggestions({
               budgetLabel={budgetLabel}
               onClose={() => select(null)}
               action={
-                canWrite && (
-                  <Button onClick={() => openQuote(selected.tourId)}>Tạo báo giá từ tour này →</Button>
-                )
+                canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ lịch trình này →</Button>
               }
             />
           )}

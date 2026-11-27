@@ -30,14 +30,14 @@ export function TourDetailPage() {
   if (query.isPending)
     return (
       <TourPage>
-        <p role="status">Đang tải tour…</p>
+        <p role="status">Đang tải lịch trình…</p>
       </TourPage>
     );
   if (query.error || !query.data)
     return (
       <TourPage>
         <Button variant="outline" asChild>
-          <Link to="/tours">← Danh sách tour</Link>
+          <Link to="/tours">← Danh sách lịch trình</Link>
         </Button>
         <TourError error={query.error} retry={() => void query.refetch()} />
       </TourPage>
@@ -90,13 +90,13 @@ export function TourDetailPage() {
       <TourStatusPanel tour={tour} owner={owner} />
       {moderator ? (
         <TourNotice>
-          Tour dùng chung của {tour.createdByName}. Quản trị chỉ xem; nếu tour không còn phù hợp (sai lịch
-          trình, người tạo đã nghỉ) thì bấm <strong>Gỡ chia sẻ</strong> để tour về lại Nháp của người tạo.
+          Lịch trình dùng chung của {tour.createdByName}. Quản trị chỉ xem; nếu lịch trình không còn phù hợp (sai lịch
+          trình, người tạo đã nghỉ) thì bấm <strong>Gỡ chia sẻ</strong> để lịch trình trở về bản nháp của người tạo.
         </TourNotice>
       ) : (
         !owner && (
           <TourNotice>
-            Tour mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; muốn chỉnh sửa thì bấm{' '}
+            Lịch trình mẫu dùng chung của {tour.createdByName}. Bạn xem và tạo báo giá được; muốn chỉnh sửa thì bấm{' '}
             <strong>Nhân bản</strong> để có bản của riêng bạn.
           </TourNotice>
         )
@@ -106,7 +106,7 @@ export function TourDetailPage() {
         <main className={s.main}>
           <section className={s.summary} aria-labelledby="tour-info-title">
             <header className={s.summaryHead}>
-              <h2 id="tour-info-title">Thông tin tour</h2>
+              <h2 id="tour-info-title">Thông tin lịch trình</h2>
               {editable && (
                 <Button variant="link" size="sm" asChild>
                   <Link to={`/tours/${tourId}/edit`}>
@@ -134,7 +134,7 @@ export function TourDetailPage() {
                   value={`${filledDays}/${tour.durationDays} ngày`}
                   sub="đã có dịch vụ"
                 />
-                <Fact label="Dịch vụ" value={String(items.length)} sub="trong toàn tour" />
+                <Fact label="Dịch vụ" value={String(items.length)} sub="trong lịch trình" />
                 <Fact label="Tự lên giá" value={`${linkedCount}/${items.length}`} sub="dịch vụ đã gắn NCC" />
               </dl>
             </div>

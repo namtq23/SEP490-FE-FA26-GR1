@@ -178,18 +178,18 @@ export const routes: RouteObject[] = [
           },
           {
             path: 'tours',
-            ...guarded(['quotes.view', 'tours.moderate'], 'Tour'),
+            ...guarded(['quotes.view', 'tours.moderate'], 'Lịch trình tour'),
             children: [
               { index: true, element: <P.TourList /> },
               {
                 path: 'new',
-                ...guarded(['quotes.edit'], 'Tạo tour'),
+                ...guarded(['quotes.edit'], 'Tạo lịch trình'),
                 children: [{ index: true, element: <P.TourForm /> }],
               },
               {
-                // Lồng dưới tour để breadcrumb có đủ cấp: Tour › <tên tour> › Ngày n.
+                 › Ngày n.> › Ngày n.
                 path: ':tourId',
-                handle: crumb('Chi tiết tour'),
+                handle: crumb('Chi tiết lịch trình'),
                 children: [
                   { index: true, element: <P.TourDetail /> },
                   {
