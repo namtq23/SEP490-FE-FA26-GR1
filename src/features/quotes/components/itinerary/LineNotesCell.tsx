@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TriangleAlert } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import type { QuotationItem } from '../../services/quotation.types';
 import type { ItemCalc } from '../../utils/pricing.types';
@@ -23,7 +24,9 @@ export function LineNotesCell({ item, calc, editable, onEdit, onToggleRule }: Pr
     if (draft.trim() !== (item.note ?? '')) onEdit(item.id, { note: draft.trim() });
     setEditing(false);
   };
-  const hasDetails = calc.flags.length > 0 || calc.adjustments.length > 0 || calc.focQty > 0;
+  const single = calc.singleSupplement;
+  const hasDetails =
+    calc.flags.length > 0 || calc.adjustments.length > 0 || calc.focQty > 0 || single !== undefined;
 
   return (
     <td
@@ -45,6 +48,18 @@ export function LineNotesCell({ item, calc, editable, onEdit, onToggleRule }: Pr
       {calc.focQty > 0 && (
         <p className="text-success">
           Áp dụng FOC NCC: {calc.focQty} {item.serviceType === 'hotel' ? 'phòng' : 'khách'}.
+        </p>
+      )}
+      {single?.manual && (
+        <p className="text-ink-2">
+          Phụ thu phòng đơn (nhập tay): <strong>{formatNumber(single.totalUsd, 2)}</strong> (cộng vào tổng)
+        </p>
+      )}
+      {single && !single.manual && (
+        <p className="text-ink-2">
+          Phụ thu phòng đơn: {formatNumber(single.rooms)} phòng × {formatNumber(single.nights)} đêm ×{' '}
+          {formatNumber(single.unitUsd, 2)} = <strong>{formatNumber(single.totalUsd, 2)}</strong> (cộng vào
+          tổng)
         </p>
       )}
       {calc.adjustments.map((adjustment) => (

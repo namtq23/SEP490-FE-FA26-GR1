@@ -7,7 +7,6 @@ import { formatDate, formatDateRange, formatDateTime } from '@/lib/format';
 import { DEPARTMENT_LABELS, departmentOfServiceType } from '@/lib/labels';
 import type { PriceSheetDetail } from '../services/price-sheet-view.types';
 import { RETURN_REASON_LABELS } from '../services/price-sheet.types';
-import { autoApprovesOnSubmit } from '../utils/sheet-status';
 
 interface SheetStatusBannerProps {
   detail: PriceSheetDetail;
@@ -15,6 +14,8 @@ interface SheetStatusBannerProps {
   canEdit: boolean;
   /** Duyệt được bộ phận của bảng → banner Chờ duyệt mở thẳng Màn duyệt. */
   canApprove: boolean;
+  /** Gửi là có hiệu lực luôn (quyền price_sheet.submit_direct). */
+  submitDirect: boolean;
   /** Người dùng là Nhân viên giá/Quản lý bộ phận khác. */
   outOfDepartment: boolean;
   flaggedLabels: string[];
@@ -92,12 +93,12 @@ export function SheetStatusBanner(p: SheetStatusBannerProps) {
         }
       />
     );
-  if (editable && autoApprovesOnSubmit(sheet.serviceType))
+  if (editable && p.canEdit && !p.submitDirect)
     return (
       <Banner
         variant="info"
-        title="Gửi là duyệt luôn — bảng giá nhà hàng không qua hàng đợi duyệt"
-        detail="Giá/pax đã chốt với nhà hàng. Bấm “Gửi & duyệt” để bảng giá có hiệu lực ngay; muốn sửa sau thì tạo phiên bản mới."
+        title={`Bảng giá cần Quản lý ${dept} duyệt trước khi áp dụng`}
+        detail="Tài khoản của bạn chưa được gửi thẳng. Bấm “Gửi duyệt” — Quản lý duyệt xong thì bảng giá mới có hiệu lực."
       />
     );
   if (sheet.status === 'expired')

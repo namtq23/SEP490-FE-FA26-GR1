@@ -22,7 +22,7 @@ export function WorkspaceForm({
   pending: boolean;
   error?: Error | null;
   close: () => void;
-  submit: (event: FormEvent<HTMLFormElement>) => void;
+  submit?: (event: FormEvent<HTMLFormElement>) => void;
   children: ReactNode;
   grouped?: boolean;
   submitLabel?: string;
@@ -71,11 +71,13 @@ export function WorkspaceForm({
           )}
           <div className={styles.actions}>
             <Button type="button" variant="outline" disabled={pending} onClick={close}>
-              Huỷ
+              {submit ? 'Huỷ' : 'Đóng'}
             </Button>
-            <Button type="submit" disabled={pending || submitDisabled}>
-              {pending ? 'Đang lưu…' : submitLabel}
-            </Button>
+            {submit && (
+              <Button type="submit" disabled={pending || submitDisabled}>
+                {pending ? 'Đang lưu…' : submitLabel}
+              </Button>
+            )}
           </div>
         </form>
       </DialogContent>

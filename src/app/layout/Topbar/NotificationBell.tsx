@@ -7,6 +7,8 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
+import { Badge } from '@/components/ui/badge';
+import { APPROVAL_NOTIFICATION_BADGE } from '@/features/quotes/utils/approval-badge';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -70,6 +72,11 @@ export function NotificationBell() {
                       !n.read && 'bg-primary-wash',
                     )}
                   >
+                    {APPROVAL_NOTIFICATION_BADGE[n.kind] && (
+                      <Badge variant={APPROVAL_NOTIFICATION_BADGE[n.kind]!.variant}>
+                        {APPROVAL_NOTIFICATION_BADGE[n.kind]!.label}
+                      </Badge>
+                    )}
                     <span className={cn('text-table', !n.read && 'font-semibold')}>{n.title}</span>
                     <span className="text-caption text-ink-3">{formatDateTime(n.at)}</span>
                   </button>

@@ -6,7 +6,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import type { ContractView } from '@/features/suppliers/services/supplier-view.types';
 import type { SheetProgress } from '../utils/sheet-progress';
 import { submitLabel, type SubmitCheck } from '../utils/sheet-status';
-import type { ServiceType } from '@/types/common';
 
 interface SheetProgressBarProps {
   supplierName: string;
@@ -16,7 +15,8 @@ interface SheetProgressBarProps {
   /** Đã gửi (Chờ duyệt / Đã duyệt / Hết hiệu lực). */
   submitted: boolean;
   submitCheck: SubmitCheck;
-  serviceType: ServiceType;
+  /** Gửi là có hiệu lực luôn (quyền price_sheet.submit_direct). */
+  submitDirect: boolean;
   onJumpNext: () => void;
 }
 
@@ -82,7 +82,7 @@ export function SheetProgressBar(p: SheetProgressBarProps) {
       ) : (
         !p.submitCheck.ok && <Lock aria-hidden className="size-3.5" />
       )}
-      {submitLabel(p.serviceType, false)}
+      {submitLabel(p.submitDirect, false)}
     </span>,
   ];
   return (

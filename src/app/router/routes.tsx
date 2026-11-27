@@ -35,6 +35,15 @@ export const routes: RouteObject[] = [
   { element: <PublicOnly canOpen={canOpen} />, children: [{ path: '/login', element: <LoginPage /> }] },
   // Link trong email mở được cả khi đã đăng nhập (không chặn bởi PublicOnly).
   { path: '/reset-password', element: <ResetPasswordPage /> },
+  // Form feedback công khai cho khách (QR của HDV): không đăng nhập, không AppShell.
+  {
+    path: '/f/:token',
+    element: (
+      <Suspense fallback={<AppLoading />}>
+        <P.PublicFeedback />
+      </Suspense>
+    ),
+  },
   {
     element: <RequireAuth />,
     children: [

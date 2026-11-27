@@ -64,11 +64,16 @@ export function buildChatText(input: ChatTextInput): string {
 
   const singles = model.options.filter((o) => o.singleSupplementUsd > 0);
   if (singles.length) {
-    const same = singles.every((o) => o.singleSupplementUsd === singles[0].singleSupplementUsd);
+    // Gộp một số chỉ khi MỌI phương án in ra có cùng phụ thu; khác nhau (kể cả 0) thì ghi theo từng mã.
+    const all = model.options;
+    const same = all.every((o) => o.singleSupplementUsd === all[0].singleSupplementUsd);
+    // E1-06: báo giá API — tổng phụ thu đã gồm trong giá, không phải mức "/khách".
+    const label = model.singleSupplementIncluded ? L.singleSupplementIncluded : L.singleSupplement;
+    const amount = model.singleSupplementIncluded ? (v: number) => formatPrintMoney(v, lang) : perPax;
     out.push(
       same
-        ? `${L.singleSupplement}: ${perPax(singles[0].singleSupplementUsd)}`
-        : `${L.singleSupplement}: ${singles.map((o) => `${o.code} ${perPax(o.singleSupplementUsd)}`).join(' · ')}`,
+        ? `${label}: ${amount(all[0].singleSupplementUsd)}`
+        : `${label}: ${all.map((o) => `${o.code} ${amount(o.singleSupplementUsd)}`).join(' · ')}`,
     );
   }
   out.push(`${L.validUntil}: ${model.validUntil}`);

@@ -3,7 +3,7 @@ import { formatDateTime, formatNumber } from '@/lib/format';
 import type { FeedbackQuestion, FeedbackSummary } from '../../services/quotation-feedback.api';
 
 const avg = (v: number | null | undefined) => (v === null || v === undefined ? '—' : formatNumber(v, 2));
-const SOURCE_LABEL = { GOOGLE_FORM: 'Google Form', WENJUANXING: '问卷星' } as const;
+const SOURCE_LABEL = { WEB_FORM: 'Form BBK', GOOGLE_FORM: 'Google Form', WENJUANXING: '问卷星' } as const;
 
 /** UC-D06: điểm trung bình theo tiêu chí (D04) và danh sách phản hồi đã nhập. */
 export function FeedbackSummaryView({
@@ -56,16 +56,18 @@ export function FeedbackSummaryView({
                 <TableCell>
                   {r.respondentName ?? 'Ẩn danh'}
                   {r.nationality && <span className="block text-caption text-ink-3">{r.nationality}</span>}
-                  {r.contactConsent && <span className="block text-caption text-success">Đồng ý liên hệ</span>}
+                  {r.contactConsent && (
+                    <span className="block text-caption text-success">Đồng ý liên hệ</span>
+                  )}
                 </TableCell>
-                <TableCell className="min-w-64 whitespace-normal text-caption tabular-nums">
+                <TableCell className="min-w-64 text-caption whitespace-normal tabular-nums">
                   {criteria
                     .filter((c) => r.ratings[c.code] !== undefined)
                     .map((c) => `${c.label.vi} ${r.ratings[c.code]}`)
                     .join(' · ') || '—'}
                 </TableCell>
                 <TableCell className="text-right tabular-nums">{r.recommendScore ?? '—'}</TableCell>
-                <TableCell className="min-w-56 max-w-md whitespace-normal text-caption">
+                <TableCell className="max-w-md min-w-56 text-caption whitespace-normal">
                   {r.bestComment && <span className="block">+ {r.bestComment}</span>}
                   {r.improveComment && <span className="block text-ink-2">− {r.improveComment}</span>}
                   {!r.bestComment && !r.improveComment && '—'}

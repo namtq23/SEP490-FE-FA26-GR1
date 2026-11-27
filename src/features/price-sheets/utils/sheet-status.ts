@@ -1,5 +1,4 @@
 import type { ContractStatus } from '@/features/suppliers/services/contract.types';
-import type { ServiceType } from '@/types/common';
 import type { PriceSheet, PriceSheetStatus } from '../services/price-sheet.types';
 import type { SheetProgress } from './sheet-progress';
 
@@ -13,13 +12,11 @@ export function isSheetEditable(status: PriceSheetStatus): boolean {
 }
 
 /**
- * Bảng giá nhà hàng duyệt luôn khi gửi: giá/pax là thỏa thuận trực tiếp với nhà hàng nên không qua
- * hàng đợi duyệt (xem autoApprovesOnSubmit phía BE). Nút vì thế đọc là "Gửi & duyệt".
+ * Người có quyền gửi thẳng (`price_sheet.submit_direct`, xem canSubmitPriceSheetDirect): gửi là bảng giá
+ * có hiệu lực luôn, không qua hàng đợi duyệt. Nút vì thế đọc là "Gửi & áp dụng".
  */
-export const autoApprovesOnSubmit = (type: ServiceType) => type === 'restaurant';
-
-export const submitLabel = (type: ServiceType, resubmit: boolean) =>
-  autoApprovesOnSubmit(type) ? 'Gửi & duyệt' : resubmit ? 'Gửi duyệt lại' : 'Gửi duyệt';
+export const submitLabel = (direct: boolean, resubmit: boolean) =>
+  direct ? 'Gửi & áp dụng' : resubmit ? 'Gửi duyệt lại' : 'Gửi duyệt';
 
 export type SubmitCheck = { ok: true } | { ok: false; reason: string };
 

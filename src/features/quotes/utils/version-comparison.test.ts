@@ -40,6 +40,14 @@ describe('quotation version comparison', () => {
     );
     expect(rows[0].kind).toBe('unchanged');
   });
+  it('E1-06: đổi số phòng đơn (kể cả phụ thu NET bằng 0) là thay đổi', () => {
+    const [row] = compareQuotationVersions(
+      detail([item({ singleRoomCount: 0, singleSupplementTotal: 0 })]),
+      detail([item({ singleRoomCount: 1, singleSupplementTotal: 0 })]),
+    );
+    expect(row.kind).toBe('changed');
+    expect(row.fields.find((f) => f.key === 'singleRoomCount')).toMatchObject({ before: 0, after: 1, changed: true });
+  });
   it('detects quantity and price changes', () => {
     const row = compareQuotationVersions(
       detail([item()]),

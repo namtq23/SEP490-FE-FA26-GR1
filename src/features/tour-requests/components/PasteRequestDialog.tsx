@@ -58,10 +58,8 @@ export function PasteRequestDialog({
       <DialogContent className={s.dialog} onInteractOutside={(e) => e.preventDefault()}>
         <DialogHeader>
           <DialogTitle>Dán yêu cầu đối tác</DialogTitle>
-          <DialogDescription>
-            Dán nguyên văn email/tin nhắn (tiếng Trung, Hàn, Anh…) hoặc tải file PDF/Word. File được chuyển
-            thành văn bản để bạn xem, sửa rồi mới bấm Đọc yêu cầu. Email, số điện thoại, hộ chiếu trong văn
-            bản được che trước khi gửi AI.
+          <DialogDescription className="sr-only">
+            Dán email/tin nhắn của đối tác hoặc tải file PDF/Word để trợ lý đọc yêu cầu.
           </DialogDescription>
         </DialogHeader>
         <form
@@ -90,13 +88,11 @@ export function PasteRequestDialog({
             onChange={(e) => setText(e.target.value)}
             placeholder="vd 30位台灣旅客 + 2位領隊，1月20–23日，河內–下龍灣–寧平，四星酒店…"
           />
-          <p className={tooLong ? s.error : s.subtle}>
-            {length}/{MAX} ký tự
-            {length > 0 && length < MIN ? ` · cần ít nhất ${MIN} ký tự` : ''}
-            {tooLong
-              ? ' · chỉ gửi 8000 ký tự đầu: xoá bớt phần quảng cáo, ảnh để AI đọc đủ lịch trình'
-              : ' · hoặc tải file PDF/Word ≤ 10 MB'}
-          </p>
+          {tooLong && (
+            <p className={s.error}>
+              Quá {MAX} ký tự — chỉ gửi phần đầu. Xoá bớt quảng cáo, chữ thừa để AI đọc đủ lịch trình.
+            </p>
+          )}
           <input
             ref={fileRef}
             type="file"
@@ -141,7 +137,11 @@ export function PasteRequestDialog({
               <FileUp aria-hidden />
               {toMarkdown.isPending ? 'Đang đọc file…' : pdf ? 'Tải file khác' : 'Tải file PDF/Word'}
             </Button>
-            <Button type="submit" disabled={busy || length < MIN}>
+            <Button
+              type="submit"
+              disabled={busy || length < MIN}
+              title={length < MIN ? `Cần ít nhất ${MIN} ký tự` : undefined}
+            >
               <Sparkles aria-hidden />
               {parse.isPending ? 'Đang đọc…' : 'Đọc yêu cầu'}
             </Button>

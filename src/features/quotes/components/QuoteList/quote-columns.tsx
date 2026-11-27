@@ -8,6 +8,7 @@ import type { QuotationRow } from '../../services/quotation.service';
 import { formatMarginPct } from '../../utils/margin-format';
 import { QuoteRowMenu } from './QuoteRowMenu';
 import { GroupStatusLink } from '../header/GroupStatusLink';
+import { ApprovalBadge } from './ApprovalBadge';
 
 const versionStatus: Record<string, string> = {
   DRAFT: 'Nháp',
@@ -51,6 +52,7 @@ export function quoteColumns({
             >
               {q.tourName}
             </Link>
+            <ApprovalBadge quote={q} />
             {!showStatus && row.original.versionInfo?.appliedId && (
               <Link
                 to={`/quotes/${row.original.versionInfo.appliedId}`}

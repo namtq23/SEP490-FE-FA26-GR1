@@ -20,6 +20,8 @@ interface EditorHeaderProps {
   canEdit: boolean;
   save: { state: SaveState; savedAt?: string; onRetry: () => void };
   submitCheck: SubmitCheck;
+  /** Gửi là có hiệu lực luôn (quyền price_sheet.submit_direct). */
+  submitDirect: boolean;
   submitting: boolean;
   creatingVersion: boolean;
   onSaveDraft: () => void;
@@ -68,7 +70,7 @@ export function EditorHeader(p: EditorHeaderProps) {
             <DisabledReason reason={p.submitCheck.ok ? null : p.submitCheck.reason}>
               <Button disabled={!p.submitCheck.ok || p.submitting} onClick={p.onSubmit}>
                 <Send aria-hidden />
-                {submitLabel(sheet.serviceType, resubmit)}
+                {submitLabel(p.submitDirect, resubmit)}
               </Button>
             </DisabledReason>
           )}

@@ -4,6 +4,7 @@ import { DestinationArt } from '@/components/common/DestinationArt';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { AskDocumentsButton } from '@/features/ai-qa';
 import { lastPlaceIn } from '@/lib/places';
 import type { SupplierAccess } from '../../hooks/use-supplier-access';
 import type { SupplierProfile } from '../../services/supplier-view.types';
@@ -91,6 +92,11 @@ export function ProfileHeader({
           )}
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <AskDocumentsButton
+            size="default"
+            scope={{ supplierId: Number(supplier.id) }}
+            chips={[{ key: 'supplierId', label: `NCC: ${supplier.name}` }]}
+          />
           {access.canDelete && (
             <Button
               variant="ghost"

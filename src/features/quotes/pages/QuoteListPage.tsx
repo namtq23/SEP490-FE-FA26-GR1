@@ -22,6 +22,7 @@ import { useQuotations } from '../hooks/use-quotes';
 import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filters';
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
 import { USE_MOCK } from '@/lib/config';
+import { QuoteApprovalQueue } from '../components/approval/QuoteApprovalQueue';
 
 /** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
 export function QuoteListPage() {
@@ -33,7 +34,8 @@ export function QuoteListPage() {
   const viewAll = can('quotes.view_all');
   const canCreate = can('quotes.edit');
   const { filter, tab, mode, update, clear, isFiltered } = useQuoteListParams();
-  const list = useQuotations(viewAll ? {} : { ownerId: user?.id }, !!user);
+  // Sale: báo giá mình tạo + báo giá được chia sẻ quyền sửa.
+  const list = useQuotations(viewAll ? {} : { mine: true }, !!user);
   const floorPct = usePricingContext(today()).data?.marginFloorPct ?? null;
 
   const filtered = useMemo(
@@ -106,6 +108,7 @@ export function QuoteListPage() {
           </>
         }
       />
+      {!USE_MOCK && <QuoteApprovalQueue />}
       {mode === 'board' ? (
         <div className="flex flex-col gap-4">
           <QuoteListFilters

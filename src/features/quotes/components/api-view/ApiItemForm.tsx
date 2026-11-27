@@ -52,6 +52,14 @@ export function ApiItemForm({
   const [costQtyText, setCostQtyText] = useState(String(item?.costQuantity ?? quantity - foc));
   const [occurrenceText, setOccurrenceText] = useState(String(item?.occurrenceCount ?? 1));
   const [saleQtyText, setSaleQtyText] = useState(String(item?.saleQuantity ?? quantity));
+  const [singleRoomsText, setSingleRoomsText] = useState(String(item?.singleRoomCount ?? 0));
+  // API lưu thành tiền của dòng. Đổi về đơn giá để mở lại các báo giá đã lưu.
+  const savedSingleRoomNights = (item?.singleRoomCount ?? 0) * (item?.occurrenceCount ?? 1);
+  const [singleOverrideText, setSingleOverrideText] = useState(
+    item?.singleSupplementOverride === null || item?.singleSupplementOverride === undefined
+      ? ''
+      : String(savedSingleRoomNights > 0 ? item.singleSupplementOverride / savedSingleRoomNights : 0),
+  );
   const [validation, setValidation] = useState<Error | null>(null);
   const [repositoryPrice, setRepositoryPrice] = useState<QuotationPriceOption | null>(null);
   const [manualOverride, setManualOverride] = useState(false);
@@ -59,6 +67,10 @@ export function ApiItemForm({
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
   const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
   const [category, setCategory] = useState(item?.serviceCategory ?? initialCategory ?? '');
+  const isAccommodation = category === 'ACCOMMODATION';
+  const occurrenceValue = isAccommodation
+    ? String(item?.serviceCategory === 'ACCOMMODATION' ? (item.occurrenceCount ?? 1) : 1)
+    : occurrenceText;
   const [changingSupplier, setChangingSupplier] = useState(false);
   const [supplierSelection, setSupplierSelection] = useState<SupplierSelection | null>(null);
   function resetSupplier() {
@@ -138,6 +150,15 @@ export function ApiItemForm({
             ? { salePriceMode: 'AUTO' as const }
             : { unitPrice: price, salePriceMode: 'MANUAL' as const }),
           isApplied: data.has('isApplied'),
+          // Chỉ dòng khách sạn có phòng đơn; đổi sang loại khác thì về 0.
+          singleRoomCount: category === 'ACCOMMODATION' ? Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) : 0,
+          singleSupplementOverride:
+            category === 'ACCOMMODATION' && singleOverrideText.trim() !== ''
+              ? Math.round(
+                  (Number(singleOverrideText) * Math.max(0, Math.trunc(Number(singleRoomsText) || 0)) *
+                    Number(data.get('occurrenceCount')) + Number.EPSILON) * 100,
+                ) / 100
+              : null,
           ...(manual && (!item || awaitingPrice || manualOverride || cost !== itemBase)
             ? {
                 priceSource: 'ESTIMATE' as const,
@@ -273,7 +294,7 @@ export function ApiItemForm({
             currency={detail.currencyCode}
             basis={{
               costQuantity: Number(costQtyText) || 0,
-              occurrenceCount: Number(occurrenceText) || 0,
+              occurrenceCount: Number(occurrenceValue) || 0,
             }}
             awaitingPrice={awaitingPrice}
             autoFoc={autoFoc}
@@ -383,13 +404,14 @@ export function ApiItemForm({
             required
           />
         </FormField>
-        <FormField label="Số lần / số đêm">
+        <FormField label={isAccommodation ? "Số đêm" : "Số lần / số đêm"}>
           <input
             name="occurrenceCount"
             type="number"
             min="0.000001"
             step="any"
-            value={occurrenceText}
+            value={occurrenceValue}
+            readOnly={isAccommodation}
             onChange={(e) => setOccurrenceText(e.target.value)}
             required
           />
@@ -440,6 +462,44 @@ export function ApiItemForm({
             required
           />
         </FormField>
+        {category === 'ACCOMMODATION' && (
+          <FormField label="Số phòng đơn">
+            <input
+              name="singleRoomCount"
+              type="number"
+              min="0"
+              max="1000"
+              step="1"
+              aria-describedby="single-room-hint"
+              value={singleRoomsText}
+              onChange={(e) => setSingleRoomsText(e.target.value)}
+            />
+            <small id="single-room-hint">
+              Khi để trống đơn giá nhập tay, hệ thống dùng mức tự tính từ ô giá
+              {item && (item.singleSupplementPrice ?? 0) > 0
+                ? ` (hiện ${(item.singleSupplementPrice ?? 0).toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${detail.currencyCode}/phòng/đêm)`
+                : ''}
+              . Tính lại khi lưu.
+            </small>
+          </FormField>
+        )}
+        {category === 'ACCOMMODATION' && (
+          <FormField label={`Phụ thu phòng đơn nhập tay (${detail.currencyCode}/phòng/đêm)`}>
+            <input
+              name="singleSupplementOverride"
+              type="number"
+              min="0"
+              step="any"
+              placeholder="Để trống = tự tính"
+              aria-describedby="single-override-hint"
+              value={singleOverrideText}
+              onChange={(e) => setSingleOverrideText(e.target.value)}
+            />
+            <small id="single-override-hint">
+              Đơn giá nhập tay × số phòng đơn × số đêm. Thành tiền được cộng vào tổng báo giá. Markup cho đơn giá nhập tay là 0%.
+            </small>
+          </FormField>
+        )}
       </FormSection>
       <FormSection title="Ghi chú và áp dụng">
         <FormField label="Ghi chú" wide>

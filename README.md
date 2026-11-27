@@ -61,14 +61,15 @@ Muốn bật API thật cho riêng vài feature trong lúc vẫn mock phần cò
 
 ## Lệnh
 
-| Lệnh                   | Việc                                                                               |
-| ---------------------- | ---------------------------------------------------------------------------------- |
-| `npm run dev`          | Dev server (Vite) ở cổng 5174                                                      |
-| `npm run typecheck`    | Kiểm kiểu TypeScript                                                               |
-| `npm run lint`         | ESLint (0 cảnh báo)                                                                |
-| `npm test`             | Vitest — logic tính báo giá, bảng giá, quyền, mapper API, luồng demo ở mức service |
-| `npm run format:check` | Prettier                                                                           |
-| `npm run build`        | Build production                                                                   |
+| Lệnh                    | Việc                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `npm run dev`           | Dev server (Vite) ở cổng 5174                                                      |
+| `npm run typecheck`     | Kiểm kiểu TypeScript                                                               |
+| `npm run lint`          | ESLint (0 cảnh báo)                                                                |
+| `npm test`              | Vitest — logic tính báo giá, bảng giá, quyền, mapper API, luồng demo ở mức service |
+| `npm run test:coverage` | Vitest kèm báo cáo coverage (v8); xem `coverage/index.html` sau khi chạy           |
+| `npm run format:check`  | Prettier                                                                           |
+| `npm run build`         | Build production                                                                   |
 
 ## Kịch bản demo (chế độ mock)
 

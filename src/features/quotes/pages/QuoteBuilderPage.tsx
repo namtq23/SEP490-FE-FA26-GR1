@@ -6,7 +6,7 @@ import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
 import { isNotFound } from '@/lib/query';
 import { ForbiddenPage } from '@/app/pages/ForbiddenPage';
 import { NotFoundPage } from '@/app/pages/NotFoundPage';
-import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { useQuotationAccess } from '../hooks/use-quotation-access';
 import { PickTourView } from '../components/PickTourView';
 import { QuoteBuilder } from '../components/QuoteBuilder';
 import { useQuotation } from '../hooks/use-quotes';
@@ -28,8 +28,8 @@ function BuilderSkeleton() {
 }
 
 function ExistingQuote({ quoteId }: { quoteId: string }) {
-  const { can, user } = usePermissions();
   const { data: quote, error, isLoading, refetch } = useQuotation(quoteId);
+  const access = useQuotationAccess(quote);
   useBreadcrumbLabel(
     quote
       ? quote.apiDetail
@@ -53,9 +53,9 @@ function ExistingQuote({ quoteId }: { quoteId: string }) {
         }
       />
     );
-  if (isLoading || !quote) return <BuilderSkeleton />;
-  // Sale chỉ thấy báo giá của mình; Quản lý/Tổng quản xem tất cả (chỉ đọc).
-  if (!can('quotes.view_all') && quote.ownerId !== user?.id) return <ForbiddenPage />;
+  if (isLoading || !quote || access.isLoading) return <BuilderSkeleton />;
+  // Sale thấy báo giá mình tạo hoặc được cấp quyền; Quản lý/Tổng quản xem tất cả (chỉ đọc).
+  if (!access.canView) return <ForbiddenPage />;
   if (quote.apiDetail) return <ApiQuotationView quote={quote} detail={quote.apiDetail} />;
   return <QuoteBuilder key={quote.id} quote={quote} />;
 }

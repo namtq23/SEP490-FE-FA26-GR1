@@ -1,7 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 import type { QuotationService } from './quotation.service';
 import { listQuotationRows } from './quotation-list.api';
-import { getQuotationDetail } from './quotation-detail.api';
+import { getQuotationDetail, toQuotationDetail } from './quotation-detail.api';
 
 export const quotationApi: QuotationService = {
   list: listQuotationRows,
@@ -40,7 +40,8 @@ export const quotationApi: QuotationService = {
   reopen: (id) => httpClient.post(`/quotations/${id}/reopen`),
   confirm: (id, reason) => httpClient.post(`/quotations/${id}/confirm`, reason ? { reason } : {}),
   cancel: (id, reason) => httpClient.post(`/quotations/${id}/cancel`, { reason }),
-  duplicate: (id) => httpClient.post(`/quotations/${id}/duplicate`),
+  // Báo giá mới (mã mới, v1, Nháp) sao chép từ bản này; BE trả chi tiết báo giá.
+  duplicate: async (id) => toQuotationDetail(await httpClient.post(`/quotations/${id}/duplicate`)),
   // BE không có /quotations/partners (request sẽ rơi vào /quotations/:id → 400);
   // danh bạ đối tác lấy từ /partners.
   partnerSuggestions: async () => {

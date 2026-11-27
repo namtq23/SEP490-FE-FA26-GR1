@@ -67,6 +67,8 @@ export interface PrintModel {
   tierColumns: PrintTierColumn[] | null;
   tierBasis: string;
   singleSupplementUsd: number;
+  /** E1-06: báo giá API — phụ thu là tổng các dòng lưu trú, đã gồm trong giá (không ghi "/khách"). */
+  singleSupplementIncluded?: boolean;
   basedOn: string;
   identicalNights: boolean;
   terms: string[];

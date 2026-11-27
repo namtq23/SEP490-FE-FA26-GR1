@@ -189,6 +189,16 @@ describe('real quotation list contract', () => {
     expect(rows[0].quote).toMatchObject({ id: '43', revision: 1 });
   });
 
+  it('mine: hỏi BE báo giá tôi tạo hoặc được chia sẻ, giữ cả báo giá của người khác trả về', async () => {
+    const get = vi.spyOn(httpClient, 'get').mockResolvedValueOnce({
+      data: [{ ...quotationHeader, createdBy: 99 }],
+      meta: { page: 1, totalPages: 1 },
+    });
+    const rows = await listQuotationRows({ mine: true });
+    expect(get).toHaveBeenCalledWith('/quotations', expect.objectContaining({ access: 'mine' }));
+    expect(rows.map((r) => r.quote.ownerId)).toEqual(['99']);
+  });
+
   it('handles the empty paginated response without crashing', async () => {
     vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [], meta: { page: 1, totalPages: 0 } });
     await expect(listQuotationRows()).resolves.toEqual([]);

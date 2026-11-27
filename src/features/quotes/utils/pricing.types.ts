@@ -92,6 +92,18 @@ export interface ItemCalc {
   option: OptionCode;
   /** FOC lấy từ quy tắc (khi ô giá không ghi). */
   focFromRuleId?: Id;
+  /**
+   * E1-06: phụ thu phòng đơn của dòng lưu trú = số phòng đơn × số đêm × đơn giá bán (NET × (1 + markup chung)),
+   * đã cộng vào tổng báo giá (không gộp vào subtotalUsd của dòng).
+   */
+  singleSupplement?: {
+    rooms: number;
+    nights: number;
+    unitUsd: number;
+    totalUsd: number;
+    /** Sale nhập tay tổng phụ thu của dòng (thay số tự tính). */
+    manual?: boolean;
+  };
 }
 
 export interface QuotationTotals {
@@ -105,6 +117,10 @@ export interface QuotationTotals {
   marginPct: number;
   pricePerPaxUsd: number;
   costPerPaxUsd: number;
+  /**
+   * Tên giữ để tương thích. Báo giá API (E1-06, BE 0045): tổng phụ thu phòng đơn các dòng lưu trú của phương
+   * án, đã cộng vào tổng báo giá — không phải mức cho một khách.
+   */
   singleSupplementPerPaxUsd: number;
 }
 

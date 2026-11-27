@@ -188,6 +188,8 @@ export interface Quotation {
   /** Đoàn của mã báo giá (tạo khi khách xác nhận). */
   groupId?: Id;
   groupStatus?: GroupStatus;
+  /** Duyệt trước khi gửi khách (chỉ với Sale cần duyệt). */
+  approvalStatus?: QuotationApprovalStatus;
   totalsSnapshot?: QuotationTotalsSnapshot;
 }
 
@@ -210,6 +212,8 @@ export type QuotationHeaderInput = Pick<
 export interface QuotationFilter {
   status?: QuotationStatus;
   ownerId?: Id;
+  /** Báo giá tôi tạo hoặc được cấp quyền cùng sửa (BE `access=mine`). */
+  mine?: boolean;
   search?: string;
   segmentId?: Id;
 }
@@ -272,3 +276,6 @@ export interface RateChoiceQuery {
   regionId?: Id;
   supplierId?: Id;
 }
+
+/** NONE chưa gửi duyệt · PENDING chờ Quản lý · APPROVED đã duyệt (gửi khách được) · REJECTED bị trả về. */
+export type QuotationApprovalStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';

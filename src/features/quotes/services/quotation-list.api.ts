@@ -1,7 +1,13 @@
 import { httpClient } from '@/lib/http-client';
 import { diffDays } from '@/lib/dates';
 import type { QuotationRow } from './quotation.service';
-import type { GroupStatus, Quotation, QuotationFilter, QuotationStatus } from './quotation.types';
+import type {
+  GroupStatus,
+  Quotation,
+  QuotationApprovalStatus,
+  QuotationFilter,
+  QuotationStatus,
+} from './quotation.types';
 
 /** GET /quotations returns headers, rather than the builder's aggregate model. */
 export interface BackendQuotationHeader {
@@ -13,11 +19,15 @@ export interface BackendQuotationHeader {
   status: 'DRAFT' | 'READY' | 'SENT' | 'UNDER_REVIEW' | 'CONFIRMED' | 'CANCELLED' | 'ARCHIVED';
   groupId?: number | null;
   groupStatus?: GroupStatus | null;
+  /** Duyệt trước khi gửi (Sale không có quyền `quotation.send_direct`). Thiếu ở BE cũ = NONE. */
+  approvalStatus?: QuotationApprovalStatus;
 
   tourName: string;
   partnerName: string;
   marketSegmentId: number;
   createdBy: number;
+  /** Họ tên người tạo (Sale); BE cũ chưa có thì hiện "Sale #id". */
+  createdByName?: string;
   startDate: string;
   endDate: string;
   payingGuestCount: number;
@@ -100,6 +110,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
     statusReason: q.statusReason ?? undefined,
     groupId: q.groupId != null ? String(q.groupId) : undefined,
     groupStatus: q.groupStatus ?? undefined,
+    approvalStatus: q.approvalStatus ?? 'NONE',
 
     totalsSnapshot: {
       totalCostUsd: cost,
@@ -113,7 +124,7 @@ export function toQuotationRow(q: BackendQuotationHeader): QuotationRow {
   };
   return {
     quote,
-    ownerName: `Sale #${q.createdBy}`,
+    ownerName: q.createdByName?.trim() || `Sale #${q.createdBy}`,
     segmentName: `#${q.marketSegmentId}`,
     pricePerPaxUsd: usd(q.pricePerPerson),
     marginPct,
@@ -128,6 +139,7 @@ export async function listQuotationRows(filter: QuotationFilter = {}): Promise<Q
       page,
       pageSize: 100,
       createdBy: filter.ownerId,
+      access: filter.mine ? 'mine' : undefined,
     });
     if (!Array.isArray(result?.data) || !result.meta || !Number.isInteger(result.meta.totalPages)) {
       throw new Error('Dữ liệu danh sách báo giá trả về không đúng định dạng.');
