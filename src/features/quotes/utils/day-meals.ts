@@ -27,3 +27,16 @@ export function dayMeals(items: MealItem[], dayNumber: number): Meal[] {
   }
   return MEAL_CODES.filter((m) => found.has(m));
 }
+
+/**
+ * Bữa ăn từng ngày trên màn soạn báo giá thật: chỉ tính các dòng đang cộng vào tổng (đúng phương án đang xem),
+ * cùng cách tính với bản gửi khách. Báo giá mock (không có apiDetail) → null (không hiện chip).
+ */
+export function includedDayMeals(
+  apiItems: (MealItem & { id: number })[] | undefined,
+  includedApiIds: ReadonlySet<number>,
+): ((dayNumber: number) => Meal[]) | null {
+  if (!apiItems) return null;
+  const items = apiItems.filter((i) => includedApiIds.has(i.id));
+  return (dayNumber) => dayMeals(items, dayNumber);
+}

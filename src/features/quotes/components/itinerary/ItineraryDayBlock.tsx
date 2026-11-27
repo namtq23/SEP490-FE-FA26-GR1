@@ -13,6 +13,7 @@ import { groupSlots, optionOf } from '../../utils/tour-options';
 import type { ItemCalc } from '../../utils/pricing.types';
 import type { ArtKey } from '@/lib/places';
 import { dayPlace } from '../../utils/day-place';
+import type { Meal } from '@/features/tours/utils/meals';
 import { DayBand } from './DayBand';
 import { ITINERARY_COLUMNS } from './item-meta';
 import styles from './QuotationTable.module.css';
@@ -23,6 +24,8 @@ interface ItineraryDayBlockProps extends RowHandlers {
   departureDate: string;
   /** Đêm lưu trú (Ngày ≤ số đêm) → nhắc thêm khách sạn khi trống. */
   lodging: boolean;
+  /** Bữa ăn đã có trong ngày (UC-T03); null = không hiện. */
+  meals?: readonly Meal[] | null;
   items: QuotationItem[];
   diningPriceIds?: ReadonlyMap<number, number>;
   calcs: Map<Id, ItemCalc>;
@@ -62,9 +65,19 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
     const priceId = item.apiItemId && props.diningPriceIds?.get(item.apiItemId);
     if (item.serviceType !== 'restaurant' || !priceId || !item.supplierId || !calc?.included) continue;
     const key = JSON.stringify([
-      item.supplierId, priceId, item.serviceName, item.option, item.quantity,
-      calc.chargeableQty, calc.focQty, calc.costUnitUsd, calc.adjustedCostUnitUsd,
-      calc.markupPct, calc.quotedUnitUsd, calc.flags, calc.adjustments,
+      item.supplierId,
+      priceId,
+      item.serviceName,
+      item.option,
+      item.quantity,
+      calc.chargeableQty,
+      calc.focQty,
+      calc.costUnitUsd,
+      calc.adjustedCostUnitUsd,
+      calc.markupPct,
+      calc.quotedUnitUsd,
+      calc.flags,
+      calc.adjustments,
       calc.subtotalUsd / (item.apiOccurrenceCount ?? 1),
     ]);
     const group = mealGroups.get(key) ?? [];
@@ -108,6 +121,7 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
             dayNo={day.dayNo}
             title={day.title}
             place={dayPlace(day)}
+            meals={props.meals}
             date={date}
             serviceCount={included.length}
             costUsd={cost}
@@ -127,90 +141,136 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
         <>
           {slots.map((members) => {
             const count = new Set(members.map(optionOf)).size;
-            if (count < 2) return members.flatMap((item) => {
-              const meals = mealsByItem.get(item.id);
-              if (!meals) return [row(item)];
-              if (meals[0].id !== item.id) return [];
-              const calc = calcs.get(item.id)!;
-              const mealCount = meals.reduce((total, meal) => total + (meal.apiOccurrenceCount ?? 1), 0);
-              const amount = meals.reduce((total, meal) => total + calcs.get(meal.id)!.subtotalUsd, 0);
-              const expanded = openMeals.has(item.id) || meals.some((meal) => meal.id === highlightId);
-              return [
-                <tr key={`meals-${item.id}`} className="border-b border-rule bg-sheet-2 text-table">
-                  <td className="px-2 py-1">
-                    <button
-                      type="button"
-                      className="block text-left hover:underline"
-                      onClick={() => setDetailGroupId(item.id)}
-                    >
-                      {item.serviceName} · {item.supplierName}
-                    </button>
-                    <button
-                      type="button"
-                      aria-expanded={expanded}
-                      className="text-caption text-ink-3 underline-offset-2 hover:underline"
-                      onClick={() => setOpenMeals((previous) => {
-                        const next = new Set(previous);
-                        if (next.has(item.id)) next.delete(item.id);
-                        else next.add(item.id);
-                        return next;
-                      })}
-                    >
-                      {expanded ? 'Thu gọn các bữa' : 'Mở rộng các bữa'}
-                    </button>
-                  </td>
-                  <td className="px-2">{item.quantity} × {mealCount}</td>
-                  <td className="px-2">{calc.focQty > 0 ? `${calc.focQty}/bữa` : '—'}</td>
-                  <td className="px-2">{calc.markupPct.toFixed(2)} %</td>
-                  <td className="px-2 text-right"><MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol /></td>
-                  <td className="px-2 text-right"><MoneyText value={calc.quotedUnitUsd} currency="USD" hideSymbol /></td>
-                  <td className="px-2 text-right font-semibold"><MoneyText value={amount} currency="USD" hideSymbol /></td>
-                  <td className="px-2 text-caption">{mealCount} bữa cùng thực đơn</td>
-                  <td className="pr-2 text-center">
-                    <RowMenu
-                      label={`Thao tác với nhóm bữa ăn ${item.serviceName}`}
-                      size="icon-xs"
-                      items={[{
-                        key: 'detail',
-                        label: 'Chi tiết dịch vụ',
-                        icon: Pencil,
-                        onSelect: () => setDetailGroupId(item.id),
-                      }]}
-                    />
-                    {detailGroupId === item.id && (
-                      <WorkspaceForm
-                        title="Chi tiết dịch vụ"
-                        description={`${item.serviceName} · ${item.supplierName}`}
-                        grouped
-                        pending={false}
-                        close={() => setDetailGroupId(null)}
+            if (count < 2)
+              return members.flatMap((item) => {
+                const meals = mealsByItem.get(item.id);
+                if (!meals) return [row(item)];
+                if (meals[0].id !== item.id) return [];
+                const calc = calcs.get(item.id)!;
+                const mealCount = meals.reduce((total, meal) => total + (meal.apiOccurrenceCount ?? 1), 0);
+                const amount = meals.reduce((total, meal) => total + calcs.get(meal.id)!.subtotalUsd, 0);
+                const expanded = openMeals.has(item.id) || meals.some((meal) => meal.id === highlightId);
+                return [
+                  <tr key={`meals-${item.id}`} className="border-b border-rule bg-sheet-2 text-table">
+                    <td className="px-2 py-1">
+                      <button
+                        type="button"
+                        className="block text-left hover:underline"
+                        onClick={() => setDetailGroupId(item.id)}
                       >
-                        <FormSection title="Thông tin dịch vụ">
-                          <div>Ngày lịch trình <strong>{day.dayNo} · {day.title}</strong></div>
-                          <div>Số lần <strong>{mealCount}</strong></div>
-                          <div>Tổng số suất <strong>{item.quantity * mealCount}</strong></div>
-                          <div>Tổng FOC nhà cung cấp <strong>{calc.focQty * mealCount}</strong></div>
-                          <div>Tổng số suất tính vốn <strong>{calc.chargeableQty * mealCount}</strong></div>
-                        </FormSection>
-                        <FormSection title="Giá và thành tiền">
-                          <div>Giá vốn / suất <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" /></div>
-                          <div>Markup <strong>{calc.markupPct.toFixed(2)} %</strong></div>
-                          <div>Giá bán / suất <MoneyText value={calc.quotedUnitUsd} currency="USD" /></div>
-                          <div>Tổng giá vốn <MoneyText value={meals.reduce((total, meal) => {
-                            const line = calcs.get(meal.id)!;
-                            return total + line.subtotalCostUsd + line.adjustments.reduce(
-                              (sum, adjustment) => sum + (adjustment.enabled ? adjustment.totalUsd : 0), 0,
-                            );
-                          }, 0)} currency="USD" /></div>
-                          <div>Thành tiền <MoneyText value={amount} currency="USD" /></div>
-                        </FormSection>
-                      </WorkspaceForm>
-                    )}
-                  </td>
-                </tr>,
-                ...(expanded ? meals.map((meal) => row(meal)) : []),
-              ];
-            });
+                        {item.serviceName} · {item.supplierName}
+                      </button>
+                      <button
+                        type="button"
+                        aria-expanded={expanded}
+                        className="text-caption text-ink-3 underline-offset-2 hover:underline"
+                        onClick={() =>
+                          setOpenMeals((previous) => {
+                            const next = new Set(previous);
+                            if (next.has(item.id)) next.delete(item.id);
+                            else next.add(item.id);
+                            return next;
+                          })
+                        }
+                      >
+                        {expanded ? 'Thu gọn các bữa' : 'Mở rộng các bữa'}
+                      </button>
+                    </td>
+                    <td className="px-2">
+                      {item.quantity} × {mealCount}
+                    </td>
+                    <td className="px-2">{calc.focQty > 0 ? `${calc.focQty}/bữa` : '—'}</td>
+                    <td className="px-2">{calc.markupPct.toFixed(2)} %</td>
+                    <td className="px-2 text-right">
+                      <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol />
+                    </td>
+                    <td className="px-2 text-right">
+                      <MoneyText value={calc.quotedUnitUsd} currency="USD" hideSymbol />
+                    </td>
+                    <td className="px-2 text-right font-semibold">
+                      <MoneyText value={amount} currency="USD" hideSymbol />
+                    </td>
+                    <td className="px-2 text-caption">{mealCount} bữa cùng thực đơn</td>
+                    <td className="pr-2 text-center">
+                      <RowMenu
+                        label={`Thao tác với nhóm bữa ăn ${item.serviceName}`}
+                        size="icon-xs"
+                        items={[
+                          {
+                            key: 'detail',
+                            label: 'Chi tiết dịch vụ',
+                            icon: Pencil,
+                            onSelect: () => setDetailGroupId(item.id),
+                          },
+                        ]}
+                      />
+                      {detailGroupId === item.id && (
+                        <WorkspaceForm
+                          title="Chi tiết dịch vụ"
+                          description={`${item.serviceName} · ${item.supplierName}`}
+                          grouped
+                          pending={false}
+                          close={() => setDetailGroupId(null)}
+                        >
+                          <FormSection title="Thông tin dịch vụ">
+                            <div>
+                              Ngày lịch trình{' '}
+                              <strong>
+                                {day.dayNo} · {day.title}
+                              </strong>
+                            </div>
+                            <div>
+                              Số lần <strong>{mealCount}</strong>
+                            </div>
+                            <div>
+                              Tổng số suất <strong>{item.quantity * mealCount}</strong>
+                            </div>
+                            <div>
+                              Tổng FOC nhà cung cấp <strong>{calc.focQty * mealCount}</strong>
+                            </div>
+                            <div>
+                              Tổng số suất tính vốn <strong>{calc.chargeableQty * mealCount}</strong>
+                            </div>
+                          </FormSection>
+                          <FormSection title="Giá và thành tiền">
+                            <div>
+                              Giá vốn / suất <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" />
+                            </div>
+                            <div>
+                              Markup <strong>{calc.markupPct.toFixed(2)} %</strong>
+                            </div>
+                            <div>
+                              Giá bán / suất <MoneyText value={calc.quotedUnitUsd} currency="USD" />
+                            </div>
+                            <div>
+                              Tổng giá vốn{' '}
+                              <MoneyText
+                                value={meals.reduce((total, meal) => {
+                                  const line = calcs.get(meal.id)!;
+                                  return (
+                                    total +
+                                    line.subtotalCostUsd +
+                                    line.adjustments.reduce(
+                                      (sum, adjustment) =>
+                                        sum + (adjustment.enabled ? adjustment.totalUsd : 0),
+                                      0,
+                                    )
+                                  );
+                                }, 0)}
+                                currency="USD"
+                              />
+                            </div>
+                            <div>
+                              Thành tiền <MoneyText value={amount} currency="USD" />
+                            </div>
+                          </FormSection>
+                        </WorkspaceForm>
+                      )}
+                    </td>
+                  </tr>,
+                  ...(expanded ? meals.map((meal) => row(meal)) : []),
+                ];
+              });
             return [
               <tr key={`slot-${members[0].id}`} className={styles.optionHeading}>
                 <td colSpan={ITINERARY_COLUMNS}>

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { dayMeals, type MealItem } from './day-meals';
+import { dayMeals, includedDayMeals, type MealItem } from './day-meals';
 
 const dining = (dayNumber: number, meals: string[]): MealItem => ({
   dayNumber,
@@ -49,5 +49,23 @@ describe('dayMeals (UC-T03)', () => {
       { dayNumber: 1, serviceCategory: 'DINING', occurrenceCount: 1 },
     ];
     expect(dayMeals(items, 1)).toEqual([]);
+  });
+});
+
+describe('includedDayMeals (màn soạn báo giá)', () => {
+  const items = [
+    { id: 1, dayNumber: 1, serviceCategory: 'DINING', meals: ['L'], occurrenceCount: 1 },
+    { id: 2, dayNumber: 1, serviceCategory: 'DINING', meals: ['D'], occurrenceCount: 1 },
+    { id: 3, dayNumber: 1, serviceCategory: 'ACCOMMODATION', meals: ['B'], occurrenceCount: 2 },
+  ];
+  it('chỉ tính dòng đang cộng vào tổng (phương án đang xem)', () => {
+    const of = includedDayMeals(items, new Set([1, 3]))!;
+    expect(of(1)).toEqual(['L']);
+    expect(of(2)).toEqual(['B']);
+    expect(of(3)).toEqual(['B']);
+    expect(of(4)).toEqual([]);
+  });
+  it('báo giá mock (không có dòng API) → null', () => {
+    expect(includedDayMeals(undefined, new Set())).toBeNull();
   });
 });

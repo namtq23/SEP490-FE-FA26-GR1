@@ -10,6 +10,7 @@ import type { RowHandlers } from './ItineraryRow';
 import { ITINERARY_COLUMNS } from './item-meta';
 import { formatNumber, formatPercent } from '@/lib/format';
 import { needsLodging, nightsConfigured } from '../../utils/lodging-night';
+import { includedDayMeals } from '../../utils/day-meals';
 import styles from './QuotationTable.module.css';
 
 interface ItineraryTableProps extends RowHandlers {
@@ -43,6 +44,17 @@ export function ItineraryTable(props: ItineraryTableProps) {
   const configured = nightsConfigured(quote.itinerary);
   const persons = quote.pax + quote.groupFoc;
   const includedCount = calculation.items.filter((c) => c.included).length;
+  // UC-T03: bữa ăn từng ngày theo đúng các dòng đang tính (như bản gửi khách).
+  const apiIdOf = new Map(quote.items.map((i) => [i.id, i.apiItemId]));
+  const mealsOf = includedDayMeals(
+    quote.apiDetail?.items,
+    new Set(
+      calculation.items
+        .filter((c) => c.included)
+        .map((c) => apiIdOf.get(c.itemId))
+        .filter((id): id is number => id !== undefined),
+    ),
+  );
   const allCollapsed = quote.itinerary.every((d) => collapsed.has(d.dayNo));
   const t = calculation.totals;
   // E1-06: tổng phụ thu phòng đơn của các dòng lưu trú đang cộng vào tổng (đã nằm trong tổng bán/vốn).
@@ -144,6 +156,7 @@ export function ItineraryTable(props: ItineraryTableProps) {
                     )
                   )
                 }
+                meals={mealsOf?.(day.dayNo) ?? null}
                 items={quote.items.filter((i) => i.dayNo === day.dayNo)}
                 calcs={calcs}
                 diningPriceIds={diningPriceIds}
