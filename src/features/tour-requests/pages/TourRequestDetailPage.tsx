@@ -111,7 +111,6 @@ export function TourRequestDetailPage() {
             <Link to={`/tours/${r.latestTourId}`}>Xem tour mới nhất →</Link>
           </Button>
         )}
-        {used && <p className={s.subtle}>Yêu cầu đang được dùng; bản ghi được giữ để bảo toàn lịch sử.</p>}
       </section>
       {canWrite && (
         <div className={s.actions}>

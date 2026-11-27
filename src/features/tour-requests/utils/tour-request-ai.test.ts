@@ -69,7 +69,7 @@ describe('trợ lý tạo chuyến — gợi ý trên form', () => {
   });
 
   it('điền form từ bản nháp và gửi kèm văn bản gốc + kết quả tách', () => {
-    const values = { ...initialValues(undefined, parsed), requestCode: 'yc-01' };
+    const values = initialValues(undefined, parsed);
     expect(values).toMatchObject({
       startDate: '2027-01-20',
       adultCount: '30',
@@ -79,7 +79,6 @@ describe('trợ lý tạo chuyến — gợi ý trên form', () => {
     const input = toInput(values, 7, { text: 'nguyên văn', parsed });
     expect(input).toMatchObject({
       partnerAgentId: 7,
-      requestCode: 'YC-01',
       nights: 3,
       guideCount: 2,
       areaIds: [1, 17],
@@ -92,7 +91,8 @@ describe('trợ lý tạo chuyến — gợi ý trên form', () => {
   });
 
   it('nhập tay không gửi văn bản gốc và bỏ tiền tệ khi không có ngân sách', () => {
-    const input = toInput({ ...initialValues(), requestCode: 'A', adultCount: '10', budgetPerPerson: '' }, 3);
+    const input = toInput({ ...initialValues(), adultCount: '10', budgetPerPerson: '' }, 3);
+    expect(input).not.toHaveProperty('requestCode');
     expect(input).not.toHaveProperty('sourceText');
     expect(input).toMatchObject({ budgetPerPerson: null, budgetCurrency: null, areaIds: [], nights: null });
   });

@@ -1,8 +1,10 @@
+import { useEffect, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
 import { RefreshCw, Sparkles } from 'lucide-react';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
-import { formatDateTime } from '@/lib/format';
+import { formatDateTime, formatNumber } from '@/lib/format';
 import { useSegments } from '@/features/settings/hooks/use-catalog';
 import {
   useAcceptSuggestion,
@@ -12,8 +14,39 @@ import {
 } from '../hooks/use-tour-request-ai';
 import type { TourRequest } from '../services/tour-requests.types';
 import { aiErrorMessage, quoteHref } from '../utils/tour-request-ai';
+import {
+  arrangeSuggestions,
+  countBySide,
+  type BudgetFilter,
+  type SuggestionSort,
+} from '../utils/suggestion-budget';
 import { SuggestionCard } from './SuggestionCard';
+import { SuggestionDetail } from './SuggestionDetail';
 import s from './TourRequestUi.module.css';
+
+const FILTERS: { value: BudgetFilter; label: string }[] = [
+  { value: 'all', label: 'Tất cả' },
+  { value: 'under', label: '≤ ngân sách' },
+  { value: 'over', label: '> ngân sách' },
+  { value: 'unknown', label: 'Chưa so được' },
+];
+const SORTS: { value: SuggestionSort; label: string }[] = [
+  { value: 'score', label: 'Giống nhất' },
+  { value: 'price-asc', label: 'Giá thấp → cao' },
+  { value: 'price-desc', label: 'Giá cao → thấp' },
+];
+
+/**
+ * Đổi bố cục qua View Transitions API: trình duyệt chụp vị trí cũ/mới của từng thẻ (`view-transition-name`)
+ * rồi nội suy — thẻ co lại và trượt sang cột trái, khung chi tiết trượt vào từ phải. Trình duyệt chưa hỗ trợ
+ * hoặc người dùng tắt chuyển động → đổi ngay, không animation.
+ */
+function withTransition(update: () => void) {
+  const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
+  const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  if (!doc.startViewTransition || reduce) return update();
+  doc.startViewTransition(() => flushSync(update));
+}
 
 const STEPS = ['Đang tìm chuyến giống…', 'Đang tính giá theo bảng giá…', 'Đang viết lý do gợi ý…'] as const;
 
@@ -39,6 +72,21 @@ export function TourRequestSuggestions({
   /** GET trả rỗng cả khi chưa tính lần nào → chỉ hiện "không có tour phù hợp" sau khi vừa tính. */
   const noMatch = !!suggest.data && candidates.length === 0;
   const markup = segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.markupMinPct ?? null;
+  const [filter, setFilter] = useState<BudgetFilter>('all');
+  const [sort, setSort] = useState<SuggestionSort>('score');
+  const [selectedId, setSelectedId] = useState<number | null>(null);
+  const counts = countBySide(candidates);
+  const shown = arrangeSuggestions(candidates, filter, sort);
+  const selected = shown.find((c) => c.tourId === selectedId) ?? null;
+  const budgetLabel =
+    r.budgetPerPerson !== null ? `${formatNumber(r.budgetPerPerson, 2)} ${r.budgetCurrency ?? 'USD'}` : null;
+  const select = (id: number | null) => withTransition(() => setSelectedId(id));
+  useEffect(() => {
+    if (selectedId === null) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && select(null);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [selectedId]);
   const gaps = [
     !r.areaIds.length && 'tỉnh/thành',
     !r.startDate && 'ngày đi',
@@ -54,11 +102,9 @@ export function TourRequestSuggestions({
       <div className={s.footer}>
         <div>
           <h2>Chuyến gợi ý</h2>
-          <p className={s.subtle}>
-            {result && candidates.length
-              ? `Tính lúc ${formatDateTime(result.computedAt)} · giá do bảng giá tính, trợ lý chỉ viết lý do.`
-              : 'Trợ lý tìm 3 tour mẫu / chương trình đã chốt giống yêu cầu nhất và ước tính giá mỗi khách.'}
-          </p>
+          {result && candidates.length > 0 && (
+            <p className={s.subtle}>Tính lúc {formatDateTime(result.computedAt)}</p>
+          )}
         </div>
         {canWrite && (
           <Button
@@ -92,16 +138,74 @@ export function TourRequestSuggestions({
         <Banner variant="info" title="Chưa có tour phù hợp" detail={result?.excluded.note ?? undefined} />
       )}
       {candidates.length > 0 && (
-        <div className={s.cards}>
-          {candidates.map((c) => (
-            <SuggestionCard
-              key={c.tourId}
-              c={c}
+        <div className={s.toolbar} role="group" aria-label="So giá với ngân sách">
+          <span className={s.subtle}>
+            Ngân sách / khách: <strong>{budgetLabel ?? 'chưa có'}</strong>
+          </span>
+          <div className={s.segmented}>
+            {FILTERS.map((f) => (
+              <button
+                key={f.value}
+                type="button"
+                aria-pressed={filter === f.value}
+                disabled={f.value !== 'all' && counts[f.value] === 0}
+                onClick={() => withTransition(() => setFilter(f.value))}
+              >
+                {f.label} <span className={s.count}>{counts[f.value]}</span>
+              </button>
+            ))}
+          </div>
+          <label className={s.sortField}>
+            <span className={s.subtle}>Sắp xếp</span>
+            <select
+              value={sort}
+              onChange={(e) => {
+                const v = e.target.value as SuggestionSort;
+                withTransition(() => setSort(v));
+              }}
+            >
+              {SORTS.map((o) => (
+                <option key={o.value} value={o.value}>
+                  {o.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      )}
+      {candidates.length > 0 && shown.length === 0 && (
+        <p className={s.subtle}>Không có chuyến nào ở nhóm này — chọn “Tất cả” để xem lại.</p>
+      )}
+      {shown.length > 0 && (
+        <div className={s.browse} data-open={selected ? '' : undefined}>
+          <div className={s.cards} role="list">
+            {shown.map((c) => (
+              <div role="listitem" key={c.tourId}>
+                <SuggestionCard
+                  c={c}
+                  compact={!!selected}
+                  selected={c.tourId === selectedId}
+                  onSelect={() => select(c.tourId === selectedId ? null : c.tourId)}
+                  action={
+                    canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                  }
+                />
+              </div>
+            ))}
+          </div>
+          {selected && (
+            <SuggestionDetail
+              key={selected.tourId}
+              c={selected}
+              budgetLabel={budgetLabel}
+              onClose={() => select(null)}
               action={
-                canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                canWrite && (
+                  <Button onClick={() => openQuote(selected.tourId)}>Tạo báo giá từ tour này →</Button>
+                )
               }
             />
-          ))}
+          )}
         </div>
       )}
     </section>

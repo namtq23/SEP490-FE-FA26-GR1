@@ -33,7 +33,7 @@ export interface TourRequest {
 }
 export type TourRequestInput = Pick<
   TourRequest,
-  'partnerAgentId' | 'requestCode' | 'startDate' | 'adultCount' | 'childCount' | 'requirements'
+  'partnerAgentId' | 'startDate' | 'adultCount' | 'childCount' | 'requirements'
 > &
   Partial<
     Pick<
