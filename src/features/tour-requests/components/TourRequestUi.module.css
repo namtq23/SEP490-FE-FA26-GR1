@@ -258,6 +258,266 @@
   flex-direction: column;
   gap: 4px;
 }
+/* ——— So giá với ngân sách ——— */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: 16px;
+}
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.segmented button {
+  padding: 6px 12px;
+  font-size: 13px;
+  background: var(--sheet);
+  color: var(--ink-2);
+  border-right: 1px solid var(--rule);
+}
+.segmented button:last-child {
+  border-right: 0;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--primary-wash);
+  color: var(--primary-ink);
+  font-weight: 600;
+}
+.segmented button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.count {
+  margin-left: 4px;
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.sortField {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.sortField select {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-sm);
+  background: var(--sheet);
+  padding: 4px 8px;
+  font-size: 13px;
+}
+
+/* ——— Danh sách – chi tiết (master–detail) ——— */
+.browse {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  margin-top: 16px;
+  align-items: start;
+}
+.browse .cards {
+  margin-top: 0;
+}
+.browse[data-open] {
+  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+}
+.browse[data-open] .cards {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  position: sticky;
+  top: 16px;
+}
+.cards .card {
+  /* Mỗi thẻ tự có tên chuyển cảnh → trình duyệt nội suy vị trí/kích thước khi đổi bố cục. */
+  view-transition-name: match-element;
+}
+.card[data-compact] {
+  gap: 6px;
+  padding: 12px;
+  cursor: pointer;
+}
+.card[data-compact]:hover {
+  border-color: var(--primary);
+}
+.card[data-selected] {
+  border-color: var(--primary);
+  box-shadow: inset 3px 0 0 var(--primary);
+  background: var(--primary-wash);
+}
+.card button.cardTitle {
+  text-align: left;
+}
+.card button.cardTitle:hover {
+  text-decoration: underline;
+}
+.card[data-compact] .score {
+  font-size: 18px;
+}
+.compactPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 8px;
+  margin: 0;
+  font-size: 14px;
+}
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-xl);
+  background: var(--sheet);
+  padding: 20px;
+  view-transition-name: suggestion-detail;
+}
+.detailHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+.detailHead p {
+  margin: 0;
+}
+.detailTitle {
+  margin: 4px 0;
+  font-size: 20px;
+  font-weight: 600;
+  outline: none;
+}
+.detailStats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 1px;
+  background: var(--rule);
+  border: 1px solid var(--rule);
+}
+.detailStats > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  background: var(--sheet);
+}
+.detailStats strong {
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+}
+.detailSub {
+  margin: 0 0 8px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.days {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.days > li {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+}
+.dayNo {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--primary-wash);
+  color: var(--primary-ink);
+  font-size: 13px;
+  font-weight: 700;
+}
+.dayBody {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--rule);
+}
+.dayBody p {
+  margin: 0;
+}
+.dayTitle {
+  font-weight: 600;
+}
+.dayDesc {
+  font-size: 14px;
+  color: var(--ink-2);
+  white-space: pre-line;
+}
+.dayItems {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+  font-size: 13px;
+}
+.dayItems li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  gap: 8px;
+}
+.cat {
+  color: var(--ink-3);
+}
+.detailActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+/* Animation đổi bố cục (View Transitions): thẻ tự nội suy vị trí/kích thước; khung chi tiết trượt từ phải. */
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+::view-transition-new(suggestion-detail):only-child {
+  animation: detail-in 320ms cubic-bezier(0.2, 0, 0, 1) both;
+}
+::view-transition-old(suggestion-detail):only-child {
+  animation: detail-in 200ms cubic-bezier(0.4, 0, 1, 1) reverse both;
+}
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateX(48px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (max-width: 900px) {
+  .browse[data-open] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .browse[data-open] .cards {
+    position: static;
+    flex-direction: row;
+    overflow-x: auto;
+  }
+  .browse[data-open] .cards > * {
+    flex: 0 0 240px;
+  }
+  .dayItems li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .sortField {
+    margin-left: 0;
+  }
+}
 @media (max-width: 600px) {
   .grid {
     grid-template-columns: 1fr;

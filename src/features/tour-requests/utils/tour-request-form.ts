@@ -3,7 +3,6 @@ import type { ParseResult } from '../services/tour-request-ai.types';
 
 /** Giá trị form "Yêu cầu tour" (ô nhập là chuỗi; danh sách tỉnh là id). */
 export interface TourRequestFormValues {
-  requestCode: string;
   startDate: string;
   endDate: string;
   adultCount: string;
@@ -24,7 +23,6 @@ export function initialValues(request?: TourRequest, parsed?: ParseResult): Tour
   const d = parsed?.draft;
   const src = request ?? d;
   return {
-    requestCode: request?.requestCode ?? '',
     startDate: str(src?.startDate),
     endDate: str(src?.endDate),
     adultCount: str(src?.adultCount),
@@ -82,7 +80,6 @@ export function toInput(
       : (source?.parsed.draft.nights ?? null);
   return {
     partnerAgentId,
-    requestCode: v.requestCode.trim().toUpperCase(),
     startDate: v.startDate || null,
     endDate: v.endDate || null,
     nights: nights !== null && nights >= 0 ? nights : null,

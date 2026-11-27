@@ -49,7 +49,6 @@ export function TourRequestListPage() {
     <div className={s.page}>
       <PageHeader
         title="Yêu cầu tour"
-        description="Yêu cầu tour đối tác gửi — lập tour và báo giá từ đây."
         actions={
           canWrite && (
             <>
