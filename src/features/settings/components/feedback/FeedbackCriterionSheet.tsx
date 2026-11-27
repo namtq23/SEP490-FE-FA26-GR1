@@ -46,7 +46,10 @@ export function FeedbackCriterionSheet({
   criterion?: FeedbackCriterion;
   criteria: FeedbackCriterion[];
 }) {
-  const form = useForm<Values>({ resolver: zodResolver(schemaFor(criteria, criterion)), defaultValues: blank });
+  const form = useForm<Values>({
+    resolver: zodResolver(schemaFor(criteria, criterion)),
+    defaultValues: blank,
+  });
   const create = useCreateFeedbackCriterion();
   const update = useUpdateFeedbackCriterion();
   const { errors, isDirty } = form.formState;
@@ -58,13 +61,20 @@ export function FeedbackCriterionSheet({
   const done = { onSuccess: () => onOpenChange(false) };
   const submit = form.handleSubmit((v) =>
     criterion
-      ? update.mutate({ id: criterion.id, patch: { nameVi: v.nameVi, nameEn: v.nameEn, nameZh: v.nameZh } }, done)
+      ? update.mutate(
+          { id: criterion.id, patch: { nameVi: v.nameVi, nameEn: v.nameEn, nameZh: v.nameZh } },
+          done,
+        )
       : create.mutate({ ...v, code: v.code.trim().toUpperCase() }, done),
   );
 
   const field = (key: 'nameVi' | 'nameEn' | 'nameZh', label: string, placeholder: string) => (
     <FormField labelStyle="caps" id={`fc-${key}`} label={label} required error={errors[key]?.message}>
-      <Input {...fieldA11y(`fc-${key}`, errors[key]?.message)} {...form.register(key)} placeholder={placeholder} />
+      <Input
+        {...fieldA11y(`fc-${key}`, errors[key]?.message)}
+        {...form.register(key)}
+        placeholder={placeholder}
+      />
     </FormField>
   );
 
@@ -86,7 +96,7 @@ export function FeedbackCriterionSheet({
           label="Mã"
           required={!criterion}
           error={errors.code?.message}
-          hint={criterion ? 'Mã không đổi được sau khi tạo.' : 'Dùng làm cột “[MÃ]” khi nhập file CSV.'}
+          hint={criterion ? 'Mã không đổi được sau khi tạo.' : undefined}
         >
           <Input
             {...fieldA11y('fc-code', errors.code?.message)}

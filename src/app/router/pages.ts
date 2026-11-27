@@ -58,6 +58,10 @@ export const P = {
     () => import('@/features/quotes/pages/QuoteComparisonPage'),
     'QuoteComparisonPage',
   ),
+  PublicFeedback: lazyPage(
+    () => import('@/features/feedback-form/pages/PublicFeedbackPage'),
+    'PublicFeedbackPage',
+  ),
   QuotePrint: lazyPage(() => import('@/features/quotes/pages/QuotePrintPage'), 'QuotePrintPage'),
   GuidePrint: lazyPage(() => import('@/features/quotes/pages/GuidePrintPage'), 'GuidePrintPage'),
   QuoteEstimate: lazyPage(() => import('@/features/quotes/pages/QuoteEstimatePage'), 'QuoteEstimatePage'),
