@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { formatWeekdayDate } from '@/lib/format';
 import type { ISODate } from '@/types/common';
 import type { ArtKey } from '@/lib/places';
+import { MEAL_CODES, MEAL_LABELS, type Meal } from '@/features/tours/utils/meals';
 import styles from './DayBand.module.css';
 
 interface DayBandProps {
@@ -11,6 +12,8 @@ interface DayBandProps {
   title: string;
   /** "Hà Nội · nghỉ 1 đêm" (UC-T04); bỏ trống khi ngày chưa có khu vực/số đêm. */
   place?: string;
+  /** Bữa ăn đã có trong ngày (UC-T03); null/undefined = không hiện (báo giá mock, dòng "Dịch vụ"). */
+  meals?: readonly Meal[] | null;
   date: ISODate;
   serviceCount: number;
   costUsd: number;
@@ -23,6 +26,12 @@ interface DayBandProps {
   onToggle: () => void;
   onSelect: () => void;
   onEdit: () => void;
+}
+
+function mealsLabel(meals: readonly Meal[]): string {
+  const missing = MEAL_CODES.filter((m) => !meals.includes(m)).map((m) => MEAL_LABELS[m].toLowerCase());
+  const has = meals.map((m) => MEAL_LABELS[m].toLowerCase());
+  return `Bữa ăn: ${has.length ? has.join(', ') : 'chưa có'}${missing.length && has.length ? `; chưa có ${missing.join(', ')}` : ''}`;
 }
 
 /**
@@ -62,6 +71,24 @@ export function DayBand(props: DayBandProps) {
           {dayNo > 0 ? `${formatWeekdayDate(date)} · ` : ''}
           {serviceCount} dịch vụ
           {props.place && ` · ${props.place}`}
+          {props.meals && dayNo > 0 && (
+            <span className={styles.meals} aria-label={mealsLabel(props.meals)}>
+              {MEAL_CODES.map((m) => (
+                <span
+                  key={m}
+                  aria-hidden
+                  data-on={props.meals!.includes(m) ? '' : undefined}
+                  title={
+                    props.meals!.includes(m)
+                      ? `Có bữa ${MEAL_LABELS[m].toLowerCase()}`
+                      : `Chưa có bữa ${MEAL_LABELS[m].toLowerCase()}`
+                  }
+                >
+                  {MEAL_LABELS[m]}
+                </span>
+              ))}
+            </span>
+          )}
         </span>
       </button>
       {props.editable && (

@@ -39,3 +39,28 @@
 .editDay:focus-visible {
   opacity: 1;
 }
+
+/* UC-T03 trên màn báo giá: chip bữa ăn của ngày (có = tô, chưa có = mờ gạch). */
+.meals {
+  display: inline-flex;
+  gap: 3px;
+  margin-left: 8px;
+  vertical-align: 1px;
+}
+.meals > span {
+  padding: 0 4px;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  font-size: 10px;
+  line-height: 13px;
+  color: var(--ink-3);
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+.meals > span[data-on] {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+  color: var(--primary-ink);
+  text-decoration: none;
+  opacity: 1;
+}
