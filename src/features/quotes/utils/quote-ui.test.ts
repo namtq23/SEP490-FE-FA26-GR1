@@ -197,6 +197,7 @@ describe('Dòng nhập tay (nguồn rủi ro)', () => {
     net: '12,5',
     quantity: '21',
     hotelOption: 'B' as const,
+    meals: ['D', 'L'] as ('B' | 'L' | 'D')[],
   };
 
   it('giá > 0 và số lượng nguyên dương; chuyển thành ManualItemInput', () => {
@@ -208,6 +209,10 @@ describe('Dòng nhập tay (nguồn rủi ro)', () => {
       hotelOption: undefined,
     });
     expect(toManualInput({ ...base, serviceType: 'hotel' }, 1).hotelOption).toBe('B');
+    // UC-T03: bữa chuẩn hoá theo loại — suất ăn giữ trưa/tối (sắp lại), khách sạn chỉ nhận bữa sáng.
+    expect(toManualInput(base, 3).meals).toEqual(['L', 'D']);
+    expect(toManualInput({ ...base, serviceType: 'hotel' }, 1).meals).toEqual([]);
+    expect(toManualInput({ ...base, serviceType: 'hotel', meals: ['B'] }, 1).meals).toEqual(['B']);
   });
 
   it('lỗi tiếng Việt khi giá 0 hoặc thiếu tên', () => {

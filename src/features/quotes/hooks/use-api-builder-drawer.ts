@@ -87,6 +87,7 @@ export function useApiBuilderDrawer(
             conversionRate: input.net > 0 ? cost / input.net : 1,
             priceSource: input.source === 'estimate' ? 'ESTIMATE' : 'REQUESTED',
             isApplied: true,
+            ...(input.meals?.length ? { meals: input.meals } : {}),
           },
           optionIds,
         );

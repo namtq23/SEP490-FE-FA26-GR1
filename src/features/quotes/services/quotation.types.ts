@@ -231,6 +231,8 @@ export interface ManualItemInput {
   net: number;
   quantity: number;
   hotelOption?: OptionCode;
+  /** UC-T03: bữa dịch vụ đảm nhận (B/L/D) — báo giá thật lưu trên dòng lịch trình. */
+  meals?: string[];
 }
 
 export const PRICE_SOURCE_LABELS: Record<PriceSource, string> = {

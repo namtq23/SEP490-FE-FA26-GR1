@@ -10,6 +10,8 @@ import { Button } from '@/components/ui/button';
 import { QuotationSupplierPicker, type SupplierSelection } from './QuotationSupplierPicker';
 import { SupplierChangeDiff } from './SupplierChangeDiff';
 import { AlternativesField } from './AlternativesField';
+import { MealPicker } from '@/features/tours/components/MealPicker';
+import { allowedMeals, normalizeMeals } from '@/features/tours/utils/meals';
 
 export function ApiItemForm({
   detail,
@@ -68,6 +70,8 @@ export function ApiItemForm({
   const [unit, setUnit] = useState(item?.unit ?? 'PAX');
   const [dayNumber, setDayNumber] = useState(item?.dayNumber ?? initialDay ?? 1);
   const [category, setCategory] = useState(item?.serviceCategory ?? initialCategory ?? '');
+  // UC-T03: bữa ăn của dịch vụ ăn uống / ăn sáng của khách sạn, chọn ngay trong báo giá.
+  const [meals, setMeals] = useState<string[]>(item?.meals ?? []);
   // #175: lựa chọn tương đương (chỉ hiển thị trên bản gửi khách, giá theo dòng chính).
   const [alternatives, setAlternatives] = useState<string[]>(item?.alternatives ?? []);
   const isAccommodation = category === 'ACCOMMODATION';
@@ -153,6 +157,13 @@ export function ApiItemForm({
             ? { salePriceMode: 'AUTO' as const }
             : { unitPrice: price, salePriceMode: 'MANUAL' as const }),
           isApplied: data.has('isApplied'),
+          // Chỉ gửi khi đổi (mỗi lần gửi BE gắn lại dòng lịch trình) hoặc dòng mới có bữa.
+          ...(() => {
+            const next = normalizeMeals(category, meals);
+            const before = normalizeMeals(item?.serviceCategory, item?.meals ?? []);
+            const changed = next.join() !== before.join() || category !== (item?.serviceCategory ?? '');
+            return (item ? changed : next.length > 0) ? { meals: next } : {};
+          })(),
           alternatives,
           // Chỉ dòng khách sạn có phòng đơn; đổi sang loại khác thì về 0.
           singleRoomCount:
@@ -396,6 +407,17 @@ export function ApiItemForm({
             {/* UC-D09: không thêm visa vào báo giá — visa xử lý ở bước đoàn khách. */}
           </select>
         </FormField>
+        {allowedMeals(category).length > 0 && (
+          <FormField label="Bữa ăn (in trên bản gửi khách)" wide>
+            <MealPicker
+              category={category}
+              meals={normalizeMeals(category, meals)}
+              disabled={pending}
+              index={1}
+              onChange={setMeals}
+            />
+          </FormField>
+        )}
       </FormSection>
       <FormSection title="Số lượng và cách tính">
         <FormField label="Đơn vị tính">
