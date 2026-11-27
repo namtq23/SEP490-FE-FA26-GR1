@@ -131,6 +131,7 @@ export function toApiBuilderModel(
         option: code,
         slotId: option ? `api-${dayNo}-${type}` : `api-common-${id}`,
         note: item.description ?? undefined,
+        alternatives: item.alternatives?.length ? item.alternatives : undefined,
         snapshot: {
           currency: 'USD',
           net: cost,

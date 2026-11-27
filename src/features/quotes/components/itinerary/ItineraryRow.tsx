@@ -109,6 +109,14 @@ export function ItineraryRow(props: ItineraryRowProps) {
               </span>
             )}
             {props.rowTag?.(item)}
+            {item.alternatives?.length ? (
+              <span
+                className="shrink-0 rounded border border-rule px-1 text-caption text-ink-3"
+                title={`Hoặc tương đương: ${item.alternatives.join(', ')}`}
+              >
+                +{item.alternatives.length} tương đương
+              </span>
+            ) : null}
             {legacyVisa && (
               <span className="shrink-0 rounded bg-sheet-2 px-1 text-caption text-ink-3">
                 {VISA_MOVED_HINT}

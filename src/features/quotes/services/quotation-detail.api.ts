@@ -49,6 +49,8 @@ export interface BackendQuotationItem {
   priceSource: 'REPOSITORY' | 'ESTIMATE' | 'REQUESTED';
   isApplied: boolean;
   optionIds: number[];
+  /** #175 (BE 0053): lựa chọn tương đương cùng hạng, cùng giá — in "X hoặc Y hoặc tương đương". BE cũ: thiếu. */
+  alternatives?: string[];
   /** E1-06 (BE 0045): số phòng đơn của dòng lưu trú; phụ thu tự tính, cộng vào tổng báo giá. */
   singleRoomCount?: number;
   /** Phụ thu phòng đơn NET và bán / phòng / đêm (bán = NET × (1 + markup chung)). */

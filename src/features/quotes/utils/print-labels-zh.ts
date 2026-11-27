@@ -66,6 +66,7 @@ export const ZH: PrintLabels = {
     GIFT: '赠送',
     NOTE: '备注',
   },
+  orEquivalent: '或同级',
   diffTitle: '各方案差异',
   diffIntro: '仅列出不同的服务，其余服务各方案相同。',
   colDay: '日期',

@@ -45,6 +45,8 @@ export interface ApiQuotationItemInput {
   baseCostUnitPrice?: number;
   salePriceMode?: 'AUTO' | 'MANUAL';
   focMode?: 'AUTO' | 'MANUAL';
+  /** #175: tên lựa chọn tương đương (tối đa 5); [] để xoá. Chỉ hiển thị, không đổi giá. */
+  alternatives?: string[];
 }
 
 export type QuotationCommand =

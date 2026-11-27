@@ -73,6 +73,8 @@ export interface QuotationItem {
   /** Real API identifier; presentation may repeat a row across option memberships. */
   apiItemId?: number;
   apiOccurrenceCount?: number;
+  /** #175: lựa chọn tương đương (báo giá thật) — hiện "+n tương đương" trên dòng. */
+  alternatives?: string[];
   id: Id;
   dayNo: number;
   sortOrder: number;

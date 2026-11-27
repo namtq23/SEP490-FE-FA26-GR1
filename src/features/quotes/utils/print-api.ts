@@ -118,8 +118,15 @@ export function supplierText(item: BackendQuotationItem, lang: PrintLanguage): s
 }
 
 const isHotel = (item: BackendQuotationItem) => item.serviceCategory === 'ACCOMMODATION';
-const textOf = (item: BackendQuotationItem, lang: PrintLanguage) =>
-  isHotel(item) ? supplierText(item, lang) : itemLabel(item, lang).text;
+/** #175: tên dịch vụ + lựa chọn tương đương: "X hoặc Y hoặc tương đương" (tên riêng ở EN/中文 bỏ dấu). */
+const textOf = (item: BackendQuotationItem, lang: PrintLanguage) => {
+  const main = isHotel(item) ? supplierText(item, lang) : itemLabel(item, lang).text;
+  const alternatives = (item.alternatives ?? []).map((a) => (lang === 'vi' ? a : properName(a, lang)));
+  if (!alternatives.length) return main;
+  const L = PRINT_LABELS[lang];
+  const sep = lang === 'zh' ? L.or : ` ${L.or} `;
+  return `${[main, ...alternatives].join(sep)}${lang === 'zh' ? '' : ' '}${L.orEquivalent}`;
+};
 
 /**
  * Các lựa chọn thay thế nhau gom thành một "slot": cùng một mục tour mẫu, hoặc (#176) dòng riêng của phương án
