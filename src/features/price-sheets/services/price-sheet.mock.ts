@@ -4,7 +4,8 @@ import { approverIds, logAudit, notify, userName } from '@/mocks/effects';
 import { byId, MockError, newId, requireActor, respond } from '@/mocks/mock-utils';
 import { mockStore } from '@/mocks/store';
 import { contractStatus } from '@/features/suppliers/utils/contract-status';
-import { autoApprovesOnSubmit, canSubmitSheet, isSheetEditable } from '../utils/sheet-status';
+import { canSubmitPriceSheetDirect } from '@/lib/permissions';
+import { canSubmitSheet, isSheetEditable } from '../utils/sheet-status';
 import { sheetProgress } from '../utils/sheet-progress';
 import type { PriceSheetService } from './price-sheet.service';
 import type { PriceSheet } from './price-sheet.types';
@@ -165,8 +166,8 @@ export const priceSheetMock: PriceSheetService = {
           actorId: actor.id,
           cellCount: progress.filled,
         });
-        // Nhà hàng: duyệt luôn, hiệu lực lấy trọn giao HĐ x mùa — không ai phải mở hàng đợi duyệt.
-        if (autoApprovesOnSubmit(sheet.serviceType)) {
+        // Gửi thẳng: duyệt luôn, hiệu lực lấy trọn giao HĐ x mùa — không ai phải mở hàng đợi duyệt.
+        if (canSubmitPriceSheetDirect(actor, null)) {
           const season = byId(db.seasons, sheet.seasonId, 'mùa');
           const range = intersectRange(
             contract.validFrom,

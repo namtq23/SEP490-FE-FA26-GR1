@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 import { formatSignedPercent } from '@/lib/format';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
+import { canSubmitPriceSheetDirect } from '@/lib/permissions';
 import { useBulkApply } from '../../hooks/use-bulk-apply';
 import { useMatrixController } from '../../hooks/use-matrix-controller';
 import { usePdfPanel } from '../../hooks/use-pdf-panel';
@@ -54,7 +55,7 @@ const pctText = (pct: number) => formatSignedPercent(pct, pct % 1 ? 1 : 0);
 /** Trạng thái + thao tác của Trình nhập bảng giá (ma trận, nháp tự lưu, hộp thoại, PDF). */
 export function useWorkbench(detail: PriceSheetDetail) {
   const navigate = useNavigate();
-  const { user, can } = usePermissions();
+  const { user, can, codes } = usePermissions();
   const { sheet, contract, items, segments, previous } = detail;
   const draft = useSheetDraft(detail);
   const canEditType = can('price_sheets.edit', { serviceType: sheet.serviceType });
@@ -232,6 +233,8 @@ export function useWorkbench(detail: PriceSheetDetail) {
     nextSortOrder: Math.max(0, ...items.map((i) => i.sortOrder)) + 1,
     /** Người duyệt được bộ phận của bảng này (Quản lý đúng bộ phận, Tổng quản). */
     canApprove: can('approvals.approve', { serviceType: sheet.serviceType }),
+    /** Gửi là có hiệu lực luôn (quyền price_sheet.submit_direct), không chờ Quản lý duyệt. */
+    submitDirect: canSubmitPriceSheetDirect(user, codes),
     dialog,
     setDialog,
     panel,

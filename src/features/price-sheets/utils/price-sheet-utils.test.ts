@@ -8,7 +8,8 @@ import { copySeasonCells, isValidCopyPercent } from './copy-season';
 import { countDiff, sortDiffRows } from './sheet-diff';
 import { buildSheetGrid, parseSheetGrid } from './sheet-excel';
 import { sheetProgress, sigmaOf } from './sheet-progress';
-import { autoApprovesOnSubmit, canSubmitSheet, submitLabel } from './sheet-status';
+import { canSubmitPriceSheetDirect } from '@/lib/permissions';
+import { canSubmitSheet, submitLabel } from './sheet-status';
 
 function cell(
   id: string,
@@ -126,18 +127,20 @@ describe('Gửi duyệt', () => {
     });
     expect(canSubmitSheet({ status: 'pending' }, full, 'active', 'X').ok).toBe(false);
   });
-  it('nhà hàng gửi là duyệt luôn nên nút đọc là "Gửi & duyệt"', () => {
-    expect(autoApprovesOnSubmit('restaurant')).toBe(true);
-    expect(submitLabel('restaurant', false)).toBe('Gửi & duyệt');
-    // Nhà hàng không có bước trả về → gửi lại cũng vẫn là gửi & duyệt.
-    expect(submitLabel('restaurant', true)).toBe('Gửi & duyệt');
+  it('có quyền gửi thẳng: nút đọc là "Gửi & áp dụng" (mọi loại dịch vụ)', () => {
+    expect(submitLabel(true, false)).toBe('Gửi & áp dụng');
+    expect(submitLabel(true, true)).toBe('Gửi & áp dụng');
   });
-  it('các loại khác vẫn qua hàng đợi duyệt', () => {
-    for (const type of ['hotel', 'vehicle', 'attraction', 'visa'] as const) {
-      expect(autoApprovesOnSubmit(type)).toBe(false);
-      expect(submitLabel(type, false)).toBe('Gửi duyệt');
-      expect(submitLabel(type, true)).toBe('Gửi duyệt lại');
-    }
+  it('bị Quản trị bớt quyền gửi thẳng: qua hàng đợi duyệt', () => {
+    expect(submitLabel(false, false)).toBe('Gửi duyệt');
+    expect(submitLabel(false, true)).toBe('Gửi duyệt lại');
+  });
+  it('quyền gửi thẳng theo mã quyền BE, mock theo vai trò', () => {
+    const staff = { id: 's1', role: 'staff' as const };
+    expect(canSubmitPriceSheetDirect(staff, ['price_sheet.manage', 'price_sheet.submit_direct'])).toBe(true);
+    expect(canSubmitPriceSheetDirect(staff, ['price_sheet.manage'])).toBe(false);
+    expect(canSubmitPriceSheetDirect(staff, null)).toBe(true);
+    expect(canSubmitPriceSheetDirect({ id: 's2', role: 'seller' as const }, null)).toBe(false);
   });
 });
 
