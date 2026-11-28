@@ -38,6 +38,10 @@ export const SERVICE_TYPE_LABELS: Record<ServiceType, string> = {
 
 export const SERVICE_TYPE_ORDER: ServiceType[] = ['hotel', 'vehicle', 'restaurant', 'attraction', 'visa'];
 
+/** Lựa chọn của bộ lọc "Loại": bỏ Visa (UC-D09 — visa không còn trong tour/báo giá, xử lý ở bước đoàn). */
+export const filterServiceTypes = (types: readonly ServiceType[] = SERVICE_TYPE_ORDER): ServiceType[] =>
+  types.filter((t) => t !== 'visa');
+
 /** Đơn vị giá trong ô (service-pricing.md). */
 export const SERVICE_UNIT_LABELS: Record<ServiceType, string> = {
   hotel: '/phòng/đêm',

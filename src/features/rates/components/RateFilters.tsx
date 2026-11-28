@@ -4,7 +4,7 @@ import { FilterBar } from '@/components/common/FilterBar';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { filterServiceTypes, SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { MarketSegment, Region, StarTier } from '@/features/settings/services/catalog.types';
 import { pickable } from '@/features/settings/utils/pickable';
 import { ScopeGroup } from '@/features/rules/components/editor/ScopeGroup';
@@ -63,7 +63,7 @@ export function RateFilters({
         </SelectTrigger>
         <SelectContent>
           {allowedTypes.length !== 1 && <SelectItem value={ALL}>Loại: Tất cả</SelectItem>}
-          {allowedTypes.map((t) => (
+          {filterServiceTypes(allowedTypes).map((t) => (
             <SelectItem key={t} value={t}>
               Loại: {SERVICE_TYPE_LABELS[t]}
             </SelectItem>

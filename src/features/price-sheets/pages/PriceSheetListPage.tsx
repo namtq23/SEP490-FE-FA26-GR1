@@ -9,7 +9,7 @@ import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { filterServiceTypes, SERVICE_TYPE_LABELS } from '@/lib/labels';
 import { editableServiceTypes } from '@/lib/permissions';
 import type { ServiceType } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
@@ -125,7 +125,7 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
             </SelectTrigger>
             <SelectContent>
               <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-              {(transportOnly ? (['vehicle'] as ServiceType[]) : SERVICE_TYPE_ORDER).map((t) => (
+              {(transportOnly ? (['vehicle'] as ServiceType[]) : filterServiceTypes()).map((t) => (
                 <SelectItem key={t} value={t}>
                   Loại: {SERVICE_TYPE_LABELS[t]}
                 </SelectItem>
