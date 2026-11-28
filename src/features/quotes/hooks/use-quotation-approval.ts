@@ -1,3 +1,4 @@
+import { USE_MOCK } from '@/lib/config';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect } from 'react';
 import { authKeys } from '@/features/auth/hooks/auth-keys';
@@ -62,3 +63,15 @@ export const useMyApprovalUpdates = (enabled: boolean) =>
     enabled,
     refetchInterval: 60_000,
   });
+
+/**
+ * Báo giá chờ Tổng quản duyệt (duyệt báo giá tùy chọn): chỉ người có quyền `quotation.approve`, bỏ báo giá
+ * do chính họ tạo. `enabled` = false thì không gọi API (Quản lý, Sale, chế độ demo).
+ */
+export function usePendingQuoteApprovals() {
+  const { user, codes } = usePermissions();
+  const enabled = !USE_MOCK && canApproveQuotation(user, codes);
+  const queue = usePendingApprovalQuotations(enabled);
+  const rows = (queue.data ?? []).filter((q) => String(q.createdBy) !== String(user?.id));
+  return { enabled, rows, isLoading: queue.isLoading, error: queue.isError ? queue.error : null };
+}

@@ -24,15 +24,15 @@ const versionStatus: Record<string, string> = {
 interface ColumnOptions {
   /** Sàn lãi gộp % — lãi dưới sàn hiển thị gold-ink + tam giác. */
   floorPct: number | null;
-  /** Quản lý / Tổng quản xem tất cả → thêm cột Sale. */
-  showOwner: boolean;
+  /** Người đang xem: báo giá do chính họ tạo ghi thêm "(bạn)" ở cột Người tạo. */
+  currentUserId?: string;
   /** Đang lọc theo một tab trạng thái → mọi dòng cùng trạng thái, ẩn cột cho đỡ lặp. */
   showStatus?: boolean;
 }
 
 export function quoteColumns({
   floorPct,
-  showOwner,
+  currentUserId,
   showStatus = true,
 }: ColumnOptions): ColumnDef<QuotationRow, unknown>[] {
   const columns: ColumnDef<QuotationRow, unknown>[] = [
@@ -134,14 +134,20 @@ export function quoteColumns({
       },
     },
   ];
-  if (showOwner) {
-    columns.push({
-      id: 'owner',
-      header: 'Sale',
-      accessorFn: (r) => r.ownerName,
-      cell: ({ row }) => <span className="whitespace-nowrap">{row.original.ownerName}</span>,
-    });
-  }
+  // Người tạo báo giá (sale) — luôn hiện: danh sách của sale có cả báo giá được chia sẻ và bản đã xác nhận của người khác.
+  columns.push({
+    id: 'owner',
+    header: 'Người tạo',
+    accessorFn: (r) => r.ownerName,
+    cell: ({ row }) => (
+      <span className="whitespace-nowrap">
+        {row.original.ownerName}
+        {currentUserId !== undefined && String(row.original.quote.ownerId) === currentUserId && (
+          <span className="text-caption text-ink-3"> (bạn)</span>
+        )}
+      </span>
+    ),
+  });
   if (showStatus) {
     columns.push({
       id: 'status',

@@ -2,13 +2,11 @@
 .bbk-group-page {
   overflow-wrap: anywhere;
   min-width: 0;
-  max-width: 1440px;
-  margin: auto;
-  padding: 24px;
+  /* Không thêm lề / giới hạn rộng riêng: AppLayout đã có lề, như các màn khác. */
   display: grid;
   /* minmax(0,1fr): bảng/Kanban bên trong không đẩy trang tràn ngang. */
   grid-template-columns: minmax(0, 1fr);
-  gap: 20px;
+  gap: var(--size-section-gap);
 }
 .bbk-group-header,
 .bbk-group-toolbar {

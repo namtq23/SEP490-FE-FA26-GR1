@@ -58,8 +58,8 @@ export function QuoteListPage() {
   );
   const partners = useMemo(() => partnerOptions((list.data ?? []).map((r) => r.quote)), [list.data]);
   const columns = useMemo(
-    () => quoteColumns({ floorPct, showOwner: viewAll || othersShown, showStatus: tab === 'all' }),
-    [floorPct, viewAll, othersShown, tab],
+    () => quoteColumns({ floorPct, currentUserId: user?.id, showStatus: tab === 'all' }),
+    [floorPct, user?.id, tab],
   );
   const anyBelowFloor =
     floorPct !== null && (rows ?? []).some((r) => r.pricePerPaxUsd > 0 && r.marginPct < floorPct);
@@ -147,7 +147,12 @@ export function QuoteListPage() {
               }
             />
           ) : (
-            <QuoteBoard rows={filtered ?? []} floorPct={floorPct} showOwner={viewAll || othersShown} />
+            <QuoteBoard
+              rows={filtered ?? []}
+              floorPct={floorPct}
+              showOwner={viewAll || othersShown}
+              showDrafts={canCreate}
+            />
           )}
           {floorPct !== null && anyBelowFloor && (
             <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">

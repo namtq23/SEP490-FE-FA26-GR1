@@ -28,6 +28,17 @@ interface GroupListProps {
  * Danh sách đoàn của Seller, cùng bố cục với danh sách báo giá: chế độ Danh sách / Bảng tiến trình,
  * tab trạng thái có số đếm, thanh lọc (tìm, khởi hành, đối tác) ghi lên URL; Kanban kéo thả đổi trạng thái.
  */
+/** Danh sách / Bảng tiến trình — đặt ở hàng tiêu đề trang (cạnh "Làm mới"), như màn Báo giá. */
+export function GroupViewToggle() {
+  const { mode, update } = useGroupListParams();
+  return (
+    <QuoteViewToggle
+      value={mode}
+      onChange={(m) => update({ mode: m, ...(m === 'board' ? { status: 'all' } : {}) })}
+    />
+  );
+}
+
 export function GroupList({
   groups,
   isLoading,
@@ -88,12 +99,6 @@ export function GroupList({
 
   return (
     <div className="bbk-group-plain flex min-w-0 flex-col gap-4">
-      <div className="flex justify-end">
-        <QuoteViewToggle
-          value={mode}
-          onChange={(m) => update({ mode: m, ...(m === 'board' ? { status: 'all' } : {}) })}
-        />
-      </div>
       {mode === 'board' ? (
         <>
           {filters}

@@ -9,6 +9,7 @@ import {
 } from '@dnd-kit/core';
 import { useMemo, useState } from 'react';
 import { toast } from 'sonner';
+import { cn } from '@/lib/utils';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { statusMeta } from '@/components/common/StatusBadge/status-map';
 import {
@@ -19,7 +20,12 @@ import {
 } from '../../hooks/use-quotes';
 import type { QuotationRow } from '../../services/quotation.service';
 import type { Quotation, QuotationStatus } from '../../services/quotation.types';
-import { BOARD_COLUMNS, getDragTransition, needsReasonDialog, type DragTransitionKind } from '../../utils/board-transitions';
+import {
+  BOARD_COLUMNS,
+  getDragTransition,
+  needsReasonDialog,
+  type DragTransitionKind,
+} from '../../utils/board-transitions';
 import { ReasonDialog } from '../dialogs/ReasonDialog';
 import { QuoteBoardCard } from './QuoteBoardCard';
 import { QuoteBoardColumn } from './QuoteBoardColumn';
@@ -28,6 +34,8 @@ interface QuoteBoardProps {
   rows: QuotationRow[];
   floorPct: number | null;
   showOwner: boolean;
+  /** Cột "Nháp" chỉ cho người có quyền lập báo giá (Tổng quản / người chỉ xem không có nháp để xử lý). */
+  showDrafts: boolean;
 }
 
 interface PendingTransition {
@@ -37,11 +45,19 @@ interface PendingTransition {
 
 const REASON_COPY: Record<
   Exclude<DragTransitionKind, 'send'>,
-  { title: (q: Quotation) => string; description: (q: Quotation) => string; label: string; placeholder: string; confirmLabel: string; destructive?: boolean }
+  {
+    title: (q: Quotation) => string;
+    description: (q: Quotation) => string;
+    label: string;
+    placeholder: string;
+    confirmLabel: string;
+    destructive?: boolean;
+  }
 > = {
   review: {
     title: (q) => `Đánh dấu ${q.code} đang được xem xét?`,
-    description: (q) => `${q.partnerName} đã nhận báo giá nhưng chưa chốt. Ghi lý do để cả nhóm biết đang chờ gì.`,
+    description: (q) =>
+      `${q.partnerName} đã nhận báo giá nhưng chưa chốt. Ghi lý do để cả nhóm biết đang chờ gì.`,
     label: 'Lý do đang xem xét',
     placeholder: 'Vd: Đối tác so sánh với 2 nhà cung cấp khác, hạn trả lời 25/11',
     confirmLabel: 'Đánh dấu đang xem xét',
@@ -65,7 +81,7 @@ const REASON_COPY: Record<
 };
 
 /** "Bảng tiến trình": 5 cột theo trạng thái thật, kéo thẻ sang cột khác gọi đúng API đổi trạng thái. */
-export function QuoteBoard({ rows, floorPct, showOwner }: QuoteBoardProps) {
+export function QuoteBoard({ rows, floorPct, showOwner, showDrafts }: QuoteBoardProps) {
   const [pending, setPending] = useState<PendingTransition | null>(null);
   const [activeRow, setActiveRow] = useState<QuotationRow | null>(null);
   const send = useMarkQuotationSent();
@@ -78,6 +94,7 @@ export function QuoteBoard({ rows, floorPct, showOwner }: QuoteBoardProps) {
     for (const row of rows) groups.get(row.quote.status)?.push(row);
     return groups;
   }, [rows]);
+  const columns = showDrafts ? BOARD_COLUMNS : BOARD_COLUMNS.filter((s) => s !== 'draft');
   const rowById = useMemo(() => new Map(rows.map((r) => [String(r.quote.id), r])), [rows]);
 
   const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 8 } }));
@@ -107,14 +124,16 @@ export function QuoteBoard({ rows, floorPct, showOwner }: QuoteBoardProps) {
     setPending({ quote: row.quote, kind });
   }
 
-  const reasonKind = pending && needsReasonDialog(pending.kind) ? (pending.kind as Exclude<DragTransitionKind, 'send'>) : null;
+  const reasonKind =
+    pending && needsReasonDialog(pending.kind) ? (pending.kind as Exclude<DragTransitionKind, 'send'>) : null;
   const reasonCopy = reasonKind ? REASON_COPY[reasonKind] : null;
 
   return (
     <>
       <DndContext sensors={sensors} onDragStart={onDragStart} onDragEnd={onDragEnd}>
-        <div className="flex gap-3 overflow-x-auto pb-2">
-          {BOARD_COLUMNS.map((status) => (
+        {/* Các cột chia đều bề ngang, không cuộn ngang. */}
+        <div className={cn('grid gap-3 pb-2', showDrafts ? 'grid-cols-5' : 'grid-cols-4')}>
+          {columns.map((status) => (
             <QuoteBoardColumn
               key={status}
               status={status}
