@@ -12,7 +12,7 @@ import { PartnerDocuments } from './PartnerDocuments';
 import { VisaWorkspace } from './VisaWorkspace';
 import { RefreshCw } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
-import { GroupList } from './GroupList';
+import { GroupList, GroupViewToggle } from './GroupList';
 import { GroupFeedbackPanel } from './GroupFeedbackPanel';
 import { GroupStatusPanel } from './GroupStatusPanel';
 import { isGroupClosed, showsFeedback, type GroupStatus } from './group-status';
@@ -279,9 +279,12 @@ function Workspace({ mode }: { mode: Mode }) {
         title={seller ? 'Đoàn khách' : 'Yêu cầu Visa'}
         description={seller ? 'Đoàn tạo ra khi khách xác nhận báo giá' : 'Phiếu visa được giao cho tôi'}
         actions={
-          <Button variant="outline" onClick={() => void cache.invalidateQueries({ queryKey: key })}>
-            <RefreshCw aria-hidden /> Làm mới
-          </Button>
+          <>
+            {seller && !id && <GroupViewToggle />}
+            <Button variant="outline" onClick={() => void cache.invalidateQueries({ queryKey: key })}>
+              <RefreshCw aria-hidden /> Làm mới
+            </Button>
+          </>
         }
       />
       {!seller && (
