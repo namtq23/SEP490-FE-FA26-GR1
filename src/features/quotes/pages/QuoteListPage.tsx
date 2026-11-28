@@ -58,8 +58,8 @@ export function QuoteListPage() {
   );
   const partners = useMemo(() => partnerOptions((list.data ?? []).map((r) => r.quote)), [list.data]);
   const columns = useMemo(
-    () => quoteColumns({ floorPct, showOwner: viewAll || othersShown, showStatus: tab === 'all' }),
-    [floorPct, viewAll, othersShown, tab],
+    () => quoteColumns({ floorPct, currentUserId: user?.id, showStatus: tab === 'all' }),
+    [floorPct, user?.id, tab],
   );
   const anyBelowFloor =
     floorPct !== null && (rows ?? []).some((r) => r.pricePerPaxUsd > 0 && r.marginPct < floorPct);
