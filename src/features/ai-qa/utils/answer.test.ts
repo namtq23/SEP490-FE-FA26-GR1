@@ -63,5 +63,8 @@ describe('câu trả lời có trích dẫn', () => {
     expect(warningTexts({ warnings: ['unverifiedNumbers', 'la'] })).toEqual([
       'Có số liệu chưa đối chiếu được với nguồn — kiểm lại trước khi dùng.',
     ]);
+    expect(warningTexts({ warnings: ['outsideValidity'] })).toEqual([
+      'Có nguồn không hiệu lực đúng ngày sử dụng — kiểm lại điều kiện của kỳ đó với bộ phận giá.',
+    ]);
   });
 });
