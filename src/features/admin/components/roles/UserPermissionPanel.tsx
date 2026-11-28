@@ -97,12 +97,12 @@ export function UserPermissionPanel({ permissions, readOnly, onDirtyChange }: Us
           </p>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            {/* Tên + dòng vai trò cùng hàng với các nút (căn trên), không bị đẩy lệch lên. */}
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h3 className="text-title text-ink">{selected.name}</h3>
                 <p className="text-caption text-ink-3">
-                  <span className="font-mono">{selected.employeeCode ?? '—'}</span> · Vai trò:{' '}
-                  {selected.roleLabel}
+                  Vai trò: {selected.roleLabel}
                   {data && ` · ${data.overrides.length} quyền riêng đang áp dụng`}
                 </p>
               </div>

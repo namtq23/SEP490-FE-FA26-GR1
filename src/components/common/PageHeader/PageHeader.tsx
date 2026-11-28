@@ -60,11 +60,11 @@ export function PageHeader({
           )}
           {besideTitle && status ? (
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-              <h1 className="font-serif text-title text-ink">{title}</h1>
+              <h1 className="font-serif text-page text-ink">{title}</h1>
               {status}
             </div>
           ) : (
-            <h1 className="font-serif text-title text-ink">{title}</h1>
+            <h1 className="font-serif text-page text-ink">{title}</h1>
           )}
           {description && <p className="mt-1 text-caption text-ink-3">{description}</p>}
         </div>

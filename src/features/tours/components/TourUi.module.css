@@ -2,10 +2,8 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
-  padding: 2px 8px;
+  /* Không thêm lề riêng: AppLayout đã có lề, như các màn khác. */
   min-width: 0;
-  max-width: 1600px;
-  margin: 0 auto;
   color: var(--ink);
 }
 .heading {
@@ -15,8 +13,10 @@
   gap: 18px;
 }
 .heading h1 {
+  /* Cùng cỡ với PageHeader (token text-page trong theme.css: 24px / 1.25 / 700). */
   font-size: 24px;
-  line-height: 1.4;
+  line-height: 1.25;
+  font-weight: 700;
   margin: 0;
 }
 .heading p {
