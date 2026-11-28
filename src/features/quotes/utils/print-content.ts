@@ -85,6 +85,8 @@ export interface PrintModel {
   missing: MissingTranslation[];
   /** Báo giá thật chưa đủ giá: in dòng "BẢN NHÁP" đầu tờ. */
   draftNotice?: string;
+  /** In bảng giá trẻ em (tính từ `options[].pricePerPaxUsd`). */
+  childRates?: boolean;
 }
 
 export interface PrintLookups extends DayLookups {
@@ -99,6 +101,8 @@ export interface PrintSelection {
   /** Bảng bậc (đã tính) khi kèm bậc pax. */
   tiers?: TierRow[] | null;
   focPerPaying?: number;
+  /** Kèm bảng giá trẻ em; mặc định có. */
+  childRates?: boolean;
 }
 
 export function buildPrintModel(
@@ -177,5 +181,6 @@ export function buildPrintModel(
     identicalNights,
     terms: L.terms(validUntil),
     missing: collectMissingTranslations(quote, lang),
+    childRates: selection.childRates ?? true,
   };
 }

@@ -36,6 +36,8 @@ export interface ApiPrintSelection {
   /** Bảng bậc đã quy USD; null/undefined = một cột giá theo số khách hiện tại. */
   tiers?: TierRow[] | null;
   focPerPaying?: number;
+  /** Kèm bảng giá trẻ em; mặc định có. */
+  childRates?: boolean;
 }
 
 export interface ApiOptionChoice {
@@ -434,5 +436,6 @@ export function buildApiPrintModel(
     terms: custom.terms,
     missing: missingTranslations(detail, items, lang, tour.missing),
     draftNotice: draft ? DRAFT_NOTICE[lang] : undefined,
+    childRates: selection.childRates ?? true,
   };
 }

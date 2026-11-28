@@ -1,4 +1,5 @@
 import { HttpError } from '@/lib/http-client';
+import { payingGuestsFromRequest } from '@/features/quotes/utils/child-pricing';
 import type { TourRequest } from '../services/tour-requests.types';
 import type { ConfidenceField, ScorePart, TourRequestExtraction } from '../services/tour-request-ai.types';
 
@@ -70,13 +71,16 @@ export function aiErrorMessage(error: unknown): string {
  * FOC 1/15, phân khúc và markup tối thiểu của phân khúc (cùng giả định BE dùng khi ước tính giá).
  */
 export function quoteHref(r: TourRequest, tourId: number, markupPercent?: number | null): string {
-  const paying = (r.adultCount ?? 0) + (r.childCount ?? 0);
+  // Chính sách trẻ em: báo giá chỉ tính khách (người lớn); trẻ em báo theo % giá đoàn, không vào số khách.
+  const paying = payingGuestsFromRequest(r.adultCount);
+  const children = Math.max(0, r.childCount ?? 0);
   const p = new URLSearchParams({ tourRequestId: String(r.id), partnerId: String(r.partnerAgentId) });
   if (r.startDate) p.set('startDate', r.startDate);
   if (paying > 0) {
     p.set('paying', String(paying));
     p.set('foc', String(focFor(paying)));
   }
+  if (children > 0) p.set('children', String(children));
   if (r.marketSegmentId) p.set('segmentId', String(r.marketSegmentId));
   if (markupPercent !== null && markupPercent !== undefined) p.set('markup', String(markupPercent));
   return `/tours/${tourId}/quotation/new?${p}`;

@@ -1,5 +1,6 @@
 import type { ServiceType } from '@/types/common';
 import type { PrintLanguage } from '../services/quotation.types';
+import type { ChildBand } from './child-pricing';
 import { ZH } from './print-labels-zh';
 
 /** Nhãn cố định của bản in — có đủ 3 ngôn ngữ (EXPERIENCE › Print & Export). */
@@ -72,6 +73,15 @@ export interface PrintLabels {
   diffVsFirst: (code: string) => string;
   notIncludedInOption: string;
   categoryShort: Record<ServiceType, string>;
+  /** Bảng giá trẻ em (chính sách theo giá/khách và giường riêng). */
+  childTitle: string;
+  childBands: Record<ChildBand, string>;
+  colChild: string;
+  colChildRate: string;
+  childRate: (pct: number) => string;
+  childFree: string;
+  childAsAdult: string;
+  childNote: string;
 }
 
 const VI: PrintLabels = {
@@ -160,6 +170,20 @@ const VI: PrintLabels = {
     attraction: 'Tham quan',
     visa: 'Visa',
   },
+  childTitle: 'Giá trẻ em',
+  childBands: {
+    UNDER_3: 'Dưới 3 tuổi',
+    AGE_3_6: 'Từ 3 đến dưới 6 tuổi, ngủ chung giường với bố mẹ',
+    AGE_6_12: 'Từ 6 đến dưới 12 tuổi, ngủ chung giường với bố mẹ',
+    OWN_BED: 'Trẻ em ngủ giường riêng',
+  },
+  colChild: 'Độ tuổi',
+  colChildRate: 'Mức giá',
+  childRate: (p) => `${p}% giá đoàn`,
+  childFree: 'Miễn phí',
+  childAsAdult: 'Như người lớn',
+  childNote:
+    'Giá trẻ em tính theo giá mỗi khách của phương án. Số khách báo giá chưa gồm trẻ ngủ chung giường; trẻ ngủ giường riêng tính như một khách.',
 };
 
 const EN: PrintLabels = {
@@ -248,6 +272,20 @@ const EN: PrintLabels = {
     attraction: 'Sightseeing',
     visa: 'Visa',
   },
+  childTitle: 'Child rates',
+  childBands: {
+    UNDER_3: 'Under 3 years',
+    AGE_3_6: '3 to under 6 years, sharing bed with parents',
+    AGE_6_12: '6 to under 12 years, sharing bed with parents',
+    OWN_BED: 'Child with own bed',
+  },
+  colChild: 'Age',
+  colChildRate: 'Rate',
+  childRate: (p) => `${p}% of group rate`,
+  childFree: 'Free',
+  childAsAdult: 'Same as adult',
+  childNote:
+    'Child rates are based on the price per person of each option. The guest count excludes children sharing a bed; a child with own bed counts as one guest.',
 };
 
 export const PRINT_LABELS: Record<PrintLanguage, PrintLabels> = { vi: VI, en: EN, zh: ZH };

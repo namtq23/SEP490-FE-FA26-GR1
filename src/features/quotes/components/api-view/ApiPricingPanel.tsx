@@ -8,6 +8,7 @@ import { formatDate } from '@/lib/format';
 import { usePricingCalendar } from '../../hooks/use-quotation-pricing';
 import type { BackendQuotationDetail } from '../../services/quotation-detail.api';
 import type { QuotationPricing } from '../../services/quotation-pricing.api';
+import { ApiChildRates } from './ApiChildRates';
 import { ApiPaxTiers } from './ApiPaxTiers';
 import { ApiPriceAdvice } from './ApiPriceAdvice';
 import type { QuotationCommand } from '../../services/quotation-workspace.api';
@@ -155,6 +156,7 @@ export function ApiPricingPanel({
             </div>
           )}
         </div>
+        <ApiChildRates detail={detail} money={money} />
         <ApiPaxTiers
           quotationId={quotationId}
           detail={detail}

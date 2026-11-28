@@ -220,7 +220,11 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
         <Banner
           variant="info"
           title={`Điền sẵn từ yêu cầu tour #${prefill.tourRequestId}`}
-          detail="Đối tác, ngày đi, số khách (FOC 1/15), thị trường và markup tối thiểu của thị trường lấy từ yêu cầu — cùng giả định với giá ước tính của trợ lý. Nhập tỷ giá rồi kiểm lại trước khi tạo."
+          detail={`Đối tác, ngày đi, số khách (FOC 1/15), thị trường và markup tối thiểu của thị trường lấy từ yêu cầu — cùng giả định với giá ước tính của trợ lý. Nhập tỷ giá rồi kiểm lại trước khi tạo.${
+            prefill.children
+              ? ` Yêu cầu có ghi ${prefill.children} trẻ em: không tính vào số khách; bản gửi khách tự kèm chính sách giá trẻ em chung.`
+              : ''
+          }`}
           action={
             <Button asChild variant="outline" size="sm">
               <Link to={`/tour-requests/${prefill.tourRequestId}`}>Xem yêu cầu</Link>
@@ -393,7 +397,11 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
                 className="text-danger"
                 disabled={draft.saving}
                 onClick={() => {
-                  if (!window.confirm('Xoá nháp form báo giá này và quay về chương trình? Không khôi phục được.'))
+                  if (
+                    !window.confirm(
+                      'Xoá nháp form báo giá này và quay về chương trình? Không khôi phục được.',
+                    )
+                  )
                     return;
                   void draft
                     .discard()

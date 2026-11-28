@@ -4,7 +4,7 @@ import { readQuotePrefill } from './quote-prefill';
 describe('readQuotePrefill', () => {
   it('đọc dữ liệu điền sẵn từ gợi ý chuyến', () => {
     const p = new URLSearchParams(
-      'tourRequestId=12&partnerId=7&startDate=2027-01-20&paying=30&foc=2&segmentId=2&markup=12.5',
+      'tourRequestId=12&partnerId=7&startDate=2027-01-20&paying=30&foc=2&segmentId=2&markup=12.5&children=3',
     );
     expect(readQuotePrefill(p)).toEqual({
       tourRequestId: 12,
@@ -14,6 +14,7 @@ describe('readQuotePrefill', () => {
       foc: 2,
       segmentId: 2,
       markup: 12.5,
+      children: 3,
     });
   });
 
@@ -28,6 +29,7 @@ describe('readQuotePrefill', () => {
       foc: null,
       segmentId: null,
       markup: null,
+      children: null,
     });
   });
 });

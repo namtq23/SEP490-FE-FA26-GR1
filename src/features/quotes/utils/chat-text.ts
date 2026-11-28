@@ -2,6 +2,7 @@ import { addDays } from '@/lib/dates';
 import type { PrintLanguage } from '../services/quotation.types';
 import type { PrintModel } from './print-content';
 import { formatPrintDate, formatPrintMoney } from './print-format';
+import { printChildRows } from './print-child-rates';
 import { PRINT_LABELS } from './print-labels';
 
 /**
@@ -75,6 +76,18 @@ export function buildChatText(input: ChatTextInput): string {
         ? `${label}: ${amount(all[0].singleSupplementUsd)}`
         : `${label}: ${all.map((o) => `${o.code} ${amount(o.singleSupplementUsd)}`).join(' · ')}`,
     );
+  }
+  const children = printChildRows(model, L);
+  if (children.length) {
+    out.push('', `${L.childTitle}:`);
+    for (const row of children) {
+      const prices = row.prices.every((p) => p === null)
+        ? ''
+        : model.options.length === 1
+          ? ` (${formatPrintMoney(row.prices[0] ?? 0, lang)})`
+          : ` (${model.options.map((o, k) => `${o.code} ${formatPrintMoney(row.prices[k] ?? 0, lang)}`).join(' · ')})`;
+      out.push(`- ${row.label}: ${row.rate}${prices}`);
+    }
   }
   out.push(`${L.validUntil}: ${model.validUntil}`);
   return out.join('\n');
