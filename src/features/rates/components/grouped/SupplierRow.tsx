@@ -83,7 +83,7 @@ export function SupplierRow(p: SupplierRowProps) {
           type="button"
           tabIndex={-1}
           onClick={() => peek()}
-          className="block max-w-52 truncate text-left font-semibold text-ink hover:text-primary-ink hover:underline"
+          className="block max-w-80 min-w-56 text-left font-semibold text-pretty text-ink hover:text-primary-ink hover:underline"
           title={`Xem nhanh ${g.supplierName}`}
         >
           {g.supplierName}
