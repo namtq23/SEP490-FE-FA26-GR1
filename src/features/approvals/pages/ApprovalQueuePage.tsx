@@ -64,12 +64,7 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
 
   return (
     <div className="flex flex-col gap-4">
-      {!transportOnly && (
-        <PageHeader
-          title="Duyệt giá"
-          description="Bảng giá chờ duyệt — sắp theo thời gian chờ, lâu nhất ở trên."
-        />
-      )}
+      {!transportOnly && <PageHeader title="Duyệt giá" description="Bảng giá chờ duyệt" />}
       {!USE_MOCK && !transportOnly && <QuoteApprovalQueue />}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar

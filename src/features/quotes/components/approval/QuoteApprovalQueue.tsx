@@ -1,6 +1,8 @@
-import { ChevronRight, ClipboardCheck, UserRound } from 'lucide-react';
-import { Link } from 'react-router';
+import { ClipboardCheck } from 'lucide-react';
+import { Link, useNavigate } from 'react-router';
 import { Banner } from '@/components/common/Banner';
+import { Button } from '@/components/ui/button';
+import { formatDate, formatPercent } from '@/lib/format';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { canApproveQuotation } from '@/lib/permissions';
 import { usePendingApprovalQuotations } from '../../hooks/use-quotation-approval';
@@ -8,11 +10,16 @@ import { usePendingApprovalQuotations } from '../../hooks/use-quotation-approval
 const money = (n: number, currency: string) =>
   `${n.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} ${currency}`;
 
+/** Lãi gộp % trên giá bán (như cột Lãi gộp ở danh sách báo giá); null khi chưa có giá bán. */
+const marginPct = (total: number, cost: number) => (total > 0 ? ((total - cost) / total) * 100 : null);
+
 /**
  * Báo giá chờ Tổng quản duyệt (duyệt báo giá tùy chọn). Chỉ hiện với người có quyền `quotation.approve`
- * và khi có báo giá đang chờ; bấm một dòng để mở báo giá và Duyệt / Trả về.
+ * và khi có báo giá đang chờ. Cùng kiểu bảng với hàng đợi duyệt giá bên dưới; bấm dòng hoặc "Mở duyệt"
+ * để mở báo giá và Duyệt / Trả về.
  */
 export function QuoteApprovalQueue() {
+  const navigate = useNavigate();
   const { user, codes } = usePermissions();
   const enabled = canApproveQuotation(user, codes);
   const queue = usePendingApprovalQuotations(enabled);
@@ -22,36 +29,97 @@ export function QuoteApprovalQueue() {
   const rows = (queue.data ?? []).filter((q) => String(q.createdBy) !== String(user?.id));
   if (rows.length === 0) return null;
   return (
-    <section aria-labelledby="quote-approval-queue" className="flex flex-col gap-2 rounded-lg border p-3">
-      <h2 id="quote-approval-queue" className="flex items-center gap-2 text-body font-semibold">
-        <ClipboardCheck aria-hidden className="size-4 text-gold-ink" />
-        Báo giá chờ bạn duyệt ({rows.length})
-      </h2>
-      <ul className="flex flex-col divide-y">
-        {rows.map((q) => (
-          <li key={q.id}>
-            <Link
-              to={`/quotes/${q.id}`}
-              className="flex items-center gap-3 py-2 text-table hover:bg-sheet-2 focus-visible:outline-2 focus-visible:outline-ring"
-            >
-              <span className="min-w-0 flex-1 truncate font-semibold">
-                {q.quotationNumber} v{q.versionNumber} · {q.tourName}
-              </span>
-              {q.createdByName && (
-                <span
-                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-sheet-2 px-2.5 py-0.5 font-semibold text-ink"
-                  title="Người tạo báo giá"
+    <section
+      aria-labelledby="quote-approval-queue"
+      className="overflow-hidden rounded-xl border border-gold/40 bg-sheet shadow-card"
+    >
+      <header className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-rule bg-gold-wash/60 px-4 py-2.5">
+        <h2 id="quote-approval-queue" className="flex items-center gap-2 text-body font-semibold text-ink">
+          <ClipboardCheck aria-hidden className="size-4 text-gold-ink" />
+          Báo giá chờ bạn duyệt
+          <span className="text-white rounded-full bg-gold px-2 text-caption font-semibold tabular-nums">
+            {rows.length}
+          </span>
+        </h2>
+        <span className="text-caption text-ink-3">Mở báo giá để Duyệt hoặc Trả về cho sale</span>
+      </header>
+      <div className="overflow-x-auto">
+        <table className="data-table w-full border-collapse">
+          <thead>
+            <tr>
+              <th scope="col" className="px-3 text-left">
+                Báo giá / đối tác
+              </th>
+              <th scope="col" className="px-3 text-left">
+                Khởi hành
+              </th>
+              <th scope="col" className="px-3 text-right">
+                Khách
+              </th>
+              <th scope="col" className="px-3 text-left">
+                Người tạo
+              </th>
+              <th scope="col" className="px-3 text-right">
+                Tổng tiền
+              </th>
+              <th scope="col" className="px-3 text-right">
+                Lãi gộp
+              </th>
+              <th scope="col" className="px-3">
+                <span className="sr-only">Thao tác</span>
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((q) => {
+              const margin = marginPct(q.totalAmount, q.totalCostAmount);
+              return (
+                <tr
+                  key={q.id}
+                  className="cursor-pointer hover:bg-sheet-2"
+                  onClick={() => navigate(`/quotes/${q.id}`)}
                 >
-                  <UserRound aria-hidden className="size-4 text-gold-ink" />
-                  {q.createdByName}
-                </span>
-              )}
-              <span className="whitespace-nowrap tabular-nums">{money(q.totalAmount, q.currencyCode)}</span>
-              <ChevronRight aria-hidden className="size-4 shrink-0 text-ink-3" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+                  <td className="px-3">
+                    <span className="block font-mono text-caption text-ink-3">
+                      {q.quotationNumber} · v{q.versionNumber}
+                    </span>
+                    <span className="block max-w-md truncate font-medium text-ink" title={q.tourName}>
+                      {q.tourName}
+                    </span>
+                    <span className="block max-w-md truncate text-caption text-ink-3" title={q.partnerName}>
+                      {q.partnerName}
+                    </span>
+                  </td>
+                  <td className="num px-3 whitespace-nowrap">{formatDate(q.startDate)}</td>
+                  <td className="num px-3 text-right whitespace-nowrap">
+                    {q.payingGuestCount}
+                    {q.focGuestCount > 0 && ` + ${q.focGuestCount} FOC`}
+                  </td>
+                  <td className="px-3 whitespace-nowrap">{q.createdByName ?? `Sale #${q.createdBy}`}</td>
+                  <td className="px-3 text-right whitespace-nowrap">
+                    <span className="num block font-semibold text-ink">
+                      {money(q.totalAmount, q.currencyCode)}
+                    </span>
+                    <span className="num block text-caption text-ink-3">
+                      {money(q.pricePerPerson, q.currencyCode)}/khách
+                    </span>
+                  </td>
+                  <td className="num px-3 text-right whitespace-nowrap">
+                    {margin === null ? '—' : formatPercent(margin)}
+                  </td>
+                  <td className="px-3 text-right">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link to={`/quotes/${q.id}`} onClick={(e) => e.stopPropagation()}>
+                        Mở duyệt
+                      </Link>
+                    </Button>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
     </section>
   );
 }
