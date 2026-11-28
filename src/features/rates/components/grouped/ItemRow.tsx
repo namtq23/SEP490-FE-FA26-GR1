@@ -53,7 +53,7 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
           />
         </span>
       </td>
-      <td className="py-1 pr-3 pl-7" colSpan={2}>
+      <td className="pr-3 pl-7" colSpan={2}>
         <span className="inline-flex max-w-72 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="text-ink">{item.serviceName}</span>
           <span className="font-mono text-caption text-ink-3">{item.serviceCode}</span>
@@ -65,7 +65,7 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
       {ctx.segments.map((s) => {
         const e = item.bySegment[s.id];
         return (
-          <td key={s.id} className="px-2 text-right">
+          <td key={s.id} className="px-3 text-right">
             {e ? (
               <PriceButton
                 entry={e}

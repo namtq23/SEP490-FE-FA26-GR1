@@ -55,7 +55,6 @@ export function SupplierGroupTable({
             role="treegrid"
             aria-label="Kho giá theo nhà cung cấp"
             className="data-table w-full border-collapse"
-            data-density="dense"
           >
             <thead>
               <tr>
@@ -76,12 +75,7 @@ export function SupplierGroupTable({
                   Hiệu lực / HĐ
                 </th>
                 {ctx.segments.map((s) => (
-                  <th
-                    key={s.id}
-                    scope="col"
-                    className="min-w-24 px-2 py-1 text-right leading-tight whitespace-normal"
-                    title={`NET ${unit}`}
-                  >
+                  <th key={s.id} scope="col" className="min-w-24 px-3 text-right" title={`NET ${unit}`}>
                     {s.name}
                   </th>
                 ))}

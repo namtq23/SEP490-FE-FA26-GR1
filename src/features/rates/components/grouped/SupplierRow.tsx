@@ -78,12 +78,12 @@ export function SupplierRow(p: SupplierRowProps) {
           />
         </span>
       </td>
-      <td className="py-1 pr-3">
+      <td className="pr-3">
         <button
           type="button"
           tabIndex={-1}
           onClick={() => peek()}
-          className="block max-w-80 min-w-56 text-left font-semibold text-pretty text-ink hover:text-primary-ink hover:underline"
+          className="block max-w-80 min-w-56 text-left font-medium text-pretty text-ink hover:text-primary-ink hover:underline"
           title={`Xem nhanh ${g.supplierName}`}
         >
           {g.supplierName}
@@ -133,7 +133,7 @@ export function SupplierRow(p: SupplierRowProps) {
       {ctx.segments.map((s) => {
         const low = g.lowest[s.id];
         return (
-          <td key={s.id} className="px-2 text-right">
+          <td key={s.id} className="px-3 text-right">
             {low ? (
               <PriceButton
                 entry={low.entry}
