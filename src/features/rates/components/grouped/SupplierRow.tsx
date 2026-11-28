@@ -1,4 +1,5 @@
 import { ChevronRight, TriangleAlert } from 'lucide-react';
+import { SERVICE_TYPE_LABELS } from '@/lib/labels';
 import type { KeyboardEvent } from 'react';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDate, formatDayMonth, formatNumber } from '@/lib/format';
@@ -37,7 +38,7 @@ export function SupplierRow(p: SupplierRowProps) {
   const survey = summary?.latestSurvey;
   const pickedHere = ctx.picked.filter((i) => i.supplierId === g.supplierId).length;
   const cols = extraColumns(ctx.type);
-  const tier = ctx.type === 'hotel' ? summary?.starTierName || ctx.starTierName(g.starTierId) : '';
+  const tier = g.serviceType === 'hotel' ? summary?.starTierName || ctx.starTierName(g.starTierId) : '';
   const peek = (serviceItemId?: string, segmentId?: string) =>
     ctx.onPeek({ supplierId: g.supplierId, serviceItemId, segmentId, useDate: ctx.useDate });
   return (
@@ -89,9 +90,10 @@ export function SupplierRow(p: SupplierRowProps) {
         </button>
         <span className="block text-caption whitespace-nowrap text-ink-3">
           {[
+            ctx.type ? '' : SERVICE_TYPE_LABELS[g.serviceType],
             tier,
             summary?.regionName || ctx.regionName(g.regionId),
-            `${g.items.length} ${ITEM_NOUN[ctx.type]}`,
+            `${g.items.length} ${ITEM_NOUN[g.serviceType]}`,
           ]
             .filter(Boolean)
             .join(' · ')}

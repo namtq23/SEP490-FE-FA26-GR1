@@ -48,9 +48,7 @@ export function useRatePage(firstPickedSegment?: string, transportOnly = false) 
         ? allowedTypes[0]
         : undefined;
   const displayValues = { ...values, type: type ?? ALL };
-  const view: RateView = !type
-    ? 'cell'
-    : ((params.get('view') as RateView | null) ?? defaultRateView(type, ALL));
+  const view: RateView = (params.get('view') as RateView | null) ?? defaultRateView(type, ALL);
   const setView = useCallback(
     (v: RateView) =>
       setParams(

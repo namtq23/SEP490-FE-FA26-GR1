@@ -65,26 +65,27 @@ function RateSearchContent({ transportOnly = false }: { transportOnly?: boolean 
     [],
   );
 
-  const ctx: GroupedContext | null = page.type
-    ? {
-        type: page.type,
-        useDate: values.date,
-        exchangeRate: DEFAULT_EXCHANGE_RATE,
-        segments: page.segments,
-        summaries: page.summaryMap,
-        regionName: catalog.regionName,
-        starTierName: catalog.starTierName,
-        picked: picks.items,
-        max: MAX_BOARD,
-        onToggle: picks.toggleEntry,
-        // Mở từ tên NCC: dùng phân khúc đang lọc để tô cột và xét quy tắc theo phân khúc.
-        onPeek: (t) =>
-          openPeek({
-            ...t,
-            segmentId: t.segmentId ?? (values.segment !== 'all' ? values.segment : undefined),
-          }),
-      }
-    : null;
+  const ctx: GroupedContext | null =
+    page.view === 'supplier'
+      ? {
+          type: page.type ?? null,
+          useDate: values.date,
+          exchangeRate: DEFAULT_EXCHANGE_RATE,
+          segments: page.segments,
+          summaries: page.summaryMap,
+          regionName: catalog.regionName,
+          starTierName: catalog.starTierName,
+          picked: picks.items,
+          max: MAX_BOARD,
+          onToggle: picks.toggleEntry,
+          // Mở từ tên NCC: dùng phân khúc đang lọc để tô cột và xét quy tắc theo phân khúc.
+          onPeek: (t) =>
+            openPeek({
+              ...t,
+              segmentId: t.segmentId ?? (values.segment !== 'all' ? values.segment : undefined),
+            }),
+        }
+      : null;
   const active = page.view === 'supplier' ? page.grouped : page.flat;
   const empty = (
     <RateEmpty
@@ -115,7 +116,7 @@ function RateSearchContent({ transportOnly = false }: { transportOnly?: boolean 
         />
       </div>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <RateViewToggle value={page.view} onChange={page.setView} supplierDisabled={!page.type} />
+        <RateViewToggle value={page.view} onChange={page.setView} />
         <span className="text-caption text-ink-3" aria-live="polite">
           {status} · đã chọn {picks.items.length}/{MAX_BOARD}
         </span>

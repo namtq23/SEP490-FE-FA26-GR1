@@ -43,7 +43,7 @@ export function SupplierGroupTable({
   );
   const nav = useTreeNav(list, handlers);
   const cols = extraColumns(ctx.type);
-  const unit = SERVICE_UNIT_LABELS[ctx.type];
+  const unit = ctx.type ? SERVICE_UNIT_LABELS[ctx.type] : 'theo đơn vị của từng dịch vụ';
   const colCount = 4 + ctx.segments.length + (cols.extra ? 1 : 0) + (cols.foc ? 1 : 0);
 
   if (!isLoading && list.length === 0) return <>{empty}</>;
@@ -63,7 +63,11 @@ export function SupplierGroupTable({
                   <span className="sr-only">Mở / chọn</span>
                 </th>
                 <th scope="col" className="pr-3 text-left">
-                  {ctx.type === 'hotel' ? 'NCC · hạng · khu vực' : 'NCC · khu vực'}
+                  {ctx.type === 'hotel'
+                    ? 'NCC · hạng · khu vực'
+                    : ctx.type
+                      ? 'NCC · khu vực'
+                      : 'NCC · loại · khu vực'}
                 </th>
                 <th scope="col" className="px-3 text-left">
                   Khảo sát
