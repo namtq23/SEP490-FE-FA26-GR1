@@ -26,34 +26,34 @@ export function QuoteApprovalTable({
     <div className="overflow-x-auto">
       <table className="data-table w-full table-fixed border-collapse">
         <caption className="sr-only">Báo giá chờ duyệt</caption>
-        {/* Độ rộng cố định theo tỉ lệ: các cột dãn đều, dòng nào cũng thẳng hàng (có hay không có tiêu đề). */}
+        {/* 5 cột số liệu cùng độ rộng và cùng căn giữa → khoảng cách giữa các cột đều nhau. */}
         <colgroup>
-          <col className="w-[30%]" />
-          <col className="w-[13%]" />
+          <col className="w-[28%]" />
           <col className="w-[12%]" />
-          <col className="w-[15%]" />
-          <col className="w-[14%]" />
-          <col className="w-[8%]" />
-          <col className="w-[8%]" />
+          <col className="w-[12%]" />
+          <col className="w-[12%]" />
+          <col className="w-[12%]" />
+          <col className="w-[12%]" />
+          <col className="w-[12%]" />
         </colgroup>
         <thead className={showHeader ? undefined : 'sr-only'}>
           <tr>
             <th scope="col" className="px-3 text-left">
               Báo giá / đối tác
             </th>
-            <th scope="col" className="px-3 text-left">
+            <th scope="col" className="px-3 text-center">
               Khởi hành
             </th>
             <th scope="col" className="px-3 text-center">
               Khách
             </th>
-            <th scope="col" className="px-3 text-left">
+            <th scope="col" className="px-3 text-center">
               Người tạo
             </th>
-            <th scope="col" className="px-3 text-right">
+            <th scope="col" className="px-3 text-center">
               Tổng tiền
             </th>
-            <th scope="col" className="px-3 text-right">
+            <th scope="col" className="px-3 text-center">
               Lãi gộp
             </th>
             <th scope="col" className="px-3">
@@ -78,23 +78,21 @@ export function QuoteApprovalTable({
                     {q.partnerName}
                   </span>
                 </td>
-                <td className="px-3 whitespace-nowrap tabular-nums">{formatDate(q.startDate)}</td>
+                <td className="px-3 text-center whitespace-nowrap tabular-nums">{formatDate(q.startDate)}</td>
                 <td className="px-3 text-center whitespace-nowrap tabular-nums">
                   {q.payingGuestCount}
                   {q.focGuestCount > 0 && ` + ${q.focGuestCount} FOC`}
                 </td>
-                <td className="truncate px-3 whitespace-nowrap">
+                <td className="truncate px-3 text-center whitespace-nowrap">
                   {q.createdByName ?? `Sale #${q.createdBy}`}
                 </td>
-                <td className="px-3 text-right whitespace-nowrap">
-                  <span className="num block font-semibold text-ink">
-                    {money(q.totalAmount, q.currencyCode)}
-                  </span>
-                  <span className="num block text-caption text-ink-3">
+                <td className="px-3 text-center whitespace-nowrap tabular-nums">
+                  <span className="block font-semibold text-ink">{money(q.totalAmount, q.currencyCode)}</span>
+                  <span className="block text-caption text-ink-3">
                     {money(q.pricePerPerson, q.currencyCode)}/khách
                   </span>
                 </td>
-                <td className="num px-3 text-right whitespace-nowrap">
+                <td className="px-3 text-center whitespace-nowrap tabular-nums">
                   {margin === null ? '—' : formatPercent(margin)}
                 </td>
                 <td className="px-3 text-right">
