@@ -147,7 +147,12 @@ export function QuoteListPage() {
               }
             />
           ) : (
-            <QuoteBoard rows={filtered ?? []} floorPct={floorPct} showOwner={viewAll || othersShown} />
+            <QuoteBoard
+              rows={filtered ?? []}
+              floorPct={floorPct}
+              showOwner={viewAll || othersShown}
+              showDrafts={canCreate}
+            />
           )}
           {floorPct !== null && anyBelowFloor && (
             <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">

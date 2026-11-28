@@ -71,7 +71,7 @@ export function QuoteBoardCard({ row, floorPct, showOwner, dragOverlay }: QuoteB
         {` · ${q.code}`}
         {q.revision > 0 && ` · ${revisionLabel(q.revision)}`}
       </p>
-      <div className="mt-2.5 flex items-center justify-between border-t border-rule/70 pt-2 text-caption text-ink-3">
+      <div className="mt-2.5 flex flex-wrap items-center justify-between gap-x-2 border-t border-rule/70 pt-2 text-caption text-ink-3">
         <span className="num">{formatDate(q.departureDate)}</span>
         <span className="num">
           {q.pax}

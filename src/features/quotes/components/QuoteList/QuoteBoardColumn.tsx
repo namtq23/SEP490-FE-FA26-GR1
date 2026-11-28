@@ -17,12 +17,10 @@ export function QuoteBoardColumn({ status, rows, floorPct, showOwner }: QuoteBoa
   const { setNodeRef, isOver } = useDroppable({ id: status });
 
   return (
-    <div className="flex w-72 shrink-0 flex-col overflow-hidden rounded-xl border border-rule bg-sheet-2">
+    <div className="flex min-w-0 flex-col overflow-hidden rounded-xl border border-rule bg-sheet-2">
       <div className="flex items-center justify-between border-b border-rule bg-sheet px-3 py-2.5">
         <StatusBadge entity="quotation" status={status} />
-        <span className="num rounded-full bg-sheet-2 px-2 py-0.5 text-caption text-ink-3">
-          {rows.length}
-        </span>
+        <span className="num rounded-full bg-sheet-2 px-2 py-0.5 text-caption text-ink-3">{rows.length}</span>
       </div>
       <div
         ref={setNodeRef}

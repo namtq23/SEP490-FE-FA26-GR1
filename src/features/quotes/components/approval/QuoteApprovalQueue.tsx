@@ -13,13 +13,20 @@ const money = (n: number, currency: string) =>
 const marginPct = (total: number, cost: number) => (total > 0 ? ((total - cost) / total) * 100 : null);
 
 /** Bảng báo giá chờ duyệt: tour + đối tác, khởi hành, khách, người tạo, tổng, lãi gộp, Mở duyệt. */
-export function QuoteApprovalTable({ rows }: { rows: BackendQuotationHeader[] }) {
+export function QuoteApprovalTable({
+  rows,
+  showHeader = true,
+}: {
+  rows: BackendQuotationHeader[];
+  /** false: ẩn dòng tên cột (thẻ gọn ở màn Báo giá) — vẫn giữ cho trình đọc màn hình. */
+  showHeader?: boolean;
+}) {
   const navigate = useNavigate();
   return (
     <div className="overflow-x-auto">
       <table className="data-table w-full border-collapse">
         <caption className="sr-only">Báo giá chờ duyệt</caption>
-        <thead>
+        <thead className={showHeader ? undefined : 'sr-only'}>
           <tr>
             <th scope="col" className="px-3 text-left">
               Báo giá / đối tác
@@ -113,12 +120,12 @@ export function QuoteApprovalQueue() {
         <h2 id="quote-approval-queue" className="flex items-center gap-2 text-body font-semibold text-ink">
           <ClipboardCheck aria-hidden className="size-4 text-gold-ink" />
           Báo giá chờ bạn duyệt
-          <span className="rounded-full bg-gold px-2 text-caption font-semibold text-sheet tabular-nums">
+          <span className="rounded-sm bg-gold-wash px-1.5 text-caption text-gold-ink tabular-nums">
             {rows.length}
           </span>
         </h2>
       </header>
-      <QuoteApprovalTable rows={rows} />
+      <QuoteApprovalTable rows={rows} showHeader={false} />
     </section>
   );
 }
