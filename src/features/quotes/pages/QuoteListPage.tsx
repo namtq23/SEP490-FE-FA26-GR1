@@ -23,19 +23,25 @@ import { countByStatus, matchesFilter, partnerOptions } from '../utils/list-filt
 import { IS_QUOTATION_DEMO, QUOTATION_DEMO_URL } from '@/lib/quotation-demo';
 import { USE_MOCK } from '@/lib/config';
 import { QuoteApprovalQueue } from '../components/approval/QuoteApprovalQueue';
+import { SendModeBadge } from '../components/QuoteList/SendModeBadge';
+import { canSendQuotationDirect } from '@/lib/permissions';
 
-/** S17 — Báo giá: Sale thấy báo giá của mình; Quản lý/Tổng quản thấy tất cả (chỉ xem). */
+/**
+ * S17 — Báo giá: Sale thấy báo giá của mình + báo giá đã xác nhận của sale khác (chỉ xem), kèm nhãn quyền gửi
+ * thẳng của chính mình; Quản lý/Tổng quản thấy tất cả (chỉ xem).
+ */
 export function QuoteListPage() {
   const navigate = useNavigate();
   const { search } = useLocation();
   // Nhớ tab / bộ lọc / trang đang xem để nút "Danh sách báo giá" trong báo giá quay về đúng chỗ (#113).
   useEffect(() => rememberQuoteList(search), [search]);
-  const { can, user } = usePermissions();
+  const { can, user, codes } = usePermissions();
   const viewAll = can('quotes.view_all');
   const canCreate = can('quotes.edit');
   const { filter, tab, mode, update, clear, isFiltered } = useQuoteListParams();
-  // Sale: báo giá mình tạo + báo giá được chia sẻ quyền sửa.
-  const list = useQuotations(viewAll ? {} : { mine: true }, !!user);
+  // Sale: BE trả báo giá mình tạo + được chia sẻ quyền sửa + báo giá đã xác nhận của sale khác (chỉ xem, #110).
+  const list = useQuotations({}, !!user);
+  const othersShown = !viewAll && (list.data ?? []).some((r) => r.quote.ownerId !== user?.id);
   const floorPct = usePricingContext(today()).data?.marginFloorPct ?? null;
 
   const filtered = useMemo(
@@ -52,8 +58,8 @@ export function QuoteListPage() {
   );
   const partners = useMemo(() => partnerOptions((list.data ?? []).map((r) => r.quote)), [list.data]);
   const columns = useMemo(
-    () => quoteColumns({ floorPct, showOwner: viewAll, showStatus: tab === 'all' }),
-    [floorPct, viewAll, tab],
+    () => quoteColumns({ floorPct, showOwner: viewAll || othersShown, showStatus: tab === 'all' }),
+    [floorPct, viewAll, othersShown, tab],
   );
   const anyBelowFloor =
     floorPct !== null && (rows ?? []).some((r) => r.pricePerPaxUsd > 0 && r.marginPct < floorPct);
@@ -91,7 +97,18 @@ export function QuoteListPage() {
     <div className="flex flex-col gap-section-gap">
       <PageHeader
         title="Báo giá"
-        description={list.data ? (viewAll ? 'Tất cả báo giá · chỉ xem' : 'Báo giá của tôi') : undefined}
+        description={
+          list.data ? (
+            viewAll ? (
+              'Tất cả báo giá · chỉ xem'
+            ) : (
+              <>
+                Báo giá của tôi{othersShown && ' · kèm báo giá đã xác nhận của sale khác (chỉ xem)'}
+                {canCreate && <SendModeBadge direct={canSendQuotationDirect(user, codes)} />}
+              </>
+            )
+          ) : undefined
+        }
         actions={
           <>
             {/* MOCK_QUOTATION_DEMO: nút mở báo giá mẫu; xoá block này và import quotation-demo khi gỡ preview. */}
@@ -130,7 +147,7 @@ export function QuoteListPage() {
               }
             />
           ) : (
-            <QuoteBoard rows={filtered ?? []} floorPct={floorPct} showOwner={viewAll} />
+            <QuoteBoard rows={filtered ?? []} floorPct={floorPct} showOwner={viewAll || othersShown} />
           )}
           {floorPct !== null && anyBelowFloor && (
             <p className="inline-flex items-center gap-1.5 text-caption text-ink-3">
