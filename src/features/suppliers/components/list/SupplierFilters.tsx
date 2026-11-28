@@ -1,6 +1,6 @@
 import { FilterBar } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { filterServiceTypes, SERVICE_TYPE_LABELS } from '@/lib/labels';
 import type { Region } from '@/features/settings/services/catalog.types';
 import { CONTRACT_STATUS_LABELS } from '../../utils/contract-status';
 import type { SupplierListFilter } from '../../utils/supplier-list';
@@ -40,7 +40,7 @@ export function SupplierFilters({
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="all">Loại: Tất cả</SelectItem>
-          {SERVICE_TYPE_ORDER.map((t) => (
+          {filterServiceTypes().map((t) => (
             <SelectItem key={t} value={t}>
               Loại: {SERVICE_TYPE_LABELS[t]}
             </SelectItem>

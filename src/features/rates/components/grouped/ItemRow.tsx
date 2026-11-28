@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils';
 import { formatFocPolicy } from '@/features/quotes/utils/foc';
 import type { RateEntry } from '../../services/rate.types';
 import type { GroupedItem } from '../../utils/rate-grouping';
-import { extraColumns, type GroupedContext } from './grouped-types';
+import { extraColumns, extraValueOf, type GroupedContext } from './grouped-types';
 import { PickBox } from './PickBox';
 import { PriceButton } from './PriceButton';
 
@@ -30,7 +30,7 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
   const p = item.primary;
   const checked = ctx.picked.some((i) => i.serviceItemId === item.serviceItemId);
   const cols = extraColumns(ctx.type);
-  const extraValue = ctx.type === 'hotel' ? p.singleSupplement : p.extraKmPrice;
+  const extraValue = extraValueOf(p);
   return (
     <tr
       data-tree-row={rowKey}
@@ -53,7 +53,7 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
           />
         </span>
       </td>
-      <td className="py-1 pr-3 pl-7" colSpan={2}>
+      <td className="pr-3 pl-7" colSpan={2}>
         <span className="inline-flex max-w-72 flex-wrap items-center gap-x-2 gap-y-0.5">
           <span className="text-ink">{item.serviceName}</span>
           <span className="font-mono text-caption text-ink-3">{item.serviceCode}</span>
@@ -65,7 +65,7 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
       {ctx.segments.map((s) => {
         const e = item.bySegment[s.id];
         return (
-          <td key={s.id} className="px-2 text-right">
+          <td key={s.id} className="px-3 text-right">
             {e ? (
               <PriceButton
                 entry={e}
@@ -88,8 +88,8 @@ export function ItemRow({ item, supplierName, ctx, rowKey, active, onKeyDown, on
         );
       })}
       {cols.extra && (
-        <td className="px-3 text-right">
-          <MoneyText value={extraValue} currency={p.currency} hideSymbol />
+        <td className={cn('px-3 text-right', extraValue == null && 'text-ink-3')}>
+          {extraValue == null ? '—' : <MoneyText value={extraValue} currency={p.currency} hideSymbol />}
         </td>
       )}
       {cols.foc && (

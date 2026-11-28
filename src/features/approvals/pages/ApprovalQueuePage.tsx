@@ -12,6 +12,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import {
   DEPARTMENT_LABELS,
   DEPARTMENT_SERVICE_TYPES,
+  filterServiceTypes,
   SERVICE_TYPE_LABELS,
   SERVICE_TYPE_ORDER,
   departmentOfServiceType,
@@ -102,7 +103,7 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value={ALL}>Loại: Tất cả</SelectItem>
-                {types.map((t) => (
+                {filterServiceTypes(types).map((t) => (
                   <SelectItem key={t} value={t}>
                     Loại: {SERVICE_TYPE_LABELS[t]}
                   </SelectItem>

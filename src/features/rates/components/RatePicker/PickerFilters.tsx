@@ -2,7 +2,7 @@ import { CalendarDays, Search, X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { formatDate } from '@/lib/format';
-import { SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
+import { filterServiceTypes, SERVICE_TYPE_LABELS, SERVICE_TYPE_ORDER } from '@/lib/labels';
 import type { ServiceType } from '@/types/common';
 import type { RatePickerContext } from './types';
 
@@ -75,7 +75,7 @@ export function PickerFilters(p: PickerFiltersProps) {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="all">Loại: Tất cả</SelectItem>
-              {types.map((t) => (
+              {filterServiceTypes(types).map((t) => (
                 <SelectItem key={t} value={t}>
                   Loại: {SERVICE_TYPE_LABELS[t]}
                 </SelectItem>
