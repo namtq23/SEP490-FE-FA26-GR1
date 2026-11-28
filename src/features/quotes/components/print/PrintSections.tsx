@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import type { PrintLanguage } from '../../services/quotation.types';
 import type { PrintModel } from '../../utils/print-content';
 import { formatPrintAmount, formatPrintMoney, printCurrency } from '../../utils/print-format';
+import { printChildRows } from '../../utils/print-child-rates';
 import type { PrintLabels } from '../../utils/print-labels';
 
 interface SectionProps {
@@ -179,6 +180,58 @@ export function PrintPricing({ model, L, lang, heading }: SectionProps) {
           {model.identicalNights && <span className="block">{L.identicalNights}</span>}
         </p>
       </div>
+    </section>
+  );
+}
+
+/** Bảng giá trẻ em: % trên giá mỗi khách của từng phương án, theo tuổi và việc ngủ giường riêng. */
+export function PrintChildRates({ model, L, lang, heading }: SectionProps) {
+  const rows = printChildRows(model, L);
+  if (!rows.length) return null;
+  const multi = model.options.length > 1;
+  return (
+    <section className="quote-print-keep mt-8">
+      <h2 className={cn('quote-print-heading mb-3 text-section text-ink', heading)}>{L.childTitle}</h2>
+      <table className="w-full table-fixed border-collapse border border-rule text-table">
+        <thead>
+          <tr className="bg-sheet-2 text-left text-label tracking-[0.06em] text-ink-3">
+            <th className="px-3 py-2 font-semibold">{L.colChild}</th>
+            <th className="w-32 px-3 py-2 font-semibold">{L.colChildRate}</th>
+            {multi ? (
+              model.options.map((o) => (
+                <th key={o.code} className="w-24 px-2 py-2 text-right font-semibold">
+                  {L.option(o.code)}
+                </th>
+              ))
+            ) : (
+              <th className="w-32 px-3 py-2 text-right font-semibold">{L.colPrice}</th>
+            )}
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map((r) => (
+            <tr key={r.label} className="border-t border-rule align-top">
+              <td className="px-3 py-2 text-ink">{r.label}</td>
+              <td className="px-3 py-2 text-ink-2">{r.rate}</td>
+              {r.prices.map((p, k) => (
+                <td key={model.options[k]?.code ?? k} className="px-2 py-2 text-right">
+                  {p === null ? (
+                    <span className="text-ink-3">—</span>
+                  ) : (
+                    <span className="num font-semibold whitespace-nowrap text-ink">
+                      {formatPrintAmount(p, lang)}
+                    </span>
+                  )}
+                </td>
+              ))}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <p className="mt-2 text-caption text-ink-3">
+        {L.childNote} ({printCurrency(lang)}
+        {L.perPax})
+      </p>
     </section>
   );
 }

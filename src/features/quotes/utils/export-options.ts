@@ -12,6 +12,8 @@ export interface ExportOptions {
   detail: ExportDetail;
   /** Kèm bảng giá theo bậc số khách. */
   tiers: boolean;
+  /** Kèm bảng giá trẻ em (theo giá/khách của từng phương án). */
+  children: boolean;
 }
 
 export const EXPORT_DETAIL_LABELS: Record<ExportDetail, string> = {
@@ -26,7 +28,13 @@ const DETAILS: ExportDetail[] = ['price', 'itinerary', 'services'];
 
 /** Mặc định: mọi phương án hợp lệ, kèm dịch vụ theo ngày, kèm bậc pax. */
 export function defaultExportOptions(available: OptionCode[], lang: PrintLanguage = 'vi'): ExportOptions {
-  return { lang, options: available.length ? available : ['A'], detail: 'services', tiers: true };
+  return {
+    lang,
+    options: available.length ? available : ['A'],
+    detail: 'services',
+    tiers: true,
+    children: true,
+  };
 }
 
 /** Chuẩn hoá tuỳ chọn đã nhớ theo phương án hiện có (phương án đã xoá bị bỏ). */
@@ -42,6 +50,7 @@ export function normalizeExportOptions(
     options: options.length ? options : base.options,
     detail: raw.detail && DETAILS.includes(raw.detail) ? raw.detail : base.detail,
     tiers: typeof raw.tiers === 'boolean' ? raw.tiers : base.tiers,
+    children: typeof raw.children === 'boolean' ? raw.children : base.children,
   };
 }
 

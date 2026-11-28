@@ -81,4 +81,17 @@ export const ZH: PrintLabels = {
     attraction: '景点',
     visa: '签证',
   },
+  childTitle: '儿童价格',
+  childBands: {
+    UNDER_3: '3岁以下',
+    AGE_3_6: '3岁至6岁以下，与父母同床',
+    AGE_6_12: '6岁至12岁以下，与父母同床',
+    OWN_BED: '儿童单独占床',
+  },
+  colChild: '年龄',
+  colChildRate: '收费标准',
+  childRate: (p) => `团费的${p}%`,
+  childFree: '免费',
+  childAsAdult: '同成人价',
+  childNote: '儿童价格按各方案每人团费计算。报价人数不含与父母同床的儿童；单独占床的儿童按一位客人计算。',
 };

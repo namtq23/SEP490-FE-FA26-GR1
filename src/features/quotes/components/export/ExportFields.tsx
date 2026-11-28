@@ -108,6 +108,16 @@ export function ExportFields({ value, onChange, options, idPrefix, tiersDisabled
         </Label>
       </div>
       {tiersDisabledReason && <p className="-mt-2 text-caption text-ink-3">{tiersDisabledReason}</p>}
+      <div className="flex items-center gap-2">
+        <Switch
+          id={`${idPrefix}-children`}
+          checked={value.children}
+          onCheckedChange={(v) => onChange({ children: v })}
+        />
+        <Label htmlFor={`${idPrefix}-children`} className="text-table font-normal">
+          Kèm bảng giá trẻ em
+        </Label>
+      </div>
     </div>
   );
 }

@@ -66,8 +66,19 @@ export function ApiQuotePrintPage({
         detail: opts.detail,
         tiers: wantTiers ? tiers.rows : null,
         focPerPaying: tiers.focPerPaying,
+        childRates: opts.children,
       }),
-    [detail, opts.lang, opts.options, opts.detail, ctx, wantTiers, tiers.rows, tiers.focPerPaying],
+    [
+      detail,
+      opts.lang,
+      opts.options,
+      opts.detail,
+      opts.children,
+      ctx,
+      wantTiers,
+      tiers.rows,
+      tiers.focPerPaying,
+    ],
   );
   const code = `${detail.quotationNumber} · v${detail.versionNumber}`;
   const text = useMemo(

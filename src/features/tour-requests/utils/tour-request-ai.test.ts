@@ -112,17 +112,18 @@ describe('trợ lý tạo chuyến — tạo báo giá từ gợi ý', () => {
     expect([focFor(14), focFor(15), focFor(30), focFor(-1)]).toEqual([0, 1, 2, 0]);
   });
 
-  it('mở form báo giá của tour với dữ liệu yêu cầu và markup tối thiểu của phân khúc', () => {
+  it('mở form báo giá của tour: số khách chỉ gồm người lớn, trẻ em gửi riêng', () => {
     const url = new URL(quoteHref(request, 18, 12.5), 'http://x');
     expect(url.pathname).toBe('/tours/18/quotation/new');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       tourRequestId: '12',
       partnerId: '7',
       startDate: '2027-01-20',
-      paying: '30',
-      foc: '2',
+      paying: '28',
+      foc: '1',
       segmentId: '2',
       markup: '12.5',
+      children: '2',
     });
   });
 

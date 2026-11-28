@@ -3,7 +3,14 @@ import { cn } from '@/lib/utils';
 import type { PrintLanguage } from '../../services/quotation.types';
 import type { PrintModel } from '../../utils/print-content';
 import { PRINT_LABELS } from '../../utils/print-labels';
-import { PrintInclusions, PrintItinerary, PrintOptionDiff, PrintPricing, PrintTerms } from './PrintSections';
+import {
+  PrintChildRates,
+  PrintInclusions,
+  PrintItinerary,
+  PrintOptionDiff,
+  PrintPricing,
+  PrintTerms,
+} from './PrintSections';
 import './quote-print.css';
 
 interface PrintSheetProps {
@@ -78,6 +85,7 @@ export function PrintSheet({ model, code, lang }: PrintSheetProps) {
       <PrintOptionDiff model={model} L={L} lang={lang} heading={heading} />
       <PrintInclusions model={model} L={L} lang={lang} heading={heading} />
       <PrintPricing model={model} L={L} lang={lang} heading={heading} />
+      <PrintChildRates model={model} L={L} lang={lang} heading={heading} />
       <PrintTerms model={model} L={L} lang={lang} heading={heading} />
 
       <footer className="mt-8 border-t border-rule pt-3 text-caption text-ink-3">

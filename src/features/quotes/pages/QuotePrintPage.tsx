@@ -67,8 +67,10 @@ function MockQuotePrintPage() {
       detail: opts.detail,
       tiers: opts.tiers ? tiers.rows : null,
       focPerPaying: tiers.focPerPaying,
+      childRates: opts.children,
     });
   }, [
+    opts.children,
     quote,
     calculation,
     lookups,
