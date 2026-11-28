@@ -1,6 +1,6 @@
-import { CircleCheck, Info } from 'lucide-react';
+import { CircleCheck, ClipboardCheck, Info } from 'lucide-react';
 import { useMemo, useState } from 'react';
-import { useNavigate } from 'react-router';
+import { useNavigate, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
@@ -9,6 +9,8 @@ import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { cn } from '@/lib/utils';
 import {
   DEPARTMENT_LABELS,
   DEPARTMENT_SERVICE_TYPES,
@@ -24,8 +26,8 @@ import { isVisaTransport } from '@/features/group-operations/role-access';
 import { TransportPricingWorkspace } from '@/features/transport-pricing/TransportPricingWorkspace';
 import { queueColumns } from '../components/queue-columns';
 import { useApprovalQueue } from '../hooks/use-approvals';
-import { USE_MOCK } from '@/lib/config';
-import { QuoteApprovalQueue } from '@/features/quotes/components/approval/QuoteApprovalQueue';
+import { QuoteApprovalTable } from '@/features/quotes/components/approval/QuoteApprovalQueue';
+import { usePendingQuoteApprovals } from '@/features/quotes/hooks/use-quotation-approval';
 
 const ALL = 'all';
 const DEFAULTS = { q: '', dept: ALL, type: ALL };
@@ -61,11 +63,24 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
     .filter((r) => !q || `${r.supplierName} ${r.contractCode}`.toLowerCase().includes(q));
   const deptChip =
     scoped && user?.department ? [`Bộ phận: ${DEPARTMENT_LABELS[user.department]}`] : undefined;
+  // Tổng quản (quyền duyệt báo giá): tách "Bảng giá" và "Báo giá" thành 2 tab, tab đang mở giữ trên URL.
+  const quotes = usePendingQuoteApprovals();
+  const showQuoteTab = quotes.enabled && !transportOnly;
+  const [params, setParams] = useSearchParams();
+  const tab = showQuoteTab && params.get('tab') === 'quotes' ? 'quotes' : 'sheets';
+  const setTab = (next: string) =>
+    setParams(
+      (prev) => {
+        const out = new URLSearchParams(prev);
+        if (next === 'quotes') out.set('tab', 'quotes');
+        else out.delete('tab');
+        return out;
+      },
+      { replace: true },
+    );
 
-  return (
-    <div className="flex flex-col gap-4">
-      {!transportOnly && <PageHeader title="Duyệt giá" description="Bảng giá chờ duyệt" />}
-      {!USE_MOCK && !transportOnly && <QuoteApprovalQueue />}
+  const sheets = (
+    <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar
           search={values.q}
@@ -141,6 +156,79 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
         Cờ lệch: ô chênh &gt; 20% so với mùa trước hoặc offer cao hơn giá chung. Bấm "Mở duyệt" để đối chiếu
         cạnh hợp đồng PDF.
       </p>
+    </>
+  );
+
+  return (
+    <div className="flex flex-col gap-4">
+      {!transportOnly && (
+        <PageHeader
+          title="Duyệt giá"
+          description={showQuoteTab ? 'Bảng giá và báo giá chờ duyệt' : 'Bảng giá chờ duyệt'}
+        />
+      )}
+      {showQuoteTab ? (
+        <Tabs value={tab} onValueChange={setTab} className="gap-4">
+          <div className="border-b border-rule">
+            <TabsList variant="line" aria-label="Loại chờ duyệt" className="h-9">
+              <TabTrigger value="sheets" label="Bảng giá" count={queue.data?.length} />
+              <TabTrigger
+                value="quotes"
+                label="Báo giá"
+                count={quotes.isLoading ? undefined : quotes.rows.length}
+              />
+            </TabsList>
+          </div>
+          <TabsContent value="sheets" className="flex flex-col gap-4">
+            {sheets}
+          </TabsContent>
+          <TabsContent value="quotes" className="flex flex-col gap-4">
+            <QuoteTab {...quotes} />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        sheets
+      )}
     </div>
+  );
+}
+
+function TabTrigger({ value, label, count }: { value: string; label: string; count?: number }) {
+  return (
+    <TabsTrigger value={value} className="group/tab gap-2 px-3">
+      {label}
+      {count !== undefined && (
+        <span
+          className={cn(
+            'num rounded-full bg-sheet-2 px-1.5 text-caption text-ink-3',
+            'group-data-[state=active]/tab:bg-primary-wash group-data-[state=active]/tab:text-primary-ink',
+          )}
+        >
+          {count}
+        </span>
+      )}
+    </TabsTrigger>
+  );
+}
+
+/** Tab "Báo giá": báo giá Sale gửi Tổng quản duyệt trước khi gửi khách (duyệt báo giá tùy chọn). */
+function QuoteTab({ rows, isLoading, error }: ReturnType<typeof usePendingQuoteApprovals>) {
+  if (error)
+    return <Banner variant="danger" title="Chưa tải được báo giá chờ duyệt" detail={error.message} />;
+  if (!isLoading && rows.length === 0)
+    return (
+      <EmptyState
+        icon={ClipboardCheck}
+        title="Không còn báo giá nào chờ duyệt."
+        description="Báo giá Sale gửi duyệt sẽ hiện ở đây và trên chuông thông báo."
+      />
+    );
+  return (
+    <>
+      <span className="self-end text-caption text-ink-3">{rows.length} báo giá chờ duyệt</span>
+      <div className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card">
+        <QuoteApprovalTable rows={rows} />
+      </div>
+    </>
   );
 }
