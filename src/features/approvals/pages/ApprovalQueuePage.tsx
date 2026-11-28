@@ -197,11 +197,12 @@ function TabTrigger({ value, label, count }: { value: string; label: string; cou
   return (
     <TabsTrigger value={value} className="group/tab gap-2 px-3">
       {label}
+      {/* Đỏ khi còn việc chờ duyệt để Tổng quản nhận ra ngay; 0 thì xám. */}
       {count !== undefined && (
         <span
           className={cn(
-            'num rounded-full bg-sheet-2 px-1.5 text-caption text-ink-3',
-            'group-data-[state=active]/tab:bg-primary-wash group-data-[state=active]/tab:text-primary-ink',
+            'min-w-5 rounded-full px-1.5 text-center text-caption leading-5 font-semibold tabular-nums',
+            count > 0 ? 'bg-danger text-sheet' : 'bg-sheet-2 text-ink-3',
           )}
         >
           {count}

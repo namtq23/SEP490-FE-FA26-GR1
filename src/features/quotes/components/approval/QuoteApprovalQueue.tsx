@@ -61,7 +61,7 @@ export function QuoteApprovalTable({ rows }: { rows: BackendQuotationHeader[] })
                     {q.partnerName}
                   </span>
                 </td>
-                <td className="num px-3 whitespace-nowrap">{formatDate(q.startDate)}</td>
+                <td className="px-3 whitespace-nowrap tabular-nums">{formatDate(q.startDate)}</td>
                 <td className="num px-3 text-right whitespace-nowrap">
                   {q.payingGuestCount}
                   {q.focGuestCount > 0 && ` + ${q.focGuestCount} FOC`}
@@ -113,7 +113,7 @@ export function QuoteApprovalQueue() {
         <h2 id="quote-approval-queue" className="flex items-center gap-2 text-body font-semibold text-ink">
           <ClipboardCheck aria-hidden className="size-4 text-gold-ink" />
           Báo giá chờ bạn duyệt
-          <span className="text-white rounded-full bg-gold px-2 text-caption font-semibold tabular-nums">
+          <span className="rounded-full bg-gold px-2 text-caption font-semibold text-sheet tabular-nums">
             {rows.length}
           </span>
         </h2>
