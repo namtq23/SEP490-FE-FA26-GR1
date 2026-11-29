@@ -7,10 +7,13 @@ import { splitPriceSource } from '@/features/price-sheets/utils/attraction-price
 import type { BackendQuotationDetail, BackendQuotationItem } from '../../services/quotation-detail.api';
 import type { QuotationPriceOption } from '../../services/quotation-price-options.api';
 import {
+  fetchMenuPackage,
   fetchPriceContract,
   fetchServicePrice,
   type PriceSourceDetail,
+  type PriceSourceMenu,
 } from '../../services/price-source.api';
+import { MEAL_TYPE_LABELS, type MealType } from '@/features/suppliers/services/service-item.types';
 import { AskDocumentsButton } from '@/features/ai-qa';
 import styles from './PriceSourcePanel.module.css';
 
@@ -92,6 +95,15 @@ export function PriceSourcePanel({
     staleTime: 60_000,
   });
 
+  // Suất ăn: menu của set đang chọn để sale đối chiếu khi đổi set.
+  const menuPackageId = source?.menuPackageId ?? null;
+  const menu = useQuery({
+    queryKey: ['quote-price-menu', menuPackageId],
+    queryFn: () => fetchMenuPackage(menuPackageId!),
+    enabled: menuPackageId != null,
+    staleTime: 60_000,
+  });
+
   const usageDate = addDays(detail.startDate, dayNumber - 1);
 
   if (!source) {
@@ -149,6 +161,15 @@ export function PriceSourcePanel({
         <strong>{source.serviceName || source.supplierName}</strong>
         {source.serviceName && source.supplierName && <span>{source.supplierName}</span>}
       </div>
+
+      {menuPackageId != null && (
+        <MenuBlock
+          menu={menu.data}
+          loading={menu.isPending}
+          failed={!!menu.error}
+          guests={detail.payingGuestCount + detail.focGuestCount}
+        />
+      )}
 
       <section className={styles.block} aria-label="Giá nguồn">
         <div className={styles.price}>
@@ -250,6 +271,45 @@ export function PriceSourcePanel({
         <p className={styles.footnote}>Cập nhật giá lần cuối {formatDateTime(source.updatedAt)}</p>
       )}
     </div>
+  );
+}
+
+/** Bữa · khách tối thiểu · nội dung menu (cùng dữ liệu tab Dịch vụ của NCC nhà hàng). */
+function MenuBlock({
+  menu,
+  loading,
+  failed,
+  guests,
+}: {
+  menu?: PriceSourceMenu;
+  loading: boolean;
+  failed: boolean;
+  guests: number;
+}) {
+  const meal = menu?.mealType ? MEAL_TYPE_LABELS[menu.mealType.toLowerCase() as MealType] : undefined;
+  const minimum = menu ? (menu.minimumGuests ?? menu.menuItems?.minPax ?? null) : null;
+  const content = menu?.menuContent?.trim() || menu?.menuItems?.items.map((i) => i.name).join(', ') || null;
+  const facts = [meal, minimum ? `Tối thiểu ${minimum} khách` : undefined].filter(Boolean);
+  return (
+    <section className={styles.block} aria-label="Menu">
+      <h4>Menu</h4>
+      {loading ? (
+        <p className={styles.muted}>Đang tải menu…</p>
+      ) : failed || !menu ? (
+        <p className={styles.muted}>Chưa tải được menu.</p>
+      ) : (
+        <>
+          {facts.length > 0 && <p>{facts.join(' · ')}</p>}
+          <p className={styles.note}>{content ?? 'Chưa nhập nội dung menu.'}</p>
+          {minimum != null && guests > 0 && guests < minimum && (
+            <p className={styles.warn}>
+              <AlertTriangle aria-hidden="true" />
+              Đoàn {guests} khách, ít hơn tối thiểu {minimum} khách của set này.
+            </p>
+          )}
+        </>
+      )}
+    </section>
   );
 }
 

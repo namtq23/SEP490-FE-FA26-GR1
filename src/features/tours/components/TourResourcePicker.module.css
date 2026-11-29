@@ -86,6 +86,24 @@
   padding: 16px;
   border: 1px solid var(--rule);
 }
+.resources label input {
+  align-self: flex-start;
+  margin-top: 3px;
+}
+.resourceText {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+}
+.menuFacts {
+  color: var(--c-ink-3);
+  font-size: 12px;
+}
+.menuContent {
+  color: var(--c-ink-2);
+  font-size: 12px;
+  line-height: 1.45;
+}
 .resources label:has(input:checked) {
   background: var(--primary-wash);
   border-color: var(--primary);
