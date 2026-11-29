@@ -17,8 +17,22 @@ export interface PriceSourceDetail {
   focPaidQuantity: number | null;
   focFreeQuantity: number | null;
   extraKmPrice: number | null;
+  /** Giá suất ăn: gói menu (BE trả cùng giá). */
+  menuPackageId?: number | null;
   updatedAt: string;
 }
+
+/** Gói menu của giá nhà hàng (`GET /menu-packages/:id`). Sale có `supplier.view`. */
+export interface PriceSourceMenu {
+  id: number;
+  name: string;
+  mealType: string | null;
+  minimumGuests: number | null;
+  menuContent: string | null;
+  menuItems: { minPax?: number | null; items: { name: string }[] } | null;
+}
+
+export const fetchMenuPackage = (id: number) => httpClient.get<PriceSourceMenu>(`/menu-packages/${id}`);
 
 export interface PriceSourceAddendum {
   id: number;

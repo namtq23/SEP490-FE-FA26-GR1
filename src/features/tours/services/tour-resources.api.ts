@@ -15,7 +15,12 @@ export interface SupplierChoice {
 }
 export interface SupplierResources {
   supplier: Pick<SupplierChoice, 'id' | 'name' | 'serviceCategory'>;
-  resources: { id: number; name: string }[];
+  resources: {
+    id: number;
+    name: string;
+    /** Chỉ NCC nhà hàng: thông tin suất ăn như tab Dịch vụ của NCC. */
+    menu?: { mealType: string | null; minimumGuests: number | null; content: string | null };
+  }[];
   vehicleTypes: { id: number; name: string; seatCapacity: number }[];
 }
 function supplierPage(category: string, page = 1) {
