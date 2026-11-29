@@ -12,6 +12,7 @@ import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
 import { partnerUsage } from '../services/partners.types';
 import s from '../components/PartnerUi.module.css';
+import { partnerCountryName } from '../utils/partner-validation';
 
 export function PartnerListPage() {
   const [params, setParams] = useSearchParams();
@@ -132,7 +133,7 @@ export function PartnerListPage() {
                             <Link to={`/partners/${p.id}`}>{p.name}</Link>
                           </div>
                         </td>
-                        <td>{p.country || '—'}</td>
+                        <td>{partnerCountryName(p.country) ?? '—'}</td>
                         <td>{p.contactName || '—'}</td>
                         <td>
                           {p.email || '—'}

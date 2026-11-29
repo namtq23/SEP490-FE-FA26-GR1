@@ -14,6 +14,7 @@ import { PartnerError } from '../components/PartnerError';
 import { partnerUsage } from '../services/partners.types';
 import { PartnerQuotations } from '../components/PartnerQuotations';
 import s from '../components/PartnerUi.module.css';
+import { partnerCountryName } from '../utils/partner-validation';
 
 export function PartnerDetailPage() {
   const { partnerId } = useParams();
@@ -54,7 +55,7 @@ export function PartnerDetailPage() {
         }
       />
       <section className={`${s.panel} ${s.grid}`} aria-label="Thông tin đối tác">
-        {cell('Quốc gia', p.country)}
+        {cell('Quốc gia', partnerCountryName(p.country))}
         {cell('Người liên hệ', p.contactName)}
         {cell('Email', p.email)}
         {cell('Điện thoại', p.phone)}

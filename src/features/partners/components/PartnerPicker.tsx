@@ -5,6 +5,7 @@ import { usePartner, usePartnerAccess } from '../hooks/use-partners';
 import { partnersService } from '../services/partners.api';
 import type { Partner } from '../services/partners.types';
 import s from './PartnerUi.module.css';
+import { partnerCountryName } from '../utils/partner-validation';
 
 const label = (p: Partner) => `${p.code} · ${p.name}`;
 
@@ -41,7 +42,7 @@ export function PartnerPicker({
           const page = await partnersService.list({ search, page: 1, pageSize: 30 });
           return page.data.map((p) => {
             loaded.current.set(p.id, p);
-            return { value: String(p.id), label: label(p), hint: p.country ?? undefined };
+            return { value: String(p.id), label: label(p), hint: partnerCountryName(p.country) ?? undefined };
           });
         }}
         selectedLabel={selected.data ? label(selected.data) : undefined}

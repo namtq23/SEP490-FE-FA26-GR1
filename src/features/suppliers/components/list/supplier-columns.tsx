@@ -9,7 +9,7 @@ import { SupplierTypeLabel } from './SupplierTypeIcon';
 import { formatDate, formatNumber } from '@/lib/format';
 
 /**
- * Cột danh sách NCC (S06): Tên · Loại · Khu vực · Hạng/quy mô · HĐ hiện hành · Trạng thái HĐ · Bảng giá · Cập nhật.
+ * Cột danh sách NCC (S06): Tên · Mã · Loại · Hạng/quy mô · HĐ hiện hành · Trạng thái HĐ · Bảng giá · Cập nhật.
  * API thật: bỏ cột Bảng giá — bảng giá/duyệt giá thuộc phần giá (BE-PRC), chưa có ở BE.
  */
 /** Cột phụ không xuống dòng; các cột chia đều phần ngang để bảng trải hết màn hình. */
@@ -39,19 +39,14 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     cell: ({ row }) => <SupplierTypeLabel type={row.original.supplier.type} className="text-ink" />,
   },
   {
-    id: 'region',
-    header: 'Khu vực',
-    meta: { className: NARROW },
-    accessorFn: (r) => r.regionName,
-    cell: ({ getValue }) => <span className="text-ink">{getValue<string>()}</span>,
-  },
-  {
     id: 'scale',
     header: 'Hạng / quy mô',
-    meta: { className: NARROW },
     accessorFn: (r) => r.scale,
     enableSorting: false,
-    cell: ({ getValue }) => <span className="text-ink">{getValue<string>()}</span>,
+    // Mô tả dài xuống dòng theo từ (không ngắt giữa chữ) để cột không đẩy bảng cuộn ngang.
+    cell: ({ getValue }) => (
+      <span className="block max-w-48 min-w-28 whitespace-normal text-ink">{getValue<string>()}</span>
+    ),
   },
   {
     id: 'contract',
@@ -88,13 +83,14 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
   {
     id: 'rating',
     header: 'Đánh giá',
-    meta: { className: NARROW, align: 'right' },
+    // Màn hẹp: nhãn đánh giá xuống dòng dưới điểm thay vì đẩy bảng cuộn ngang.
+    meta: { align: 'right' },
     accessorFn: (r) => r.latestSurvey?.score ?? -1,
     cell: ({ row }) => {
       const sv = row.original.latestSurvey;
       if (!sv || sv.score === null) return <span className="text-ink-3">—</span>;
       return (
-        <span className="inline-flex items-center gap-1.5 tabular-nums">
+        <span className="inline-flex flex-wrap items-center justify-end gap-x-1.5 gap-y-1 tabular-nums">
           <span className="font-semibold text-ink">{formatNumber(sv.score, 2)}</span>
           {sv.verdict && <StatusBadge entity="surveyVerdict" status={sv.verdict} />}
         </span>
