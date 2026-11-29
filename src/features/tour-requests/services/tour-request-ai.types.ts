@@ -3,6 +3,8 @@
  * Mọi kết quả chỉ là gợi ý: saler duyệt rồi lưu qua API yêu cầu tour / báo giá có sẵn.
  */
 
+import type { RequestItineraryDay } from '../utils/request-itinerary';
+
 /** Trường của kết quả tách có độ tin cậy (0–1) do model tự đánh giá. */
 export type ConfidenceField =
   'partner' | 'dates' | 'guests' | 'destinations' | 'hotelStars' | 'budget' | 'market';
@@ -21,6 +23,8 @@ export interface TourRequestExtraction {
   guests: { adults: number | null; children: number | null; guides: number | null; evidence: string | null };
   destinations: { mention: string; province: string | null; evidence: string | null }[];
   hotelStars: number | null;
+  /** Lịch trình từng ngày khách gửi; BE cũ không có. */
+  itinerary?: RequestItineraryDay[];
   budget: { amountPerPerson: number | null; currency: string | null; evidence: string | null };
   market: string | null;
   dietary: { type: string; count: number | null; note: string | null }[];
@@ -46,6 +50,8 @@ export interface TourRequestDraft {
   budgetPerPerson: number | null;
   budgetCurrency: string | null;
   requirements: string | null;
+  /** Lịch trình đã làm sạch (BE cũ không có — khi đó đọc từ extraction). */
+  itinerary?: RequestItineraryDay[];
 }
 
 export interface ParseResult {

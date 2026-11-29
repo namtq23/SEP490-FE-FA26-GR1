@@ -17,6 +17,8 @@ import type { TourDay, TourDayInput, TourDetail } from '../services/tours.types'
 import s from './TourDayEditPage.module.css';
 import { TourResourcePicker } from '../components/TourResourcePicker';
 import { DayTabs } from '../components/DayTabs';
+import { RequestPanelButton, RequestSplit } from '../components/RequestSplit';
+import { useRequestPanel } from '../hooks/use-request-panel';
 import { useTourCrumb } from '../hooks/use-tour-crumb';
 import { useBreadcrumbLabel } from '@/lib/breadcrumb-label';
 
@@ -54,7 +56,8 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
   return (
     <TourPage>
       <TourNotice>
-        Chương trình này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ chương trình này.
+        Chương trình này của {tour.createdByName}. Chỉ người tạo được sửa; bạn vẫn xem và tạo báo giá từ
+        chương trình này.
       </TourNotice>
       <Button variant="outline" asChild>
         <Link to={`/tours/${tour.id}`}>← Chi tiết chương trình</Link>
@@ -65,6 +68,7 @@ function NotOwnerNotice({ tour }: { tour: TourDetail }) {
 
 function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   const navigate = useNavigate();
+  const requestPanel = useRequestPanel(tour.tourRequestId);
   const mutation = useTourMutation(String(tour.id));
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
@@ -233,6 +237,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
         description={`${tour.code} · ${tour.name} — chọn ngày ở thanh dưới để soạn tiếp, không cần quay ra.`}
         actions={
           <>
+            <RequestPanelButton panel={requestPanel} />
             <Button variant="outline" asChild>
               <Link to={`/tours/${tour.id}/edit`}>Sửa thông tin chương trình</Link>
             </Button>
@@ -283,115 +288,118 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
         pending={resize.isPending}
         onConfirm={() => confirmDelete && removeDay(confirmDelete.dayNumber)}
       />
-      <form
-        className={s.form}
-        noValidate
-        onSubmit={(e) => {
-          e.preventDefault();
-          save(() => toast.success(`Đã lưu ngày ${day.dayNumber}`));
-        }}
-      >
-        <fieldset disabled={mutation.isPending} className={s.fieldset}>
-          <TourPanel title="Thông tin ngày">
-            <TourField label="Tuyến / tiêu đề ngày">
-              <Input
-                maxLength={200}
-                value={input.title}
-                onChange={(e) => change({ title: e.target.value })}
+      <RequestSplit panel={requestPanel} highlightDay={day.dayNumber}>
+        <form
+          className={s.form}
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            save(() => toast.success(`Đã lưu ngày ${day.dayNumber}`));
+          }}
+        >
+          <fieldset disabled={mutation.isPending} className={s.fieldset}>
+            <TourPanel title="Thông tin ngày">
+              <TourField label="Tuyến / tiêu đề ngày">
+                <Input
+                  maxLength={200}
+                  value={input.title}
+                  onChange={(e) => change({ title: e.target.value })}
+                />
+              </TourField>
+              <DayPlaceFields
+                areaIds={
+                  input.administrativeAreaIds ??
+                  (input.administrativeAreaId ? [input.administrativeAreaId] : [])
+                }
+                nights={input.nights ?? 0}
+                onChange={change}
               />
-            </TourField>
-            <DayPlaceFields
-              areaIds={
-                input.administrativeAreaIds ?? (input.administrativeAreaId ? [input.administrativeAreaId] : [])
-              }
-              nights={input.nights ?? 0}
-              onChange={change}
-            />
-            <TourField label="Nội dung lịch trình">
-              <Textarea
-                rows={5}
-                maxLength={20000}
-                value={input.description ?? ''}
-                onChange={(e) => change({ description: e.target.value || null })}
-                placeholder="Lịch trình di chuyển, tham quan và yêu cầu của ngày…"
+              <TourField label="Nội dung lịch trình">
+                <Textarea
+                  rows={5}
+                  maxLength={20000}
+                  value={input.description ?? ''}
+                  onChange={(e) => change({ description: e.target.value || null })}
+                  placeholder="Lịch trình di chuyển, tham quan và yêu cầu của ngày…"
+                />
+              </TourField>
+            </TourPanel>
+            <TourPanel title="Địa điểm và dịch vụ dự kiến">
+              <TourItemEditor
+                items={input.items}
+                onChange={(items) => change({ items })}
+                disabled={mutation.isPending}
+                errors={itemErrors}
+                lockedIds={lockedIds}
+                onChooseResource={(index) => {
+                  setReplaceIndex(index);
+                  setPicking(true);
+                }}
               />
-            </TourField>
-          </TourPanel>
-          <TourPanel title="Địa điểm và dịch vụ dự kiến">
-            <TourItemEditor
-              items={input.items}
-              onChange={(items) => change({ items })}
-              disabled={mutation.isPending}
-              errors={itemErrors}
-              lockedIds={lockedIds}
-              onChooseResource={(index) => {
-                setReplaceIndex(index);
-                setPicking(true);
-              }}
-            />
-            <AddTourServiceButton
-              disabled={mutation.isPending || input.items.length >= 100}
-              onChooseSupplier={() => {
-                setReplaceIndex(null);
-                setPicking(true);
-              }}
-              onAddRequirement={() =>
-                change({
-                  items: [
-                    ...input.items,
-                    {
-                      description: '',
-                      serviceCategory: 'ATTRACTION',
-                      quantity: null,
-                      unit: defaultUnit('ATTRACTION'),
-                    },
-                  ],
-                })
-              }
-            />
-            <TourNotice>
-              Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và cách
-              tính giá; số lượng nhập theo từng đoàn khi báo giá. Giá sẽ được chọn trong bước báo giá. Quy tắc
-              bữa ăn gồm trong phòng/gói chưa được tính tự động.
-            </TourNotice>
-          </TourPanel>
-          {invalid && (
-            <p role="alert" className={s.invalid}>
-              Còn dòng dịch vụ chưa hợp lệ — sửa các ô báo đỏ rồi lưu lại.
-            </p>
-          )}
-          <TourError error={mutation.error} />
-          <div className={s.actions}>
-            <Button
-              type="button"
-              variant="outline"
-              disabled={day.dayNumber <= 1}
-              onClick={() => goTo(day.dayNumber - 1)}
-              title="Alt + ←"
-            >
-              ← Ngày {Math.max(day.dayNumber - 1, 1)}
-            </Button>
-            <Button type="submit" variant={dirty ? 'default' : 'outline'}>
-              {mutation.isPending ? 'Đang lưu…' : dirty ? `Lưu ngày ${day.dayNumber}` : 'Đã lưu'}
-            </Button>
-            <span className={s.spacer} />
-            {day.dayNumber < total ? (
-              <Button type="button" onClick={() => goTo(day.dayNumber + 1)} title="Alt + →">
-                {dirty ? 'Lưu & sang' : 'Sang'} ngày {day.dayNumber + 1} →
-              </Button>
-            ) : (
+              <AddTourServiceButton
+                disabled={mutation.isPending || input.items.length >= 100}
+                onChooseSupplier={() => {
+                  setReplaceIndex(null);
+                  setPicking(true);
+                }}
+                onAddRequirement={() =>
+                  change({
+                    items: [
+                      ...input.items,
+                      {
+                        description: '',
+                        serviceCategory: 'ATTRACTION',
+                        quantity: null,
+                        unit: defaultUnit('ATTRACTION'),
+                      },
+                    ],
+                  })
+                }
+              />
+              <TourNotice>
+                Giữ icon ⠿ ở đầu dòng rồi kéo lên/xuống để đổi thứ tự. Ghi rõ địa điểm, loại dịch vụ và cách
+                tính giá; số lượng nhập theo từng đoàn khi báo giá. Giá sẽ được chọn trong bước báo giá. Quy
+                tắc bữa ăn gồm trong phòng/gói chưa được tính tự động.
+              </TourNotice>
+            </TourPanel>
+            {invalid && (
+              <p role="alert" className={s.invalid}>
+                Còn dòng dịch vụ chưa hợp lệ — sửa các ô báo đỏ rồi lưu lại.
+              </p>
+            )}
+            <TourError error={mutation.error} />
+            <div className={s.actions}>
               <Button
                 type="button"
-                onClick={() =>
-                  dirty ? save(() => navigate(`/tours/${tour.id}`)) : navigate(`/tours/${tour.id}`)
-                }
+                variant="outline"
+                disabled={day.dayNumber <= 1}
+                onClick={() => goTo(day.dayNumber - 1)}
+                title="Alt + ←"
               >
-                {dirty ? 'Lưu & xem chương trình' : 'Xong — xem chương trình'}
+                ← Ngày {Math.max(day.dayNumber - 1, 1)}
               </Button>
-            )}
-          </div>
-        </fieldset>
-      </form>
+              <Button type="submit" variant={dirty ? 'default' : 'outline'}>
+                {mutation.isPending ? 'Đang lưu…' : dirty ? `Lưu ngày ${day.dayNumber}` : 'Đã lưu'}
+              </Button>
+              <span className={s.spacer} />
+              {day.dayNumber < total ? (
+                <Button type="button" onClick={() => goTo(day.dayNumber + 1)} title="Alt + →">
+                  {dirty ? 'Lưu & sang' : 'Sang'} ngày {day.dayNumber + 1} →
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  onClick={() =>
+                    dirty ? save(() => navigate(`/tours/${tour.id}`)) : navigate(`/tours/${tour.id}`)
+                  }
+                >
+                  {dirty ? 'Lưu & xem chương trình' : 'Xong — xem chương trình'}
+                </Button>
+              )}
+            </div>
+          </fieldset>
+        </form>
+      </RequestSplit>
       {picking && (
         <TourResourcePicker
           dayNumber={day.dayNumber}

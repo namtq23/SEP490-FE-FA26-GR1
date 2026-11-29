@@ -11,8 +11,8 @@ import { DOCUMENT_ACCEPT, documentSummary } from '../utils/document-file';
 import s from './TourRequestUi.module.css';
 
 const MIN = 20;
-/** BE tách yêu cầu tối đa 8000 ký tự (AI_MAX_INPUT_CHARS); Markdown từ PDF có thể dài hơn để saler cắt bớt. */
-const MAX = 8000;
+/** BE tách yêu cầu tối đa 12000 ký tự (AI_MAX_INPUT_CHARS); Markdown từ PDF có thể dài hơn để saler cắt bớt. */
+const MAX = 12_000;
 const EDIT_MAX = 60_000;
 const STEPS = ['Đang đọc yêu cầu…', 'Đang nhận diện khu vực, số khách, ngân sách…', 'Sắp xong…'] as const;
 const FILE_STEPS = [
