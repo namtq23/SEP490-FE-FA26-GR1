@@ -35,6 +35,8 @@ export interface RateEntry {
   validTo: ISODate;
   /** Tính theo ngày sử dụng của truy vấn (hoặc hôm nay). */
   validity: RateValidity;
+  /** Chỉ suất ăn nhà hàng (Kho giá API): bữa · khách tối thiểu · nội dung menu. */
+  menu?: { mealType: string | null; minimumGuests: number | null; content: string | null };
 }
 
 export interface RateQuery {
