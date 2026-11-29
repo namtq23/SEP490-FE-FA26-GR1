@@ -6,6 +6,7 @@ import type { User } from '@/features/admin/services/user.types';
 import { adminApi } from '@/features/admin/services/admin.api';
 import { approvalApi } from '@/features/approvals/services/approval.api';
 import { toursService } from '@/features/tours/services/tours.api';
+import { partnersService } from '@/features/partners/services/partners.api';
 import { priceSheetApi } from '@/features/price-sheets/services/price-sheet.api';
 import { today } from '@/lib/clock';
 import { DEPARTMENT_LABELS } from '@/lib/labels';
@@ -72,13 +73,18 @@ async function allUsers(): Promise<User[]> {
   return [first, ...rest].flatMap((p) => p.data);
 }
 
-/** Quản trị: BE chưa có `/me/work` → ghép từ `/users` và tour đang dùng chung (`/tours?status=ACTIVE`). */
+/** Quản trị: BE chưa có `/me/work` → ghép từ `/users`, tour đang mở (`/tours?status=ACTIVE`) và tổng đối tác (`/partners`). */
 async function adminWorkFromApi(): Promise<AdminWork> {
-  const [users, tours] = await Promise.all([
+  const [users, tours, partners] = await Promise.all([
     allUsers(),
     toursService.list({ page: 1, pageSize: 100, status: 'ACTIVE' }),
+    // Chỉ cần tổng số; lỗi (vd thiếu quyền) thì thẻ hiện "—", không làm hỏng cả màn.
+    partnersService.list({ page: 1, pageSize: 1 }).then(
+      (p) => p.meta.total,
+      () => null,
+    ),
   ]);
-  return adminWork({ users, tours: tours.data, day: today() });
+  return adminWork({ users, tours: tours.data, day: today(), partnerCount: partners });
 }
 
 export const dashboardApi: DashboardService = {

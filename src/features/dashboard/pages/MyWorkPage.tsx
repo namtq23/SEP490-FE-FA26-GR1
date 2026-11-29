@@ -6,11 +6,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { today } from '@/lib/clock';
 import { formatWeekdayDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import type { ReportPeriod } from '@/features/reports/services/report.types';
 import { useMyWork } from '../hooks/use-my-work';
 import type { MyWork } from '../services/dashboard.types';
-import { AdminWorkView } from './roles/AdminWork';
+import { ADMIN_TYPE_SCALE, AdminWorkView } from './roles/AdminWork';
 import { HeadWorkView, ManagerWorkView } from './roles/ManagerHeadWork';
 import { SellerWorkView, StaffWorkView } from './roles/SellerStaffWork';
 
@@ -145,7 +146,7 @@ export function MyWorkPage() {
     );
 
   return (
-    <div className="flex flex-col gap-section-gap">
+    <div className={cn('flex flex-col gap-section-gap', data?.role === 'admin' && ADMIN_TYPE_SCALE)}>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="font-serif text-display text-ink">
@@ -153,7 +154,7 @@ export function MyWorkPage() {
           </h1>
           <p className="mt-1 text-caption text-ink-3">
             {formatWeekdayDate(today())}
-            {data && data.role !== 'none' ? ` · ${data.subtitle}` : ''}
+            {data && data.role !== 'none' && data.subtitle ? ` · ${data.subtitle}` : ''}
             {data?.role === 'seller' && <QuoteCount work={data} />}
           </p>
         </div>

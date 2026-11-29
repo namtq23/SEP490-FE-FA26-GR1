@@ -20,6 +20,8 @@ interface KpiCardProps {
   to?: string;
   /** Chú thích dưới số (sau chênh lệch nếu có), vd "mục tiêu 90%", "Chưa có báo giá nào trong 11/2026". */
   note?: string;
+  /** `bottom`: số dồn xuống đáy thẻ, chú thích nằm cùng dòng với số (thẻ không bị trống phía dưới). */
+  layout?: 'stack' | 'bottom';
   className?: string;
 }
 
@@ -37,8 +39,10 @@ export function KpiCard({
   better,
   to,
   note,
+  layout = 'stack',
   className,
 }: KpiCardProps) {
+  const bottom = layout === 'bottom';
   const shown = kpiValue(value, unit, fractionDigits);
   const delta = kpiDelta(value, previous, unit, better);
   const Icon =
@@ -55,9 +59,10 @@ export function KpiCard({
           />
         )}
       </span>
-      <span className="flex items-baseline gap-1.5">
+      <span className={cn('flex flex-wrap items-baseline gap-x-1.5', bottom && 'mt-auto')}>
         <span className="font-serif text-figure-lg text-ink tabular-nums">{shown.text}</span>
         {unitText && value !== null && <span className="text-caption text-ink-3">{unitText}</span>}
+        {bottom && note && <span className="ml-1 text-caption text-ink-3">{note}</span>}
       </span>
       {delta && (
         <span
@@ -71,7 +76,7 @@ export function KpiCard({
           <span aria-hidden>{delta.text}</span>
         </span>
       )}
-      {note && <span className="text-caption text-ink-3">{note}</span>}
+      {!bottom && note && <span className="text-caption text-ink-3">{note}</span>}
     </>
   );
   const classes = cn(

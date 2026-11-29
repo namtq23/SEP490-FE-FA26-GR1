@@ -4,5 +4,6 @@
 @import './theme.css';
 @import './base.css';
 @import './components.css';
+@import './type-scale.css';
 
 @custom-variant dark (&:where(.dark, .dark *));

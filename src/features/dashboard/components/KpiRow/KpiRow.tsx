@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import type { WorkKpi } from '../../services/dashboard.types';
 
 /** Hàng thẻ KPI của Việc của tôi (khuôn Dashboard: 4 cột; Tổng quản 5 cột). */
-export function KpiRow({ kpis }: { kpis: WorkKpi[] }) {
+export function KpiRow({ kpis, layout }: { kpis: WorkKpi[]; layout?: 'stack' | 'bottom' }) {
   return (
     <div
       className={cn(
@@ -28,6 +28,7 @@ export function KpiRow({ kpis }: { kpis: WorkKpi[] }) {
           better={k.better}
           note={k.note}
           to={k.link}
+          layout={layout}
         />
       ))}
     </div>
