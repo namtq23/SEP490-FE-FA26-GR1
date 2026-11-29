@@ -1,5 +1,6 @@
 import type { TourRequest, TourRequestInput } from '../services/tour-requests.types';
 import type { ParseResult } from '../services/tour-request-ai.types';
+import { fromRows, itineraryOf, toRows, type ItineraryRow } from './request-itinerary';
 
 /** Giá trị form "Yêu cầu tour" (ô nhập là chuỗi; danh sách tỉnh là id). */
 export interface TourRequestFormValues {
@@ -14,6 +15,8 @@ export interface TourRequestFormValues {
   budgetPerPerson: string;
   budgetCurrency: string;
   requirements: string;
+  /** Lịch trình từng ngày khách gửi (khách sạn, điểm đi, bữa ăn). */
+  itinerary: ItineraryRow[];
 }
 
 const str = (v: number | string | null | undefined) => (v === null || v === undefined ? '' : String(v));
@@ -34,6 +37,9 @@ export function initialValues(request?: TourRequest, parsed?: ParseResult): Tour
     budgetPerPerson: str(src?.budgetPerPerson),
     budgetCurrency: src?.budgetCurrency ?? 'USD',
     requirements: src?.requirements ?? '',
+    itinerary: toRows(
+      request ? itineraryOf(request.extraction) : (d?.itinerary ?? itineraryOf(parsed?.extraction)),
+    ),
   };
 }
 
@@ -66,12 +72,14 @@ export function datesError(v: TourRequestFormValues): string | undefined {
 
 /**
  * Dữ liệu gửi `POST/PATCH /tour-requests`. Số đêm suy từ ngày đi/về. Tạo từ trợ lý thì kèm văn bản gốc và
- * kết quả tách để gợi ý chuyến và đo chất lượng về sau.
+ * kết quả tách để gợi ý chuyến và đo chất lượng về sau. Lịch trình khách gửi lưu ở `extraction.itinerary`
+ * (giữ các trường khác của kết quả tách cũ — `prior` là extraction đang lưu khi sửa yêu cầu).
  */
 export function toInput(
   v: TourRequestFormValues,
   partnerAgentId: number,
   source?: { text: string; parsed: ParseResult },
+  prior?: Record<string, unknown> | null,
 ): TourRequestInput {
   const budget = v.budgetPerPerson.trim() ? Number(v.budgetPerPerson.replace(',', '.')) : null;
   const nights =
@@ -92,9 +100,19 @@ export function toInput(
     budgetPerPerson: budget !== null && Number.isFinite(budget) ? budget : null,
     budgetCurrency: budget !== null ? v.budgetCurrency.trim().toUpperCase() || 'USD' : null,
     requirements: v.requirements.trim() || null,
-    ...(source && {
-      sourceText: source.text,
-      extraction: source.parsed.extraction as unknown as Record<string, unknown>,
-    }),
+    ...(source && { sourceText: source.text }),
+    ...extractionInput(v, source, prior),
   };
+}
+
+function extractionInput(
+  v: TourRequestFormValues,
+  source: { parsed: ParseResult } | undefined,
+  prior: Record<string, unknown> | null | undefined,
+): Pick<TourRequestInput, 'extraction'> {
+  const base = (source?.parsed.extraction as unknown as Record<string, unknown> | undefined) ?? prior ?? null;
+  const itinerary = fromRows(v.itinerary);
+  // Không có lịch trình cả trước lẫn sau → giữ đúng hành vi cũ (sửa tay không đụng tới extraction).
+  if (!itinerary.length && !Array.isArray(base?.itinerary)) return source ? { extraction: base } : {};
+  return { extraction: { ...(base ?? {}), itinerary } };
 }

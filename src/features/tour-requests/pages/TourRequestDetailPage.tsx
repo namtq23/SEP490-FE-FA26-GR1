@@ -14,6 +14,8 @@ import { useTourRequest, useTourRequestAccess, useTourRequestMutation } from '..
 import { TourRequestFormDialog } from '../components/TourRequestFormDialog';
 import { TourRequestError } from '../components/TourRequestError';
 import { TourRequestSuggestions } from '../components/TourRequestSuggestions';
+import { RequestItineraryView } from '../components/RequestItineraryView';
+import { itineraryOf } from '../utils/request-itinerary';
 import { useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
 import s from '../components/TourRequestUi.module.css';
 
@@ -98,6 +100,12 @@ export function TourRequestDetailPage() {
         <h2>Yêu cầu cụ thể</h2>
         <p className={s.requirements}>{r.requirements || 'Đối tác chưa ghi yêu cầu riêng.'}</p>
       </section>
+      {itineraryOf(r.extraction).length > 0 && (
+        <section className={s.panel} aria-label="Lịch trình khách gửi">
+          <h2>Lịch trình khách gửi</h2>
+          <RequestItineraryView days={itineraryOf(r.extraction)} />
+        </section>
+      )}
       {r.sourceText && (
         <details className={s.panel}>
           <summary>Văn bản gốc đối tác gửi</summary>

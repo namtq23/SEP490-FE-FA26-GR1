@@ -22,6 +22,7 @@ import {
 } from '../utils/tour-request-form';
 import { TourRequestError } from './TourRequestError';
 import { TourRequestTripFields } from './TourRequestTripFields';
+import { RequestItineraryFields } from './RequestItineraryFields';
 import { HintedField } from './HintedField';
 import s from './TourRequestUi.module.css';
 
@@ -123,7 +124,7 @@ export function TourRequestFormDialog({
             setSubmitted(true);
             if (!partnerAgentId || guests || dates) return;
             save.mutate(
-              { kind: 'save', input: toInput(values, partnerAgentId, source) },
+              { kind: 'save', input: toInput(values, partnerAgentId, source, request?.extraction) },
               {
                 onSuccess: (result) => {
                   if (!result) return;
@@ -177,6 +178,7 @@ export function TourRequestFormDialog({
                 placeholder="Ví dụ: 4 sao gần biển, ăn chay 3 suất, đón sân bay Nội Bài…"
               />
             </label>
+            <RequestItineraryFields rows={values.itinerary} onChange={(itinerary) => set({ itinerary })} />
           </fieldset>
           {[shownGuests, dates].filter(Boolean).map((message) => (
             <p key={message} role="alert" className={s.error}>

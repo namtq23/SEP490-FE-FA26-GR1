@@ -526,3 +526,61 @@
     padding: 16px;
   }
 }
+
+/* Lịch trình khách gửi (form yêu cầu) */
+.itinerary {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+}
+.itinerary > summary {
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.itineraryCount {
+  margin-left: 8px;
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ink-3);
+}
+.itineraryList {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 10px 0;
+  padding: 0;
+  list-style: none;
+}
+.itineraryDay {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--rule);
+}
+.itineraryHead,
+.itineraryHotel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.itineraryHead strong {
+  flex: none;
+  width: 56px;
+  font-size: 13px;
+}
+.itineraryMeals {
+  display: flex;
+  flex: none;
+  gap: 10px;
+  font-size: 13px;
+}
+.itineraryMeals label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
