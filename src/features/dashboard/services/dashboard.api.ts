@@ -95,6 +95,8 @@ export const dashboardApi: DashboardService = {
     if (session.user.role === 'admin') return adminWorkFromApi();
     if (session.user.role === 'staff') return staffWorkFromApi(session.user);
     if (session.user.role === 'department_head') return headWorkFromApi(period ?? 'month');
+    // Trưởng BP Thị trường: dashboard riêng làm ở F3 (specs/truong-bp-sale); /me/work chỉ dành cho Sale.
+    if (session.user.role === 'sales_head') return { role: 'none' };
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
     return sellerWorkFromApi(pages);
   },
