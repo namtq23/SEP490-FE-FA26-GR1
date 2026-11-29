@@ -2,7 +2,13 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { USE_MOCK } from '@/lib/config';
 import { partnersService } from '../services/partners.api';
-import type { AssignOwnerInput, Partner, PartnerInput, PartnerQuery } from '../services/partners.types';
+import type {
+  AssignOwnerInput,
+  BulkTransferInput,
+  Partner,
+  PartnerInput,
+  PartnerQuery,
+} from '../services/partners.types';
 
 export function usePartnerAccess() {
   const { can, user, codes } = usePermissions();
@@ -79,6 +85,18 @@ export function useAssignOwner(id: number) {
     onSuccess: (partner) => {
       cache.setQueryData(['partners', user?.id, 'detail', partner.id], partner);
       void cache.invalidateQueries({ queryKey: ['partners'] });
+    },
+  });
+}
+
+/** Chuyển toàn bộ mã khách của một sale (sale nghỉ việc); làm mới đối tác và Việc của tôi. */
+export function useBulkTransferOwner() {
+  const cache = useQueryClient();
+  return useMutation({
+    mutationFn: (input: BulkTransferInput) => partnersService.bulkTransfer(input),
+    onSuccess: () => {
+      void cache.invalidateQueries({ queryKey: ['partners'] });
+      void cache.invalidateQueries({ queryKey: ['dashboard'] });
     },
   });
 }
