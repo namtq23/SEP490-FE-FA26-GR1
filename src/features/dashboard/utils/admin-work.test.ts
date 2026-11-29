@@ -66,11 +66,11 @@ describe('Việc của tôi — Quản trị', () => {
     expect(grouped.kpis[1]?.value).toBe(4);
   });
 
-  it('KPI: người dùng hoạt động, bị khoá, chưa đăng nhập, tour dùng chung', () => {
+  it('KPI: người dùng hoạt động, bị khoá, đối tác đại lý, tour đang mở', () => {
     expect(work.kpis.map((k) => [k.key, k.value])).toEqual([
       ['active-users', 3],
       ['locked-users', 1],
-      ['never-logged-in', 1],
+      ['partners', null],
       ['shared-tours', 3],
     ]);
     expect(work.kpis[1]?.link).toBe('/admin/users?status=locked');

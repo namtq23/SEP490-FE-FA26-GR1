@@ -1,0 +1,31 @@
+/*
+ * Cỡ chữ lớn hơn cho khu vực Quản trị (Việc của tôi của Quản trị + các trang /admin).
+ * Theme dùng `@theme inline` nên không ghi đè biến cỡ chữ được → ghi đè lớp tiện ích trong phạm vi `.type-scale-lg`.
+ */
+.type-scale-lg .text-caption,
+.type-scale-lg .text-label,
+.type-scale-lg .text-mono {
+  font-size: 13.5px;
+}
+.type-scale-lg .text-table {
+  font-size: 14.5px;
+}
+.type-scale-lg,
+.type-scale-lg .text-body,
+.type-scale-lg .text-body-strong {
+  font-size: 15.5px;
+}
+.type-scale-lg .text-section {
+  font-size: 19px;
+}
+.type-scale-lg .data-table td {
+  font-size: 15.5px;
+}
+.type-scale-lg .data-table th {
+  font-size: 14.5px;
+}
+.type-scale-lg input,
+.type-scale-lg textarea,
+.type-scale-lg [data-slot='select-trigger'] {
+  font-size: 14.5px;
+}

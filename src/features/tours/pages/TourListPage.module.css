@@ -81,12 +81,15 @@
 }
 .search svg {
   position: absolute;
-  left: 12px;
-  top: 13px;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
   color: var(--ink-3);
 }
+/* Cao bằng ô tìm kiếm ở các trang khác (Input mặc định 32px), không theo ô nhập 42px của form tour. */
 .search input {
-  padding-left: 36px;
+  min-height: 0;
+  padding-left: 32px;
 }
 /* Khung bảng + chân phân trang, đồng bộ với DataTable: bo góc, viền nhạt, nền giấy, đổ bóng nhẹ. */
 .card {
@@ -108,7 +111,7 @@
 .table td {
   padding: 10px 12px;
   border-bottom: 1px solid var(--rule);
-  vertical-align: top;
+  vertical-align: middle;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -125,8 +128,18 @@
 .table td {
   background: var(--sheet);
 }
+/*
+ * Bảng trải hết chiều ngang, phần thừa chia cho các cột; Tên chương trình giữ khoảng 1/4 để Thời lượng không bị
+ * đẩy xa. Cột ngắn không xuống dòng, tên dài thì xuống dòng.
+ */
+.table th,
+.table td {
+  white-space: nowrap;
+}
 .table td:nth-child(2) {
-  width: 35%;
+  width: 25%;
+  min-width: 18rem;
+  white-space: normal;
 }
 .table a {
   color: var(--primary);

@@ -19,7 +19,18 @@ const usersLink = (params: Record<string, string>) => `/admin/users?${new URLSea
  * - Tài khoản bị khoá: mở khoá nếu đúng người (vd nhập sai mật khẩu nhiều lần).
  * - Tài khoản tạo lâu mà chưa đăng nhập: kiểm tra email chào mừng hoặc khoá nếu không dùng.
  */
-export function adminWork({ users, tours, day }: { users: User[]; tours: Tour[]; day: ISODate }): AdminWork {
+export function adminWork({
+  users,
+  tours,
+  day,
+  partnerCount,
+}: {
+  users: User[];
+  tours: Tour[];
+  day: ISODate;
+  /** Số đối tác đại lý; null/undefined = chưa tải được → "—". */
+  partnerCount?: number | null;
+}): AdminWork {
   const byId = new Map(users.map((u) => [u.id, u]));
   const shared = tours.filter((t) => t.status === 'ACTIVE');
 
@@ -87,7 +98,8 @@ export function adminWork({ users, tours, day }: { users: User[]; tours: Tour[];
   const active = users.filter((u) => u.status === 'active').length;
   return {
     role: 'admin',
-    subtitle: tasksSubtitle(todo.length),
+    // Không có việc thì không ghi "không còn việc nào" (ô trống bên dưới đã nói).
+    subtitle: todo.length ? tasksSubtitle(todo.length) : '',
     todo,
     kpis: [
       {
@@ -106,16 +118,15 @@ export function adminWork({ users, tours, day }: { users: User[]; tours: Tour[];
         link: usersLink({ status: 'locked' }),
       },
       {
-        key: 'never-logged-in',
-        label: 'Chưa đăng nhập lần nào',
-        value: idle.length,
+        key: 'partners',
+        label: 'Đối tác đại lý',
+        value: partnerCount ?? null,
         format: 'count',
-        note: `tạo ≥ ${NEVER_LOGGED_IN_DAYS} ngày`,
-        link: usersLink({ status: 'active' }),
+        link: '/partners',
       },
       {
         key: 'shared-tours',
-        label: 'Tour đang dùng chung',
+        label: 'Tour đang mở',
         value: shared.length,
         format: 'count',
         link: '/tours',

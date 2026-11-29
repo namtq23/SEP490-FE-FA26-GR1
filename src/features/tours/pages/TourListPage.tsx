@@ -57,7 +57,9 @@ export function TourListPage() {
         title={moderator ? 'Chương trình dùng chung' : 'Chương trình tour'}
         description={
           moderator
-            ? 'Chương trình đã được Sale chia sẻ cho cả phòng. Quản trị có thể xem và gỡ chia sẻ chương trình không còn phù hợp.'
+            ? query.data
+              ? `${query.data.meta.total} chương trình đang mở${active.length ? ' khớp bộ lọc' : ''}`
+              : 'Chương trình đang mở'
             : 'Chương trình mẫu theo ngày để lập báo giá'
         }
         actions={

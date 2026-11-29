@@ -43,7 +43,7 @@ export function UserOverrideList({ selectedId, onSelect }: UserOverrideListProps
                 )}
               >
                 <span className="text-table text-ink">
-                  {u.name} <span className="font-mono text-caption text-ink-3">{u.employeeCode}</span>
+                  {u.name}
                   <span className="text-caption text-ink-3">
                     {' '}
                     · {u.roles.map((r) => r.name).join(', ') || '—'}

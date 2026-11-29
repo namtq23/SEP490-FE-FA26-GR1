@@ -1,4 +1,3 @@
-import { Lock } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useBlocker, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
@@ -81,11 +80,7 @@ export function RolesPermissionsPage() {
 
   return (
     <div className="flex flex-col gap-section-gap">
-      <PageHeader
-        title="Quản trị"
-        description="Vai trò & quyền · gán quyền cho vai trò, hoặc cho thêm / bớt quyền riêng của từng người; có hiệu lực ở lần gọi tiếp theo"
-        actions={actions}
-      />
+      <PageHeader title="Quản trị" description="Vai trò & quyền" actions={actions} />
       <AdminTabs />
       <Tabs value={view} onValueChange={(v) => setView(v as View)} className="gap-5">
         <TabsList
@@ -130,13 +125,6 @@ export function RolesPermissionsPage() {
               }
             />
           )}
-          <p className="rounded-md border border-rule bg-sheet px-4 py-3 text-caption text-ink-2">
-            Một người có thể có nhiều vai trò; quyền của họ là hợp các vai trò. Muốn cho thêm hoặc bớt quyền
-            của riêng một người, dùng tab Theo người dùng ·{' '}
-            <span className="rounded-sm border border-gold bg-gold-wash px-1 text-gold-ink">ô vàng</span> = Đã
-            đổi, chưa lưu · <Lock aria-hidden className="inline size-3.5" /> = Không đổi được (vai trò Quản
-            trị)
-          </p>
         </TabsContent>
         <TabsContent value="users" forceMount className="data-[state=inactive]:hidden">
           {query.data ? (

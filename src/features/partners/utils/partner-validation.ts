@@ -7,6 +7,17 @@ export const PARTNER_COUNTRIES = [
 
 export type PartnerCountryCode = (typeof PARTNER_COUNTRIES)[number]['code'];
 
+/**
+ * Tên quốc gia để hiển thị. Form lưu mã ("HK"), dữ liệu cũ/seed lưu tên ("Hồng Kông") → quy mã về tên để
+ * danh sách không hiện cùng một nước hai kiểu.
+ */
+export function partnerCountryName(country: string | null | undefined): string | null {
+  const v = country?.trim();
+  if (!v) return null;
+  const hit = PARTNER_COUNTRIES.find((c) => c.code === v.toUpperCase());
+  return hit ? hit.label.replace(/\s*\([A-Z]{2}\)$/, '') : v;
+}
+
 const CODE_REGEX = /^[A-Za-z0-9_-]+$/;
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -57,21 +68,15 @@ export function validatePartnerPhone(phone: string, country?: string | null): st
 
   switch (country) {
     case 'TW':
-      return /^(\+?8860?|0)[2-9]\d{7,8}$/.test(compact)
-        ? undefined
-        : 'SĐT Đài Loan chưa đúng định dạng.';
+      return /^(\+?8860?|0)[2-9]\d{7,8}$/.test(compact) ? undefined : 'SĐT Đài Loan chưa đúng định dạng.';
     case 'CN':
       return /^(\+?86)?(1[3-9]\d{9}|0\d{9,11})$/.test(compact)
         ? undefined
         : 'SĐT Trung Quốc chưa đúng định dạng.';
     case 'SG':
-      return /^(\+?65)?[689]\d{7}$/.test(compact)
-        ? undefined
-        : 'SĐT Singapore chưa đúng định dạng.';
+      return /^(\+?65)?[689]\d{7}$/.test(compact) ? undefined : 'SĐT Singapore chưa đúng định dạng.';
     case 'HK':
-      return /^(\+?852)?[235689]\d{7}$/.test(compact)
-        ? undefined
-        : 'SĐT Hồng Kông chưa đúng định dạng.';
+      return /^(\+?852)?[235689]\d{7}$/.test(compact) ? undefined : 'SĐT Hồng Kông chưa đúng định dạng.';
     default:
       return undefined;
   }

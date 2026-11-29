@@ -68,8 +68,7 @@ export function UserPicker({ selectedId, onSelect }: UserPickerProps) {
                     )}
                   </span>
                   <span className="text-caption text-ink-3">
-                    <span className="font-mono">{u.employeeCode ?? '—'}</span> · {ROLE_LABELS[u.role]} ·{' '}
-                    {u.email}
+                    {ROLE_LABELS[u.role]} · {u.email}
                   </span>
                 </button>
               </li>

@@ -16,42 +16,15 @@ import { KpiRow } from '../../components/KpiRow';
 import { Panel } from '../../components/panels/Panel';
 import { TaskList } from '../../components/TaskCard';
 
-const SHORTCUTS: { label: string; hint: string; to: string; icon: LucideIcon; permission: Permission }[] = [
-  {
-    label: 'Người dùng',
-    hint: 'Tạo, khoá, đổi vai trò',
-    to: '/admin/users',
-    icon: UsersRound,
-    permission: 'admin.view',
-  },
-  {
-    label: 'Vai trò & quyền',
-    hint: 'Ma trận quyền theo vai trò',
-    to: '/admin/roles',
-    icon: ShieldCheck,
-    permission: 'admin.view',
-  },
-  {
-    label: 'Danh mục nền',
-    hint: 'Mùa, phân khúc, hạng sao',
-    to: '/settings/seasons',
-    icon: Settings,
-    permission: 'catalog.view',
-  },
-  {
-    label: 'Chương trình dùng chung',
-    hint: 'Xem và gỡ chia sẻ',
-    to: '/tours',
-    icon: Map,
-    permission: 'tours.moderate',
-  },
-  {
-    label: 'Nhật ký',
-    hint: 'Ai đổi gì, lúc nào',
-    to: '/admin/audit-log',
-    icon: ScrollText,
-    permission: 'audit.view',
-  },
+/** Cỡ chữ to hơn cho màn Quản trị, giống các trang /admin (xem styles/type-scale.css). */
+export const ADMIN_TYPE_SCALE = 'type-scale-lg';
+
+const SHORTCUTS: { label: string; to: string; icon: LucideIcon; permission: Permission }[] = [
+  { label: 'Người dùng', to: '/admin/users', icon: UsersRound, permission: 'admin.view' },
+  { label: 'Vai trò & quyền', to: '/admin/roles', icon: ShieldCheck, permission: 'admin.view' },
+  { label: 'Mùa, phân khúc, hạng sao', to: '/settings/seasons', icon: Settings, permission: 'catalog.view' },
+  { label: 'Chương trình dùng chung', to: '/tours', icon: Map, permission: 'tours.moderate' },
+  { label: 'Nhật ký', to: '/admin/audit-log', icon: ScrollText, permission: 'audit.view' },
 ];
 
 /**
@@ -63,9 +36,9 @@ export function AdminWorkView({ work }: { work: AdminWork }) {
   const shortcuts = SHORTCUTS.filter((s) => can(s.permission));
   return (
     <>
-      <KpiRow kpis={work.kpis} />
-      <div className="grid items-start gap-section-gap xl:grid-cols-3">
-        <div className="flex flex-col gap-section-gap xl:col-span-2">
+      <KpiRow kpis={work.kpis} layout="bottom" />
+      <div className="grid items-start gap-section-gap xl:grid-cols-[minmax(0,1fr)_20rem]">
+        <div className="flex min-w-0 flex-col gap-section-gap">
           {work.todo.length ? (
             <TaskList
               id="admin-todo"
@@ -74,25 +47,30 @@ export function AdminWorkView({ work }: { work: AdminWork }) {
               tasks={work.todo}
             />
           ) : (
-            <AllClear role="admin" description="Không có tài khoản hay chương trình dùng chung nào cần xử lý." />
+            <AllClear
+              role="admin"
+              description="Không có tài khoản hay chương trình dùng chung nào cần xử lý."
+            />
           )}
         </div>
         <Panel id="admin-shortcuts" title="Quản trị nhanh">
-          <ul className="flex flex-col px-2 pb-3">
+          <ul className="-mx-3 flex flex-col">
             {shortcuts.map((s) => (
               <li key={s.to}>
                 <Link
                   to={s.to}
                   className="group flex items-center gap-3 rounded-md px-3 py-2.5 hover:bg-sheet-2 focus-visible:outline-2 focus-visible:outline-ring"
                 >
-                  <s.icon aria-hidden className="size-4 shrink-0 text-ink-3" />
-                  <span className="flex min-w-0 flex-1 flex-col">
-                    <span className="text-body font-medium text-ink">{s.label}</span>
-                    <span className="text-caption text-ink-3">{s.hint}</span>
+                  <s.icon
+                    aria-hidden
+                    className="size-4.5 shrink-0 text-ink-3 transition-transform group-hover:translate-x-0.5"
+                  />
+                  <span className="min-w-0 flex-1 text-body font-medium text-ink transition-transform group-hover:translate-x-0.5">
+                    {s.label}
                   </span>
                   <ArrowRight
                     aria-hidden
-                    className="size-3.5 text-ink-3 transition-transform group-hover:translate-x-0.5"
+                    className="size-4 text-ink-3 transition-transform group-hover:translate-x-0.5"
                   />
                 </Link>
               </li>

@@ -116,7 +116,7 @@ export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
               : 'Chưa có giá đã duyệt cho mùa tới'}
           </span>
         ) : (
-          <span className="text-caption text-ink-3">Giá NET thấp nhất đang hiệu lực</span>
+          <span className="text-caption text-ink-3">Giá NET thấp nhất đang hiệu lực, hoặc sắp áp dụng</span>
         ))
       }
       flush
@@ -155,6 +155,11 @@ export function ServiceSummaryCard({ profile }: { profile: SupplierProfile }) {
                     currency={prices?.currency ?? liveNet[i.id]?.currency ?? 'VND'}
                     placeholder="Chưa có giá"
                   />
+                  {!prices && liveNet[i.id]?.from && (
+                    <span className="block text-caption text-ink-3">
+                      áp dụng từ {formatDate(liveNet[i.id].from!)}
+                    </span>
+                  )}
                 </td>
               </tr>
             ))}

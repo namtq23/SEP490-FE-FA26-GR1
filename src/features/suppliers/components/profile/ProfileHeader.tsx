@@ -50,7 +50,7 @@ export function ProfileHeader({
       <header className="flex flex-wrap items-start gap-x-6 gap-y-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <h1 className="font-serif text-title text-ink">{supplier.name}</h1>
+            <h1 className="font-serif text-page text-ink">{supplier.name}</h1>
             {supplier.status === 'inactive' && <StatusBadge entity="supplier" status="inactive" />}
             <Badge variant="outline" className="gap-1 border-rule-strong text-ink-2">
               <SupplierTypeLabel type={supplier.type} />
