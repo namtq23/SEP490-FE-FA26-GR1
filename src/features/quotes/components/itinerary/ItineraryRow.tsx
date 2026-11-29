@@ -7,7 +7,7 @@ import type { QuotationItemPatch } from '../../services/quotation.service';
 import type { QuotationDay, QuotationItem } from '../../services/quotation.types';
 import type { AdjustmentLine, ItemCalc } from '../../utils/pricing.types';
 import { InlineNumberCell } from './InlineNumberCell';
-import { itemNames, lineCostUsd } from './item-meta';
+import { itemNames } from './item-meta';
 import { LineNotesCell } from './LineNotesCell';
 import { Pencil, TriangleAlert } from 'lucide-react';
 import styles from './ItineraryRow.module.css';
@@ -174,15 +174,6 @@ export function ItineraryRow(props: ItineraryRowProps) {
         </td>
         <td className="px-2 text-right">
           <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol className="text-ink-2" />
-        </td>
-        <td className="px-2 text-right">
-          {asOption && !calc.included ? (
-            <span className="num text-ink-3">
-              (<MoneyText value={lineCostUsd(calc)} currency="USD" hideSymbol />)
-            </span>
-          ) : (
-            <MoneyText value={lineCostUsd(calc)} currency="USD" hideSymbol className="text-ink-2" />
-          )}
         </td>
         <td className="px-2">
           <InlineNumberCell

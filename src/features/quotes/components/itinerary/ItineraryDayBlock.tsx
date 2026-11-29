@@ -15,7 +15,7 @@ import type { ArtKey } from '@/lib/places';
 import { dayPlace } from '../../utils/day-place';
 import type { Meal } from '@/features/tours/utils/meals';
 import { DayBand } from './DayBand';
-import { ITINERARY_COLUMNS, lineCostUsd } from './item-meta';
+import { ITINERARY_COLUMNS } from './item-meta';
 import styles from './QuotationTable.module.css';
 import { ItineraryRow, type RowHandlers } from './ItineraryRow';
 
@@ -149,7 +149,6 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
                 const calc = calcs.get(item.id)!;
                 const mealCount = meals.reduce((total, meal) => total + (meal.apiOccurrenceCount ?? 1), 0);
                 const amount = meals.reduce((total, meal) => total + calcs.get(meal.id)!.subtotalUsd, 0);
-                const cost = meals.reduce((total, meal) => total + lineCostUsd(calcs.get(meal.id)!), 0);
                 const expanded = openMeals.has(item.id) || meals.some((meal) => meal.id === highlightId);
                 return [
                   <tr key={`meals-${item.id}`} className="border-b border-rule bg-sheet-2 text-table">
@@ -184,9 +183,6 @@ export function ItineraryDayBlock(props: ItineraryDayBlockProps) {
                     <td className="px-2">{calc.markupPct.toFixed(2)} %</td>
                     <td className="px-2 text-right">
                       <MoneyText value={calc.adjustedCostUnitUsd} currency="USD" hideSymbol />
-                    </td>
-                    <td className="px-2 text-right">
-                      <MoneyText value={cost} currency="USD" hideSymbol className="text-ink-2" />
                     </td>
                     <td className="px-2 text-right">
                       <MoneyText value={calc.quotedUnitUsd} currency="USD" hideSymbol />

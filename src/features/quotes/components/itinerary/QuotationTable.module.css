@@ -54,7 +54,7 @@
   line-height: 16px;
 }
 .serviceColumn {
-  width: 27.18%;
+  width: 30.68%;
 }
 .quantityColumn {
   width: 3.46%;
@@ -71,12 +71,8 @@
 .amountColumn {
   width: 8.72%;
 }
-/* Thành tiền vốn: cùng rộng cột Thành tiền; lấy bớt từ cột tên và ghi chú. */
-.costAmountColumn {
-  width: 8.72%;
-}
 .notesColumn {
-  width: 23.04%;
+  width: 28.26%;
 }
 .menuColumn {
   width: 2.71%;

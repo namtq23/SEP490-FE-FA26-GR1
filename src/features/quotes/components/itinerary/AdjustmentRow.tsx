@@ -34,7 +34,7 @@ export function AdjustmentRow({ adjustment: a, unit, editable, onToggle }: Adjus
           </span>
         </div>
       </td>
-      <td colSpan={3} className="pr-2 text-right whitespace-nowrap">
+      <td colSpan={2} className="pr-2 text-right whitespace-nowrap">
         <MoneyText value={a.unitBeforeUsd} currency="USD" hideSymbol /> →{' '}
         <MoneyText value={a.unitAfterUsd} currency="USD" hideSymbol className="font-semibold" />
         <span className="ml-0.5 text-ink-3">{unit}</span>

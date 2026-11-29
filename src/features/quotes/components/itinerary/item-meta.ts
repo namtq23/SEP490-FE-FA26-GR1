@@ -1,7 +1,6 @@
 import { BedDouble, Bus, Stamp, Ticket, Utensils, type LucideIcon } from 'lucide-react';
 import type { ServiceType } from '@/types/common';
 import type { QuotationItem } from '../../services/quotation.types';
-import type { ItemCalc } from '../../utils/pricing.types';
 
 /** Icon loại dịch vụ trên dòng lịch trình (DESIGN › itinerary-row: bed/bus/utensils/ticket/stamp). */
 export const SERVICE_ICONS: Record<ServiceType, LucideIcon> = {
@@ -29,8 +28,4 @@ export function itemNames(item: Pick<QuotationItem, 'serviceType' | 'serviceName
 }
 
 /** Cột của bảng lịch trình — dùng chung cho colgroup và các dòng gộp cột. */
-export const ITINERARY_COLUMNS = 10;
-
-/** Thành tiền vốn của dòng = vốn gốc + điều chỉnh quy tắc đang bật (khớp cost_total_amount của BE). */
-export const lineCostUsd = (calc: Pick<ItemCalc, 'subtotalCostUsd' | 'adjustments'>) =>
-  calc.subtotalCostUsd + calc.adjustments.filter((a) => a.enabled).reduce((t, a) => t + a.totalUsd, 0);
+export const ITINERARY_COLUMNS = 9;

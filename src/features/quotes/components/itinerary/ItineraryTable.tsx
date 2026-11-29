@@ -99,7 +99,6 @@ export function ItineraryTable(props: ItineraryTableProps) {
             <col className={styles.focColumn} />
             <col className={styles.markupColumn} />
             <col className={styles.unitColumn} />
-            <col className={styles.costAmountColumn} />
             <col className={styles.unitColumn} />
             <col className={styles.amountColumn} />
             <col className={styles.notesColumn} />
@@ -121,9 +120,6 @@ export function ItineraryTable(props: ItineraryTableProps) {
               </th>
               <th scope="col" className={`${HEAD} text-right`}>
                 Giá vốn/đv
-              </th>
-              <th scope="col" className={`${HEAD} text-right`}>
-                Thành tiền vốn
               </th>
               <th scope="col" className={`${HEAD} text-right`}>
                 Giá bán/đv
@@ -192,7 +188,6 @@ export function ItineraryTable(props: ItineraryTableProps) {
                   · {includedCount} dịch vụ · {guests}
                 </span>
               </td>
-              <td className="px-2 text-ink-3">—</td>
               <td className="px-2 text-ink-3">—</td>
               <td className="px-2 text-ink-3">—</td>
               <td className="px-2 text-ink-3">—</td>
