@@ -51,10 +51,7 @@ export function BulkTransferDialog({ from, close }: { from: OwnerCandidate; clos
                 onSuccess: (r) => {
                   const to = options.find((c) => String(c.id) === toUserId);
                   toast.success(
-                    `Đã chuyển ${r.transferredCount} mã khách sang ${to?.fullName ?? 'sale nhận'}` +
-                      (r.sharedQuotationCount
-                        ? ` · ${r.sharedQuotationCount} báo giá còn mở được chia sẻ`
-                        : ''),
+                    `Đã chuyển ${r.transferredCount} mã khách sang ${to?.fullName ?? 'sale nhận'}`,
                   );
                   close();
                 },

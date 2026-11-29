@@ -13,7 +13,7 @@ const REASON_MAX = 1000;
 
 /**
  * Trưởng BP Thị trường gán sale phụ trách (lần đầu) hoặc chuyển sang sale khác (bắt buộc lý do).
- * BE chuyển kèm: ghi lịch sử, sale mới thành người cùng sửa các báo giá còn mở, báo cho hai sale.
+ * BE chuyển kèm: ghi lịch sử; quyền với báo giá đi theo mã khách nên sale mới tiếp quản mọi báo giá của mã, báo cho hai sale.
  */
 export function PartnerOwnerDialog({ partner, close }: { partner: Partner; close: () => void }) {
   const candidates = useOwnerCandidates();
@@ -38,7 +38,7 @@ export function PartnerOwnerDialog({ partner, close }: { partner: Partner; close
           <DialogTitle>{transfer ? 'Chuyển sale phụ trách' : 'Gán sale phụ trách'}</DialogTitle>
           <DialogDescription>
             {transfer
-              ? `${partner.code} đang do ${partner.owner?.fullName} phụ trách. Sale mới sẽ thấy mọi yêu cầu tour của mã khách này và được thêm vào các báo giá còn mở; người tạo báo giá giữ nguyên.`
+              ? `${partner.code} đang do ${partner.owner?.fullName} phụ trách. Sale mới tiếp quản mọi yêu cầu tour và báo giá của mã khách này; ${partner.owner?.fullName} sẽ không còn thấy chúng. Người tạo báo giá vẫn được ghi lại.`
               : `${partner.code} chưa có sale phụ trách. Chỉ sale phụ trách mới lập được yêu cầu tour và báo giá cho mã khách này.`}
           </DialogDescription>
         </DialogHeader>

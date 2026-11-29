@@ -61,8 +61,6 @@ export interface PartnersService {
   assignOwner: (id: number, input: AssignOwnerInput) => Promise<Partner>;
   ownerHistory: (id: number) => Promise<OwnerHistoryEvent[]>;
   ownerCandidates: () => Promise<OwnerCandidate[]>;
-  bulkTransfer: (
-    input: BulkTransferInput,
-  ) => Promise<{ transferredCount: number; sharedQuotationCount: number }>;
+  bulkTransfer: (input: BulkTransferInput) => Promise<{ transferredCount: number }>;
 }
 export const partnerUsage = (p: Partner) => p.quotationCount + p.requestCount + p.restrictionCount;
