@@ -49,11 +49,10 @@ describe('live prices of a supplier', () => {
     });
   });
 
-  it('bỏ giá ngừng dùng, hết hạn, chưa áp dụng; rơi về unitPrice khi thiếu net', () => {
+  it('bỏ giá ngừng dùng, hết hạn; rơi về unitPrice khi thiếu net', () => {
     const prices = [
       price({ id: 1, isActive: false, netPrice: 10 }),
       price({ id: 2, validTo: '2026-03-31', netPrice: 20 }),
-      price({ id: 3, validFrom: '2027-01-01', validTo: '2027-12-31', netPrice: 30 }),
       price({ id: 4, visaServiceId: 9, netPrice: null, unitPrice: 55 }),
     ];
     expect(liveNetByItem(prices, 'visa', '2026-06-01')).toEqual({ '9': { net: 55, currency: 'USD' } });
@@ -92,5 +91,20 @@ describe('splitServiceName', () => {
   it('thiếu tên thì có nhãn thay thế, không để ô trống', () => {
     expect(splitServiceName(null)).toEqual({ name: 'Dịch vụ', sub: null });
     expect(splitServiceName('')).toEqual({ name: 'Dịch vụ', sub: null });
+  });
+
+  it('chưa có giá hiệu lực → giá thấp nhất của đợt sắp áp dụng sớm nhất, kèm ngày bắt đầu', () => {
+    const prices = [
+      price({ id: 1, validFrom: '2027-05-01', validTo: '2027-12-31', netPrice: 20 }),
+      price({ id: 2, validFrom: '2027-01-01', validTo: '2027-04-30', netPrice: 35 }),
+      price({ id: 3, validFrom: '2027-01-01', validTo: '2027-04-30', netPrice: 30 }),
+      // Mục 8 có giá đang hiệu lực → giá hiệu lực thắng giá sắp áp dụng.
+      price({ id: 4, visaServiceId: 8, netPrice: 12 }),
+      price({ id: 5, visaServiceId: 8, validFrom: '2027-01-01', validTo: '2027-12-31', netPrice: 5 }),
+    ];
+    expect(liveNetByItem(prices, 'visa', '2026-06-01')).toEqual({
+      '7': { net: 30, currency: 'USD', from: '2027-01-01' },
+      '8': { net: 12, currency: 'USD' },
+    });
   });
 });
