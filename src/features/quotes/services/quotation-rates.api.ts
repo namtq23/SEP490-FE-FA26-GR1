@@ -29,10 +29,6 @@ export interface ApiRepositoryPrice {
   focFreeQuantity: number | null;
   /** Hạng sao KS (số sao + hạng tương đương), BE tự tính; null ở dịch vụ khác. */
   starTierId?: number | null;
-  /** Suất ăn (chỉ nhà hàng): bữa · khách tối thiểu · nội dung menu. */
-  menuMealType?: string | null;
-  menuMinimumGuests?: number | null;
-  menuContent?: string | null;
 }
 const serviceType = new Map(
   Object.entries(backendCategory).map(([type, category]) => [category, type as ServiceType]),
@@ -93,15 +89,6 @@ export async function quotationRepositoryPrices(
         r.focPaidQuantity && r.focFreeQuantity ? { paid: r.focPaidQuantity, free: r.focFreeQuantity } : null,
       validFrom: r.validFrom,
       validTo: r.validTo,
-      ...(r.serviceCategory === 'DINING'
-        ? {
-            menu: {
-              mealType: r.menuMealType ?? null,
-              minimumGuests: r.menuMinimumGuests ?? null,
-              content: r.menuContent ?? null,
-            },
-          }
-        : {}),
       validity:
         query.useDate && query.useDate < r.validFrom
           ? 'upcoming'

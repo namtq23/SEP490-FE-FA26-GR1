@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { tourResourcesService, type SupplierResources } from '../services/tour-resources.api';
+import { tourResourcesService } from '../services/tour-resources.api';
 import { PICKABLE_SERVICE_CATEGORIES, SERVICE_CATEGORIES, type TourItemInput } from '../services/tours.types';
 import {
   areaChoices,
@@ -14,22 +14,6 @@ import {
 import { TourSupplierAreaFilter } from './TourSupplierAreaFilter';
 import { TourError, TourNotice } from './TourUi';
 import s from './TourResourcePicker.module.css';
-import { MEAL_TYPE_LABELS, type MealType } from '@/features/suppliers/services/service-item.types';
-
-type ResourceMenu = NonNullable<SupplierResources['resources'][number]['menu']>;
-
-/** Bữa · khách tối thiểu · nội dung menu — cùng dữ liệu tab Dịch vụ của NCC nhà hàng. */
-function MenuDetails({ menu }: { menu: ResourceMenu }) {
-  const meal = menu.mealType ? MEAL_TYPE_LABELS[menu.mealType.toLowerCase() as MealType] : undefined;
-  const facts = [meal, menu.minimumGuests ? `Tối thiểu ${menu.minimumGuests} khách` : undefined].filter(Boolean);
-  return (
-    <>
-      {facts.length > 0 && <span className={s.menuFacts}>{facts.join(' · ')}</span>}
-      <span className={s.menuContent}>{menu.content || 'Chưa nhập nội dung menu.'}</span>
-    </>
-  );
-}
-
 export function TourResourcePicker({
   dayNumber,
   close,
@@ -254,10 +238,7 @@ export function TourResourcePicker({
                       )
                     }
                   />
-                  <span className={s.resourceText}>
-                    <span>{r.name}</span>
-                    {r.menu && <MenuDetails menu={r.menu} />}
-                  </span>
+                  <span>{r.name}</span>
                 </label>
               ))}
               {!data.resources.length && (
