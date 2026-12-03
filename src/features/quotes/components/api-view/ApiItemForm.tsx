@@ -34,7 +34,9 @@ export function ApiItemForm({
 }) {
   // Giá vốn gốc (trước quy tắc). BE cộng phụ thu/giảm giá rồi trả giá vốn sau quy tắc.
   const itemBase = item ? (item.baseCostUnitPrice ?? item.costUnitPrice) : 0;
-  const [cost, setCost] = useState(itemBase);
+  const [costText, setCostText] = useState(String(itemBase));
+  const cost = Number(costText) || 0;
+  const setCost = (n: number) => setCostText(String(n));
   // AUTO = giá bán theo quy tắc + markup, BE tính khi lưu; MANUAL = Sale nhập giá bán.
   const [autoPrice, setAutoPrice] = useState(item ? item.salePriceMode !== 'MANUAL' : true);
   // AUTO = FOC theo ô giá / quy tắc FOC; MANUAL = Sale nhập FOC và số lượng tính vốn.
@@ -288,11 +290,12 @@ export function ApiItemForm({
             type="number"
             min="0"
             step="any"
-            value={cost}
+            value={costText}
             readOnly={!manual}
             onChange={(e) => {
-              const value = Number(e.target.value);
-              setCost(value);
+              const raw = e.target.value;
+              setCostText(raw);
+              const value = Number(raw) || 0;
               setPrice(Number((value * (1 + markup / 100)).toFixed(6)));
             }}
             required
