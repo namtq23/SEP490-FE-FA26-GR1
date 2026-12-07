@@ -105,7 +105,12 @@ export async function staffWorkFromApi(user: User): Promise<StaffWork> {
   return {
     role: 'staff',
     subtitle: tasksSubtitle(countTasks(work.todo, work.missing)),
-    kpis: staffKpis(deptRows.map((r) => r.sheet), user.id, cov, day),
+    kpis: staffKpis(
+      deptRows.map((r) => r.sheet),
+      user.id,
+      cov,
+      day,
+    ),
     ...work,
     coverage: cov,
   };

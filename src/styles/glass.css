@@ -58,7 +58,11 @@
 /* Nền khung app mặc định: lưới chấm nhỏ trên màu giấy, theo theme sáng/tối. */
 @utility app-dots {
   background-color: var(--paper);
-  background-image: radial-gradient(circle, color-mix(in oklab, var(--rule-strong) 40%, transparent) 1px, transparent 1.4px);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--rule-strong) 40%, transparent) 1px,
+    transparent 1.4px
+  );
   background-size: 18px 18px;
   background-position: center;
 }
