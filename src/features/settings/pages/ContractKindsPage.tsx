@@ -13,11 +13,7 @@ import { Button } from '@/components/ui/button';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { ContractKindSheet } from '../components/contract-kinds/ContractKindSheet';
 import { SettingsTabs } from '../components/SettingsTabs';
-import {
-  useContractKinds,
-  useDeleteContractKind,
-  useSetContractKindDisabled,
-} from '../hooks/use-catalog';
+import { useContractKinds, useDeleteContractKind, useSetContractKindDisabled } from '../hooks/use-catalog';
 import type { ContractKindItem } from '../services/catalog.types';
 
 /**
@@ -88,7 +84,12 @@ export function ContractKindsPage() {
             <RowMenu
               label={`Thao tác cho loại ${k.name}`}
               items={[
-                { key: 'edit', label: 'Sửa', icon: Pencil, onSelect: () => setSheet({ open: true, kind: k }) },
+                {
+                  key: 'edit',
+                  label: 'Sửa',
+                  icon: Pencil,
+                  onSelect: () => setSheet({ open: true, kind: k }),
+                },
                 {
                   key: 'toggle',
                   label: k.disabled ? 'Mở lại loại' : 'Khoá loại',

@@ -72,6 +72,10 @@ export const P = {
   SharedRules: lazyPage(() => import('@/features/rules/pages/SharedRulesPage'), 'SharedRulesPage'),
   Reports: lazyPage(() => import('@/features/reports/pages/ReportsPage'), 'ReportsPage'),
   FeedbackReport: lazyPage(() => import('@/features/reports/pages/FeedbackReportPage'), 'FeedbackReportPage'),
+  BackdropSettings: lazyPage(
+    () => import('@/features/settings/pages/BackdropSettingsPage'),
+    'BackdropSettingsPage',
+  ),
   ExchangeRates: lazyPage(() => import('@/features/settings/pages/ExchangeRatesPage'), 'ExchangeRatesPage'),
   Seasons: lazyPage(() => import('@/features/settings/pages/SeasonsPage'), 'SeasonsPage'),
   Segments: lazyPage(() => import('@/features/settings/pages/SegmentsPage'), 'SegmentsPage'),

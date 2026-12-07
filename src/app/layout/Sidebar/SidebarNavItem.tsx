@@ -37,7 +37,7 @@ function PendingApprovals({ collapsed }: { collapsed: boolean }) {
   return <CountPill n={n} label={t.nav.pending(n)} collapsed={collapsed} />;
 }
 
-/** Mục menu: đang chọn = nền xanh nhạt, chữ và icon màu thương hiệu. */
+/** Mục menu: đang chọn = viên trắng nổi trên nền sidebar, chữ và icon màu thương hiệu. */
 export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
   const { pathname } = useLocation();
   const active = isNavActive(item, pathname);
@@ -52,7 +52,7 @@ export function SidebarNavItem({ item, to, collapsed }: SidebarNavItemProps) {
       aria-label={collapsed ? label : undefined}
       aria-keyshortcuts={item.shortcut ? `g ${item.shortcut}` : undefined}
       className={cn(
-        'group/nav relative flex h-9 items-center gap-3 rounded-lg px-2.5 text-body font-medium text-ink-2 transition-colors hover:bg-sheet-2 hover:text-ink',
+        'group/nav relative flex h-9 items-center gap-3 rounded-md px-2.5 text-body font-medium text-ink-2 transition-colors hover:bg-glass-hover hover:text-ink',
         'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
         collapsed && 'mx-auto w-10 justify-center px-0',
         active && 'bg-primary-wash font-semibold text-primary-ink hover:bg-primary-wash',

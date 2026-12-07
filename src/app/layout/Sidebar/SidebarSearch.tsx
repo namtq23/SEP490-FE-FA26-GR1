@@ -11,7 +11,11 @@ import { CommandResults } from './CommandResults';
 
 /** Gõ không dấu vẫn ra: "bao gia" khớp "Báo giá". */
 const fold = (s: string) =>
-  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  s
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/gi, 'd')
+    .toLowerCase();
 const filterPages = (value: string, search: string) => (fold(value).includes(fold(search).trim()) ? 1 : 0);
 
 /**
@@ -49,9 +53,9 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
   const field = (
     <div
       className={cn(
-        'flex h-9 items-center gap-2.5 rounded-lg bg-sheet-2 px-2.5 text-body text-ink-3 transition-colors',
+        'flex h-9 items-center gap-2.5 rounded-md bg-glass-hover px-2.5 text-body text-ink-3 transition-colors',
         'focus-within:bg-sheet focus-within:text-ink-2 focus-within:ring-2 focus-within:ring-ring',
-        !active && 'hover:bg-rule',
+        !active && 'hover:bg-glass-hover',
       )}
     >
       <Search aria-hidden className="size-[18px] shrink-0" strokeWidth={1.75} />
@@ -83,7 +87,7 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
   const results = (
     <div
       onMouseDown={(e) => e.preventDefault()}
-      className="rounded-lg border border-rule bg-popover p-1 shadow-lg [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3"
+      className="rounded-lg border glass-pop p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3"
     >
       <CommandResults onDone={close} />
     </div>
@@ -100,7 +104,7 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
               aria-label={t.topbar.searchLabel}
               aria-keyshortcuts="/"
               className={cn(
-                'mx-auto flex h-9 w-10 items-center justify-center rounded-lg bg-sheet-2 text-ink-3 transition-colors hover:bg-rule hover:text-ink-2',
+                'mx-auto flex h-9 w-10 items-center justify-center rounded-md bg-glass-hover text-ink-3 transition-colors hover:text-ink-2',
                 'focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring',
               )}
             >
@@ -110,7 +114,11 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
           <TooltipContent side="right">{t.topbar.search}</TooltipContent>
         </Tooltip>
         {active && (
-          <Command loop filter={filterPages} className="absolute top-0 left-full z-40 ml-3 w-72 gap-1 overflow-visible bg-transparent">
+          <Command
+            loop
+            filter={filterPages}
+            className="absolute top-0 left-full z-40 ml-3 w-72 gap-1 overflow-visible bg-transparent"
+          >
             {field}
             {results}
           </Command>

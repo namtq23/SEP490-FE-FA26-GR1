@@ -10,10 +10,17 @@
     -webkit-text-size-adjust: 100%;
   }
 
+  /* Nền phủ ánh màu rất nhẹ (teal góc trên trái, san hô dưới phải, tím giữa phải) để lớp kính có
+   * thứ để nhìn xuyên; cố định theo khung nhìn, không cuộn theo nội dung. */
   body {
     margin: 0;
     min-height: 100vh;
     background-color: var(--background);
+    background-image:
+      radial-gradient(60rem 40rem at -10% -10%, var(--ambient-1), transparent 60%),
+      radial-gradient(50rem 36rem at 110% 105%, var(--ambient-2), transparent 60%),
+      radial-gradient(40rem 30rem at 85% 30%, var(--ambient-3), transparent 65%);
+    background-attachment: fixed;
     color: var(--foreground);
     font-family: var(--font-family-sans);
     font-size: 14px;
@@ -48,6 +55,12 @@
     color: var(--ink);
   }
 
+  /* Thanh cuộn mảnh, bo tròn, màu theo theme (bề mặt trình duyệt cũng thuộc thiết kế). */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--ink-3) 45%, transparent) transparent;
+  }
+
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;
@@ -57,6 +70,7 @@
   @media print {
     body {
       background-color: var(--c-print-paper);
+      background-image: none;
     }
   }
 }

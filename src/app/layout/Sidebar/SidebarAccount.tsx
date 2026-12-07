@@ -92,11 +92,11 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
           )}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {can('catalog.view') && (
-          <DropdownMenuItem onSelect={() => navigate('/settings/seasons')}>
-            <Settings aria-hidden /> {t.account.settings}
-          </DropdownMenuItem>
-        )}
+        <DropdownMenuItem
+          onSelect={() => navigate(can('catalog.view') ? '/settings/seasons' : '/settings/backdrop')}
+        >
+          <Settings aria-hidden /> {t.account.settings}
+        </DropdownMenuItem>
         {demo.length > 0 && (
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>

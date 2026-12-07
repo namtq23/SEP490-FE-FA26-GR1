@@ -78,7 +78,12 @@ export function FeedbackCriteriaTable({
                     >
                       <ArrowDown aria-hidden />
                     </Button>
-                    <Button size="icon" variant="ghost" onClick={() => onEdit(c)} aria-label={`Sửa ${c.nameVi}`}>
+                    <Button
+                      size="icon"
+                      variant="ghost"
+                      onClick={() => onEdit(c)}
+                      aria-label={`Sửa ${c.nameVi}`}
+                    >
                       <Pencil aria-hidden />
                     </Button>
                   </div>

@@ -1,7 +1,8 @@
-import { Suspense, useCallback, useState } from 'react';
-import { Outlet, useMatch } from 'react-router';
+import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Outlet, useLocation, useMatch } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { MascotLoader } from '@/components/common/MascotLoader';
+import { useBackdrop } from '@/lib/backdrop';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { useStorageHealth } from '../../providers/use-storage-health';
 import { ShortcutsDialog } from '../shortcuts/ShortcutsDialog';
@@ -21,7 +22,10 @@ function PageSkeleton() {
   );
 }
 
-/** Khung app: sidebar trái (thu gọn ở < 1280px) + topbar + nội dung. Tối đa 1 hộp thoại, 1 Sheet. */
+/**
+ * Khung app trên nền ombre xanh navy: sidebar nằm thẳng trên nền (thu gọn ở < 1280px); phải là tấm nội dung trắng
+ * gồm topbar + trang, tự cuộn bên trong (cửa sổ không cuộn). Tối đa 1 hộp thoại, 1 Sheet.
+ */
 export function AppShell() {
   const wide = useMediaQuery('(min-width: 1280px)');
   const [manual, setManual] = useState<boolean | null>(null);
@@ -32,9 +36,24 @@ export function AppShell() {
   const openHelp = useCallback(() => setHelpOpen(true), []);
   const storageError = useStorageHealth();
   useGlobalShortcuts(openHelp);
+  // Trang cuộn trong tấm nội dung chứ không phải cửa sổ: đổi trang thì về đầu.
+  const { pathname } = useLocation();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const backdrop = useBackdrop();
+  // Ảnh nền đặt qua biến CSS trên <html> (không dùng inline style); utility `app-backdrop` đọc biến này.
+  useEffect(() => {
+    const root = document.documentElement.style;
+    if (backdrop.src) root.setProperty('--app-backdrop-image', `url(${backdrop.src})`);
+    else root.removeProperty('--app-backdrop-image');
+  }, [backdrop.src]);
+  useEffect(() => {
+    panelRef.current?.scrollTo({ top: 0 });
+  }, [pathname]);
 
   return (
-    <div className={`flex min-h-screen bg-paper ${quotationWorkspace ? quotationStyles.shell : ''}`}>
+    <div
+      className={`${backdrop.src ? 'app-backdrop' : 'app-dots'} flex h-dvh overflow-hidden ${quotationWorkspace ? quotationStyles.shell : ''}`}
+    >
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-md focus:bg-sheet focus:px-3 focus:py-2"
@@ -42,7 +61,10 @@ export function AppShell() {
         Bỏ qua tới nội dung
       </a>
       <Sidebar collapsed={collapsed} onToggle={() => setManual(!collapsed)} />
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div
+        ref={panelRef}
+        className="m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl surface-panel"
+      >
         <Topbar onShowShortcuts={openHelp} />
         {/* MOCK_QUOTATION_DEMO: gỡ dòng banner này và hai import liên quan khi bỏ preview. */}
         {IS_QUOTATION_DEMO && <QuotationDemoBanner />}
@@ -51,7 +73,9 @@ export function AppShell() {
             <Banner variant="danger" title={storageError} />
           </div>
         )}
-        <main id="main" className="flex-1 px-page-x py-6" tabIndex={-1}>
+        {/* Tấm nội dung lùi 8px trên + 8px dưới và có viền 1px: pt-4 + pb-3.5 giữ tổng = topbar + 3rem
+            như các màn tính chiều cao (100dvh - topbar - 3rem), không sinh thanh cuộn thừa. */}
+        <main id="main" className="flex-1 px-page-x pt-4 pb-3.5" tabIndex={-1}>
           <Suspense fallback={<PageSkeleton />}>
             <Outlet />
           </Suspense>

@@ -39,6 +39,8 @@
   --color-chart-grid: var(--chart-grid);
   --color-chart-target: var(--chart-target);
   --color-print-paper: var(--c-print-paper);
+  /* Kính (glass.css): nền hover trên mặt kính */
+  --color-glass-hover: var(--glass-hover);
   /* Lớp phủ sau Dialog/Sheet: ink (sáng) · paper-dark (tối) */
   --color-scrim: var(--scrim);
 

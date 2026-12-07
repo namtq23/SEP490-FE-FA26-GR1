@@ -57,7 +57,12 @@ export function VisaTypesPage() {
             <RowMenu
               label={`Thao tác cho loại ${t.name}`}
               items={[
-                { key: 'edit', label: 'Sửa', icon: Pencil, onSelect: () => setSheet({ open: true, type: t }) },
+                {
+                  key: 'edit',
+                  label: 'Sửa',
+                  icon: Pencil,
+                  onSelect: () => setSheet({ open: true, type: t }),
+                },
                 {
                   key: 'delete',
                   label: 'Xoá',

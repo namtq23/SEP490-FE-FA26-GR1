@@ -87,7 +87,11 @@ export const visaExemptionsApi = {
     toExemption(await httpClient.post<BeExemption>('/catalog/visa-exemptions', toBody(input))),
   update: async (id: Id, input: VisaExemptionInput & { disabled?: boolean }) => {
     // BE không cho đổi khu vực/quốc tịch khi sửa (strict) → chỉ gửi các trường sửa được.
-    const { administrativeAreaId: _a, nationalityCountryId: _n, ...rest } = toBody(input) as Record<string, unknown>;
+    const {
+      administrativeAreaId: _a,
+      nationalityCountryId: _n,
+      ...rest
+    } = toBody(input) as Record<string, unknown>;
     void _a;
     void _n;
     return toExemption(
@@ -113,16 +117,19 @@ export const visaExemptionsApi = {
 
   /** Quốc gia đã thêm ở Quản trị › Khu vực (≤100 nên lấy một trang). */
   countries: async (): Promise<CountryOption[]> =>
-    (await httpClient.get<Paginated<{ id: number; name: string }>>('/catalog/countries', { pageSize: 100 })).data.map(
-      (c) => ({ id: String(c.id), name: c.name }),
-    ),
+    (
+      await httpClient.get<Paginated<{ id: number; name: string }>>('/catalog/countries', { pageSize: 100 })
+    ).data.map((c) => ({ id: String(c.id), name: c.name })),
 
   requirements: async (nationalityCountryId: Id, areaIds: Id[]): Promise<VisaRequirements> => {
     const r = await httpClient.get<{
       visaRequired: boolean;
       notExemptAreaIds: number[];
       exemptions: BeExemption[];
-    }>('/visa/requirements', { nationalityCountryId: Number(nationalityCountryId), areaIds: areaIds.join(',') });
+    }>('/visa/requirements', {
+      nationalityCountryId: Number(nationalityCountryId),
+      areaIds: areaIds.join(','),
+    });
     return {
       visaRequired: r.visaRequired,
       notExemptAreaIds: r.notExemptAreaIds.map(String),

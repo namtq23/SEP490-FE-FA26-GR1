@@ -39,7 +39,9 @@ export function VisaExemptionsPage() {
       {
         accessorKey: 'administrativeAreaName',
         header: 'Khu vực được miễn',
-        cell: ({ row }) => <span className="font-semibold text-ink">{row.original.administrativeAreaName}</span>,
+        cell: ({ row }) => (
+          <span className="font-semibold text-ink">{row.original.administrativeAreaName}</span>
+        ),
       },
       {
         id: 'nationality',
@@ -88,7 +90,12 @@ export function VisaExemptionsPage() {
             <RowMenu
               label={`Thao tác cho miễn visa ${e.administrativeAreaName}`}
               items={[
-                { key: 'edit', label: 'Sửa', icon: Pencil, onSelect: () => setSheet({ open: true, exemption: e }) },
+                {
+                  key: 'edit',
+                  label: 'Sửa',
+                  icon: Pencil,
+                  onSelect: () => setSheet({ open: true, exemption: e }),
+                },
                 {
                   key: 'toggle',
                   label: e.disabled ? 'Áp dụng lại' : 'Ngừng áp dụng',

@@ -23,7 +23,7 @@
   --quote-table-head: 42px;
   --quote-button: 30px;
   --quote-summary-width: 350px;
-  /* ---- Bảng màu gốc · LIGHT (xanh biển tươi + nhấn san hô; tên `gold` giữ lại cho tương thích) ---- */
+  /* ---- Bảng màu gốc · LIGHT (navy BBK theo vòng ngoài logo + nhấn san hô; tên `gold` giữ lại cho tương thích) ---- */
   --c-paper: #f4f6f9;
   --c-sheet: #ffffff;
   --c-sheet-2: #eff3f7;
@@ -32,9 +32,9 @@
   --c-ink: #152230;
   --c-ink-2: #3f4c5b;
   --c-ink-3: #5c6878;
-  --c-primary: #0a7c84;
-  --c-primary-ink: #075f66;
-  --c-primary-wash: #e2f4f4;
+  --c-primary: #1f3d63;
+  --c-primary-ink: #162d4a;
+  --c-primary-wash: #e7eef7;
   --c-on-primary: #ffffff;
   --c-gold: #e0643a;
   --c-gold-ink: #a8421c;
@@ -49,7 +49,7 @@
   --c-danger-wash: #fde8e6;
   --c-hatch: #f1f4f8;
   --c-hatch-stripe: #dfe5ec;
-  --c-chart-1: #0a7c84;
+  --c-chart-1: #1f3d63;
   --c-chart-2: #e0643a;
   --c-chart-3: #3f4c5b;
   --c-chart-4: #18794e;
@@ -66,10 +66,10 @@
   --c-ink-dark: #e7edf3;
   --c-ink-2-dark: #b4bfca;
   --c-ink-3-dark: #8794a1;
-  --c-primary-dark: #38c2c2;
-  --c-primary-ink-dark: #79dad8;
-  --c-primary-wash-dark: #0e3236;
-  --c-on-primary-dark: #03191a;
+  --c-primary-dark: #8db4e6;
+  --c-primary-ink-dark: #b9d1f2;
+  --c-primary-wash-dark: #182a42;
+  --c-on-primary-dark: #0b1828;
   --c-gold-dark: #f28b62;
   --c-gold-ink-dark: #f7aa8b;
   --c-gold-wash-dark: #3a2017;
@@ -83,7 +83,7 @@
   --c-danger-wash-dark: #3a1b19;
   --c-hatch-dark: #17212a;
   --c-hatch-stripe-dark: #23303b;
-  --c-chart-1-dark: #38c2c2;
+  --c-chart-1-dark: #8db4e6;
   --c-chart-2-dark: #f28b62;
   --c-chart-3-dark: #b4bfca;
   --c-chart-4-dark: #5ccf98;
@@ -98,14 +98,39 @@
   --radius-none: 0px;
   --radius-xs-token: 4px;
   --radius-sm-token: 6px;
-  --radius-md-token: 8px;
-  --radius-lg-token: 12px;
-  --radius-xl-token: 16px;
-  --radius: 8px; /* shadcn gốc = rounded.md */
+  --radius-md-token: 10px;
+  --radius-lg-token: 16px;
+  --radius-xl-token: 22px;
+  --radius: 10px; /* shadcn gốc = rounded.md */
 
-  /* ---- Đổ bóng: thẻ nổi nhẹ trên nền xám ---- */
-  --shadow-card-token: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.06);
-  --shadow-pop-token: 0 8px 24px rgb(16 24 40 / 0.12), 0 2px 6px rgb(16 24 40 / 0.06);
+  /* ---- Đổ bóng: thẻ nổi nhẹ, mềm và rộng (kiểu iOS) ---- */
+  --shadow-card-token: 0 1px 2px rgb(16 24 40 / 0.04), 0 6px 20px -6px rgb(16 24 40 / 0.08);
+  --shadow-pop-token: 0 18px 48px -12px rgb(16 24 40 / 0.22), 0 4px 12px rgb(16 24 40 / 0.06);
+
+  /* ---- Kính (liquid glass, mức nhẹ) · LIGHT ----
+   * Chỉ cho lớp nằm TRÊN nội dung cuộn: sidebar, topbar, menu/popover/hộp thoại. Thẻ dữ liệu giữ nền đặc. */
+  --c-glass: rgb(255 255 255 / 0.62);
+  --c-glass-strong: rgb(255 255 255 / 0.88);
+  --c-glass-edge: rgb(255 255 255 / 0.75);
+  --c-glass-rim: rgb(16 24 40 / 0.07);
+  --c-glass-sheen: rgb(255 255 255 / 0.9);
+  --c-glass-hover: rgb(16 24 40 / 0.05);
+  --c-ambient-1: rgb(31 61 99 / 0.1);
+  --c-ambient-2: rgb(224 100 58 / 0.08);
+  --c-ambient-3: rgb(106 79 216 / 0.06);
+  /* ---- Kính · DARK ---- */
+  --c-glass-dark: rgb(22 31 39 / 0.58);
+  --c-glass-strong-dark: rgb(24 33 42 / 0.88);
+  --c-glass-edge-dark: rgb(255 255 255 / 0.1);
+  --c-glass-rim-dark: rgb(0 0 0 / 0.35);
+  --c-glass-sheen-dark: rgb(255 255 255 / 0.08);
+  --c-glass-hover-dark: rgb(255 255 255 / 0.06);
+  --c-ambient-1-dark: rgb(141 180 230 / 0.08);
+  --c-ambient-2-dark: rgb(242 139 98 / 0.06);
+  --c-ambient-3-dark: rgb(179 161 255 / 0.05);
+  --glass-blur: 22px;
+  /* Nền khung app bằng ảnh (src/assets/backdrop): màu dự phòng khi ảnh chưa tải. */
+  --c-backdrop-mid: #0d1a3a;
 
   /* ---- Kích thước có tên (DESIGN › spacing) ---- */
   --size-row-dense: 28px;
@@ -113,8 +138,8 @@
   --size-row-comfort: 40px;
   --size-row-comfort-list: 48px; /* danh sách có ô chính 2 dòng (tên + dòng phụ) */
   --size-matrix-cell: 56px;
-  --size-sidebar: 240px;
-  --size-sidebar-collapsed: 56px;
+  --size-sidebar: 248px; /* gồm lề 8px quanh tấm kính nổi */
+  --size-sidebar-collapsed: 72px;
   --size-topbar: 48px;
   --size-summary-panel: 340px;
   --size-drawer: 720px;
@@ -170,6 +195,15 @@
   --chart-grid: var(--c-chart-grid);
   --chart-target: var(--c-chart-target);
   --scrim: var(--c-ink);
+  --glass: var(--c-glass);
+  --glass-strong: var(--c-glass-strong);
+  --glass-edge: var(--c-glass-edge);
+  --glass-rim: var(--c-glass-rim);
+  --glass-sheen: var(--c-glass-sheen);
+  --glass-hover: var(--c-glass-hover);
+  --ambient-1: var(--c-ambient-1);
+  --ambient-2: var(--c-ambient-2);
+  --ambient-3: var(--c-ambient-3);
   color-scheme: light;
 }
 
@@ -208,6 +242,15 @@
   --chart-grid: var(--c-chart-grid-dark);
   --chart-target: var(--c-chart-target-dark);
   --scrim: var(--c-paper-dark);
+  --glass: var(--c-glass-dark);
+  --glass-strong: var(--c-glass-strong-dark);
+  --glass-edge: var(--c-glass-edge-dark);
+  --glass-rim: var(--c-glass-rim-dark);
+  --glass-sheen: var(--c-glass-sheen-dark);
+  --glass-hover: var(--c-glass-hover-dark);
+  --ambient-1: var(--c-ambient-1-dark);
+  --ambient-2: var(--c-ambient-2-dark);
+  --ambient-3: var(--c-ambient-3-dark);
   color-scheme: dark;
 }
 
@@ -247,6 +290,15 @@
     --chart-grid: var(--c-chart-grid-dark);
     --chart-target: var(--c-chart-target-dark);
     --scrim: var(--c-paper-dark);
+    --glass: var(--c-glass-dark);
+    --glass-strong: var(--c-glass-strong-dark);
+    --glass-edge: var(--c-glass-edge-dark);
+    --glass-rim: var(--c-glass-rim-dark);
+    --glass-sheen: var(--c-glass-sheen-dark);
+    --glass-hover: var(--c-glass-hover-dark);
+    --ambient-1: var(--c-ambient-1-dark);
+    --ambient-2: var(--c-ambient-2-dark);
+    --ambient-3: var(--c-ambient-3-dark);
     color-scheme: dark;
   }
 }
