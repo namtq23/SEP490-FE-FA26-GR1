@@ -8,6 +8,7 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { visibleNav } from '../../router/nav-config';
 import { SidebarAccount } from './SidebarAccount';
 import { SidebarNavItem } from './SidebarNavItem';
+import { SidebarSearch } from './SidebarSearch';
 
 interface SidebarProps {
   collapsed: boolean;
@@ -41,6 +42,9 @@ export function Sidebar({ collapsed, onToggle }: SidebarProps) {
         >
           <BrandMark compact={collapsed} />
         </Link>
+      </div>
+      <div className={cn('pt-3', collapsed ? 'px-2' : 'px-3')}>
+        <SidebarSearch collapsed={collapsed} />
       </div>
       <nav className={cn('flex-1 overflow-y-auto pt-3 pb-2', collapsed ? 'px-2' : 'px-3')}>
         {groups.map((group, i) => (

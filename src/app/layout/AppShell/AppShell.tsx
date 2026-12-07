@@ -43,7 +43,7 @@ export function AppShell() {
       </a>
       <Sidebar collapsed={collapsed} onToggle={() => setManual(!collapsed)} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar onShowShortcuts={openHelp} compactQuotation={quotationWorkspace} />
+        <Topbar onShowShortcuts={openHelp} />
         {/* MOCK_QUOTATION_DEMO: gỡ dòng banner này và hai import liên quan khi bỏ preview. */}
         {IS_QUOTATION_DEMO && <QuotationDemoBanner />}
         {storageError && (

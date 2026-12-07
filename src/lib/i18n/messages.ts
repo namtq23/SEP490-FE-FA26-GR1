@@ -61,8 +61,8 @@ const vi = {
   },
   topbar: {
     search: 'Đi tới trang…',
-    searchShort: 'Đi tới',
     searchLabel: 'Đi nhanh tới trang và lệnh tạo mới',
+    help: 'Phím tắt và trợ giúp (?)',
     notifications: 'Thông báo',
     toLight: 'Chuyển sang giao diện sáng',
     toDark: 'Chuyển sang giao diện tối',
@@ -158,8 +158,8 @@ const zh: Messages = {
   },
   topbar: {
     search: '前往页面…',
-    searchShort: '前往',
     searchLabel: '快速前往页面与新建命令',
+    help: '快捷键与帮助 (?)',
     notifications: '通知',
     toLight: '切换到浅色主题',
     toDark: '切换到深色主题',
