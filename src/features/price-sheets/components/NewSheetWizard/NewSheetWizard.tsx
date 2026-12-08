@@ -5,8 +5,10 @@ import { StatusBadge } from '@/components/common/StatusBadge';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatDateRange } from '@/lib/format';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import { CompareSheetsTab } from './CompareSheetsTab';
 import { StepPicker } from './StepPicker';
 import { useNewSheet } from './use-new-sheet';
 import { SheetFilePane } from '../ContractPdfPanel/SheetFilePane';
@@ -142,57 +144,77 @@ export function NewSheetWizard() {
           Gửi duyệt
         </span>
       </nav>
-      {w.ready && (
-        <div className="grid gap-4 rounded-xl border border-rule bg-sheet pb-4 shadow-card md:grid-cols-2">
-          <SheetFilePane
-            kind="contract"
-            file={w.contractFile === undefined ? w.contract?.file : (w.contractFile ?? undefined)}
-            editable={!w.creating}
-            saving={w.creating}
-            onSave={w.setContractFile}
-            onUploadingChange={w.setUploadingContract}
-            uploadOnly
-          />
-          <SheetFilePane
-            file={w.file ?? undefined}
-            editable={!w.creating}
-            saving={w.creating}
-            onSave={w.setFile}
-            onUploadingChange={w.setUploadingSheet}
-            uploadOnly
-          />
-          <p className="px-3 text-caption text-ink-3 md:col-span-2">
-            Hai tài liệu độc lập, có thể bổ sung sau trong màn nhập giá. File hợp đồng dùng chung cho các bảng
-            giá cùng hồ sơ.
-          </p>
-        </div>
-      )}
-      {w.ready && w.supplier && w.contract && w.seasonOption ? (
-        <EmptyState
-          icon={FileSpreadsheet}
-          title={`${w.supplier.supplier.name} · ${w.contract.code}${w.addendum ? ` · ${w.addendum.number} v${w.addendum.version}` : ''} · ${w.seasonOption.season.name}`}
-          description={`${itemCount} mục dịch vụ × ${w.segmentCount} phân khúc = ${itemCount * w.segmentCount} ô. Có thể sao chép từ mùa khác hoặc nhập Excel sau khi tạo.`}
-          action={
-            <Button onClick={w.startCreate} disabled={w.creating || w.uploading}>
-              Tạo bảng nháp và nhập giá
-            </Button>
-          }
-        />
+      {w.supplierId ? (
+        <Tabs defaultValue="create">
+          <TabsList variant="line">
+            <TabsTrigger value="create">Tạo bảng giá</TabsTrigger>
+            {/* So sánh với bảng giá khác cùng NCC (mùa/đợt chào giá khác) ngay khi đang tạo bảng mới. */}
+            <TabsTrigger value="compare">So sánh bảng giá</TabsTrigger>
+          </TabsList>
+          <TabsContent value="create" className="flex flex-col gap-4">
+            {w.ready && (
+              <div className="grid gap-4 rounded-xl border border-rule bg-sheet pb-4 shadow-card md:grid-cols-2">
+                <SheetFilePane
+                  kind="contract"
+                  file={w.contractFile === undefined ? w.contract?.file : (w.contractFile ?? undefined)}
+                  editable={!w.creating}
+                  saving={w.creating}
+                  onSave={w.setContractFile}
+                  onUploadingChange={w.setUploadingContract}
+                  uploadOnly
+                />
+                <SheetFilePane
+                  file={w.file ?? undefined}
+                  editable={!w.creating}
+                  saving={w.creating}
+                  onSave={w.setFile}
+                  onUploadingChange={w.setUploadingSheet}
+                  uploadOnly
+                />
+                <p className="px-3 text-caption text-ink-3 md:col-span-2">
+                  Hai tài liệu độc lập, có thể bổ sung sau trong màn nhập giá. File hợp đồng dùng chung cho các
+                  bảng giá cùng hồ sơ.
+                </p>
+              </div>
+            )}
+            {w.ready && w.supplier && w.contract && w.seasonOption ? (
+              <EmptyState
+                icon={FileSpreadsheet}
+                title={`${w.supplier.supplier.name} · ${w.contract.code}${w.addendum ? ` · ${w.addendum.number} v${w.addendum.version}` : ''} · ${w.seasonOption.season.name}`}
+                description={`${itemCount} mục dịch vụ × ${w.segmentCount} phân khúc = ${itemCount * w.segmentCount} ô. Có thể sao chép từ mùa khác hoặc nhập Excel sau khi tạo.`}
+                action={
+                  <Button onClick={w.startCreate} disabled={w.creating || w.uploading}>
+                    Tạo bảng nháp và nhập giá
+                  </Button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={FileSpreadsheet}
+                title={
+                  w.needsAddendum
+                    ? 'Chọn hợp đồng, phụ lục offer và mùa để bắt đầu'
+                    : 'Chọn hợp đồng và mùa để bắt đầu'
+                }
+                description={
+                  w.needsAddendum && !w.addendum
+                    ? 'HĐ nguyên tắc chốt giá theo từng đợt nhà cung cấp chào giá — chọn phụ lục offer để nhập giá cho đợt đó.'
+                    : w.contract && w.suggestedSeason
+                      ? `Gợi ý: ${w.suggestedSeason.season.name} chưa có bảng giá cho HĐ ${w.contract.code}.`
+                      : 'HĐ Hết hạn không chọn được.'
+                }
+              />
+            )}
+          </TabsContent>
+          <TabsContent value="compare">
+            <CompareSheetsTab sheets={w.compareSheets} supplierName={w.supplier?.supplier.name} />
+          </TabsContent>
+        </Tabs>
       ) : (
         <EmptyState
           icon={FileSpreadsheet}
-          title={
-            w.needsAddendum
-              ? 'Chọn nhà cung cấp, hợp đồng, phụ lục offer và mùa để bắt đầu'
-              : 'Chọn nhà cung cấp, hợp đồng và mùa để bắt đầu'
-          }
-          description={
-            w.needsAddendum && !w.addendum
-              ? 'HĐ nguyên tắc chốt giá theo từng đợt nhà cung cấp chào giá — chọn phụ lục offer để nhập giá cho đợt đó.'
-              : w.contract && w.suggestedSeason
-                ? `Gợi ý: ${w.suggestedSeason.season.name} chưa có bảng giá cho HĐ ${w.contract.code}.`
-                : 'Nhà cung cấp chỉ gồm loại dịch vụ thuộc bộ phận của bạn. HĐ Hết hạn không chọn được.'
-          }
+          title="Chọn nhà cung cấp để bắt đầu"
+          description="Nhà cung cấp chỉ gồm loại dịch vụ thuộc bộ phận của bạn."
         />
       )}
     </div>
