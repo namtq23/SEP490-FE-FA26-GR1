@@ -5,6 +5,8 @@ import { formatSignedPercent } from '@/lib/format';
 import type { Id } from '@/types/common';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { canSubmitPriceSheetDirect } from '@/lib/permissions';
+import { useSaveServiceItem } from '@/features/suppliers/hooks/use-suppliers';
+import type { ServiceItem, ServiceItemInput } from '@/features/suppliers/services/service-item.types';
 import { useBulkApply } from '../../hooks/use-bulk-apply';
 import { useMatrixController } from '../../hooks/use-matrix-controller';
 import { usePdfPanel } from '../../hooks/use-pdf-panel';
@@ -20,7 +22,7 @@ import type { SaveCellsMeta } from '../../services/price-sheet.service';
 import type { PriceSheetDetail } from '../../services/price-sheet-view.types';
 import type { PriceCellPatch, SheetFile } from '../../services/price-sheet.types';
 import { buildCellFlags } from '../../utils/cell-flags';
-import { netPrice } from '../../utils/cell-price';
+import { hasPrice, netPrice } from '../../utils/cell-price';
 import {
   hiddenCount,
   hideColumn,
@@ -75,11 +77,26 @@ export function useWorkbench(detail: PriceSheetDetail) {
   const contractFile = useSaveContractFile();
   const copySources = useCopySources(editable ? sheet.id : undefined);
   const excel = useSheetExcel(detail, draft.cells);
+  const { mutate: saveServiceItem } = useSaveServiceItem();
 
-  const itemIds = useMemo(() => items.map((i) => i.id), [items]);
+  /**
+   * Hạng phòng/dịch vụ đã ngừng dùng ở hồ sơ NCC: bỏ khỏi bảng giá luôn, trừ khi đã có giá nhập
+   * sẵn (giữ lại để không mất dữ liệu cũ) — khi đó vẫn hiện, có gắn nhãn "Ngừng dịch vụ".
+   */
+  const relevantItems = useMemo(
+    () =>
+      items.filter(
+        (i) => i.active || draft.cells.some((c) => c.serviceItemId === i.id && hasPrice(c)),
+      ),
+    [items, draft.cells],
+  );
+  const itemIds = useMemo(() => relevantItems.map((i) => i.id), [relevantItems]);
   const segmentIds = useMemo(() => segments.map((s) => s.id), [segments]);
   /** Hàng/cột còn hiện — ma trận vẽ theo đây, còn tiến độ vẫn theo bảng đầy đủ. */
-  const visibleItems = useMemo(() => items.filter((i) => !hidden.rows.has(i.id)), [items, hidden.rows]);
+  const visibleItems = useMemo(
+    () => relevantItems.filter((i) => !hidden.rows.has(i.id)),
+    [relevantItems, hidden.rows],
+  );
   const columns = useMemo(() => matrixColumns(segments, hidden), [segments, hidden]);
   const progress = useMemo(
     () => sheetProgress(draft.cells, itemIds, segmentIds),
@@ -154,6 +171,11 @@ export function useWorkbench(detail: PriceSheetDetail) {
     hideSegment: (segmentId: Id) => setHidden((h) => hideSegment(h, segmentId, columns)),
     hideRow: (itemId: Id) => setHidden((h) => hideRow(h, itemId, visibleItems.length)),
     resetHidden: () => setHidden(NO_HIDDEN),
+    /** Ngừng dịch vụ ngay trong Trình nhập — khỏi phải sang hồ sơ NCC (quyền như `canAddItem`). */
+    deactivateItem: (item: ServiceItem) => {
+      const { id, ...input }: { id: Id } & ServiceItemInput = item;
+      saveServiceItem({ id, input: { ...input, active: false } });
+    },
     jumpFlagged: () => {
       const positions = flaggedIds.map(posOfCell).filter((p): p is { row: number; col: number } => !!p);
       const { row, col } = ctrl.grid.active;

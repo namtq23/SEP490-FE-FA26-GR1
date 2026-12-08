@@ -21,6 +21,11 @@ export interface MatrixHideHandlers {
   onHideRow: (itemId: Id) => void;
 }
 
+export interface MatrixRowDeactivateHandler {
+  /** Ngừng dịch vụ ngay tại Trình nhập (quyền `suppliers.edit`) — khỏi phải sang hồ sơ NCC. */
+  onDeactivateRow: (item: ServiceItem) => void;
+}
+
 export interface PriceMatrixProps {
   /** Nhãn ARIA của lưới, vd "Ma trận giá Furama Resort Đà Nẵng — Thu–Đông 2026". */
   label: string;
@@ -39,6 +44,8 @@ export interface PriceMatrixProps {
   locked: boolean;
   /** Có thì hiện nút bỏ cột/phân khúc/hàng; bỏ trống (màn chỉ xem) thì không hiện. */
   hide?: MatrixHideHandlers;
+  /** Có thì hiện nút ngừng dịch vụ ở nhãn hàng; bỏ trống (không có quyền NCC) thì không hiện. */
+  deactivate?: MatrixRowDeactivateHandler;
   /** Panel trả về đang mở: các ô đã gắn + bật/tắt. */
   returnMode?: { flagged: Set<string>; onToggle: (key: string) => void };
   className?: string;
@@ -171,6 +178,7 @@ export function PriceMatrix(p: PriceMatrixProps) {
             item={item}
             active={row === ctrl.grid.active.row}
             onHide={p.hide ? () => p.hide?.onHideRow(item.id) : undefined}
+            onDeactivate={p.deactivate ? () => p.deactivate?.onDeactivateRow(item) : undefined}
           />
           {columns.map((col, c) => {
             const seg = col.segment;
