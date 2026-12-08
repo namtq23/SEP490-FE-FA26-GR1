@@ -1,0 +1,50 @@
+import { httpClient } from '@/lib/http-client';
+export interface ItineraryDraft {
+  id: number;
+  mode: 'FROM_CUSTOMER' | 'FROM_TEMPLATE';
+  stale: boolean;
+  appliedTourId?: number | null;
+  score: number;
+  scoreParts: Record<string, number>;
+  estimate: {
+    pricePerPerson: number | null;
+    currency: string;
+    missingPriceCount: number;
+    withinBudget: boolean | null;
+  } | null;
+  plan: {
+    title: string;
+    days: {
+      dayNumber: number;
+      title: string;
+      description: string;
+      items: { name: string; source: string; note?: string; meals?: string[] }[];
+      why?: { text: string; feedbackIds: number[] }[];
+    }[];
+    assumptions: string[];
+    openQuestions: string[];
+  };
+  ops: { opId: string; source: string; reason?: string; op: string; preselected?: boolean }[];
+  violations: { code: string; message: string }[];
+  warnings: { code: string; message: string }[];
+}
+const path = (id: number) => '/tour-requests/' + id + '/ai/drafts';
+export const itineraryDrafts = {
+  create: (id: number, baseTourId?: number) =>
+    httpClient.postWithTimeout<ItineraryDraft>(
+      path(id),
+      {
+        mode: baseTourId ? 'FROM_TEMPLATE' : 'FROM_CUSTOMER',
+        baseTourId,
+        applyFixes: true,
+      },
+      60000,
+    ),
+  list: (id: number) => httpClient.get<Pick<ItineraryDraft, 'id' | 'stale'>[]>(path(id)),
+  get: (id: number, draftId: number) => httpClient.get<ItineraryDraft>(path(id) + '/' + draftId),
+  apply: (id: number, d: ItineraryDraft, opIds: string[], confirmStale: boolean) =>
+    httpClient.post<{ tourId: number }>(path(id) + '/' + d.id + '/apply', {
+      ...(d.mode === 'FROM_TEMPLATE' ? { opIds } : { applyPlan: true }),
+      confirmStale,
+    }),
+};

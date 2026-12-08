@@ -1,3 +1,4 @@
+import { ItineraryDraftPanel } from '../components/ItineraryDraftPanel';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -124,6 +125,11 @@ export function TourRequestDetailPage() {
           <p className={s.requirements}>{r.sourceText}</p>
         </details>
       )}
+      <ItineraryDraftPanel
+        requestId={r.id}
+        hasItinerary={itineraryOf(r.extraction).length > 0}
+        canWrite={canWrite}
+      />
       <TourRequestSuggestions request={r} canWrite={canWrite} />
       <section className={s.panel} aria-label="Tour đã lập">
         <h2>Chương trình đã lập từ yêu cầu</h2>

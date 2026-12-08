@@ -1,3 +1,4 @@
+import { ItineraryDraftPanel } from './ItineraryDraftPanel';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
@@ -137,7 +138,11 @@ export function TourRequestSuggestions({
         <Banner variant="warning" title="Chưa tìm được chuyến" detail={aiErrorMessage(suggest.error)} />
       )}
       {noMatch && (
-        <Banner variant="info" title="Chưa có chương trình phù hợp" detail={result?.excluded.note ?? undefined} />
+        <Banner
+          variant="info"
+          title="Chưa có chương trình phù hợp"
+          detail={result?.excluded.note ?? undefined}
+        />
       )}
       {candidates.length > 0 && (
         <div className={s.toolbar} role="group" aria-label="So giá với ngân sách">
@@ -189,7 +194,20 @@ export function TourRequestSuggestions({
                   selected={c.tourId === selectedId}
                   onSelect={() => select(c.tourId === selectedId ? null : c.tourId)}
                   action={
-                    canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                    canWrite && (
+                      <>
+                        {(c.fixes?.length ?? 0) > 0 && (
+                          <ItineraryDraftPanel
+                            requestId={r.id}
+                            hasItinerary={false}
+                            canWrite={canWrite}
+                            baseTourId={c.tourId}
+                            listSaved={false}
+                          />
+                        )}
+                        <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                      </>
+                    )
                   }
                 />
               </div>
@@ -202,7 +220,11 @@ export function TourRequestSuggestions({
               budgetLabel={budgetLabel}
               onClose={() => select(null)}
               action={
-                canWrite && <Button onClick={() => openQuote(selected.tourId)}>Tạo báo giá từ chương trình này →</Button>
+                canWrite && (
+                  <Button onClick={() => openQuote(selected.tourId)}>
+                    Tạo báo giá từ chương trình này →
+                  </Button>
+                )
               }
             />
           )}
