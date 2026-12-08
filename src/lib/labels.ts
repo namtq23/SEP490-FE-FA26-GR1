@@ -3,13 +3,14 @@ import type { Department, Role, ServiceType } from '@/types/common';
 /** Tên vai trò hiển thị (EXPERIENCE › Foundation). */
 export const ROLE_LABELS: Record<Role, string> = {
   department_head: 'Tổng quản',
+  sales_head: 'Trưởng BP Thị trường',
   manager: 'Quản lý',
   staff: 'Nhân viên giá',
   seller: 'Sale',
   admin: 'Quản trị',
 };
 
-export const ROLE_ORDER: Role[] = ['department_head', 'manager', 'staff', 'seller', 'admin'];
+export const ROLE_ORDER: Role[] = ['department_head', 'sales_head', 'manager', 'staff', 'seller', 'admin'];
 
 export const DEPARTMENT_LABELS: Record<Department, string> = {
   accommodation: 'Lưu trú',

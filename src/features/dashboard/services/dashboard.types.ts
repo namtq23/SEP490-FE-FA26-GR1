@@ -217,5 +217,24 @@ export interface AdminWork extends WorkBase {
   todo: TaskItem[];
 }
 
+/** Sale đang hoạt động và số mã khách đang phụ trách (bảng phân bổ của Trưởng BP Thị trường). */
+export interface SalesOwnerLoad {
+  id: number;
+  employeeCode: string;
+  fullName: string;
+  partnerCount: number;
+}
+
+/**
+ * Trưởng BP Thị trường (specs/truong-bp-sale §9): duyệt báo giá, phân công mã khách chưa có sale,
+ * xem phân bổ mã khách theo sale và chuyển hàng loạt khi sale nghỉ việc.
+ */
+export interface SalesHeadWork extends WorkBase {
+  role: 'sales_head';
+  unassignedCount: number;
+  sales: SalesOwnerLoad[];
+}
+
 /** "Việc của tôi" (CAP-2) — một dashboard, nội dung theo vai trò. */
-export type MyWork = SellerWork | StaffWork | ManagerWork | HeadWork | AdminWork | { role: 'none' };
+export type MyWork =
+  SellerWork | StaffWork | ManagerWork | HeadWork | SalesHeadWork | AdminWork | { role: 'none' };

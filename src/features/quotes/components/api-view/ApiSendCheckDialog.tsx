@@ -149,7 +149,7 @@ export function ApiSendCheckDialog({
           </DialogTitle>
           <DialogDescription>
             {forApproval ? (
-              'Tổng quản sẽ nhận thông báo để duyệt. Trong lúc chờ, báo giá bị khoá sửa; sau khi được duyệt bạn gửi khách như thường.'
+              'Trưởng BP Thị trường sẽ nhận thông báo để duyệt. Trong lúc chờ, báo giá bị khoá sửa; sau khi được duyệt bạn gửi khách như thường.'
             ) : (
               <>
                 Gửi sẽ lưu bản gửi khách và khoá chỉnh sửa phiên bản này. Bật &ldquo;Gửi email cho đối
