@@ -117,6 +117,7 @@ export interface SuggestionCandidate {
     normalized: number;
     confidence: 'STRONG' | 'MODERATE' | 'WEAK';
     groupCount: number;
+    marketSegment?: { id: number; name: string } | null;
   };
   marketNote?: string | null;
   risks?: {

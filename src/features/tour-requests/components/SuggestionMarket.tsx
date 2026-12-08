@@ -6,7 +6,8 @@ export function SuggestionMarket({ c }: { c: SuggestionCandidate }) {
   return (
     <section aria-label="Mức hợp thị trường">
       <p>
-        {fit.confidence === 'WEAK' ? 'Tham khảo' : 'Hợp thị trường'}:{' '}
+        {fit.confidence === 'WEAK' ? 'Tham khảo · ' : ''}
+        {fit.marketSegment ? `Hợp khách ${fit.marketSegment.name}` : 'Hợp thị trường'}:{' '}
         {Math.min(5, Math.max(1, Math.ceil(fit.normalized * 5)))}/5 · {fit.groupCount} đoàn
       </p>
       <meter min={0} max={1} value={fit.normalized} aria-label="Mức hợp thị trường" />

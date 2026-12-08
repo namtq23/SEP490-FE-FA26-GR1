@@ -23,4 +23,25 @@ describe('market evidence', () => {
     );
     expect(screen.getByText(/Tham khảo/)).toHaveTextContent('1 đoàn');
   });
+  it('names the request market in the band', () => {
+    render(
+      <SuggestionMarket
+        c={
+          {
+            marketFit: {
+              normalized: 0.8,
+              value: 0.6,
+              confidence: 'STRONG',
+              groupCount: 3,
+              marketSegment: { id: 1, name: 'Ấn Độ' },
+            },
+            crossMarket: [],
+            risks: [],
+            strengths: [],
+          } as unknown as SuggestionCandidate
+        }
+      />,
+    );
+    expect(screen.getByText(/Hợp khách Ấn Độ/)).toHaveTextContent('3 đoàn');
+  });
 });
