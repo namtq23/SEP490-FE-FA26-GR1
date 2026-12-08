@@ -1,20 +1,23 @@
 import { clsx } from 'clsx';
-import { X } from 'lucide-react';
+import { CircleOff, X } from 'lucide-react';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import { itemDetail, menuItemsTooltip } from '../../utils/cell-display';
 
 /**
  * Nhãn hàng (cột cố định): tên mục dịch vụ + chi tiết theo loại (EXPERIENCE › biến thể ma trận).
- * Có `onHide` thì hiện nút bỏ hàng khỏi khung nhìn — giá đã nhập vẫn còn.
+ * Có `onHide` thì hiện nút bỏ hàng khỏi khung nhìn — giá đã nhập vẫn còn. Có `onDeactivate` thì
+ * hiện nút ngừng dịch vụ ngay tại đây — khỏi phải sang hồ sơ NCC.
  */
 export function MatrixRowHeader({
   item,
   active,
   onHide,
+  onDeactivate,
 }: {
   item: ServiceItem;
   active: boolean;
   onHide?: () => void;
+  onDeactivate?: () => void;
 }) {
   return (
     <div
@@ -32,6 +35,11 @@ export function MatrixRowHeader({
               ROH
             </span>
           )}
+          {!item.active && (
+            <span className="rounded-sm border border-rule-strong px-1 text-mono text-ink-3">
+              Ngừng dịch vụ
+            </span>
+          )}
         </div>
         {/* Suất ăn: tooltip liệt kê món để người nhập giá/pax xem được mà không rời ma trận. */}
         <span
@@ -41,6 +49,18 @@ export function MatrixRowHeader({
           {itemDetail(item)}
         </span>
       </div>
+      {onDeactivate && item.active && (
+        <button
+          type="button"
+          tabIndex={-1}
+          title={`Ngừng dịch vụ ${item.name}`}
+          aria-label={`Ngừng dịch vụ ${item.name}`}
+          onClick={onDeactivate}
+          className="hover:bg-sheet-3 inline-flex size-4 shrink-0 items-center justify-center rounded-sm text-ink-3 opacity-0 transition group-hover/row:opacity-100 hover:text-ink focus-visible:opacity-100"
+        >
+          <CircleOff aria-hidden strokeWidth={2} className="size-3" />
+        </button>
+      )}
       {onHide && (
         <button
           type="button"

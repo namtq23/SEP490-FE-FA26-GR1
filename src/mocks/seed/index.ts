@@ -29,7 +29,7 @@ import { SEED_SURVEYS } from './surveys';
 import { SEED_USERS } from './users';
 
 /** Tăng khi đổi cấu trúc/nội dung seed → kho localStorage cũ tự khôi phục lại. */
-export const SEED_VERSION = 4;
+export const SEED_VERSION = 5;
 
 export const SUPPLIER_SEEDS = [
   ...HOTEL_SEEDS,

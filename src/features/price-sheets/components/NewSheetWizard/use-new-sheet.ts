@@ -184,5 +184,7 @@ export function useNewSheet() {
     uploading,
     setUploadingSheet,
     setUploadingContract,
+    /** Mọi bảng giá khác của NCC đang chọn (mùa/HĐ/phụ lục khác) — để so sánh khi tạo bảng mới. */
+    compareSheets: sheets.data ?? [],
   };
 }

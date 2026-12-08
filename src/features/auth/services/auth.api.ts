@@ -44,6 +44,7 @@ export function mapBackendUserToFrontend(me: BackendMeResponse): User {
   let role: Role = 'seller';
   if (me.roles.some((r) => r.code === 'QUAN_TRI')) role = 'admin';
   else if (me.roles.some((r) => r.code === 'TONG_QUAN')) role = 'department_head';
+  else if (me.roles.some((r) => r.code === 'TRUONG_BP_SALE')) role = 'sales_head';
   else if (me.roles.some((r) => r.code === 'QUAN_LY')) role = 'manager';
   else if (me.roles.some((r) => r.code === 'NHAN_VIEN_GIA')) role = 'staff';
   else if (me.roles.some((r) => r.code === 'SALE')) role = 'seller';

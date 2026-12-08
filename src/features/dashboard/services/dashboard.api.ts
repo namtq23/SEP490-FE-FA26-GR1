@@ -16,6 +16,7 @@ import { approvalQueueItems } from '../utils/manager-work';
 import { headWorkFromApi } from './head-work.api';
 import { sellerWorkFromApi } from './seller-work.api';
 import { staffWorkFromApi } from './staff-work.api';
+import { salesHeadWorkFromApi } from './sales-head-work.api';
 
 /**
  * Quản lý: BE chưa có `/me/work`, nên ghép từ API sẵn có — hàng đợi duyệt (`/approvals`, BE đã giới hạn theo
@@ -95,6 +96,8 @@ export const dashboardApi: DashboardService = {
     if (session.user.role === 'admin') return adminWorkFromApi();
     if (session.user.role === 'staff') return staffWorkFromApi(session.user);
     if (session.user.role === 'department_head') return headWorkFromApi(period ?? 'month');
+    // /me/work chỉ dành cho Sale: Trưởng BP Thị trường ghép từ duyệt báo giá + phân bổ mã khách.
+    if (session.user.role === 'sales_head') return salesHeadWorkFromApi(session.user.id);
     if (session.user.role !== 'seller') return httpClient.get('/me/work', { period });
     return sellerWorkFromApi(pages);
   },

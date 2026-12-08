@@ -100,6 +100,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             onHideSegment: bySegment ? wb.actions.hideSegment : undefined,
             onHideRow: wb.actions.hideRow,
           }}
+          deactivate={wb.canAddItem ? { onDeactivateRow: wb.actions.deactivateItem } : undefined}
         />
         <ContractPdfPanel
           panel={wb.pdf}
