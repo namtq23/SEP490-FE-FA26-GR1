@@ -105,13 +105,49 @@ export interface SuggestionCandidate {
   kind: 'TEMPLATE' | 'CONFIRMED_PROGRAM';
   rank: number;
   score: number;
-  scoreParts: Record<ScorePart, number>;
+  scoreParts: Record<ScorePart, number> & { feedback?: number };
   estimate: SuggestionEstimate | null;
   estimateError?: string | null;
   /** null khi model lỗi / hết hạn mức — thứ hạng và giá vẫn đúng. */
   reason: string | null;
   differences: string[];
   confirmedCount: number;
+  marketFit?: {
+    value: number;
+    normalized: number;
+    confidence: 'STRONG' | 'MODERATE' | 'WEAK';
+    groupCount: number;
+  };
+  marketNote?: string | null;
+  risks?: {
+    target: { name: string };
+    aspect: string;
+    score: number;
+    groupCount: number;
+    feedbackIds: number[];
+    quotes?: { feedbackId: number; quotationId: number; quote: string; quoteVi: string | null }[];
+  }[];
+  strengths?: {
+    target: { name: string };
+    aspect: string;
+    score: number;
+    groupCount: number;
+    feedbackIds: number[];
+    quotes?: { feedbackId: number; quotationId: number; quote: string; quoteVi: string | null }[];
+  }[];
+  crossMarket?: { marketSegment: { id: number; name: string }; normalized: number; groupCount: number }[];
+  /** Thao tác SWAP_RESOURCE BE gắn sẵn cho rủi ro thay được (§8.2); có thì hiện "Xem bản đã chỉnh". */
+  fixes?: {
+    op: string;
+    day: number;
+    from: { type: string; id: number; name?: string };
+    to: { type: string; id: number; name?: string; tags?: string[] };
+    meals?: string[];
+    reason: string;
+    feedbackIds: number[];
+  }[];
+  recommendFixed?: boolean;
+  scoreIfFixed?: number;
 }
 
 export interface SuggestionsResult {
@@ -123,7 +159,7 @@ export interface SuggestionsResult {
 
 export interface TourRequestAiService {
   parse: (input: { text: string; partnerAgentId?: number | null }) => Promise<ParseResult>;
-  /** File PDF/Word ≤ 10 MB gửi base64 → Markdown: PDF trang chữ lấy thẳng, trang ảnh AI đọc; Word lấy chữ + bảng. */
+  /** File PDF/Word ≤ 30 MB gửi base64 → Markdown: PDF trang chữ lấy thẳng, trang ảnh AI đọc; Word lấy chữ + bảng. */
   documentToMarkdown: (input: { fileName: string; contentBase64: string }) => Promise<DocumentMarkdownResult>;
   /** Tính (hoặc dùng bản lưu nếu `refresh` = false và yêu cầu chưa sửa). Cần quyền lập báo giá. */
   suggest: (requestId: number, body?: { refresh?: boolean; limit?: number }) => Promise<SuggestionsResult>;
