@@ -99,6 +99,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe('TourDayEditPage', () => {
+  it('saves a reviewed request itinerary before opening the program', async () => {
+    const user = userEvent.setup();
+    const draft = makeTour({ tourRequestId: 7 });
+    vi.mocked(toursService.get).mockResolvedValue(draft);
+    vi.mocked(toursService.saveDay).mockResolvedValue(draft);
+    renderPage('1', '2');
+    const title = await screen.findByRole('textbox', { name: 'Tuyến / tiêu đề ngày' });
+    await user.clear(title);
+    await user.type(title, 'Ngày về');
+    await user.click(screen.getByRole('button', { name: 'Lưu & hoàn tất rà soát' }));
+    expect(toursService.saveDay).toHaveBeenCalledWith('1', 2, expect.objectContaining({ title: 'Ngày về' }));
+    expect(await screen.findByText(/Chi tiết tour trang/)).toBeInTheDocument();
+  });
   it('shows a loading state while the tour is being fetched', () => {
     vi.mocked(toursService.get).mockReturnValue(new Promise(() => {}));
     renderPage();
