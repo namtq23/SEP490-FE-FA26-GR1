@@ -1,7 +1,7 @@
 import { httpClient } from '@/lib/http-client';
 export interface ItineraryDraft {
   id: number;
-  mode: 'FROM_CUSTOMER' | 'FROM_TEMPLATE';
+  mode: 'FROM_CUSTOMER' | 'FROM_TEMPLATE' | 'COMPOSE';
   stale: boolean;
   appliedTourId?: number | null;
   score: number;
@@ -30,11 +30,12 @@ export interface ItineraryDraft {
 }
 const path = (id: number) => '/tour-requests/' + id + '/ai/drafts';
 export const itineraryDrafts = {
-  create: (id: number, baseTourId?: number) =>
+  /** compose: ghép từ ngày mẫu (BE-AIT-11), không cần tour gốc. */
+  create: (id: number, baseTourId?: number, compose = false) =>
     httpClient.postWithTimeout<ItineraryDraft>(
       path(id),
       {
-        mode: baseTourId ? 'FROM_TEMPLATE' : 'FROM_CUSTOMER',
+        mode: compose ? 'COMPOSE' : baseTourId ? 'FROM_TEMPLATE' : 'FROM_CUSTOMER',
         baseTourId,
         applyFixes: true,
       },

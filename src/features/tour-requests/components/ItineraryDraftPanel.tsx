@@ -27,12 +27,15 @@ export function ItineraryDraftPanel({
   hasItinerary,
   canWrite,
   baseTourId,
+  compose = false,
   listSaved = true,
 }: {
   requestId: number;
   hasItinerary: boolean;
   canWrite: boolean;
   baseTourId?: number;
+  /** Ghép từ ngày mẫu (COMPOSE): khi không có lịch trình khách và không có chuyến đủ giống. */
+  compose?: boolean;
   /** Thẻ gợi ý chỉ cần nút "Xem bản đã chỉnh"; danh sách nháp đã lưu hiện ở panel của trang. */
   listSaved?: boolean;
 }) {
@@ -53,7 +56,7 @@ export function ItineraryDraftPanel({
     setConfirmStale(false);
   };
   const create = useMutation({
-    mutationFn: () => itineraryDrafts.create(requestId, baseTourId),
+    mutationFn: () => itineraryDrafts.create(requestId, baseTourId, compose),
     onSuccess: (d) => {
       show(d);
       void saved.refetch();
@@ -80,15 +83,28 @@ export function ItineraryDraftPanel({
     <section className={s.panel} aria-label="Nháp lịch trình AI">
       <h2>Nháp lịch trình AI</h2>
       {canWrite && (
-        <Button disabled={create.isPending || (!hasItinerary && !baseTourId)} onClick={() => create.mutate()}>
+        <Button
+          disabled={create.isPending || (!hasItinerary && !baseTourId && !compose)}
+          onClick={() => create.mutate()}
+        >
           {create.isPending
             ? 'Đang dựng và kiểm tra…'
             : baseTourId
               ? 'Xem bản đã chỉnh'
-              : 'Dựng lịch trình bằng AI'}
+              : compose
+                ? 'Ghép lịch trình từ ngày mẫu'
+                : 'Dựng lịch trình bằng AI'}
         </Button>
       )}
-      {!hasItinerary && !baseTourId && <p>Chọn một chuyến gợi ý bên dưới để dựng từ lịch trình mẫu.</p>}
+      {!hasItinerary && !baseTourId && !compose && (
+        <p>Chọn một chuyến gợi ý bên dưới để dựng từ lịch trình mẫu.</p>
+      )}
+      {compose && (
+        <p>
+          Chưa có chuyến đủ giống. Trợ lý ghép từng ngày theo thứ tự tỉnh/thành của yêu cầu, tham khảo ngày
+          mẫu trong thư viện; dịch vụ chỉ lấy từ bảng giá hiện hành.
+        </p>
+      )}
       {create.isPending && (
         <ol role="status" aria-label="Các bước dựng lịch trình">
           {DRAFT_STEPS.map((label, i) => (

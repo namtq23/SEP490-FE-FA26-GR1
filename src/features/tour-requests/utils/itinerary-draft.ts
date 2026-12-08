@@ -9,3 +9,9 @@ export function conflictList(details: unknown): unknown[] {
   }
   return [];
 }
+/** BE-AIT §9.1: COMPOSE khi khách không gửi lịch trình và không có chuyến đủ giống (điểm top 1 < 0,55). */
+export const COMPOSE_MAX_TOP_SCORE = 0.55;
+export function canCompose(hasItinerary: boolean, hasAreas: boolean, scores: number[] | null): boolean {
+  if (hasItinerary || !hasAreas || scores === null) return false;
+  return scores.length === 0 || Math.max(...scores) < COMPOSE_MAX_TOP_SCORE;
+}

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { ItineraryDraftPanel } from './ItineraryDraftPanel';
-import { conflictList } from '../utils/itinerary-draft';
+import { canCompose, conflictList } from '../utils/itinerary-draft';
 import { HttpError } from '@/lib/http-client';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 vi.mock('../services/itinerary-drafts', () => ({
@@ -71,5 +71,30 @@ describe('draft review', () => {
     expect(conflictList([{ message: 'a' }])).toHaveLength(1);
     expect(conflictList({ conflicts: [{ message: 'b' }] })).toHaveLength(1);
     expect(conflictList(null)).toEqual([]);
+  });
+  it('offers COMPOSE only without a customer itinerary and when no suggestion reaches 0.55', () => {
+    expect(canCompose(false, true, [0.5, 0.3])).toBe(true);
+    expect(canCompose(false, true, [])).toBe(true);
+    expect(canCompose(false, true, [0.55])).toBe(false);
+    expect(canCompose(true, true, [0.2])).toBe(false);
+    expect(canCompose(false, false, [0.2])).toBe(false);
+    // Chưa tính gợi ý → chưa biết điểm top 1.
+    expect(canCompose(false, true, null)).toBe(false);
+  });
+  it('creates a COMPOSE draft and applies the whole plan', async () => {
+    const composed = { ...fixture, mode: 'COMPOSE' as const, stale: false, ops: [] };
+    vi.mocked(itineraryDrafts.create).mockResolvedValue(composed);
+    vi.mocked(itineraryDrafts.apply).mockResolvedValue({ tourId: 501 });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <ItineraryDraftPanel requestId={9} hasItinerary={false} canWrite compose listSaved={false} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ghép lịch trình từ ngày mẫu' }));
+    await waitFor(() => expect(itineraryDrafts.create).toHaveBeenCalledWith(9, undefined, true));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' }));
+    await waitFor(() => expect(itineraryDrafts.apply).toHaveBeenCalledWith(9, composed, [], false));
   });
 });
