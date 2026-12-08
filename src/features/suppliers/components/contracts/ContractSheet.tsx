@@ -32,7 +32,9 @@ import {
   useSaveContract,
 } from '../../hooks/use-suppliers';
 import type { ContractView } from '../../services/supplier-view.types';
+import { PRINCIPLE_KIND } from '../../services/contract.types';
 import {
+  annualContractEnd,
   CONTRACT_CODE_HINT,
   CONTRACT_CODE_PATTERN,
   CONTRACT_CODE_TAKEN,
@@ -87,13 +89,21 @@ export function ContractSheet({
   );
 
   const { register, control, formState, watch, setValue } = form;
-  const [code, validFrom, validTo, negotiating, file] = watch([
+  const setDefaultExpiry = (kind: string, from: string, previousFrom: string) => {
+    const currentExpiry = form.getValues('validTo');
+    if (contract || kind !== PRINCIPLE_KIND || !from) return;
+    if (currentExpiry && currentExpiry !== annualContractEnd(previousFrom)) return;
+    setValue('validTo', annualContractEnd(from), { shouldDirty: true, shouldValidate: true });
+  };
+  const [code, kind, validFrom, validTo, negotiating, file] = watch([
     'code',
+    'kind',
     'validFrom',
     'validTo',
     'negotiating',
     'file',
   ]);
+  const annualExpiry = kind === PRINCIPLE_KIND ? annualContractEnd(validFrom) : '';
 
   // Số HĐ chỉ cần duy nhất trong phạm vi NCC — hỏi BE khi gõ đúng quy ước.
   const debouncedCode = useDebouncedValue((code ?? '').trim());
@@ -218,7 +228,14 @@ export function ContractSheet({
                 control={control}
                 name="kind"
                 render={({ field }) => (
-                  <Select value={field.value} onValueChange={field.onChange}>
+                  <Select
+                    value={field.value}
+                    onValueChange={(kind) => {
+                      field.onChange(kind);
+                      const from = form.getValues('validFrom');
+                      setDefaultExpiry(kind, from, from);
+                    }}
+                  >
                     <SelectTrigger ref={field.ref} className="w-full" {...fieldA11y('ct-kind', err('kind'))}>
                       <SelectValue />
                     </SelectTrigger>
@@ -249,7 +266,10 @@ export function ContractSheet({
                     {...fieldA11y('ct-from', err('validFrom'))}
                     ref={field.ref}
                     value={field.value}
-                    onChange={field.onChange}
+                    onChange={(from) => {
+                      field.onChange(from);
+                      setDefaultExpiry(form.getValues('kind'), from, field.value);
+                    }}
                     onBlur={field.onBlur}
                     className="w-full"
                   />
@@ -272,6 +292,18 @@ export function ContractSheet({
                   />
                 )}
               />
+              {annualExpiry && validTo !== annualExpiry && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() =>
+                    setValue('validTo', annualExpiry, { shouldDirty: true, shouldValidate: true })
+                  }
+                >
+                  Đặt hiệu lực 12 tháng
+                </Button>
+              )}
             </FormField>
 
             <div className="flex items-start gap-3 rounded-md border border-rule bg-sheet-2 px-3 py-2.5 sm:col-span-2">

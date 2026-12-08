@@ -1,11 +1,20 @@
 import { describe, expect, it } from 'vitest';
 import type { Department } from '@/types/common';
 import {
+  annualContractEnd,
   contractKindsFor,
   contractSchema,
   suggestContractCode,
   type ContractFormValues,
 } from './contract-schema';
+
+describe('hiệu lực đủ 12 tháng', () => {
+  it('kết thúc một ngày trước ngày kỷ niệm và xử lý ngày nhuận', () => {
+    expect(annualContractEnd('2026-11-30')).toBe('2027-11-29');
+    expect(annualContractEnd('2028-02-29')).toBe('2029-02-28');
+    expect(annualContractEnd('')).toBe('');
+  });
+});
 
 const valid: ContractFormValues = {
   code: 'HGD-2026-01',

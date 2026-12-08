@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { addDays, parseISODate, toISODate } from '@/lib/dates';
 import type { Department, Id } from '@/types/common';
 import {
   PRINCIPLE_KIND,
@@ -55,6 +56,14 @@ export function contractKindsFor<T extends ContractKindOption>(
 export const DEFAULT_CONTRACT_KIND = 'ANNUAL';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
+
+/** Ngày cuối của hiệu lực 12 tháng, tính cả ngày bắt đầu. */
+export function annualContractEnd(validFrom: string): string {
+  if (!ISO_DATE.test(validFrom)) return '';
+  const anniversary = parseISODate(validFrom);
+  anniversary.setUTCFullYear(anniversary.getUTCFullYear() + 1);
+  return addDays(toISODate(anniversary), -1);
+}
 
 /**
  * Quy ước số HĐ: `<mã NCC>-<năm>-<số thứ tự 2 chữ số>`, vd `HGD-2026-01`.
