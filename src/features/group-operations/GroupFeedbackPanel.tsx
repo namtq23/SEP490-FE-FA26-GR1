@@ -1,3 +1,4 @@
+import { FeedbackOpinions } from '@/features/tour-requests/components/FeedbackOpinions';
 import { forwardRef } from 'react';
 import { Banner } from '@/components/common/Banner';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -22,6 +23,7 @@ export const GroupFeedbackPanel = forwardRef<HTMLElement, { group: Detail }>(fun
     <section ref={ref} className="bbk-group-plain flex min-w-0 flex-col gap-3" aria-label="Feedback của đoàn">
       <h2 className="text-section font-semibold text-ink">Feedback của khách</h2>
       <FeedbackFormCard quoteId={quoteId} />
+      <FeedbackOpinions quotationId={Number(quoteId)} />
       {summary.isPending || questions.isPending ? (
         <Skeleton className="h-48 w-full" />
       ) : summary.error || questions.error ? (
