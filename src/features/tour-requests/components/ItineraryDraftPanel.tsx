@@ -199,7 +199,8 @@ export function ItineraryDraftPanel({
                   {labels[k] ?? k}: {Math.round(v * 100)}%
                 </p>
               ))}
-              {draft.estimate && (
+              {draft.estimate?.error && <p>Chưa ước giá: {draft.estimate.error}</p>}
+              {draft.estimate && !draft.estimate.error && (
                 <p>
                   Ước tính: {draft.estimate.pricePerPerson ?? 'Chưa có giá'} {draft.estimate.currency}/khách ·{' '}
                   {draft.estimate.missingPriceCount} dòng thiếu giá ·{' '}

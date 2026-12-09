@@ -8,9 +8,11 @@ export interface ItineraryDraft {
   scoreParts: Record<string, number>;
   estimate: {
     pricePerPerson: number | null;
-    currency: string;
+    currency: string | null;
     missingPriceCount: number;
     withinBudget: boolean | null;
+    /** Lý do không ước được giá (vd nháp còn lỗi cứng); null khi đã ước được. */
+    error?: string | null;
   } | null;
   plan: {
     title: string;

@@ -146,4 +146,21 @@ describe('draft review', () => {
       screen.getByText((_, el) => el?.tagName === 'SPAN' && /còn 1 lỗi phải sửa/.test(el.textContent ?? '')),
     ).toBeTruthy();
   });
+  it('shows why the price was not estimated instead of a missing-price count', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({
+      ...fixture,
+      stale: false,
+      estimate: {
+        pricePerPerson: null,
+        currency: null,
+        missingPriceCount: 14,
+        withinBudget: null,
+        error: 'Cần xử lý lỗi lịch trình trước khi ước giá.',
+      },
+    });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    expect(await screen.findByText('Chưa ước giá: Cần xử lý lỗi lịch trình trước khi ước giá.')).toBeTruthy();
+    expect(screen.queryByText(/dòng thiếu giá/)).toBeNull();
+  });
 });
