@@ -22,6 +22,7 @@ export function TourItemEditor({
   onChooseResource,
   errors = [],
   lockedIds,
+  reviewUnlinked = false,
 }: {
   items: TourItemInput[];
   onChange: (items: TourItemInput[]) => void;
@@ -31,6 +32,7 @@ export function TourItemEditor({
   errors?: ItemErrors[];
   /** Dòng đang liên kết dữ liệu NCC: BE không cho đổi loại, phải đổi NCC bằng nút toà nhà. */
   lockedIds?: ReadonlySet<number>;
+  reviewUnlinked?: boolean;
 }) {
   const patch = (index: number, value: Partial<TourItemInput>) =>
     onChange(items.map((i, n) => (n === index ? { ...i, ...value } : i)));
@@ -155,6 +157,9 @@ export function TourItemEditor({
                     )}
                   </select>
                   {locked && <p className={s.hint}>Liên kết NCC</p>}
+                  {reviewUnlinked && !locked && !item.resource && !isVisaCategory(item.serviceCategory) && (
+                    <p className={s.hint}>Cần chọn dịch vụ</p>
+                  )}
                   {isVisaCategory(item.serviceCategory) && <p className={s.hint}>{VISA_MOVED_HINT}</p>}
                   <FieldError message={error.serviceCategory} />
                 </td>

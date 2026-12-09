@@ -114,6 +114,7 @@ export interface ToursService {
   creators(): Promise<TourCreator[]>;
   get(id: string): Promise<TourDetail>;
   create(input: CreateTourInput): Promise<TourDetail>;
+  fromRequest(requestId: number): Promise<TourDetail>;
   update(
     id: string,
     input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'>,

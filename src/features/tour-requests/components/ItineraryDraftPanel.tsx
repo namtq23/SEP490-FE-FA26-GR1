@@ -1,0 +1,253 @@
+import { HttpError } from '@/lib/http-client';
+import { useEffect, useState } from 'react';
+import { useMutation, useQuery } from '@tanstack/react-query';
+import { Link, useNavigate } from 'react-router';
+import { Button } from '@/components/ui/button';
+import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
+import { aiErrorMessage } from '../utils/tour-request-ai';
+import { conflictList, DRAFT_STEPS } from '../utils/itinerary-draft';
+import s from './TourRequestUi.module.css';
+const labels: Record<string, string> = {
+  customerMatch: 'Khớp yêu cầu',
+  marketFit: 'Hợp thị trường',
+  pace: 'Nhịp độ',
+  budget: 'Ngân sách',
+  priceCoverage: 'Đủ giá',
+  variety: 'Đa dạng',
+  REQUEST: 'Yêu cầu khách',
+  CUSTOMER: 'Khách chỉ định',
+  TEMPLATE: 'Lịch trình mẫu',
+  DIETARY: 'Ăn uống',
+  MARKET_RISK: 'Giảm rủi ro',
+  MARKET_STRENGTH: 'Điểm được khen',
+  PRICE: 'Ngân sách',
+};
+export function ItineraryDraftPanel({
+  requestId,
+  hasItinerary,
+  canWrite,
+  baseTourId,
+  compose = false,
+  listSaved = true,
+}: {
+  requestId: number;
+  hasItinerary: boolean;
+  canWrite: boolean;
+  baseTourId?: number;
+  /** Ghép từ ngày mẫu (COMPOSE): khi không có lịch trình khách và không có chuyến đủ giống. */
+  compose?: boolean;
+  /** Thẻ gợi ý chỉ cần nút "Xem bản đã chỉnh"; danh sách nháp đã lưu hiện ở panel của trang. */
+  listSaved?: boolean;
+}) {
+  const [step, setStep] = useState(0);
+  const [draft, setDraft] = useState<ItineraryDraft | null>(null),
+    [selected, setSelected] = useState<string[]>([]),
+    [confirmStale, setConfirmStale] = useState(false);
+  const navigate = useNavigate();
+  const saved = useQuery({
+    queryKey: ['itinerary-drafts', requestId],
+    queryFn: () => itineraryDrafts.list(requestId),
+    retry: false,
+    enabled: listSaved,
+  });
+  const show = (d: ItineraryDraft) => {
+    setDraft(d);
+    setSelected(d.ops.filter((o) => o.preselected).map((o) => o.opId));
+    setConfirmStale(false);
+  };
+  const create = useMutation({
+    mutationFn: () => itineraryDrafts.create(requestId, baseTourId, compose),
+    onSuccess: (d) => {
+      show(d);
+      void saved.refetch();
+    },
+  });
+  const open = useMutation({
+    mutationFn: (id: number) => itineraryDrafts.get(requestId, id),
+    onSuccess: show,
+  });
+  const apply = useMutation({
+    mutationFn: () => itineraryDrafts.apply(requestId, draft!, selected, confirmStale),
+    onSuccess: (r) => void navigate('/tours/' + r.tourId),
+  });
+  const error = create.error ?? open.error ?? apply.error;
+  const pending = create.isPending;
+  useEffect(() => {
+    if (!pending) return;
+    setStep(0);
+    const timer = setInterval(() => setStep((n) => Math.min(n + 1, DRAFT_STEPS.length - 1)), 6000);
+    return () => clearInterval(timer);
+  }, [pending]);
+  const conflicts = apply.error instanceof HttpError ? conflictList(apply.error.details) : [];
+  return (
+    <section className={s.panel} aria-label="Nháp lịch trình AI">
+      <h2>Nháp lịch trình AI</h2>
+      {canWrite && (
+        <Button
+          disabled={create.isPending || (!hasItinerary && !baseTourId && !compose)}
+          onClick={() => create.mutate()}
+        >
+          {create.isPending
+            ? 'Đang dựng và kiểm tra…'
+            : baseTourId
+              ? 'Xem bản đã chỉnh'
+              : compose
+                ? 'Ghép lịch trình từ ngày mẫu'
+                : 'Dựng lịch trình bằng AI'}
+        </Button>
+      )}
+      {!hasItinerary && !baseTourId && !compose && (
+        <p>Chọn một chuyến gợi ý bên dưới để dựng từ lịch trình mẫu.</p>
+      )}
+      {compose && (
+        <p>
+          Chưa có chuyến đủ giống. Trợ lý ghép từng ngày theo thứ tự tỉnh/thành của yêu cầu, tham khảo ngày
+          mẫu trong thư viện; dịch vụ chỉ lấy từ bảng giá hiện hành.
+        </p>
+      )}
+      {create.isPending && (
+        <ol role="status" aria-label="Các bước dựng lịch trình">
+          {DRAFT_STEPS.map((label, i) => (
+            <li key={label} aria-current={i === step ? 'step' : undefined}>
+              {i < step ? '✓ ' : i === step ? '… ' : ''}
+              {label}
+            </li>
+          ))}
+        </ol>
+      )}
+      {error && <p role="alert">{aiErrorMessage(error)}</p>}
+      {conflicts.length > 0 && (
+        <ul role="alert" aria-label="Xung đột khi áp dụng">
+          {conflicts.map((v: unknown, i: number) => (
+            <li key={i}>
+              {typeof v === 'object' && v !== null && 'message' in v
+                ? String(v.message)
+                : 'Dịch vụ đã đổi. Tạo lại bản nháp.'}
+            </li>
+          ))}
+        </ul>
+      )}
+      {!draft &&
+        saved.data?.map((d) => (
+          <Button key={d.id} variant="outline" disabled={open.isPending} onClick={() => open.mutate(d.id)}>
+            Mở nháp #{d.id}
+            {d.stale ? ' · Yêu cầu đã sửa' : ''}
+          </Button>
+        ))}
+      {draft && (
+        <>
+          <h3>{draft.plan.title}</h3>
+          <div className="grid gap-4 lg:grid-cols-2">
+            <div>
+              {draft.plan.days.map((day) => (
+                <article key={day.dayNumber} className="mb-4 rounded border p-3">
+                  <h4>
+                    Ngày {day.dayNumber}: {day.title}
+                  </h4>
+                  <p>{day.description}</p>
+                  <ul>
+                    {day.items.map((item, i) => (
+                      <li key={i}>
+                        {item.name} · {labels[item.source] ?? item.source}
+                        {item.meals?.length ? ' · ' + item.meals.join(', ') : ''}
+                        {item.note && ' · ' + item.note}
+                      </li>
+                    ))}
+                  </ul>
+                  {day.why?.map((why, i) => (
+                    <p key={i}>
+                      Vì sao: {why.text}{' '}
+                      {why.feedbackIds.map((id) => (
+                        <span key={id}>[Phản hồi #{id}] </span>
+                      ))}
+                    </p>
+                  ))}
+                </article>
+              ))}
+            </div>
+            <aside>
+              <h4>Đánh giá: {Math.round(draft.score * 100)}/100</h4>
+              {Object.entries(draft.scoreParts).map(([k, v]) => (
+                <p key={k}>
+                  {labels[k] ?? k}: {Math.round(v * 100)}%
+                </p>
+              ))}
+              {draft.estimate && (
+                <p>
+                  Ước tính: {draft.estimate.pricePerPerson ?? 'Chưa có giá'} {draft.estimate.currency}/khách ·{' '}
+                  {draft.estimate.missingPriceCount} dòng thiếu giá ·{' '}
+                  {draft.estimate.withinBudget === null
+                    ? 'Chưa kết luận ngân sách'
+                    : draft.estimate.withinBudget
+                      ? 'Trong ngân sách'
+                      : 'Vượt ngân sách'}
+                </p>
+              )}
+              {draft.violations.map((v, i) => (
+                <p role="alert" className="text-red-700" key={i}>
+                  {v.message}
+                </p>
+              ))}
+              {draft.warnings?.map((v, i) => (
+                <p key={i}>{v.message}</p>
+              ))}
+              <h4>Giả định cần kiểm tra</h4>
+              {draft.plan.assumptions.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+              <h4>Cần hỏi lại khách</h4>
+              {draft.plan.openQuestions.map((t, i) => (
+                <p key={i}>{t}</p>
+              ))}
+            </aside>
+          </div>
+          {draft.ops.map((op) => (
+            <label key={op.opId} className="my-2 flex gap-2">
+              <input
+                type="checkbox"
+                checked={selected.includes(op.opId)}
+                onChange={(e) =>
+                  setSelected((ids) =>
+                    e.target.checked ? [...ids, op.opId] : ids.filter((id) => id !== op.opId),
+                  )
+                }
+              />
+              {labels[op.source] ?? op.source} · {op.reason ?? op.op}
+            </label>
+          ))}
+          {draft.stale && (
+            <label className="flex gap-2">
+              <input
+                type="checkbox"
+                checked={confirmStale}
+                onChange={(e) => setConfirmStale(e.target.checked)}
+              />
+              Yêu cầu đã sửa. Tôi đã kiểm tra và muốn dùng nháp này.
+            </label>
+          )}
+          {draft.appliedTourId ? (
+            <Link to={'/tours/' + draft.appliedTourId}>Mở lịch trình đã tạo</Link>
+          ) : (
+            canWrite && (
+              <Button
+                disabled={apply.isPending || draft.violations.length > 0 || (draft.stale && !confirmStale)}
+                onClick={() => apply.mutate()}
+              >
+                Tạo lịch trình từ bản này
+              </Button>
+            )
+          )}
+          <Button
+            variant="outline"
+            onClick={() => {
+              setDraft(null);
+              apply.reset();
+            }}
+          >
+            Đóng nháp
+          </Button>
+        </>
+      )}
+    </section>
+  );
+}

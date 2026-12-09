@@ -1,3 +1,4 @@
+import { ItineraryDraftPanel } from '../components/ItineraryDraftPanel';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -17,6 +18,7 @@ import { TourRequestSuggestions } from '../components/TourRequestSuggestions';
 import { RequestItineraryView } from '../components/RequestItineraryView';
 import { itineraryOf } from '../utils/request-itinerary';
 import { useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
+import { useTourMutation } from '@/features/tours/hooks/use-tours';
 import s from '../components/TourRequestUi.module.css';
 
 export function TourRequestDetailPage() {
@@ -24,6 +26,7 @@ export function TourRequestDetailPage() {
   const id = Number(requestId);
   const query = useTourRequest(Number.isInteger(id) && id > 0 ? id : undefined);
   const remove = useTourRequestMutation(id);
+  const draft = useTourMutation();
   const navigate = useNavigate();
   const { canWrite } = useTourRequestAccess();
   const [editing, setEditing] = useState(false),
@@ -38,7 +41,6 @@ export function TourRequestDetailPage() {
   if (!query.data) return <p role="status">Đang tải yêu cầu tour…</p>;
   const r = query.data,
     used = r.tourCount > 0;
-  const tourHref = `/tours/new?tourRequestId=${r.id}&name=${encodeURIComponent(`Chương trình ${r.partnerName} ${r.requestCode}`)}`;
   const cell = (label: string, value: string | null) => (
     <div className={s.field}>
       <span className={s.subtle}>{label}</span>
@@ -63,13 +65,24 @@ export function TourRequestDetailPage() {
             />
             {canWrite && <Button onClick={() => setEditing(true)}>Sửa yêu cầu</Button>}
             {canWrite && (
-              <Button asChild>
-                <Link to={tourHref}>Tạo chương trình từ yêu cầu →</Link>
+              <Button
+                disabled={draft.isPending}
+                onClick={() =>
+                  draft.mutate(
+                    { kind: 'fromRequest', requestId: r.id },
+                    {
+                      onSuccess: (tour) => void navigate(`/tours/${tour.id}/days/1/edit`),
+                    },
+                  )
+                }
+              >
+                {draft.isPending ? 'Đang chuẩn bị chương trình…' : 'Tạo chương trình từ yêu cầu →'}
               </Button>
             )}
           </>
         }
       />
+      {draft.error && <TourRequestError error={draft.error} />}
       <section className={`${s.panel} ${s.grid}`} aria-label="Thông tin yêu cầu">
         {cell('Đối tác', r.partnerName)}
         {cell('Khởi hành dự kiến', r.startDate ? formatDate(r.startDate) : null)}
@@ -112,6 +125,11 @@ export function TourRequestDetailPage() {
           <p className={s.requirements}>{r.sourceText}</p>
         </details>
       )}
+      <ItineraryDraftPanel
+        requestId={r.id}
+        hasItinerary={itineraryOf(r.extraction).length > 0}
+        canWrite={canWrite}
+      />
       <TourRequestSuggestions request={r} canWrite={canWrite} />
       <section className={s.panel} aria-label="Tour đã lập">
         <h2>Chương trình đã lập từ yêu cầu</h2>

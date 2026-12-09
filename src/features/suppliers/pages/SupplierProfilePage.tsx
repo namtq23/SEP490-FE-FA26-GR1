@@ -1,3 +1,4 @@
+import { MarketInsightsTab } from '../components/profile/MarketInsightsTab';
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
@@ -118,6 +119,9 @@ export function SupplierProfilePage() {
       : null;
   const tabs: { tab: ProfileTab; count?: number }[] = [
     { tab: 'overview' },
+    ...(!USE_MOCK && ['hotel', 'restaurant', 'attraction'].includes(data.supplier.type)
+      ? [{ tab: 'market' as const }]
+      : []),
     { tab: 'services', count: data.items.filter((i) => i.active).length },
     { tab: 'contracts', count: data.contracts.length },
     ...(USE_MOCK ? [] : [{ tab: 'prices' as const }]),
@@ -197,6 +201,13 @@ export function SupplierProfilePage() {
               seasonRows={seasonRows}
               surveys={surveys.data ?? []}
               onAddContract={() => openSheet('contract')}
+            />
+          ),
+          market: (
+            <MarketInsightsTab
+              supplierId={data.supplier.id}
+              type={data.supplier.type}
+              canEdit={access.canEdit}
             />
           ),
           services: <ServicesTab profile={data} canEdit={access.canEdit} />,

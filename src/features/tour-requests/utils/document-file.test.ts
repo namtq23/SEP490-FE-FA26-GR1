@@ -12,7 +12,7 @@ import {
 afterEach(() => vi.restoreAllMocks());
 
 describe('file đối tác (PDF/Word)', () => {
-  it('nhận PDF, .doc, .docx; không rỗng, tối đa 10 MB', () => {
+  it('nhận PDF, .doc, .docx; không rỗng, tối đa 30 MB', () => {
     const ok = (name: string) => documentFileProblem({ name, type: '', size: 1000 });
     expect([ok('yc.pdf'), ok('YC.PDF'), ok('chuong-trinh.doc'), ok('ct.DOCX')]).toEqual([
       null,
@@ -22,7 +22,7 @@ describe('file đối tác (PDF/Word)', () => {
     ]);
     expect(ok('anh.jpg')).toMatch(/Chỉ nhận file PDF hoặc Word/);
     expect(documentFileProblem({ name: 'yc.doc', type: '', size: 0 })).toMatch(/rỗng/);
-    expect(documentFileProblem({ name: 'yc.pdf', type: '', size: MAX_DOCUMENT_BYTES + 1 })).toMatch(/10 MB/);
+    expect(documentFileProblem({ name: 'yc.pdf', type: '', size: MAX_DOCUMENT_BYTES + 1 })).toMatch(/30 MB/);
   });
 
   it('mã hoá base64 đúng cả file lớn hơn một khối', async () => {

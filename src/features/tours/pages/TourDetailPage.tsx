@@ -54,6 +54,8 @@ export function TourDetailPage() {
   const items = tour.days.flatMap((d) => d.items);
   const filledDays = tour.days.filter((d) => d.items.length > 0).length;
   const linkedCount = items.filter(linked).length;
+  const plannedNights = tour.days.reduce((sum, day) => sum + day.nights, 0);
+  const displayNights = plannedNights || Math.max(tour.durationDays - 1, 0);
   return (
     <TourPage>
       {/* Thanh tiêu đề dính: thao tác chính luôn trong tầm mắt khi cuộn lịch trình. */}
@@ -133,7 +135,7 @@ export function TourDetailPage() {
                 <dl className={s.facts}>
                   <Fact
                     label="Thời lượng"
-                    value={`${tour.durationDays} ngày ${Math.max(tour.durationDays - 1, 0)} đêm`}
+                    value={`${tour.durationDays} ngày ${displayNights} đêm`}
                   />
                   <Fact
                     label="Lịch trình"
@@ -147,6 +149,11 @@ export function TourDetailPage() {
                     sub="dịch vụ đã gắn NCC"
                   />
                 </dl>
+                {tour.tourRequestId && items.length > linkedCount && (
+                  <TourNotice>
+                    {items.length - linkedCount} dòng dịch vụ dự kiến chưa gắn nhà cung cấp.
+                  </TourNotice>
+                )}
               </div>
             </section>
 
