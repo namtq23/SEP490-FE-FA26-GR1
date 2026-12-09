@@ -31,7 +31,13 @@ function buildUrl(path: string, query?: Query): string {
   return qs ? `${url}?${qs}` : url;
 }
 
-async function request<T>(method: string, path: string, body?: unknown, query?: Query): Promise<T> {
+async function request<T>(
+  method: string,
+  path: string,
+  body?: unknown,
+  query?: Query,
+  timeoutMs?: number,
+): Promise<T> {
   const token = getAuthToken();
   const headers: Record<string, string> = {
     ...(body !== undefined ? { 'Content-Type': 'application/json' } : {}),
@@ -41,6 +47,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
   const res = await fetch(buildUrl(path, query), {
     method,
     credentials: 'include',
+    signal: timeoutMs ? AbortSignal.timeout(timeoutMs) : undefined,
     headers: Object.keys(headers).length > 0 ? headers : undefined,
     body: body !== undefined ? JSON.stringify(body) : undefined,
   });
@@ -54,6 +61,7 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
         if ('message' in data && typeof data.message === 'string') message = data.message;
         if ('code' in data && typeof data.code === 'string') code = data.code;
         if ('details' in data) details = data.details;
+        else if ('conflicts' in data) details = data.conflicts;
       }
     } catch {
       const text = await res.text().catch(() => '');
@@ -70,6 +78,8 @@ async function request<T>(method: string, path: string, body?: unknown, query?: 
 
 /** Stub client cho API thật (`VITE_USE_MOCK=false`). Màn hình không gọi trực tiếp — chỉ qua service. */
 export const httpClient = {
+  postWithTimeout: <T>(path: string, body: unknown, timeoutMs: number) =>
+    request<T>('POST', path, body, undefined, timeoutMs),
   get: <T>(path: string, query?: Query) => request<T>('GET', path, undefined, query),
   post: <T>(path: string, body?: unknown) => request<T>('POST', path, body ?? {}),
   put: <T>(path: string, body: unknown) => request<T>('PUT', path, body),

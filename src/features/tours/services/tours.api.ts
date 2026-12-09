@@ -7,6 +7,7 @@ export const toursService: ToursService = {
   creators: () => httpClient.get('/tours/creators'),
   get: (id) => httpClient.get(`/tours/${encodeURIComponent(id)}`),
   create: (input) => httpClient.post('/tours', input),
+  fromRequest: (requestId) => httpClient.post(`/tours/from-request/${requestId}`, {}),
   update: (id, input) => httpClient.patch(`/tours/${encodeURIComponent(id)}`, input),
   setStatus: (id, status) => httpClient.patch(`/tours/${encodeURIComponent(id)}/status`, { status }),
   reorderDays: (id, order) => httpClient.put(`/tours/${encodeURIComponent(id)}/days/order`, { order }),

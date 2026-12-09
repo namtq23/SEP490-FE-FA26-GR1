@@ -6,6 +6,7 @@ import type { ScorePart, SuggestionCandidate, SuggestionEstimate } from '../serv
 import { SCORE_PART_LABEL, SCORE_PART_WEIGHT } from '../utils/tour-request-ai';
 import { budgetSide, money, type BudgetSide } from '../utils/suggestion-budget';
 import s from './TourRequestUi.module.css';
+import { SuggestionMarket } from './SuggestionMarket';
 
 const PARTS = Object.keys(SCORE_PART_LABEL) as ScorePart[];
 
@@ -54,6 +55,9 @@ export function SuggestionCard({
   onSelect?: () => void;
 }) {
   const side = budgetSide(c);
+  const weights = c.marketFit
+    ? { area: 0.3, days: 0.15, stars: 0.1, market: 0.1, semantic: 0.2 }
+    : SCORE_PART_WEIGHT;
   return (
     <article
       className={s.card}
@@ -79,7 +83,9 @@ export function SuggestionCard({
             </Link>
           )}
           <p className={s.subtle}>
-            <Badge variant="outline">{c.kind === 'TEMPLATE' ? 'Chương trình mẫu' : 'Từ chương trình đã chốt'}</Badge>
+            <Badge variant="outline">
+              {c.kind === 'TEMPLATE' ? 'Chương trình mẫu' : 'Từ chương trình đã chốt'}
+            </Badge>
             {c.confirmedCount > 0 && ` · đã chốt ${c.confirmedCount} lần`}
           </p>
         </div>
@@ -103,7 +109,7 @@ export function SuggestionCard({
         <>
           <ul className={s.bars} aria-label="Các phần điểm">
             {PARTS.map((p) => (
-              <li key={p} title={`Trọng số ${Math.round(SCORE_PART_WEIGHT[p] * 100)}%`}>
+              <li key={p} title={`Trọng số ${Math.round(weights[p] * 100)}%`}>
                 <span>{SCORE_PART_LABEL[p]}</span>
                 <progress
                   className={s.bar}
@@ -115,6 +121,10 @@ export function SuggestionCard({
               </li>
             ))}
           </ul>
+          {c.scoreParts.feedback !== undefined && (
+            <p>Phản hồi khách: {Math.round(c.scoreParts.feedback * 100)}% (trọng số 15%)</p>
+          )}
+          <SuggestionMarket c={c} />
           <div className={s.price}>
             {c.estimate ? (
               <>

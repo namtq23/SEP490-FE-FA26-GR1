@@ -36,6 +36,7 @@ export function useTourMutation(id?: string) {
     mutationFn: (
       command:
         | { kind: 'create'; input: CreateTourInput }
+        | { kind: 'fromRequest'; requestId: number }
         | { kind: 'header'; input: Pick<CreateTourInput, 'name' | 'durationDays' | 'description'> }
         | { kind: 'status'; status: 'DRAFT' | 'ACTIVE' }
         | { kind: 'order'; order: number[] }
@@ -44,6 +45,7 @@ export function useTourMutation(id?: string) {
         | { kind: 'day'; dayNumber: number; input: TourDayInput },
     ) => {
       if (command.kind === 'create') return toursService.create(command.input);
+      if (command.kind === 'fromRequest') return toursService.fromRequest(command.requestId);
       if (!id) throw new Error('Chưa xác định tour.');
       if (command.kind === 'status') return toursService.setStatus(id, command.status);
       if (command.kind === 'order') return toursService.reorderDays(id, command.order);
@@ -53,9 +55,11 @@ export function useTourMutation(id?: string) {
         ? toursService.update(id, command.input)
         : toursService.saveDay(id, command.dayNumber, command.input);
     },
-    onSuccess: (tour) => {
+    onSuccess: (tour, command) => {
       cache.setQueryData(['tour', user?.id, String(tour.id)], tour);
       void cache.invalidateQueries({ queryKey: ['tours'] });
+      if (command.kind === 'fromRequest')
+        void cache.invalidateQueries({ queryKey: ['tour-requests', user?.id] });
     },
   });
 }

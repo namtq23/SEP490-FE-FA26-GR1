@@ -1,0 +1,100 @@
+// @vitest-environment jsdom
+import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { MemoryRouter } from 'react-router';
+import { afterEach, describe, it, expect, vi } from 'vitest';
+import { ItineraryDraftPanel } from './ItineraryDraftPanel';
+import { canCompose, conflictList } from '../utils/itinerary-draft';
+import { HttpError } from '@/lib/http-client';
+import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
+vi.mock('../services/itinerary-drafts', () => ({
+  itineraryDrafts: { list: vi.fn().mockResolvedValue([]), create: vi.fn(), get: vi.fn(), apply: vi.fn() },
+}));
+const fixture: ItineraryDraft = {
+  id: 55,
+  mode: 'FROM_TEMPLATE',
+  stale: true,
+  score: 0.8,
+  scoreParts: { marketFit: 0.8 },
+  estimate: null,
+  plan: { title: 'Bản cho khách Ấn', days: [], assumptions: [], openQuestions: [] },
+  ops: [
+    { opId: 'op1', source: 'DIETARY', reason: 'Thay nhà hàng chay', op: 'SWAP_RESOURCE', preselected: true },
+  ],
+  violations: [],
+  warnings: [],
+};
+function mount() {
+  render(
+    <MemoryRouter>
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <ItineraryDraftPanel requestId={7} hasItinerary={false} canWrite baseTourId={12} />
+      </QueryClientProvider>
+    </MemoryRouter>,
+  );
+}
+describe('draft review', () => {
+  afterEach(cleanup);
+  it('requires explicit stale confirmation and sends selected operations', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue(fixture);
+    vi.mocked(itineraryDrafts.apply).mockResolvedValue({ tourId: 418 });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    const button = await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' });
+    expect(button).toBeDisabled();
+    fireEvent.click(screen.getByLabelText(/Yêu cầu đã sửa/));
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    await waitFor(() => expect(itineraryDrafts.apply).toHaveBeenCalledWith(7, fixture, ['op1'], true));
+  });
+  it('lists 409 conflicts sent by BE as details.conflicts', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({ ...fixture, stale: false });
+    vi.mocked(itineraryDrafts.apply).mockRejectedValue(
+      new HttpError(409, 'Dữ liệu đã đổi kể từ khi tạo nháp', 'CONFLICT', {
+        conflicts: [{ code: 'UNKNOWN_REF', message: 'NH Chay An Lạc không còn giá hiệu lực' }],
+      }),
+    );
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' }));
+    expect(await screen.findByText('NH Chay An Lạc không còn giá hiệu lực')).toBeTruthy();
+  });
+  it('shows processing steps while the draft is being built', async () => {
+    vi.mocked(itineraryDrafts.create).mockReturnValue(new Promise(() => {}));
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    expect(await screen.findByRole('status', { name: 'Các bước dựng lịch trình' })).toBeTruthy();
+    expect(screen.getByText(/Đọc yêu cầu/)).toBeTruthy();
+    expect(screen.getByText(/Tính giá/)).toBeTruthy();
+  });
+  it('accepts both array and { conflicts } shapes', () => {
+    expect(conflictList([{ message: 'a' }])).toHaveLength(1);
+    expect(conflictList({ conflicts: [{ message: 'b' }] })).toHaveLength(1);
+    expect(conflictList(null)).toEqual([]);
+  });
+  it('offers COMPOSE only without a customer itinerary and when no suggestion reaches 0.55', () => {
+    expect(canCompose(false, true, [0.5, 0.3])).toBe(true);
+    expect(canCompose(false, true, [])).toBe(true);
+    expect(canCompose(false, true, [0.55])).toBe(false);
+    expect(canCompose(true, true, [0.2])).toBe(false);
+    expect(canCompose(false, false, [0.2])).toBe(false);
+    // Chưa tính gợi ý → chưa biết điểm top 1.
+    expect(canCompose(false, true, null)).toBe(false);
+  });
+  it('creates a COMPOSE draft and applies the whole plan', async () => {
+    const composed = { ...fixture, mode: 'COMPOSE' as const, stale: false, ops: [] };
+    vi.mocked(itineraryDrafts.create).mockResolvedValue(composed);
+    vi.mocked(itineraryDrafts.apply).mockResolvedValue({ tourId: 501 });
+    render(
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <ItineraryDraftPanel requestId={9} hasItinerary={false} canWrite compose listSaved={false} />
+        </QueryClientProvider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Ghép lịch trình từ ngày mẫu' }));
+    await waitFor(() => expect(itineraryDrafts.create).toHaveBeenCalledWith(9, undefined, true));
+    fireEvent.click(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' }));
+    await waitFor(() => expect(itineraryDrafts.apply).toHaveBeenCalledWith(9, composed, [], false));
+  });
+});

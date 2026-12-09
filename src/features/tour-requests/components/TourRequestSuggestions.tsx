@@ -1,3 +1,4 @@
+import { ItineraryDraftPanel } from './ItineraryDraftPanel';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
@@ -14,6 +15,8 @@ import {
 } from '../hooks/use-tour-request-ai';
 import type { TourRequest } from '../services/tour-requests.types';
 import { aiErrorMessage, quoteHref } from '../utils/tour-request-ai';
+import { canCompose } from '../utils/itinerary-draft';
+import { itineraryOf } from '../utils/request-itinerary';
 import {
   arrangeSuggestions,
   countBySide,
@@ -71,6 +74,12 @@ export function TourRequestSuggestions({
   const candidates = result?.candidates ?? [];
   /** GET trả rỗng cả khi chưa tính lần nào → chỉ hiện "không có tour phù hợp" sau khi vừa tính. */
   const noMatch = !!suggest.data && candidates.length === 0;
+  // COMPOSE chỉ sau khi đã có kết quả gợi ý (biết điểm top 1), xem BE-AIT §9.1.
+  const compose = canCompose(
+    itineraryOf(r.extraction).length > 0,
+    r.areaIds.length > 0,
+    suggest.data || candidates.length ? candidates.map((c) => c.score) : null,
+  );
   const markup = segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.markupMinPct ?? null;
   const [filter, setFilter] = useState<BudgetFilter>('all');
   const [sort, setSort] = useState<SuggestionSort>('score');
@@ -137,7 +146,14 @@ export function TourRequestSuggestions({
         <Banner variant="warning" title="Chưa tìm được chuyến" detail={aiErrorMessage(suggest.error)} />
       )}
       {noMatch && (
-        <Banner variant="info" title="Chưa có chương trình phù hợp" detail={result?.excluded.note ?? undefined} />
+        <Banner
+          variant="info"
+          title="Chưa có chương trình phù hợp"
+          detail={result?.excluded.note ?? undefined}
+        />
+      )}
+      {canWrite && compose && (
+        <ItineraryDraftPanel requestId={r.id} hasItinerary={false} canWrite compose listSaved={false} />
       )}
       {candidates.length > 0 && (
         <div className={s.toolbar} role="group" aria-label="So giá với ngân sách">
@@ -189,7 +205,20 @@ export function TourRequestSuggestions({
                   selected={c.tourId === selectedId}
                   onSelect={() => select(c.tourId === selectedId ? null : c.tourId)}
                   action={
-                    canWrite && <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                    canWrite && (
+                      <>
+                        {(c.fixes?.length ?? 0) > 0 && (
+                          <ItineraryDraftPanel
+                            requestId={r.id}
+                            hasItinerary={false}
+                            canWrite={canWrite}
+                            baseTourId={c.tourId}
+                            listSaved={false}
+                          />
+                        )}
+                        <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
+                      </>
+                    )
                   }
                 />
               </div>
@@ -202,7 +231,11 @@ export function TourRequestSuggestions({
               budgetLabel={budgetLabel}
               onClose={() => select(null)}
               action={
-                canWrite && <Button onClick={() => openQuote(selected.tourId)}>Tạo báo giá từ chương trình này →</Button>
+                canWrite && (
+                  <Button onClick={() => openQuote(selected.tourId)}>
+                    Tạo báo giá từ chương trình này →
+                  </Button>
+                )
               }
             />
           )}

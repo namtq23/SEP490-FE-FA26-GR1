@@ -73,7 +73,8 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
   const [input, setInput] = useState<TourDayInput>(() => ({
     title: day.title ?? '',
     description: day.description,
-    administrativeAreaId: day.administrativeAreaId,
+    administrativeAreaIds: day.administrativeAreaIds ??
+      (day.administrativeAreaId ? [day.administrativeAreaId] : []),
     nights: day.nights,
     items: day.items.map(({ id, description, serviceCategory, quantity, unit, meals }) => ({
       id,
@@ -331,6 +332,7 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                 disabled={mutation.isPending}
                 errors={itemErrors}
                 lockedIds={lockedIds}
+                reviewUnlinked={tour.tourRequestId !== null && tour.tourRequestId !== undefined}
                 onChooseResource={(index) => {
                   setReplaceIndex(index);
                   setPicking(true);
@@ -393,7 +395,9 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                     dirty ? save(() => navigate(`/tours/${tour.id}`)) : navigate(`/tours/${tour.id}`)
                   }
                 >
-                  {dirty ? 'Lưu & xem chương trình' : 'Xong — xem chương trình'}
+                  {tour.tourRequestId
+                    ? dirty ? 'Lưu & hoàn tất rà soát' : 'Hoàn tất rà soát'
+                    : dirty ? 'Lưu & xem chương trình' : 'Xong — xem chương trình'}
                 </Button>
               )}
             </div>
@@ -414,7 +418,15 @@ function DayForm({ tour, day }: { tour: TourDetail; day: TourDay }) {
                 replaceIndex === null
                   ? [...input.items, ...items]
                   : input.items.map((old, index) =>
-                      index === replaceIndex && items[0] ? { ...items[0], id: old.id } : old,
+                      index === replaceIndex && items[0]
+                        ? {
+                            ...items[0],
+                            id: old.id,
+                            ...(items[0].serviceCategory === old.serviceCategory && old.meals?.length
+                              ? { meals: old.meals }
+                              : {}),
+                          }
+                        : old,
                     ),
             });
             setPicking(false);

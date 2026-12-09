@@ -1,5 +1,5 @@
-/** BE nhận file tối đa 10 MB (spec BE-AIR-10). */
-export const MAX_DOCUMENT_BYTES = 10 * 1024 * 1024;
+/** BE nhận file tối đa 30 MB (spec BE-AIR-10). */
+export const MAX_DOCUMENT_BYTES = 30 * 1024 * 1024;
 /** Đuôi/kiểu file chọn được: PDF và Word (.doc 97–2003, .docx). BE nhận loại theo nội dung. */
 export const DOCUMENT_ACCEPT =
   'application/pdf,.pdf,application/msword,.doc,application/vnd.openxmlformats-officedocument.wordprocessingml.document,.docx';
@@ -9,7 +9,7 @@ export function documentFileProblem(file: Pick<File, 'name' | 'type' | 'size'>):
   if (!/\.(pdf|docx?)$/i.test(file.name))
     return 'Chỉ nhận file PDF hoặc Word (.doc, .docx). File ảnh/khác: mở ra, copy nội dung rồi dán vào ô.';
   if (file.size === 0) return 'File rỗng.';
-  if (file.size > MAX_DOCUMENT_BYTES) return 'File tối đa 10 MB.';
+  if (file.size > MAX_DOCUMENT_BYTES) return 'File tối đa 30 MB.';
   return null;
 }
 
