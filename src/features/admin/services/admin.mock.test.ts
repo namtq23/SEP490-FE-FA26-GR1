@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import { setSessionUserId } from '@/lib/session';
 import { mockStore } from '@/mocks/store';
 import { adminMock } from './admin.mock';
+import { localDateOf } from '@/lib/format';
 
 /** Gaps not already exercised by admin.test.ts: filters/pagination, createUser/deleteUser/
  * setRolePermissions branches, and audit-log filtering/pagination. */
@@ -41,9 +42,9 @@ describe('adminMock — bộ lọc & phân trang listUsers', () => {
     expect(paged.data).toEqual(all.data.slice(2, 4));
 
     // 'all' nghĩa là không lọc theo trường đó.
-    expect(
-      (await adminMock.listUsers({ dept: 'all', role: 'all', status: 'all' })).data,
-    ).toHaveLength(all.data.length);
+    expect((await adminMock.listUsers({ dept: 'all', role: 'all', status: 'all' })).data).toHaveLength(
+      all.data.length,
+    );
   });
 });
 
@@ -203,7 +204,8 @@ describe('adminMock — nhật ký: lọc theo người/khu vực/ngày & phân 
     await adminMock.setUserStatus('u-linh', 'locked');
     const [log] = await adminMock.listAuditLogs({ actorId: 'u-quan' });
     expect(log!.actorId).toBe('u-quan');
-    const today = log!.at.slice(0, 10);
+    // Bộ lọc so theo ngày giờ máy (CI đặt TZ=Asia/Ho_Chi_Minh), không phải ngày UTC của ISO.
+    const today = localDateOf(log!.at);
     expect(await adminMock.listAuditLogs({ from: today, to: today })).toContainEqual(log);
     expect(await adminMock.listAuditLogs({ from: '2999-01-01' })).toEqual([]);
     expect(await adminMock.listAuditLogs({ to: '1999-01-01' })).toEqual([]);
