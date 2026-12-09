@@ -17,6 +17,7 @@ import { TourStatusPanel, UnpublishButton } from '../components/TourStatusPanel'
 import { DayOrderPanel } from '../components/DayOrderPanel';
 import { CODE_HINT } from '../utils/tour-code';
 import { RequestPanelButton, RequestSplit } from '../components/RequestSplit';
+import { TourQuoteLink } from '../components/TourQuoteLink';
 import { useRequestPanel } from '../hooks/use-request-panel';
 
 const STATUS: Record<string, string> = { DRAFT: 'Riêng', ACTIVE: 'Dùng chung', ARCHIVED: 'Đã lưu trữ' };
@@ -85,11 +86,7 @@ export function TourDetailPage() {
           <RequestPanelButton panel={requestPanel} />
           {editable && <DeleteTourButton tourId={tour.id} tourName={tour.name} redirectTo="/tours" />}
           {usable && <DuplicateTourButton tourId={tour.id} tourName={tour.name} tourCode={tour.code} />}
-          {usable && (
-            <Button asChild>
-              <Link to={`/tours/${tourId}/quotation/new`}>Tạo báo giá</Link>
-            </Button>
-          )}
+          {usable && <TourQuoteLink tourId={tour.id} tourRequestId={tour.tourRequestId} />}
         </div>
       </header>
 
@@ -133,10 +130,7 @@ export function TourDetailPage() {
                   </p>
                 )}
                 <dl className={s.facts}>
-                  <Fact
-                    label="Thời lượng"
-                    value={`${tour.durationDays} ngày ${displayNights} đêm`}
-                  />
+                  <Fact label="Thời lượng" value={`${tour.durationDays} ngày ${displayNights} đêm`} />
                   <Fact
                     label="Lịch trình"
                     value={`${filledDays}/${tour.durationDays} ngày`}
