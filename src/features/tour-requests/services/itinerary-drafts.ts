@@ -40,6 +40,9 @@ export interface ItineraryDraft {
   warnings: { code: string; message: string }[];
 }
 const path = (id: number) => '/tour-requests/' + id + '/ai/drafts';
+/** Nháp trong danh sách đã lưu; `violations` là lỗi cứng (còn lỗi thì không tạo được lịch trình). */
+export type SavedDraft = Pick<ItineraryDraft, 'id' | 'stale'> & Partial<Pick<ItineraryDraft, 'violations'>>;
+
 export const itineraryDrafts = {
   /** compose: ghép từ ngày mẫu (BE-AIT-11), không cần tour gốc. */
   create: (id: number, baseTourId?: number, compose = false) =>
@@ -52,7 +55,7 @@ export const itineraryDrafts = {
       },
       60000,
     ),
-  list: (id: number) => httpClient.get<Pick<ItineraryDraft, 'id' | 'stale'>[]>(path(id)),
+  list: (id: number) => httpClient.get<SavedDraft[]>(path(id)),
   get: (id: number, draftId: number) => httpClient.get<ItineraryDraft>(path(id) + '/' + draftId),
   apply: (id: number, d: ItineraryDraft, opIds: string[], confirmStale: boolean) =>
     httpClient.post<{ tourId: number }>(path(id) + '/' + d.id + '/apply', {

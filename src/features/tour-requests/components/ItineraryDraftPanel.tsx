@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 import { aiErrorMessage } from '../utils/tour-request-ai';
 import { conflictList, DRAFT_LABELS as labels, DRAFT_STEPS, opLabel } from '../utils/itinerary-draft';
+import { SavedDraftList } from './SavedDraftList';
 import s from './TourRequestUi.module.css';
 /** Yêu cầu dựng nháp gửi từ nơi khác trên trang (thẻ gợi ý, nút ghép ngày mẫu); nonce đổi mỗi lần bấm. */
 export interface DraftTarget {
@@ -135,13 +136,9 @@ export function ItineraryDraftPanel({
           ))}
         </ul>
       )}
-      {!draft &&
-        saved.data?.map((d) => (
-          <Button key={d.id} variant="outline" disabled={open.isPending} onClick={() => open.mutate(d.id)}>
-            Mở nháp #{d.id}
-            {d.stale ? ' · Yêu cầu đã sửa' : ''}
-          </Button>
-        ))}
+      {!draft && saved.data && (
+        <SavedDraftList drafts={saved.data} disabled={open.isPending} onOpen={(id) => open.mutate(id)} />
+      )}
       {draft && (
         <>
           <h3>{draft.plan.title}</h3>
