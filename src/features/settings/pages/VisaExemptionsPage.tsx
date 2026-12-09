@@ -13,7 +13,6 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { SettingsTabs } from '../components/SettingsTabs';
 import { AreaManagerDialog } from '../components/visa-exemptions/AreaManagerDialog';
 import { VisaExemptionSheet } from '../components/visa-exemptions/VisaExemptionSheet';
-import { VisaRequirementsChecker } from '../components/visa-exemptions/VisaRequirementsChecker';
 import {
   useDeleteVisaExemption,
   useSetVisaExemptionDisabled,
@@ -163,7 +162,6 @@ export function VisaExemptionsPage() {
           empty={<EmptyState title="Chưa có khu vực miễn visa nào." action={addButton || undefined} />}
         />
       )}
-      <VisaRequirementsChecker />
       {canEdit && (
         <VisaExemptionSheet
           open={sheet.open}

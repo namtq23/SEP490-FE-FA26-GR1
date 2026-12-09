@@ -6,13 +6,16 @@ import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { USE_MOCK } from '@/lib/config';
-import { usePartners, usePartnerAccess } from '../hooks/use-partners';
+import { useOwnerCandidates, usePartners, usePartnerAccess } from '../hooks/use-partners';
 import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
 import { partnerUsage } from '../services/partners.types';
 import s from '../components/PartnerUi.module.css';
 import { partnerCountryName } from '../utils/partner-validation';
+
+const ALL_OWNERS = '__all__';
 
 export function PartnerListPage() {
   const [params, setParams] = useSearchParams();
@@ -21,10 +24,12 @@ export function PartnerListPage() {
   const query = usePartners({
     search: params.get('q') ?? '',
     country: params.get('country') ?? '',
+    owner: params.get('owner') ?? undefined,
     page,
     pageSize,
   });
-  const { canWrite } = usePartnerAccess();
+  const { canWrite, canViewAll } = usePartnerAccess();
+  const candidates = useOwnerCandidates(canViewAll);
   const [adding, setAdding] = useState(false);
   if (USE_MOCK)
     return (
@@ -34,6 +39,15 @@ export function PartnerListPage() {
         detail="Thoát chế độ demo báo giá và đăng nhập tài khoản API để sử dụng."
       />
     );
+  /** Lọc sale phụ trách áp ngay khi chọn (không cần bấm Tìm kiếm). */
+  const changeOwner = (owner: string) =>
+    setParams((old) => {
+      const p = new URLSearchParams(old);
+      if (owner === ALL_OWNERS) p.delete('owner');
+      else p.set('owner', owner);
+      p.delete('page');
+      return p;
+    });
   const changePage = (next: number) =>
     setParams((old) => {
       const p = new URLSearchParams(old);
@@ -68,6 +82,8 @@ export function PartnerListPage() {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const next = new URLSearchParams();
+          const owner = params.get('owner');
+          if (owner) next.set('owner', owner);
           for (const key of ['q', 'country']) {
             const value = String(data.get(key) ?? '').trim();
             if (value) next.set(key, value);
@@ -95,11 +111,30 @@ export function PartnerListPage() {
             placeholder="Ví dụ: TW"
           />
         </label>
+        {canViewAll && (
+          <div className={s.field}>
+            <span>Sale phụ trách</span>
+            <Select value={params.get('owner') ?? ALL_OWNERS} onValueChange={changeOwner}>
+              <SelectTrigger aria-label="Lọc sale phụ trách" className="min-w-48">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={ALL_OWNERS}>Tất cả</SelectItem>
+                <SelectItem value="unassigned">Chưa phân công</SelectItem>
+                {(candidates.data ?? []).map((c) => (
+                  <SelectItem key={c.id} value={String(c.id)}>
+                    {c.fullName}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <Button type="submit" variant="outline">
           <Search aria-hidden />
           Tìm kiếm
         </Button>
-        {(params.has('q') || params.has('country')) && (
+        {(params.has('q') || params.has('country') || params.has('owner')) && (
           <Button variant="ghost" type="button" onClick={() => setParams({})}>
             Xoá lọc
           </Button>
@@ -120,6 +155,7 @@ export function PartnerListPage() {
                       <th>Quốc gia</th>
                       <th>Người liên hệ</th>
                       <th>Email / điện thoại</th>
+                      <th>Sale phụ trách</th>
                       <th>Sử dụng</th>
                       <th />
                     </tr>
@@ -140,6 +176,9 @@ export function PartnerListPage() {
                           <div className={s.subtle}>{p.phone || '—'}</div>
                         </td>
                         <td>
+                          {p.owner ? p.owner.fullName : <span className={s.subtle}>Chưa phân công</span>}
+                        </td>
+                        <td>
                           {partnerUsage(p)
                             ? `${p.quotationCount} báo giá · ${p.requestCount} yêu cầu`
                             : 'Chưa liên kết'}
@@ -153,7 +192,7 @@ export function PartnerListPage() {
                     ))}
                     {!query.data?.data.length && (
                       <tr>
-                        <td colSpan={6}>
+                        <td colSpan={7}>
                           <div className={s.empty}>
                             <h2>Chưa có đối tác phù hợp</h2>
                             <p className={s.subtle}>Thay đổi bộ lọc hoặc thêm đại lý đầu tiên.</p>

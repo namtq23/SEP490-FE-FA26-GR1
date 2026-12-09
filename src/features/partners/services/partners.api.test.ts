@@ -29,4 +29,21 @@ describe('partner directory API contract', () => {
     vi.spyOn(httpClient, 'delete').mockRejectedValue(new Error('Partner is in use'));
     await expect(partnersService.remove(42)).rejects.toThrow('Partner is in use');
   });
+  it('calls the owner endpoints of the sales head (specs/truong-bp-sale §8)', async () => {
+    const put = vi.spyOn(httpClient, 'put').mockResolvedValue({ id: 42 });
+    const get = vi.spyOn(httpClient, 'get').mockResolvedValue([]);
+    const post = vi.spyOn(httpClient, 'post').mockResolvedValue({ transferredCount: 2 });
+    await partnersService.assignOwner(42, { userId: 7, reason: 'Sale nghỉ việc' });
+    await partnersService.ownerHistory(42);
+    await partnersService.ownerCandidates();
+    await partnersService.bulkTransfer({ fromUserId: 7, toUserId: 8, reason: 'Nghỉ việc' });
+    expect(put).toHaveBeenCalledWith('/partners/42/owner', { userId: 7, reason: 'Sale nghỉ việc' });
+    expect(get).toHaveBeenCalledWith('/partners/42/owner-history');
+    expect(get).toHaveBeenCalledWith('/partners/owner/candidates');
+    expect(post).toHaveBeenCalledWith('/partners/owner/bulk-transfer', {
+      fromUserId: 7,
+      toUserId: 8,
+      reason: 'Nghỉ việc',
+    });
+  });
 });

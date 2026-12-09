@@ -23,6 +23,10 @@ const SHORTCUTS: Partial<Record<Role, { label: string; to: string; permission: P
     { label: 'Quản lý người dùng', to: '/admin/users', permission: 'admin.view' },
     { label: 'Xem nhật ký', to: '/admin/audit-log', permission: 'audit.view' },
   ],
+  sales_head: [
+    { label: 'Mở báo giá', to: '/quotes', permission: 'quotes.view' },
+    { label: 'Đối tác đại lý', to: '/partners', permission: 'quotes.view' },
+  ],
   department_head: [
     { label: 'Mở báo cáo', to: '/reports', permission: 'reports.view' },
     { label: 'Quy tắc dùng chung', to: '/rules/shared', permission: 'shared_rules.view' },

@@ -18,7 +18,6 @@ import type { useApiWorkspaceControls } from './ApiWorkspaceControls';
 import { WorkspaceButtons } from './WorkspaceButtons';
 import { GroupStatusLink } from '../header/GroupStatusLink';
 import { quoteListHref } from '../../utils/list-return';
-import { QuotationShareButton } from './QuotationShareDialog';
 
 export function ApiBuilderHeader({
   quote,
@@ -27,8 +26,6 @@ export function ApiBuilderHeader({
   editable,
   canManage,
   rights,
-  canShare = false,
-  isCollaborator = false,
 }: {
   quote: Quotation;
   detail: BackendQuotationDetail;
@@ -36,10 +33,6 @@ export function ApiBuilderHeader({
   editable: boolean;
   canManage: boolean;
   rights: ApprovalRights;
-  /** Người tạo: cấp/thu hồi quyền cùng sửa. */
-  canShare?: boolean;
-  /** Người xem được người tạo cấp quyền cùng sửa. */
-  isCollaborator?: boolean;
 }) {
   return (
     <PageHeader
@@ -96,7 +89,6 @@ export function ApiBuilderHeader({
               Lưu nháp
             </Button>
           )}
-          {canShare && <QuotationShareButton quotationId={String(detail.id)} />}
           <WorkspaceButtons
             quote={quote}
             editable={editable}
@@ -126,13 +118,6 @@ export function ApiBuilderHeader({
           variant="warning"
           title="Cần kiểm tra lại giá dịch vụ"
           detail={`${detail.invalidPriceItemIds.length} dòng có giá không phù hợp ngày dùng, phân khúc, đơn vị hoặc dịch vụ. Mở Sửa dịch vụ để chọn lại NCC và giá.`}
-        />
-      )}
-      {isCollaborator && (
-        <Banner
-          variant="info"
-          title="Báo giá được chia sẻ cho bạn"
-          detail="Người tạo đã cấp quyền cùng sửa. Bạn thao tác được như người tạo, trừ xoá nháp và chia sẻ quyền."
         />
       )}
       {!editable && !(detail.approvalStatus === 'PENDING' && !detail.sentAt) && (
