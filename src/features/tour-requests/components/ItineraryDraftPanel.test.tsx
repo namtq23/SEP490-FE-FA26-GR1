@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, it, expect, vi } from 'vitest';
 import { ItineraryDraftPanel } from './ItineraryDraftPanel';
-import { canCompose, conflictList } from '../utils/itinerary-draft';
+import { canCompose, conflictList, opLabel } from '../utils/itinerary-draft';
 import { HttpError } from '@/lib/http-client';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 vi.mock('../services/itinerary-drafts', () => ({
@@ -96,5 +96,71 @@ describe('draft review', () => {
     await waitFor(() => expect(itineraryDrafts.create).toHaveBeenCalledWith(9, undefined, true));
     fireEvent.click(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' }));
     await waitFor(() => expect(itineraryDrafts.apply).toHaveBeenCalledWith(9, composed, [], false));
+  });
+  it('builds the draft requested from a suggestion card (target) without its own button', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({ ...fixture, stale: false });
+    const ui = (nonce: number | null) => (
+      <MemoryRouter>
+        <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+          <ItineraryDraftPanel
+            requestId={3}
+            hasItinerary={false}
+            canWrite
+            target={nonce === null ? null : { baseTourId: 12, nonce }}
+          />
+        </QueryClientProvider>
+      </MemoryRouter>
+    );
+    render(ui(null));
+    expect(screen.queryByRole('button', { name: /Dựng lịch trình|Xem bản đã chỉnh/ })).toBeNull();
+    expect(screen.getByText(/Nháp sẽ hiện tại đây/)).toBeTruthy();
+    cleanup();
+    render(ui(1));
+    await waitFor(() => expect(itineraryDrafts.create).toHaveBeenCalledWith(3, 12, false));
+    expect(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' })).toBeTruthy();
+  });
+  it('labels operations with their day and replacement so same-reason swaps differ', () => {
+    const base = { opId: 'a', source: 'CUSTOMER', op: 'SWAP_RESOURCE', reason: 'Không có món chay' };
+    expect(opLabel({ ...base, day: 2, to: { name: 'An Lạc Chay' } })).toBe(
+      'Ngày 2 · Đổi sang An Lạc Chay · Khách chỉ định: Không có món chay',
+    );
+    expect(opLabel({ ...base, day: 3, to: { name: 'An Lạc Chay' } })).not.toBe(
+      opLabel({ ...base, day: 2, to: { name: 'An Lạc Chay' } }),
+    );
+    expect(opLabel(base)).toBe('Khách chỉ định: Không có món chay');
+  });
+  it('explains why a draft with hard errors cannot be applied', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({
+      ...fixture,
+      stale: false,
+      violations: [{ code: 'DAY_COUNT', message: 'Cần đủ 5 ngày, đánh số liên tục.' }],
+    });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    expect(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' })).toBeDisabled();
+    expect(screen.getByRole('alert', { name: '' }).textContent).toContain(
+      'Lỗi phải sửa trước khi tạo lịch trình (1)',
+    );
+    expect(screen.getByText(/Cần đủ 5 ngày, đánh số liên tục./)).toBeTruthy();
+    expect(
+      screen.getByText((_, el) => el?.tagName === 'SPAN' && /còn 1 lỗi phải sửa/.test(el.textContent ?? '')),
+    ).toBeTruthy();
+  });
+  it('shows why the price was not estimated instead of a missing-price count', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({
+      ...fixture,
+      stale: false,
+      estimate: {
+        pricePerPerson: null,
+        currency: null,
+        missingPriceCount: 14,
+        withinBudget: null,
+        error: 'Cần xử lý lỗi lịch trình trước khi ước giá.',
+      },
+    });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    expect(await screen.findByText('Chưa ước giá: Cần xử lý lỗi lịch trình trước khi ước giá.')).toBeTruthy();
+    expect(screen.queryByText(/dòng thiếu giá/)).toBeNull();
   });
 });
