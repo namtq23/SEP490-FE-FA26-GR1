@@ -2,6 +2,7 @@ import { HttpError } from '@/lib/http-client';
 import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
+import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 import { aiErrorMessage } from '../utils/tour-request-ai';
@@ -144,6 +145,25 @@ export function ItineraryDraftPanel({
       {draft && (
         <>
           <h3>{draft.plan.title}</h3>
+          {draft.violations.length > 0 && (
+            <Banner
+              variant="danger"
+              title={`Lỗi phải sửa trước khi tạo lịch trình (${draft.violations.length})`}
+              detail={
+                <>
+                  {draft.violations.map((v, i) => (
+                    <span key={i} className="block">
+                      • {v.message}
+                    </span>
+                  ))}
+                  <span className="block">
+                    Bấm dựng lại nháp, hoặc sửa yêu cầu cho rõ hơn rồi dựng lại. Nếu vẫn còn lỗi, lập chương
+                    trình thủ công từ yêu cầu.
+                  </span>
+                </>
+              }
+            />
+          )}
           <div className="grid gap-4 lg:grid-cols-2">
             <div>
               {draft.plan.days.map((day) => (
@@ -190,11 +210,6 @@ export function ItineraryDraftPanel({
                       : 'Vượt ngân sách'}
                 </p>
               )}
-              {draft.violations.map((v, i) => (
-                <p role="alert" className="text-red-700" key={i}>
-                  {v.message}
-                </p>
-              ))}
               {draft.warnings?.map((v, i) => (
                 <p key={i}>{v.message}</p>
               ))}
@@ -243,6 +258,11 @@ export function ItineraryDraftPanel({
                 Tạo lịch trình từ bản này
               </Button>
             )
+          )}
+          {!draft.appliedTourId && canWrite && draft.violations.length > 0 && (
+            <span className="ml-2 text-sm text-danger">
+              Chưa tạo được: còn {draft.violations.length} lỗi phải sửa.
+            </span>
           )}
           <Button
             variant="outline"

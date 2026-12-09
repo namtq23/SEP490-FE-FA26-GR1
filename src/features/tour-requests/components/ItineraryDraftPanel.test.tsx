@@ -129,4 +129,21 @@ describe('draft review', () => {
     );
     expect(opLabel(base)).toBe('Khách chỉ định: Không có món chay');
   });
+  it('explains why a draft with hard errors cannot be applied', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({
+      ...fixture,
+      stale: false,
+      violations: [{ code: 'DAY_COUNT', message: 'Cần đủ 5 ngày, đánh số liên tục.' }],
+    });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    expect(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' })).toBeDisabled();
+    expect(screen.getByRole('alert', { name: '' }).textContent).toContain(
+      'Lỗi phải sửa trước khi tạo lịch trình (1)',
+    );
+    expect(screen.getByText(/Cần đủ 5 ngày, đánh số liên tục./)).toBeTruthy();
+    expect(
+      screen.getByText((_, el) => el?.tagName === 'SPAN' && /còn 1 lỗi phải sửa/.test(el.textContent ?? '')),
+    ).toBeTruthy();
+  });
 });
