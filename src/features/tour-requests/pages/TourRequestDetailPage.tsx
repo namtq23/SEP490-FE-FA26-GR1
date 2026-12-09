@@ -1,4 +1,4 @@
-import { ItineraryDraftPanel } from '../components/ItineraryDraftPanel';
+import { ItineraryDraftPanel, type DraftTarget } from '../components/ItineraryDraftPanel';
 import { useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
@@ -27,6 +27,7 @@ export function TourRequestDetailPage() {
   const query = useTourRequest(Number.isInteger(id) && id > 0 ? id : undefined);
   const remove = useTourRequestMutation(id);
   const draft = useTourMutation();
+  const [draftTarget, setDraftTarget] = useState<DraftTarget | null>(null);
   const navigate = useNavigate();
   const { canWrite } = useTourRequestAccess();
   const [editing, setEditing] = useState(false),
@@ -129,8 +130,13 @@ export function TourRequestDetailPage() {
         requestId={r.id}
         hasItinerary={itineraryOf(r.extraction).length > 0}
         canWrite={canWrite}
+        target={draftTarget}
       />
-      <TourRequestSuggestions request={r} canWrite={canWrite} />
+      <TourRequestSuggestions
+        request={r}
+        canWrite={canWrite}
+        onDraft={(t) => setDraftTarget({ ...t, nonce: Date.now() })}
+      />
       <section className={s.panel} aria-label="Tour đã lập">
         <h2>Chương trình đã lập từ yêu cầu</h2>
         <p>

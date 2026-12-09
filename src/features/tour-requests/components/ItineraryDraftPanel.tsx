@@ -1,27 +1,23 @@
 import { HttpError } from '@/lib/http-client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 import { aiErrorMessage } from '../utils/tour-request-ai';
-import { conflictList, DRAFT_STEPS } from '../utils/itinerary-draft';
+import { conflictList, DRAFT_LABELS as labels, DRAFT_STEPS, opLabel } from '../utils/itinerary-draft';
 import s from './TourRequestUi.module.css';
-const labels: Record<string, string> = {
-  customerMatch: 'Khớp yêu cầu',
-  marketFit: 'Hợp thị trường',
-  pace: 'Nhịp độ',
-  budget: 'Ngân sách',
-  priceCoverage: 'Đủ giá',
-  variety: 'Đa dạng',
-  REQUEST: 'Yêu cầu khách',
-  CUSTOMER: 'Khách chỉ định',
-  TEMPLATE: 'Lịch trình mẫu',
-  DIETARY: 'Ăn uống',
-  MARKET_RISK: 'Giảm rủi ro',
-  MARKET_STRENGTH: 'Điểm được khen',
-  PRICE: 'Ngân sách',
-};
+/** Yêu cầu dựng nháp gửi từ nơi khác trên trang (thẻ gợi ý, nút ghép ngày mẫu); nonce đổi mỗi lần bấm. */
+export interface DraftTarget {
+  baseTourId?: number;
+  compose?: boolean;
+  nonce: number;
+}
+
+/**
+ * Panel nháp lịch trình AI duy nhất của trang yêu cầu. Thẻ gợi ý và nút COMPOSE không tự hiện nháp mà gửi
+ * `target` lên đây: panel dựng nháp rồi cuộn tới, nên trên trang chỉ có một bản nháp đang xem.
+ */
 export function ItineraryDraftPanel({
   requestId,
   hasItinerary,
@@ -29,6 +25,7 @@ export function ItineraryDraftPanel({
   baseTourId,
   compose = false,
   listSaved = true,
+  target = null,
 }: {
   requestId: number;
   hasItinerary: boolean;
@@ -38,7 +35,9 @@ export function ItineraryDraftPanel({
   compose?: boolean;
   /** Thẻ gợi ý chỉ cần nút "Xem bản đã chỉnh"; danh sách nháp đã lưu hiện ở panel của trang. */
   listSaved?: boolean;
+  target?: DraftTarget | null;
 }) {
+  const ref = useRef<HTMLElement>(null);
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<ItineraryDraft | null>(null),
     [selected, setSelected] = useState<string[]>([]),
@@ -56,7 +55,8 @@ export function ItineraryDraftPanel({
     setConfirmStale(false);
   };
   const create = useMutation({
-    mutationFn: () => itineraryDrafts.create(requestId, baseTourId, compose),
+    mutationFn: (t: { baseTourId?: number; compose?: boolean }) =>
+      itineraryDrafts.create(requestId, t.baseTourId, t.compose ?? false),
     onSuccess: (d) => {
       show(d);
       void saved.refetch();
@@ -70,6 +70,13 @@ export function ItineraryDraftPanel({
     mutationFn: () => itineraryDrafts.apply(requestId, draft!, selected, confirmStale),
     onSuccess: (r) => void navigate('/tours/' + r.tourId),
   });
+  const { mutate: build } = create;
+  useEffect(() => {
+    if (!target) return;
+    setDraft(null);
+    build({ baseTourId: target.baseTourId, compose: target.compose });
+    ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+  }, [target, build]);
   const error = create.error ?? open.error ?? apply.error;
   const pending = create.isPending;
   useEffect(() => {
@@ -80,13 +87,10 @@ export function ItineraryDraftPanel({
   }, [pending]);
   const conflicts = apply.error instanceof HttpError ? conflictList(apply.error.details) : [];
   return (
-    <section className={s.panel} aria-label="Nháp lịch trình AI">
+    <section ref={ref} className={s.panel} aria-label="Nháp lịch trình AI">
       <h2>Nháp lịch trình AI</h2>
-      {canWrite && (
-        <Button
-          disabled={create.isPending || (!hasItinerary && !baseTourId && !compose)}
-          onClick={() => create.mutate()}
-        >
+      {canWrite && (hasItinerary || baseTourId || compose) && (
+        <Button disabled={create.isPending} onClick={() => create.mutate({ baseTourId, compose })}>
           {create.isPending
             ? 'Đang dựng và kiểm tra…'
             : baseTourId
@@ -96,8 +100,11 @@ export function ItineraryDraftPanel({
                 : 'Dựng lịch trình bằng AI'}
         </Button>
       )}
-      {!hasItinerary && !baseTourId && !compose && (
-        <p>Chọn một chuyến gợi ý bên dưới để dựng từ lịch trình mẫu.</p>
+      {!hasItinerary && !baseTourId && !compose && !draft && !create.isPending && (
+        <p>
+          Bấm “Xem bản đã chỉnh” ở một chuyến gợi ý bên dưới để dựng nháp từ lịch trình mẫu, hoặc “Ghép lịch
+          trình từ ngày mẫu” khi không có chuyến đủ giống. Nháp sẽ hiện tại đây.
+        </p>
       )}
       {compose && (
         <p>
@@ -212,7 +219,7 @@ export function ItineraryDraftPanel({
                   )
                 }
               />
-              {labels[op.source] ?? op.source} · {op.reason ?? op.op}
+              {opLabel(op)}
             </label>
           ))}
           {draft.stale && (

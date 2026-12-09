@@ -24,7 +24,16 @@ export interface ItineraryDraft {
     assumptions: string[];
     openQuestions: string[];
   };
-  ops: { opId: string; source: string; reason?: string; op: string; preselected?: boolean }[];
+  ops: {
+    opId: string;
+    source: string;
+    reason?: string;
+    op: string;
+    preselected?: boolean;
+    /** Ngày bị đổi và dịch vụ thay vào (BE gửi kèm, dùng để hai thao tác giống lý do vẫn phân biệt được). */
+    day?: number;
+    to?: { name?: string } | null;
+  }[];
   violations: { code: string; message: string }[];
   warnings: { code: string; message: string }[];
 }
