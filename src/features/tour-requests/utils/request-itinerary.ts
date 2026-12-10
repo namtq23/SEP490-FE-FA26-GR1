@@ -22,7 +22,7 @@ export interface ItineraryRow {
   places: string;
   hotel: string;
   meals: MealCode[];
-  /** Giữ nguyên từ AI, form không sửa. */
+  /** Tỉnh/thành của ngày (AI điền từ văn bản đối tác, saler chọn/sửa trong form). */
   province: string | null;
   hotelStars: number | null;
 }

@@ -573,6 +573,10 @@
   width: 56px;
   font-size: 13px;
 }
+.itineraryProvince {
+  flex: none;
+  width: 150px;
+}
 .itineraryMeals {
   display: flex;
   flex: none;
