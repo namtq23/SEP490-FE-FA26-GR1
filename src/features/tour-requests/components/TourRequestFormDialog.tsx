@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { PartnerPicker } from '@/features/partners/components/PartnerPicker';
+import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import { useTourRequestMutation } from '../hooks/use-tour-requests';
 import type { TourRequest } from '../services/tour-requests.types';
 import type { ConfidenceField, ParseResult } from '../services/tour-request-ai.types';
@@ -61,6 +62,11 @@ export function TourRequestFormDialog({
       a.administrativeAreaId ? [[a.administrativeAreaId, a.name]] : [],
     ),
   ]);
+  const areas = useAreas();
+  /** Tên các tỉnh đã chọn cho yêu cầu — lựa chọn tỉnh từng ngày trong lịch trình khách gửi. */
+  const provinceNames = values.areaIds.map(
+    (id) => areas.data?.find((a) => Number(a.id) === id)?.name ?? areaNames[id] ?? `#${id}`,
+  );
   // Lỗi số khách chỉ hiện khi đã chạm ô khách hoặc bấm lưu; bản nháp AI thì hiện ngay để saler thấy cần nhập.
   const [guestTouched, setGuestTouched] = useState(!!parsed);
   const [submitted, setSubmitted] = useState(false);
@@ -178,7 +184,11 @@ export function TourRequestFormDialog({
                 placeholder="Ví dụ: 4 sao gần biển, ăn chay 3 suất, đón sân bay Nội Bài…"
               />
             </label>
-            <RequestItineraryFields rows={values.itinerary} onChange={(itinerary) => set({ itinerary })} />
+            <RequestItineraryFields
+              rows={values.itinerary}
+              provinces={provinceNames}
+              onChange={(itinerary) => set({ itinerary })}
+            />
           </fieldset>
           {[shownGuests, dates].filter(Boolean).map((message) => (
             <p key={message} role="alert" className={s.error}>
