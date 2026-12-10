@@ -11,6 +11,7 @@ import {
   CommandList,
 } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { matchesSearch } from '@/lib/text-search';
 import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
 import { TourField } from './TourUi';
 
@@ -28,7 +29,9 @@ export function DayPlaceFields({
 }) {
   const areas = useAreas();
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const allAreas = areas.data ?? [];
+  const filteredAreas = allAreas.filter((a) => matchesSearch(a.name, search));
   const selectedAreas = areaIds
     .map((id) => allAreas.find((a) => Number(a.id) === id))
     .filter((a): a is NonNullable<typeof a> => Boolean(a));
@@ -42,7 +45,13 @@ export function DayPlaceFields({
     <>
       <TourField label="Khu vực của ngày">
         <div className="flex flex-col gap-2">
-          <Popover open={open} onOpenChange={setOpen}>
+          <Popover
+            open={open}
+            onOpenChange={(next) => {
+              setOpen(next);
+              if (!next) setSearch('');
+            }}
+          >
             <PopoverTrigger asChild>
               <Button
                 type="button"
@@ -57,12 +66,16 @@ export function DayPlaceFields({
               </Button>
             </PopoverTrigger>
             <PopoverContent align="start" className="w-[var(--radix-popover-trigger-width)] p-0">
-              <Command>
-                <CommandInput placeholder="Gõ tên tỉnh / thành phố…" />
+              <Command shouldFilter={false}>
+                <CommandInput
+                  placeholder="Gõ tên tỉnh / thành phố…"
+                  value={search}
+                  onValueChange={setSearch}
+                />
                 <CommandList className="max-h-60">
                   <CommandEmpty>Không tìm thấy khu vực.</CommandEmpty>
                   <CommandGroup>
-                    {allAreas.map((a) => {
+                    {filteredAreas.map((a) => {
                       const numId = Number(a.id);
                       const checked = areaIds.includes(numId);
                       return (

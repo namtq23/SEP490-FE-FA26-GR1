@@ -8,6 +8,7 @@ import { CommandResults } from './CommandResults';
 /** ⌘K / Ctrl+K: đi nhanh tới trang theo quyền + lệnh tạo mới. Tìm dữ liệu thì dùng ô tìm của từng trang. */
 export function CommandPalette({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const { t } = useLanguage();
 
   useEffect(() => {
@@ -37,12 +38,16 @@ export function CommandPalette({ compact = false }: { compact?: boolean }) {
       </button>
       <CommandDialog
         open={open}
-        onOpenChange={setOpen}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (!next) setSearch('');
+        }}
         title="Đi tới trang"
         description="Gõ tên trang hoặc lệnh"
+        shouldFilter={false}
       >
-        <CommandInput placeholder="Gõ tên trang, vd Kho giá, Báo giá…" />
-        {open && <CommandResults onDone={() => setOpen(false)} />}
+        <CommandInput placeholder="Gõ tên trang, vd Kho giá, Báo giá…" value={search} onValueChange={setSearch} />
+        {open && <CommandResults search={search} onDone={() => setOpen(false)} />}
       </CommandDialog>
     </>
   );

@@ -35,6 +35,28 @@ export function TourAreaPicker({
     if (!next) setSearch('');
   }
 
+  const query = normalizeAddress(search);
+  const filteredUnits = query
+    ? units
+        .map((unit) => {
+          const keyword = normalizeAddress(unit.name);
+          const shortName = keyword.replace(
+            /^(thanh pho|tinh|quan|huyen|thi xa|phuong|xa|thi tran|dac khu)\s+/,
+            '',
+          );
+          const score =
+            unit.code === query || [keyword, shortName].some((name) => name.startsWith(query))
+              ? 1
+              : [keyword, shortName].some((name) => name.includes(query))
+                ? 0.5
+                : 0;
+          return { unit, score };
+        })
+        .filter((x) => x.score > 0)
+        .sort((a, b) => b.score - a.score)
+        .map((x) => x.unit)
+    : units;
+
   return (
     <div className={s.areaField}>
       <label htmlFor={id}>{label}</label>
@@ -60,14 +82,7 @@ export function TourAreaPicker({
           </Button>
         </PopoverTrigger>
         <PopoverContent align="start" aria-label={label} className={s.areaPopover}>
-          <Command
-            filter={(code, term, keywords = []) => {
-              const query = normalizeAddress(term);
-              if (!query) return 1;
-              if (code === query || keywords.some((name) => name.startsWith(query))) return 1;
-              return keywords.some((name) => name.includes(query)) ? 0.5 : 0;
-            }}
-          >
+          <Command shouldFilter={false}>
             <CommandInput
               aria-label={'Tìm ' + label.toLowerCase()}
               placeholder="Gõ tên hoặc mã…"
@@ -89,27 +104,19 @@ export function TourAreaPicker({
                     {!value && <Check aria-hidden="true" className="ml-auto" />}
                   </CommandItem>
                 )}
-                {units.map(({ code, name }) => {
-                  const keyword = normalizeAddress(name);
-                  const shortName = keyword.replace(
-                    /^(thanh pho|tinh|quan|huyen|thi xa|phuong|xa|thi tran|dac khu)\s+/,
-                    '',
-                  );
-                  return (
-                    <CommandItem
-                      key={code}
-                      value={code}
-                      keywords={[keyword, shortName]}
-                      onSelect={() => {
-                        onChange(code);
-                        changeOpen(false);
-                      }}
-                    >
-                      {name}
-                      {value === code && <Check aria-hidden="true" className="ml-auto" />}
-                    </CommandItem>
-                  );
-                })}
+                {filteredUnits.map(({ code, name }) => (
+                  <CommandItem
+                    key={code}
+                    value={code}
+                    onSelect={() => {
+                      onChange(code);
+                      changeOpen(false);
+                    }}
+                  >
+                    {name}
+                    {value === code && <Check aria-hidden="true" className="ml-auto" />}
+                  </CommandItem>
+                ))}
               </CommandGroup>
             </CommandList>
           </Command>
