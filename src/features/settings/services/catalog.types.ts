@@ -33,6 +33,8 @@ export interface MarketSegment {
   countries: string[];
   markupMinPct: number;
   markupMaxPct: number;
+  /** BE chưa đặt markup tối thiểu (markupMinPct khi đó là 0 chỉ để hiển thị, không phải mức đã chốt). */
+  markupMinUnset?: true;
   /** Quy tắc phụ thu riêng của phân khúc (mô tả). */
   surchargeNote?: string;
   sortOrder: number;

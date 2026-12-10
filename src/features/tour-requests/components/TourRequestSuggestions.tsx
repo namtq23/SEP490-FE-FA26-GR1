@@ -14,7 +14,7 @@ import {
   useSuggestTours,
 } from '../hooks/use-tour-request-ai';
 import type { TourRequest } from '../services/tour-requests.types';
-import { aiErrorMessage, quoteHref } from '../utils/tour-request-ai';
+import { aiErrorMessage, quoteHref, requestMarkup } from '../utils/tour-request-ai';
 import { canCompose } from '../utils/itinerary-draft';
 import { itineraryOf } from '../utils/request-itinerary';
 import {
@@ -83,7 +83,7 @@ export function TourRequestSuggestions({
     r.areaIds.length > 0,
     suggest.data || candidates.length ? candidates.map((c) => c.score) : null,
   );
-  const markup = segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.markupMinPct ?? null;
+  const markup = requestMarkup(segments.data, r.marketSegmentId);
   const [filter, setFilter] = useState<BudgetFilter>('all');
   const [sort, setSort] = useState<SuggestionSort>('score');
   const [selectedId, setSelectedId] = useState<number | null>(null);

@@ -120,6 +120,7 @@ function mapSegment(be: BeSegment): MarketSegment {
     countries: be.countries,
     markupMinPct: be.markupMin ?? 0,
     markupMaxPct: be.markupMax ?? 0,
+    ...(be.markupMin == null && { markupMinUnset: true as const }),
     surchargeNote: be.description ?? undefined,
     sortOrder: be.sortOrder,
     disabled: be.disabled || undefined,
@@ -211,8 +212,7 @@ export const catalogApi: CatalogService = {
   setSeasonDisabled: async (id, disabled) =>
     mapSeason(await httpClient.patch<BeSeason>(`/catalog/seasons/${id}/status`, { disabled })),
   deleteSeason: (id) => httpClient.delete<void>(`/catalog/seasons/${id}`),
-  listSegments: async () =>
-    (await httpClient.get<BeSegment[]>('/catalog/market-segments')).map(mapSegment),
+  listSegments: async () => (await httpClient.get<BeSegment[]>('/catalog/market-segments')).map(mapSegment),
   createSegment: async (input) =>
     mapSegment(await httpClient.post<BeSegment>('/catalog/market-segments', toSegmentBody(input))),
   updateSegment: async (id, input) =>
