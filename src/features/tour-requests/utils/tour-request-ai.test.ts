@@ -3,7 +3,7 @@ import { HttpError, httpClient } from '@/lib/http-client';
 import { tourRequestAiService } from '../services/tour-request-ai.api';
 import type { ParseResult, TourRequestExtraction } from '../services/tour-request-ai.types';
 import type { TourRequest } from '../services/tour-requests.types';
-import { aiErrorMessage, fieldHint, focFor, quoteHref, splitGroup } from './tour-request-ai';
+import { aiErrorMessage, fieldHint, focFor, quoteHref, requestMarkup, splitGroup } from './tour-request-ai';
 import { initialValues, toInput } from './tour-request-form';
 
 afterEach(() => vi.restoreAllMocks());
@@ -110,6 +110,16 @@ describe('trợ lý tạo chuyến — tạo báo giá từ gợi ý', () => {
 
   it('FOC 1 khách mỗi 15 khách trả tiền, như BE khi ước tính', () => {
     expect([focFor(14), focFor(15), focFor(30), focFor(-1)]).toEqual([0, 1, 2, 0]);
+  });
+
+  it('markup điền sẵn = markup tối thiểu; thị trường chưa đặt thì null để form giữ mặc định', () => {
+    const segs = [
+      { id: '1', markupMinPct: 12 },
+      { id: '2', markupMinPct: 0, markupMinUnset: true as const },
+      { id: '3', markupMinPct: 0 },
+    ];
+    expect([1, 2, 3, 9, null].map((id) => requestMarkup(segs, id))).toEqual([12, null, 0, null, null]);
+    expect(requestMarkup(undefined, 1)).toBeNull();
   });
 
   it('tổng số người của yêu cầu đã gồm FOC', () => {

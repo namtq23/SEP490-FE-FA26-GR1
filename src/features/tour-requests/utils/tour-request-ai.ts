@@ -1,5 +1,6 @@
 import { HttpError } from '@/lib/http-client';
 import { payingGuestsFromRequest } from '@/features/quotes/utils/child-pricing';
+import type { MarketSegment } from '@/features/settings/services/catalog.types';
 import type { TourRequest } from '../services/tour-requests.types';
 import type { ConfidenceField, ScorePart, TourRequestExtraction } from '../services/tour-request-ai.types';
 
@@ -74,6 +75,18 @@ export function aiErrorMessage(error: unknown): string {
     return error.message;
   }
   return error instanceof Error ? error.message : 'Chưa thực hiện được — thử lại.';
+}
+
+/**
+ * Markup điền sẵn cho báo giá từ yêu cầu: markup tối thiểu của thị trường. Thị trường chưa đặt markup tối thiểu
+ * thì trả null để form giữ markup mặc định, không điền 0.
+ */
+export function requestMarkup(
+  segments: Pick<MarketSegment, 'id' | 'markupMinPct' | 'markupMinUnset'>[] | undefined,
+  segmentId: number | null | undefined,
+): number | null {
+  const g = segments?.find((x) => Number(x.id) === segmentId);
+  return g && !g.markupMinUnset ? g.markupMinPct : null;
 }
 
 /**

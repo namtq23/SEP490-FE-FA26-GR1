@@ -2,7 +2,7 @@ import { Link } from 'react-router';
 import { Button } from '@/components/ui/button';
 import { useSegments } from '@/features/settings/hooks/use-catalog';
 import { useTourRequest } from '@/features/tour-requests/hooks/use-tour-requests';
-import { quoteHref } from '@/features/tour-requests/utils/tour-request-ai';
+import { quoteHref, requestMarkup } from '@/features/tour-requests/utils/tour-request-ai';
 
 /**
  * Nút "Tạo báo giá" của chương trình. Chương trình lập từ yêu cầu tour (gợi ý hoặc nháp AI) thì điền sẵn đối tác,
@@ -13,9 +13,7 @@ export function TourQuoteLink({ tourId, tourRequestId }: { tourId: number; tourR
   const request = useTourRequest(tourRequestId ?? undefined);
   const segments = useSegments();
   const r = request.data;
-  const markup = r
-    ? (segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.markupMinPct ?? null)
-    : null;
+  const markup = r ? requestMarkup(segments.data, r.marketSegmentId) : null;
   return (
     <Button asChild>
       <Link to={r ? quoteHref(r, tourId, markup) : `/tours/${tourId}/quotation/new`}>Tạo báo giá</Link>
