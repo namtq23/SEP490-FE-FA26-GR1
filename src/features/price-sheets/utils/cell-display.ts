@@ -151,7 +151,8 @@ export function itemDetail(item: ServiceItem): string {
     case 'hotel':
       return `${item.capacity} khách`;
     case 'vehicle':
-      return `${formatNumber(item.standardKm)} km · ${formatNumber(item.standardHours, item.standardHours % 1 ? 1 : 0)} giờ · ${item.seats} chỗ`;
+      // Số chỗ thuộc loại xe của giá (chọn ở đầu hàng), không thuộc tuyến — khỏi hiện số chỗ giả.
+      return `${formatNumber(item.standardKm)} km · ${formatNumber(item.standardHours, item.standardHours % 1 ? 1 : 0)} giờ`;
     case 'restaurant':
       return [
         MEAL_TYPE_LABELS[item.mealType],
@@ -219,7 +220,7 @@ const UNIT_WORDS: Record<ServiceType, string> = {
 };
 
 export function itemAriaLabel(item: ServiceItem): string {
-  if (item.type === 'vehicle') return `${item.name} ${item.standardKm} km, ${item.seats} chỗ`;
+  if (item.type === 'vehicle') return `${item.name} ${item.standardKm} km`;
   if (item.type === 'attraction') return `${item.venue} ${item.name}`;
   return item.name;
 }

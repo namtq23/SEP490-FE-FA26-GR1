@@ -223,7 +223,7 @@ describe('Hiển thị ô theo loại dịch vụ', () => {
       columnSummary(cell('r', 'ea', 1_200_000, { extraKmPrice: 18_000 }), route, 'commonPrice', true).lines[0]
         .text,
     ).toBe('Km phát sinh 18.000 ₫/km');
-    expect(itemDetail(route)).toBe('30 km · 1 giờ · 29 chỗ');
+    expect(itemDetail(route)).toBe('30 km · 1 giờ');
   });
 });
 

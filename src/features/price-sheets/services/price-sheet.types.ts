@@ -84,11 +84,22 @@ export interface PriceCell {
   focPolicy: FocPolicy | null;
   /** Xe: giá mỗi km phát sinh. */
   extraKmPrice: number | null;
+  /** Xe: loại xe của giá (chọn ở đầu hàng tuyến) — báo giá và trợ lý AI chọn xe đủ chỗ theo trường này. */
+  vehicleTypeId?: number | null;
   note?: string;
 }
 
 export type PriceCellPatch = Partial<
-  Pick<PriceCell, 'commonPrice' | 'offerPrice' | 'singleSupplement' | 'focPolicy' | 'extraKmPrice' | 'note'>
+  Pick<
+    PriceCell,
+    | 'commonPrice'
+    | 'offerPrice'
+    | 'singleSupplement'
+    | 'focPolicy'
+    | 'extraKmPrice'
+    | 'vehicleTypeId'
+    | 'note'
+  >
 > & { serviceItemId: Id; segmentId: Id };
 
 /** Lịch sử thao tác (ActivityLog) của một bảng giá. */

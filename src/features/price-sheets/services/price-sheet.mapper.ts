@@ -184,6 +184,7 @@ export interface ApiPriceCell {
   focPaidQuantity: number | null;
   focFreeQuantity: number | null;
   extraKmPrice: number | null;
+  vehicleTypeId?: number | null;
   note: string | null;
   updatedAt: string;
 }
@@ -203,6 +204,7 @@ export function toPriceCell(c: ApiPriceCell, currency: Currency): PriceCell {
         ? { paid: c.focPaidQuantity, free: c.focFreeQuantity }
         : null,
     extraKmPrice: c.extraKmPrice,
+    vehicleTypeId: c.vehicleTypeId ?? null,
     note: c.note ?? undefined,
   };
 }
@@ -236,6 +238,7 @@ export function toPriceCellPatchBody(p: PriceCellPatch) {
     body.focFreeQuantity = p.focPolicy?.free ?? null;
   }
   if ('extraKmPrice' in p) body.extraKmPrice = p.extraKmPrice;
+  if ('vehicleTypeId' in p) body.vehicleTypeId = p.vehicleTypeId;
   if ('note' in p) body.note = p.note ?? null;
   return body;
 }

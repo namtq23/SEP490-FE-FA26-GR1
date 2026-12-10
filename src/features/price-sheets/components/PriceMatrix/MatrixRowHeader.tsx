@@ -2,6 +2,7 @@ import { clsx } from 'clsx';
 import { CircleOff, X } from 'lucide-react';
 import type { ServiceItem } from '@/features/suppliers/services/service-item.types';
 import { itemDetail, menuItemsTooltip } from '../../utils/cell-display';
+import { VehicleTypeField } from './VehicleTypeField';
 
 /**
  * Nhãn hàng (cột cố định): tên mục dịch vụ + chi tiết theo loại (EXPERIENCE › biến thể ma trận).
@@ -13,11 +14,18 @@ export function MatrixRowHeader({
   active,
   onHide,
   onDeactivate,
+  vehicle,
 }: {
   item: ServiceItem;
   active: boolean;
   onHide?: () => void;
   onDeactivate?: () => void;
+  /** Tuyến xe: loại xe của giá; có `onChange` thì chọn được ngay tại đây. */
+  vehicle?: {
+    types: { id: number; name: string; seatCapacity: number }[];
+    value: number | null;
+    onChange?: (vehicleTypeId: number | null) => void;
+  };
 }) {
   return (
     <div
@@ -48,6 +56,7 @@ export function MatrixRowHeader({
         >
           {itemDetail(item)}
         </span>
+        {vehicle && <VehicleTypeField item={item} {...vehicle} />}
       </div>
       {onDeactivate && item.active && (
         <button

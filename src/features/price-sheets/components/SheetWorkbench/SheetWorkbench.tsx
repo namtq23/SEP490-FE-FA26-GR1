@@ -20,6 +20,7 @@ import { SheetStatusBanner } from '../SheetStatusBanner';
 import { SigmaBar, type KeyHint } from '../SigmaBar';
 import { EditorHeader } from './EditorHeader';
 import { EditorToolbar } from './EditorToolbar';
+import { useVehicleRowTypes } from './use-vehicle-row-types';
 import { useWorkbench } from './use-workbench';
 import { WorkbenchOverlays } from './WorkbenchOverlays';
 
@@ -43,6 +44,13 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
   const bySegment = usesMarketSegments(detail.sheet.serviceType);
   const { sheet, supplier, contract, season, items, segments, previous } = detail;
   const { ctrl, draft, columns, visibleItems } = wb;
+  const vehicleTypes = useVehicleRowTypes({
+    serviceType: sheet.serviceType,
+    cells: draft.cells,
+    segmentIds: segments.map((s) => s.id),
+    editable: wb.editable,
+    edit: draft.edit,
+  });
   const multi = rangeSize(ctrl.range) > 1;
   const activeItem = visibleItems[ctrl.grid.active.row];
   const activeCol = columns[ctrl.grid.active.col];
@@ -101,6 +109,7 @@ export function SheetWorkbench({ detail }: { detail: PriceSheetDetail }) {
             onHideRow: wb.actions.hideRow,
           }}
           deactivate={wb.canAddItem ? { onDeactivateRow: wb.actions.deactivateItem } : undefined}
+          vehicleTypes={vehicleTypes}
         />
         <ContractPdfPanel
           panel={wb.pdf}
