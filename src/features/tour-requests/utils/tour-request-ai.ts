@@ -10,6 +10,16 @@ export const FOC_EVERY = 15;
 
 export const focFor = (paying: number) => Math.floor(Math.max(0, paying) / FOC_EVERY);
 
+/**
+ * Số người của yêu cầu là tổng cả đoàn, đã gồm FOC (quyết định 10/12/2026), giống BE `splitGroup`:
+ * FOC = floor(tổng / 16). Ví dụ 20 → 19 + 1, 32 → 30 + 2, 15 → 15 + 0.
+ */
+export function splitGroup(total: number): { paying: number; foc: number } {
+  const people = Math.max(0, total);
+  const foc = Math.floor(people / (FOC_EVERY + 1));
+  return { paying: people - foc, foc };
+}
+
 export const SCORE_PART_LABEL: Record<ScorePart, string> = {
   area: 'Khu vực',
   days: 'Số ngày',
@@ -67,18 +77,18 @@ export function aiErrorMessage(error: unknown): string {
 }
 
 /**
- * Link "Tạo báo giá từ tour này" (spec §6.5): mở form báo giá của tour, điền sẵn đối tác, ngày đi, số khách,
- * FOC 1/15, phân khúc và markup tối thiểu của phân khúc (cùng giả định BE dùng khi ước tính giá).
+ * Link "Tạo báo giá từ tour này" (spec §6.5): mở form báo giá của tour, điền sẵn đối tác, ngày đi, số khách
+ * trả tiền và FOC tách từ tổng số người (`splitGroup`), phân khúc và markup tối thiểu của phân khúc (cùng giả định BE dùng khi ước tính giá).
  */
 export function quoteHref(r: TourRequest, tourId: number, markupPercent?: number | null): string {
   // Chính sách trẻ em: báo giá chỉ tính khách (người lớn); trẻ em báo theo % giá đoàn, không vào số khách.
-  const paying = payingGuestsFromRequest(r.adultCount);
+  const { paying, foc } = splitGroup(payingGuestsFromRequest(r.adultCount));
   const children = Math.max(0, r.childCount ?? 0);
   const p = new URLSearchParams({ tourRequestId: String(r.id), partnerId: String(r.partnerAgentId) });
   if (r.startDate) p.set('startDate', r.startDate);
   if (paying > 0) {
     p.set('paying', String(paying));
-    p.set('foc', String(focFor(paying)));
+    p.set('foc', String(foc));
   }
   if (children > 0) p.set('children', String(children));
   if (r.marketSegmentId) p.set('segmentId', String(r.marketSegmentId));

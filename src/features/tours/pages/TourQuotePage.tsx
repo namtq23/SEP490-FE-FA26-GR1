@@ -220,7 +220,7 @@ function QuoteForm({ tour }: { tour: TourDetail }) {
         <Banner
           variant="info"
           title={`Điền sẵn từ yêu cầu tour #${prefill.tourRequestId}`}
-          detail={`Đối tác, ngày đi, số khách (FOC 1/15), thị trường và markup tối thiểu của thị trường lấy từ yêu cầu — cùng giả định với giá ước tính của trợ lý. Nhập tỷ giá rồi kiểm lại trước khi tạo.${
+          detail={`Đối tác, ngày đi, số khách (số người của yêu cầu đã gồm FOC, 1 FOC mỗi 15 khách trả tiền), thị trường và markup tối thiểu của thị trường lấy từ yêu cầu — cùng giả định với giá ước tính của trợ lý. Nhập tỷ giá rồi kiểm lại trước khi tạo.${
             prefill.children
               ? ` Yêu cầu có ghi ${prefill.children} trẻ em: không tính vào số khách; bản gửi khách tự kèm chính sách giá trẻ em chung.`
               : ''
