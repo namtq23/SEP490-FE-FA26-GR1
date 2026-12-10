@@ -8,6 +8,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { now } from '@/lib/clock';
 import { formatDayMonth } from '@/lib/format';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
+import { matchesSearch } from '@/lib/text-search';
 import { useStarTiers } from '@/features/settings/hooks/use-catalog';
 import { useRateChoices } from '../../hooks/use-quotes';
 import type { QuotationItem } from '../../services/quotation.types';
@@ -43,6 +44,7 @@ export function SwapPanel({ item, swap, onDone }: SwapPanelProps) {
   });
   const stars = new Map((useStarTiers().data ?? []).map((t) => [t.id, t.name]));
   const [active, setActive] = useState('');
+  const [search, setSearch] = useState('');
   const [busy, setBusy] = useState(false);
   const at = useMemo(() => now(), []);
   const preview = useMemo(
@@ -54,6 +56,13 @@ export function SwapPanel({ item, swap, onDone }: SwapPanelProps) {
   const fromLabel = current ? choiceNames(current).primary : primary;
   const names = optionNames(quote);
   const activeRow = preview?.rows.find((r) => r.choice.cellId === active);
+  const filteredRows = (preview?.rows ?? []).filter((r) => {
+    const n = choiceNames(r.choice);
+    return matchesSearch(
+      `${r.choice.supplierName} ${r.choice.serviceName} ${r.choice.serviceCode} ${n.primary} ${n.secondary}`,
+      search,
+    );
+  });
 
   const highlight = (cellId: string) => {
     setActive(cellId);
@@ -80,6 +89,7 @@ export function SwapPanel({ item, swap, onDone }: SwapPanelProps) {
       value={active}
       onValueChange={highlight}
       loop
+      shouldFilter={false}
       className="min-h-0 flex-1 bg-sheet"
       label={`Đổi ${primary}`}
     >
@@ -101,7 +111,12 @@ export function SwapPanel({ item, swap, onDone }: SwapPanelProps) {
           />
         </p>
       </div>
-      <CommandInput placeholder="Tìm NCC, dịch vụ…" aria-label="Tìm lựa chọn thay thế" />
+      <CommandInput
+        placeholder="Tìm NCC, dịch vụ…"
+        aria-label="Tìm lựa chọn thay thế"
+        value={search}
+        onValueChange={setSearch}
+      />
       <div
         className={`${SWAP_GRID} border-b border-rule bg-sheet-2 px-4 py-1 text-label text-ink-3 uppercase`}
       >
@@ -125,10 +140,11 @@ export function SwapPanel({ item, swap, onDone }: SwapPanelProps) {
         ) : (
           <>
             <CommandEmpty className="px-3 py-6 text-center text-caption text-ink-3">
-              Không có lựa chọn {SERVICE_TYPE_LABELS[item.serviceType].toLowerCase()} khác còn hiệu lực ngày{' '}
-              {formatDayMonth(useDate)} cho phân khúc này.
+              {search
+                ? 'Không tìm thấy lựa chọn phù hợp.'
+                : `Không có lựa chọn ${SERVICE_TYPE_LABELS[item.serviceType].toLowerCase()} khác còn hiệu lực ngày ${formatDayMonth(useDate)} cho phân khúc này.`}
             </CommandEmpty>
-            {preview.rows.map((row) => (
+            {filteredRows.map((row) => (
               <SwapChoiceRow
                 key={row.choice.cellId}
                 delta={row}
