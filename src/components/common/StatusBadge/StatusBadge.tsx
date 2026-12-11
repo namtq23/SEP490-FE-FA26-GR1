@@ -25,11 +25,12 @@ export function StatusBadge<E extends StatusEntity>({
   return (
     <Badge
       variant={meta.variant}
-      className={cn('gap-1.5 px-2.5 py-1 ring-1 ring-current/20 ring-inset [&>svg]:size-3.5', className)}
+      className={cn('gap-1.5 px-2.5 py-1 [&>svg]:size-3.5', className)}
     >
       <Icon aria-hidden strokeWidth={2} />
       <span>
-        {meta.label}
+        {/* Badge viết thường chữ đầu ("chờ duyệt"); nhãn gốc trong status-map vẫn viết hoa cho tab/bộ lọc. */}
+        {meta.label.charAt(0).toLocaleLowerCase('vi') + meta.label.slice(1)}
         {suffix ? ` ${suffix}` : ''}
       </span>
     </Badge>
