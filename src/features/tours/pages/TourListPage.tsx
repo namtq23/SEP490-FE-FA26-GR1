@@ -216,9 +216,6 @@ export function TourListPage() {
                         <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
                         <td>
                           <div className={s.rowActions}>
-                            <Button variant="link" asChild>
-                              <Link to={`/tours/${tour.id}`}>Xem chi tiết →</Link>
-                            </Button>
                             {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
                               <DuplicateTourButton
                                 tourId={tour.id}

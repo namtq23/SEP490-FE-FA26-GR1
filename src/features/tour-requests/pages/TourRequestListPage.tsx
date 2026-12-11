@@ -68,16 +68,6 @@ const columns: ColumnDef<TourRequest, unknown>[] = [
       <span className="num whitespace-nowrap">{formatDateTime(row.original.createdAt)}</span>
     ),
   },
-  {
-    id: 'open',
-    header: () => <span className="sr-only">Mở</span>,
-    meta: { align: 'right' },
-    cell: ({ row }) => (
-      <Button variant="link" size="sm" asChild>
-        <Link to={`/tour-requests/${row.original.id}`}>Xem →</Link>
-      </Button>
-    ),
-  },
 ];
 
 export function TourRequestListPage() {

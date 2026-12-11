@@ -1,8 +1,6 @@
 import type { ColumnDef } from '@tanstack/react-table';
 import { TriangleAlert } from 'lucide-react';
-import { Link } from 'react-router';
 import { StatusBadge } from '@/components/common/StatusBadge';
-import { Button } from '@/components/ui/button';
 import { formatDateTime } from '@/lib/format';
 import { DEPARTMENT_LABELS, SERVICE_TYPE_LABELS, departmentOfServiceType } from '@/lib/labels';
 import type { ApprovalQueueRow } from '../services/approval.service';
@@ -29,9 +27,9 @@ export function queueColumns(nowMs: number): ColumnDef<ApprovalQueueRow, unknown
     },
     {
       id: 'contract',
-      header: 'HĐ',
+      header: 'Hợp đồng',
       accessorFn: (r) => r.contractCode,
-      cell: ({ getValue }) => <span className="font-mono text-mono text-ink-2">{getValue<string>()}</span>,
+      cell: ({ getValue }) => <span className="whitespace-nowrap font-mono text-mono text-ink-3">{getValue<string>()}</span>,
       meta: NOWRAP,
     },
     {
@@ -87,17 +85,6 @@ export function queueColumns(nowMs: number): ColumnDef<ApprovalQueueRow, unknown
       header: 'Trạng thái',
       enableSorting: false,
       cell: ({ row }) => <StatusBadge entity="priceSheet" status={row.original.sheet.status} />,
-    },
-    {
-      id: 'open',
-      header: () => <span className="sr-only">Thao tác</span>,
-      enableSorting: false,
-      meta: { align: 'right' },
-      cell: ({ row }) => (
-        <Button variant="outline" size="sm" asChild>
-          <Link to={`/approvals/${row.original.sheet.id}`}>Mở duyệt</Link>
-        </Button>
-      ),
     },
   ];
 }

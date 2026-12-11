@@ -157,7 +157,6 @@ export function PartnerListPage() {
                       <th>Email / điện thoại</th>
                       <th>Sale phụ trách</th>
                       <th>Sử dụng</th>
-                      <th />
                     </tr>
                   </thead>
                   <tbody>
@@ -183,16 +182,11 @@ export function PartnerListPage() {
                             ? `${p.quotationCount} báo giá · ${p.requestCount} yêu cầu`
                             : 'Chưa liên kết'}
                         </td>
-                        <td>
-                          <Button variant="link" size="sm" asChild>
-                            <Link to={`/partners/${p.id}`}>Xem →</Link>
-                          </Button>
-                        </td>
                       </tr>
                     ))}
                     {!query.data?.data.length && (
                       <tr>
-                        <td colSpan={7}>
+                        <td colSpan={6}>
                           <div className={s.empty}>
                             <h2>Chưa có đối tác phù hợp</h2>
                             <p className={s.subtle}>Thay đổi bộ lọc hoặc thêm đại lý đầu tiên.</p>

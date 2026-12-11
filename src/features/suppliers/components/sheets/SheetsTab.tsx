@@ -26,9 +26,9 @@ const columns: ColumnDef<PriceSheetRow, unknown>[] = [
   },
   {
     id: 'contract',
-    header: 'HĐ',
+    header: 'Hợp đồng',
     accessorFn: (r) => r.contractCode,
-    cell: ({ getValue }) => <span className="font-mono text-mono text-ink-2">{getValue<string>()}</span>,
+    cell: ({ getValue }) => <span className="whitespace-nowrap font-mono text-mono text-ink-3">{getValue<string>()}</span>,
   },
   {
     id: 'progress',
@@ -51,7 +51,7 @@ const columns: ColumnDef<PriceSheetRow, unknown>[] = [
     cell: ({ row }) => {
       const s = row.original.sheet;
       return (
-        <span className="text-ink-2 tabular-nums">
+        <span className="whitespace-nowrap text-ink-2 tabular-nums">
           {s.effectiveFrom && s.effectiveTo ? formatDateRange(s.effectiveFrom, s.effectiveTo) : '—'}
         </span>
       );
@@ -62,7 +62,7 @@ const columns: ColumnDef<PriceSheetRow, unknown>[] = [
     header: 'Cập nhật',
     meta: { align: 'right' },
     accessorFn: (r) => r.sheet.updatedAt,
-    cell: ({ getValue }) => <span className="text-ink-2 tabular-nums">{formatDate(getValue<string>())}</span>,
+    cell: ({ getValue }) => <span className="whitespace-nowrap text-ink-2 tabular-nums">{formatDate(getValue<string>())}</span>,
   },
 ];
 
