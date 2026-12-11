@@ -14,6 +14,8 @@ const LOGOS = {
 interface BrandMarkProps {
   /** Chỉ hiện huy hiệu tròn (sidebar thu gọn). */
   compact?: boolean;
+  /** Logo lớn (trang đăng nhập). */
+  large?: boolean;
   className?: string;
 }
 
@@ -22,7 +24,7 @@ interface BrandMarkProps {
  * Đổi ảnh theo ngôn ngữ giao diện (vi/zh) và theme (CSS .brand-logo-light/-dark);
  * thu gọn chỉ còn huy hiệu.
  */
-export function BrandMark({ compact, className }: BrandMarkProps) {
+export function BrandMark({ compact, large, className }: BrandMarkProps) {
   const { lang, t } = useLanguage();
   const logo = LOGOS[lang];
   if (compact) {
@@ -36,18 +38,18 @@ export function BrandMark({ compact, className }: BrandMarkProps) {
     );
   }
   return (
-    <span className={cn('block w-52 max-w-full', className)}>
+    <span className={cn('block max-w-full', large ? 'w-80' : 'w-52', className)}>
       <img
         src={logo.light}
         alt={t.brand.alt}
         draggable={false}
-        className="brand-logo-light h-[52px] w-auto max-w-full object-contain object-left select-none"
+        className={cn('brand-logo-light w-auto max-w-full object-contain object-left select-none', large ? 'h-20' : 'h-[52px]')}
       />
       <img
         src={logo.dark}
         alt={t.brand.alt}
         draggable={false}
-        className="brand-logo-dark h-[52px] w-auto max-w-full object-contain object-left select-none"
+        className={cn('brand-logo-dark w-auto max-w-full object-contain object-left select-none', large ? 'h-20' : 'h-[52px]')}
       />
     </span>
   );

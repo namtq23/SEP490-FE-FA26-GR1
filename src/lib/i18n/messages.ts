@@ -70,7 +70,6 @@ const vi = {
   },
   login: {
     title: 'Đăng nhập',
-    intro: 'Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.',
     loginLabel: 'Mã nhân viên hoặc email',
     loginPlaceholder: 'QT-ADMIN hoặc admin@bbk.local',
     password: 'Mật khẩu',
@@ -168,7 +167,6 @@ const zh: Messages = {
   },
   login: {
     title: '登录',
-    intro: '请输入员工编号或邮箱登录系统。',
     loginLabel: '员工编号或邮箱',
     loginPlaceholder: 'QT-ADMIN 或 admin@bbk.local',
     password: '密码',

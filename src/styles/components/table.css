@@ -4,9 +4,9 @@
   .data-table th {
     height: var(--size-row);
     background: var(--sheet-2);
-    color: var(--ink-3);
+    color: var(--ink);
     border-bottom: 1px solid var(--rule);
-    font: 500 13px/1.3 var(--font-family-sans);
+    font: 600 13px/1.3 var(--font-family-sans);
     letter-spacing: 0;
     white-space: nowrap;
   }
@@ -16,6 +16,7 @@
     /* Đệm dọc như bảng Đối tác / Yêu cầu tour / Tour mẫu (10px 12px). */
     padding-top: 10px;
     padding-bottom: 10px;
+    color: var(--ink-2);
     font-size: 14px;
     line-height: 1.4;
   }
