@@ -74,9 +74,35 @@
   backdrop-filter: blur(28px) saturate(160%);
 }
 
-/* Tấm nội dung (topbar + trang): khối trắng (--sheet) đặc trên nền, không bóng, không viền. Không phải kính: chứa số liệu. */
+/*
+ * Vùng nội dung (topbar + trang). Viền sáng 1px + vệt sáng mép trên + vành tối mảnh + bóng hai lớp luôn có.
+ * Viền/vệt sáng dùng border (không phải inset shadow): đây là khối cuộn, inset shadow nằm dưới topbar dính.
+ * Nền: đặc (--sheet) trên nền chấm mặc định — kính ở đó không thấy khác mà vẫn tốn GPU. Chỉ khi chọn hình nền
+ * (.app-backdrop) mới trong mờ 90% + nhòe. Máy giảm độ trong suốt / không hỗ trợ backdrop-filter → luôn đặc.
+ */
 @utility surface-panel {
   background-color: var(--sheet);
+  border: 1px solid var(--glass-edge);
+  border-top-color: var(--glass-sheen);
+  box-shadow:
+    0 0 0 1px var(--glass-rim),
+    0 1px 2px rgb(10 20 35 / 0.06),
+    0 18px 40px -16px rgb(10 20 35 / 0.18);
+
+  /* Dữ liệu không nằm trên kính: mọi bảng trong vùng nội dung giữ nền đặc. */
+  & table {
+    background-color: var(--sheet);
+  }
+}
+
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  @media not (prefers-reduced-transparency: reduce) {
+    .app-backdrop .surface-panel {
+      background-color: color-mix(in oklab, var(--sheet) 90%, transparent);
+      -webkit-backdrop-filter: blur(28px) saturate(160%);
+      backdrop-filter: blur(28px) saturate(160%);
+    }
+  }
 }
 
 @utility glass-bar {
