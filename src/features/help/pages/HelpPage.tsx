@@ -2,7 +2,6 @@ import { ArrowRight, ChevronDown, LifeBuoy } from 'lucide-react';
 import { Fragment } from 'react';
 import { Link } from 'react-router';
 import mascotUrl from '@/assets/mascot/map_reading/frame_01.png';
-import { modKeyLabel } from '@/components/common/KeyboardHint/mod-key';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -59,9 +58,7 @@ export function HelpPage() {
   // Chỉ nội dung của đúng vai trò đang đăng nhập: không lộ nghiệp vụ của vai trò khác.
   const guide = ROLE_GUIDES.find((g) => g.role === role);
   const faq = FAQ.filter((f) => !f.roles || f.roles.includes(role));
-  const shortcuts = SHORTCUT_TIPS.filter((s) => !s.perm || can(s.perm)).map((s) =>
-    s.keys[0] === '⌘' ? { ...s, keys: [modKeyLabel(), 'K'] } : s,
-  );
+  const shortcuts = SHORTCUT_TIPS.filter((s) => !s.perm || can(s.perm));
 
   return (
     <div className="flex flex-col gap-section-gap">

@@ -42,20 +42,9 @@
   }
 
   /* ---------- Thẻ việc cần làm (task-card) ----------
-   * Mức khẩn thể hiện bằng nhãn "Gấp"/"Cần làm" + viền/nền nhạt cùng màu (không dùng vạch màu bên trái). */
+   * Một dòng không khung; danh sách tự kẻ đường ngăn. Mức khẩn thể hiện bằng biểu tượng tròn trước tiêu đề. */
   .task-card {
     min-height: var(--size-row-comfort);
-    background: var(--sheet);
-    border: 1px solid var(--rule);
-    border-radius: var(--radius-lg-token);
-    box-shadow: var(--shadow-card-token);
-  }
-  .task-card[data-urgency='danger'] {
-    border-color: color-mix(in srgb, var(--danger) 35%, var(--rule));
-    background: color-mix(in srgb, var(--danger-wash) 45%, var(--sheet));
-  }
-  .task-card[data-urgency='warning'] {
-    border-color: var(--gold-line);
   }
 
   /* ---------- Ô ma trận phân quyền (permission-cell) ---------- */

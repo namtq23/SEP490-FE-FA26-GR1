@@ -1,13 +1,12 @@
 .shell {
-  --size-sidebar-collapsed: 56px;
+  --size-sidebar-collapsed: 72px;
   --size-topbar: 48px;
 }
 .shell > div > main {
-  padding: 22px 30px 32px var(--size-page-x);
+  padding: 14px 30px 32px var(--size-page-x);
 }
 .shell > div > header {
   padding-inline: var(--quote-space-3);
-  background: var(--sheet);
   grid-template-columns: minmax(0, 1fr) 390px minmax(0, 1fr);
 }
 .shell > div > header button {
@@ -31,7 +30,8 @@
 .shell > aside {
   border-color: var(--rule-strong);
 }
-.shell > aside > div:first-child {
+/* Hàng logo trong tấm kính sidebar (aside > tấm kính > hàng logo). */
+.shell > aside > div > div:first-child {
   height: 52px;
   border: 0;
 }

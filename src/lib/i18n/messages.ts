@@ -62,15 +62,14 @@ const vi = {
   },
   topbar: {
     search: 'Đi tới trang…',
-    searchShort: 'Đi tới',
     searchLabel: 'Đi nhanh tới trang và lệnh tạo mới',
+    help: 'Phím tắt và trợ giúp (?)',
     notifications: 'Thông báo',
     toLight: 'Chuyển sang giao diện sáng',
     toDark: 'Chuyển sang giao diện tối',
   },
   login: {
     title: 'Đăng nhập',
-    intro: 'Nhập mã nhân viên hoặc email để đăng nhập vào hệ thống.',
     loginLabel: 'Mã nhân viên hoặc email',
     loginPlaceholder: 'QT-ADMIN hoặc admin@bbk.local',
     password: 'Mật khẩu',
@@ -160,15 +159,14 @@ const zh: Messages = {
   },
   topbar: {
     search: '前往页面…',
-    searchShort: '前往',
     searchLabel: '快速前往页面与新建命令',
+    help: '快捷键与帮助 (?)',
     notifications: '通知',
     toLight: '切换到浅色主题',
     toDark: '切换到深色主题',
   },
   login: {
     title: '登录',
-    intro: '请输入员工编号或邮箱登录系统。',
     loginLabel: '员工编号或邮箱',
     loginPlaceholder: 'QT-ADMIN 或 admin@bbk.local',
     password: '密码',

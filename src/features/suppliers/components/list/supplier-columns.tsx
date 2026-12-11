@@ -29,7 +29,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     header: 'Mã',
     meta: { className: NARROW },
     accessorFn: (r) => r.supplier.code,
-    cell: ({ getValue }) => <span className="text-ink tabular-nums">{getValue<string>()}</span>,
+    cell: ({ getValue }) => <span className="font-mono text-mono text-ink-3">{getValue<string>()}</span>,
   },
   {
     id: 'type',
@@ -55,9 +55,9 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     accessorFn: (r) => r.currentContract?.code ?? '',
     cell: ({ row }) =>
       row.original.currentContract ? (
-        <span className="text-ink">{row.original.currentContract.code}</span>
+        <span className="font-mono text-mono text-ink-3">{row.original.currentContract.code}</span>
       ) : (
-        <span className="text-ink">Chưa có HĐ</span>
+        <span className="text-ink-3">Chưa có HĐ</span>
       ),
   },
   {

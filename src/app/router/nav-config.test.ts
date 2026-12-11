@@ -23,6 +23,7 @@ describe('Sidebar theo vai trò (stitch-screens.md)', () => {
       'Yêu cầu tour',
       'Chương trình tour',
       'Báo giá',
+      'Cấu hình', // mọi vai trò đều vào được (Hình nền)
       'Trợ giúp', // mọi vai trò đều thấy
     ]));
   it('Nhân viên giá', () =>

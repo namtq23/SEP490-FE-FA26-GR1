@@ -1,16 +1,16 @@
-import { StatusBadge } from '@/components/common/StatusBadge';
+import { statusMeta } from '@/components/common/StatusBadge';
 import type { TaskStatusRef } from '../../services/dashboard.types';
 
-/** Nhãn trạng thái của thẻ việc — thu hẹp union để StatusBadge giữ kiểu (đối tượng, trạng thái). */
-export function TaskStatusBadge({ status }: { status: TaskStatusRef }) {
+/** Nhãn trạng thái của việc dạng chữ (hiện trong tooltip) — thu hẹp union để statusMeta giữ kiểu. */
+export function taskStatusLabel(status: TaskStatusRef): string {
   switch (status.entity) {
     case 'priceSheet':
-      return <StatusBadge entity="priceSheet" status={status.status} />;
+      return statusMeta('priceSheet', status.status).label;
     case 'quotation':
-      return <StatusBadge entity="quotation" status={status.status} />;
+      return statusMeta('quotation', status.status).label;
     case 'sharedRule':
-      return <StatusBadge entity="sharedRule" status={status.status} />;
+      return statusMeta('sharedRule', status.status).label;
     case 'survey':
-      return <StatusBadge entity="survey" status={status.status} />;
+      return statusMeta('survey', status.status).label;
   }
 }

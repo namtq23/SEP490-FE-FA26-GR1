@@ -62,7 +62,13 @@ export function VisaTypeSheet({ open, onOpenChange, type, types }: VisaTypeSheet
             placeholder="APPROVAL_LETTER"
           />
         </FormField>
-        <FormField labelStyle="caps" id="visa-type-name" label="Tên hiển thị" required error={errors.name?.message}>
+        <FormField
+          labelStyle="caps"
+          id="visa-type-name"
+          label="Tên hiển thị"
+          required
+          error={errors.name?.message}
+        >
           <Input
             {...fieldA11y('visa-type-name', errors.name?.message)}
             {...form.register('name')}

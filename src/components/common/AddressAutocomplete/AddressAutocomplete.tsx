@@ -108,7 +108,7 @@ export function AddressAutocomplete({
         <ul
           id={listId}
           role="listbox"
-          className="absolute z-50 mt-1 max-h-72 w-full overflow-auto rounded-md border bg-popover py-1 text-popover-foreground shadow-md"
+          className="absolute z-50 mt-1 max-h-72 w-full overflow-auto glass-pop rounded-lg border py-1 text-popover-foreground"
         >
           {suggestions.isFetching && options.length === 0 ? (
             <li className="flex items-center gap-2 px-3 py-2 text-caption text-ink-3">

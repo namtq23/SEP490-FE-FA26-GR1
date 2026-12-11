@@ -26,13 +26,19 @@ export interface AreaNameCheck {
 }
 
 /** Kiểm tra tên khu vực trước khi gửi BE; `exceptId` bỏ qua chính khu vực đang sửa. */
-export function checkAreaName(name: string, countryId: string, areas: AreaItem[], exceptId?: string): AreaNameCheck {
+export function checkAreaName(
+  name: string,
+  countryId: string,
+  areas: AreaItem[],
+  exceptId?: string,
+): AreaNameCheck {
   const value = normalizeAreaName(name);
   if (!value) return { error: null, warning: null };
   if (value.length < 2) return { error: 'Tên khu vực tối thiểu 2 ký tự', warning: null };
   if (!NAME_PATTERN.test(value))
     return {
-      error: 'Mỗi lần nhập một khu vực; chỉ dùng chữ, số, dấu cách, gạch ngang (không dùng dấu phẩy hay gạch chéo)',
+      error:
+        'Mỗi lần nhập một khu vực; chỉ dùng chữ, số, dấu cách, gạch ngang (không dùng dấu phẩy hay gạch chéo)',
       warning: null,
     };
   if (!/\p{L}/u.test(value)) return { error: 'Tên khu vực phải có chữ cái', warning: null };
@@ -40,7 +46,11 @@ export function checkAreaName(name: string, countryId: string, areas: AreaItem[]
   const same = areas.filter((a) => a.id !== exceptId && areaNameKey(a.name) === key);
   const duplicate = same.find((a) => a.countryId === countryId);
   if (duplicate)
-    return { error: `Đã có khu vực "${duplicate.name}" trong ${duplicate.countryName}`, duplicate, warning: null };
+    return {
+      error: `Đã có khu vực "${duplicate.name}" trong ${duplicate.countryName}`,
+      duplicate,
+      warning: null,
+    };
   const other = same.find((a) => a.countryId !== countryId);
   return {
     error: null,

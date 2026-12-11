@@ -19,7 +19,7 @@ interface TaskListProps {
   compact?: boolean;
 }
 
-/** Nhóm thẻ việc có tiêu đề serif + số mục. */
+/** Nhóm việc có tiêu đề serif + số mục; mỗi việc là một dòng, ngăn bằng đường kẻ mảnh (không khung thẻ). */
 export function TaskList({
   id,
   title,
@@ -52,7 +52,7 @@ export function TaskList({
         )}
       </div>
       {tasks.length ? (
-        <ul className="flex flex-col gap-2.5">
+        <ul className="divide-y divide-rule border-y border-rule">
           {tasks.map((task) => (
             <li key={task.id}>
               <TaskCard task={task} hideReason={compact} />

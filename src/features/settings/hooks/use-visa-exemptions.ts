@@ -47,7 +47,10 @@ export const useRenameArea = () =>
     successMessage: (a) => `Đã đổi tên khu vực thành ${a.name}`,
   });
 export const useDeleteArea = () =>
-  useServiceMutation(visaExemptionsApi.removeArea, { invalidate: invalidateAreas, successMessage: 'Đã xoá khu vực' });
+  useServiceMutation(visaExemptionsApi.removeArea, {
+    invalidate: invalidateAreas,
+    successMessage: 'Đã xoá khu vực',
+  });
 
 export const useCheckRequirements = () =>
   useServiceMutation(

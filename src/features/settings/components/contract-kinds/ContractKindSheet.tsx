@@ -45,7 +45,10 @@ export function ContractKindSheet({ open, onOpenChange, kind, kinds }: ContractK
   }, [open, kind, form]);
 
   const submit = form.handleSubmit((values) =>
-    save.mutate({ id: kind?.id, input: toContractKindInput(values) }, { onSuccess: () => onOpenChange(false) }),
+    save.mutate(
+      { id: kind?.id, input: toContractKindInput(values) },
+      { onSuccess: () => onOpenChange(false) },
+    ),
   );
 
   return (
@@ -68,7 +71,13 @@ export function ContractKindSheet({ open, onOpenChange, kind, kinds }: ContractK
             placeholder="PRINCIPLE"
           />
         </FormField>
-        <FormField labelStyle="caps" id="kind-name" label="Tên hiển thị" required error={errors.name?.message}>
+        <FormField
+          labelStyle="caps"
+          id="kind-name"
+          label="Tên hiển thị"
+          required
+          error={errors.name?.message}
+        >
           <Input
             {...fieldA11y('kind-name', errors.name?.message)}
             {...form.register('name')}

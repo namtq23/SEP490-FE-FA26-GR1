@@ -9,6 +9,7 @@ import { formatWeekdayDate } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import type { ReportPeriod } from '@/features/reports/services/report.types';
+import { DailyQuote } from '../components/DailyQuote';
 import { useMyWork } from '../hooks/use-my-work';
 import type { MyWork } from '../services/dashboard.types';
 import { ADMIN_TYPE_SCALE, AdminWorkView } from './roles/AdminWork';
@@ -161,6 +162,8 @@ export function MyWorkPage() {
         </div>
         <HeaderAction work={data} period={period} onPeriod={setPeriod} />
       </header>
+
+      <DailyQuote />
 
       {work.isError && (
         <Banner

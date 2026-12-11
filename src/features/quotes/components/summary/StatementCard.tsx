@@ -18,11 +18,11 @@ interface StatementCardProps {
   compact?: boolean;
 }
 
-/** Đơn vị tiền trên nền teal dùng on-primary (ink-3 mặc định của MoneyText không đủ tương phản). */
+/** Đơn vị tiền trên nền màu chính dùng on-primary (ink-3 mặc định của MoneyText không đủ tương phản). */
 const ON_PRIMARY = 'text-on-primary';
 
 /**
- * Thẻ giá/pax (statement-card): nền teal, số serif lớn on-primary, lãi gộp USD + %, phương án đang chọn.
+ * Thẻ giá/pax (statement-card): nền màu chính, số serif lớn on-primary, lãi gộp USD + %, phương án đang chọn.
  * Dưới sàn: dải gold-wash dính đáy thẻ "Lãi gộp 11,9% — dưới sàn 12%" + "cần +0,46 US$/pax để đạt sàn".
  */
 export function StatementCard({

@@ -1,5 +1,4 @@
 import type { ColumnDef } from '@tanstack/react-table';
-import { ChevronRight } from 'lucide-react';
 import { StatusBadge } from '@/components/common/StatusBadge';
 import { formatDateTime } from '@/lib/format';
 import { SERVICE_TYPE_LABELS } from '@/lib/labels';
@@ -20,14 +19,14 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
   },
   {
     id: 'contract',
-    header: 'HĐ',
+    header: 'Hợp đồng',
     accessorFn: (r) => `${r.contractCode} ${r.addendumLabel ?? ''} v${r.sheet.version}`,
     cell: ({ row }) =>
       row.original.origin === 'direct' ? (
         <span className="text-ink-3">Nhập trực tiếp</span>
       ) : (
       <span className="grid gap-0.5">
-        <span className="font-mono text-mono text-ink-2">
+        <span className="whitespace-nowrap font-mono text-mono text-ink-3">
           {row.original.contractCode}
           {/* Phiên bản là của **hợp đồng/bảng giá**, không phải của mùa — mùa chỉ có một. */}
           {row.original.sheet.version > 1 && (
@@ -36,7 +35,7 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
         </span>
         {/* HĐ nguyên tắc: giá thuộc đợt offer nào (phụ lục) mới là thông tin cần thấy. */}
         {row.original.addendumLabel && (
-          <span className="text-caption text-ink-3">{row.original.addendumLabel}</span>
+          <span className="whitespace-nowrap text-caption text-ink-3">{row.original.addendumLabel}</span>
         )}
       </span>
       ),
@@ -61,7 +60,7 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
     accessorFn: (r) => (r.progress.total ? r.progress.filled / r.progress.total : 0),
     cell: ({ row }) =>
       row.original.origin === 'direct' ? (
-        <span className="text-ink-2 tabular-nums">{row.original.priceCount} giá</span>
+        <span className="whitespace-nowrap text-ink-2 tabular-nums">{row.original.priceCount} giá</span>
       ) : (
         <ProgressMeter
           filled={row.original.progress.filled}
@@ -81,14 +80,7 @@ export const priceSheetColumns: ColumnDef<PriceSheetRow, unknown>[] = [
     header: 'Cập nhật',
     accessorFn: (r) => r.sheet.updatedAt,
     cell: ({ row }) => (
-      <span className="text-ink-2 tabular-nums">{formatDateTime(row.original.sheet.updatedAt)}</span>
+      <span className="whitespace-nowrap text-ink-2 tabular-nums">{formatDateTime(row.original.sheet.updatedAt)}</span>
     ),
-  },
-  {
-    id: 'go',
-    header: () => <span className="sr-only">Mở</span>,
-    enableSorting: false,
-    cell: () => <ChevronRight aria-hidden className="ml-auto size-4 text-ink-3" />,
-    meta: { align: 'right', className: 'w-10' },
   },
 ];

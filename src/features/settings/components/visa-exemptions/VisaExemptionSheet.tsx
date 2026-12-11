@@ -9,7 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { checkAreaName, normalizeAreaName } from './area-name';
-import { useAreas, useCountryOptions, useCreateArea, useSaveVisaExemption } from '../../hooks/use-visa-exemptions';
+import {
+  useAreas,
+  useCountryOptions,
+  useCreateArea,
+  useSaveVisaExemption,
+} from '../../hooks/use-visa-exemptions';
 import {
   DOCUMENT_TYPE_LABELS,
   type VisaDocumentType,
@@ -64,11 +69,11 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
     createArea.mutate(
       { countryId: newArea.countryId, name: normalizeAreaName(newArea.name) },
       {
-      onSuccess: (area) => {
-        form.setValue('administrativeAreaId', area.id, { shouldDirty: true, shouldValidate: true });
-        setNewArea((a) => ({ ...a, name: '' }));
+        onSuccess: (area) => {
+          form.setValue('administrativeAreaId', area.id, { shouldDirty: true, shouldValidate: true });
+          setNewArea((a) => ({ ...a, name: '' }));
+        },
       },
-    },
     );
 
   return (
@@ -96,7 +101,10 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
             name="nationalityCountryId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} disabled={editing}>
-                <SelectTrigger className="w-full" {...fieldA11y('ex-nationality', errors.nationalityCountryId?.message)}>
+                <SelectTrigger
+                  className="w-full"
+                  {...fieldA11y('ex-nationality', errors.nationalityCountryId?.message)}
+                >
                   <SelectValue placeholder="Chọn quốc tịch" />
                 </SelectTrigger>
                 <SelectContent>
@@ -150,7 +158,10 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
             name="administrativeAreaId"
             render={({ field }) => (
               <Select value={field.value} onValueChange={field.onChange} disabled={editing}>
-                <SelectTrigger className="w-full" {...fieldA11y('ex-area', errors.administrativeAreaId?.message)}>
+                <SelectTrigger
+                  className="w-full"
+                  {...fieldA11y('ex-area', errors.administrativeAreaId?.message)}
+                >
                   <SelectValue placeholder="Chọn khu vực" />
                 </SelectTrigger>
                 <SelectContent>
@@ -166,9 +177,14 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
         </FormField>
         {!editing && (
           <fieldset className="grid gap-2 rounded-md border border-rule p-3 sm:col-span-2">
-            <legend className="px-1 text-caption text-ink-3">Chưa có khu vực trong danh sách? Thêm mới</legend>
+            <legend className="px-1 text-caption text-ink-3">
+              Chưa có khu vực trong danh sách? Thêm mới
+            </legend>
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_auto]">
-              <Select value={newArea.countryId} onValueChange={(v) => setNewArea((a) => ({ ...a, countryId: v }))}>
+              <Select
+                value={newArea.countryId}
+                onValueChange={(v) => setNewArea((a) => ({ ...a, countryId: v }))}
+              >
                 <SelectTrigger aria-label="Quốc gia của khu vực mới" className="w-full">
                   <SelectValue placeholder="Quốc gia" />
                 </SelectTrigger>
@@ -190,7 +206,10 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
                 type="button"
                 variant="outline"
                 disabled={
-                  !newArea.countryId || !normalizeAreaName(newArea.name) || !!areaCheck.error || createArea.isPending
+                  !newArea.countryId ||
+                  !normalizeAreaName(newArea.name) ||
+                  !!areaCheck.error ||
+                  createArea.isPending
                 }
                 onClick={addArea}
               >
@@ -238,7 +257,13 @@ export function VisaExemptionSheet({ open, onOpenChange, exemption }: Props) {
             placeholder="vd 15"
           />
         </FormField>
-        <FormField labelStyle="caps" id="ex-note" label="Ghi chú" error={errors.note?.message} className="sm:col-span-2">
+        <FormField
+          labelStyle="caps"
+          id="ex-note"
+          label="Ghi chú"
+          error={errors.note?.message}
+          className="sm:col-span-2"
+        >
           <Textarea {...fieldA11y('ex-note', errors.note?.message)} {...form.register('note')} rows={2} />
         </FormField>
       </div>

@@ -9,7 +9,13 @@ import type { AreaItem } from '../../services/visa-exemptions.api';
 import { checkAreaName, normalizeAreaName } from './area-name';
 
 /** Danh sách khu vực để sửa tên nhập nhầm hoặc xoá khu vực thừa (khu vực đang được dùng thì không xoá được). */
-export function AreaManagerDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+export function AreaManagerDialog({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const areas = useAreas();
   const rename = useRenameArea();
   const remove = useDeleteArea();
@@ -22,18 +28,24 @@ export function AreaManagerDialog({ open, onOpenChange }: { open: boolean; onOpe
 
   const save = () => {
     if (!editing || check?.error || unchanged || !normalizeAreaName(editing.name)) return;
-    rename.mutate({ id: editing.id, name: normalizeAreaName(editing.name) }, { onSuccess: () => setEditing(null) });
+    rename.mutate(
+      { id: editing.id, name: normalizeAreaName(editing.name) },
+      { onSuccess: () => setEditing(null) },
+    );
   };
 
   return (
     <>
-      <Dialog open={open} onOpenChange={(o) => (!o ? (setEditing(null), onOpenChange(false)) : onOpenChange(true))}>
+      <Dialog
+        open={open}
+        onOpenChange={(o) => (!o ? (setEditing(null), onOpenChange(false)) : onOpenChange(true))}
+      >
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-2xl">
           <DialogHeader>
             <DialogTitle>Quản lý khu vực</DialogTitle>
             <DialogDescription>
-              Sửa tên khu vực nhập nhầm hoặc xoá khu vực thừa. Khu vực đang có khu vực miễn visa phải xoá dòng miễn
-              trước.
+              Sửa tên khu vực nhập nhầm hoặc xoá khu vực thừa. Khu vực đang có khu vực miễn visa phải xoá dòng
+              miễn trước.
             </DialogDescription>
           </DialogHeader>
           <ul className="grid gap-2" aria-label="Danh sách khu vực">
@@ -55,12 +67,19 @@ export function AreaManagerDialog({ open, onOpenChange }: { open: boolean; onOpe
                       <Button
                         size="sm"
                         aria-label="Lưu tên"
-                        disabled={!!check?.error || unchanged || !normalizeAreaName(editing.name) || rename.isPending}
+                        disabled={
+                          !!check?.error || unchanged || !normalizeAreaName(editing.name) || rename.isPending
+                        }
                         onClick={save}
                       >
                         <Check aria-hidden />
                       </Button>
-                      <Button size="sm" variant="outline" aria-label="Huỷ sửa" onClick={() => setEditing(null)}>
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        aria-label="Huỷ sửa"
+                        onClick={() => setEditing(null)}
+                      >
                         <X aria-hidden />
                       </Button>
                     </div>
@@ -69,7 +88,9 @@ export function AreaManagerDialog({ open, onOpenChange }: { open: boolean; onOpe
                         {check.error}
                       </p>
                     )}
-                    {!check?.error && check?.warning && <p className="text-caption text-ink-3">{check.warning}</p>}
+                    {!check?.error && check?.warning && (
+                      <p className="text-caption text-ink-3">{check.warning}</p>
+                    )}
                   </>
                 ) : (
                   <div className="flex items-center justify-between gap-2">

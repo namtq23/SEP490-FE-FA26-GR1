@@ -185,8 +185,9 @@ export const NAV_GROUPS: NavGroup[] = [
         key: 'settings',
         label: 'Cấu hình',
         icon: Settings,
-        to: () => '/settings/seasons',
-        visible: (c) => c('catalog.view'),
+        // Ai cũng vào được (tab Hình nền); danh mục nền chỉ khi có catalog.view.
+        to: (c) => (c('catalog.view') ? '/settings/seasons' : '/settings/backdrop'),
+        visible: () => true,
         match: ['/settings'],
       },
       {

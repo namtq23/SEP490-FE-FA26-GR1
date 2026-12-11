@@ -45,10 +45,7 @@ export function VehicleTypeSheet({ open, onOpenChange, vehicleType }: VehicleTyp
 
   const submit = form.handleSubmit((values) => {
     if (vehicleType) {
-      update.mutate(
-        { id: vehicleType.id, input: values },
-        { onSuccess: () => onOpenChange(false) },
-      );
+      update.mutate({ id: vehicleType.id, input: values }, { onSuccess: () => onOpenChange(false) });
     } else {
       create.mutate(values, { onSuccess: () => onOpenChange(false) });
     }
@@ -75,12 +72,7 @@ export function VehicleTypeSheet({ open, onOpenChange, vehicleType }: VehicleTyp
             autoComplete="off"
           />
         </FormField>
-        <FormField
-          id="vt-seatCapacity"
-          label="Số chỗ ngồi"
-          required
-          error={errors.seatCapacity?.message}
-        >
+        <FormField id="vt-seatCapacity" label="Số chỗ ngồi" required error={errors.seatCapacity?.message}>
           <Controller
             control={form.control}
             name="seatCapacity"

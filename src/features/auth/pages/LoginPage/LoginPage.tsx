@@ -87,9 +87,8 @@ export function LoginPage() {
   };
 
   return (
-    <SinglePageLayout>
-      <h1 className="font-serif text-display">{t.login.title}</h1>
-      <p className="mt-1 mb-6 text-body text-ink-2">{t.login.intro}</p>
+    <SinglePageLayout largeBrand>
+      <h1 className="mb-6 font-serif text-display">{t.login.title}</h1>
 
       <form onSubmit={handleSubmit} className="mb-8 max-w-sm space-y-4">
         <div>

@@ -1,5 +1,5 @@
 import { Suspense } from 'react';
-import { Navigate, Outlet, type RouteObject } from 'react-router';
+import { Outlet, type RouteObject } from 'react-router';
 import type { Permission } from '@/lib/permissions';
 import { LoginPage } from '@/features/auth/pages/LoginPage';
 import { ResetPasswordPage } from '@/features/auth/pages/ResetPasswordPage';
@@ -11,6 +11,7 @@ import { RequirePermission } from '../guards/RequirePermission';
 import { AppShell } from '../layout/AppShell';
 import { ForbiddenPage } from '../pages/ForbiddenPage';
 import { NotFoundPage } from '../pages/NotFoundPage';
+import { SettingsIndexRedirect } from './SettingsIndexRedirect';
 import { AdminIndexRedirect } from './AdminIndexRedirect';
 import { P } from './pages';
 import { canOpenPath, type GuardHandle } from './route-access';
@@ -262,27 +263,34 @@ export const routes: RouteObject[] = [
             ],
           },
           {
+            // Cấu hình: tab Hình nền mở cho mọi vai trò; các danh mục nền cần catalog.view.
             path: 'settings',
-            ...guarded(['catalog.view'], 'Cấu hình'),
+            handle: crumb('Cấu hình'),
             children: [
-              { index: true, element: <Navigate to="seasons" replace /> },
-              { path: 'seasons', handle: crumb('Mùa'), element: <P.Seasons /> },
-              { path: 'segments', handle: crumb('Phân khúc thị trường'), element: <P.Segments /> },
-              { path: 'star-tiers', handle: crumb('Hạng sao'), element: <P.StarTiers /> },
+              { index: true, element: <SettingsIndexRedirect /> },
+              { path: 'backdrop', handle: crumb('Hình nền'), element: <P.BackdropSettings /> },
               {
-                path: 'contract-kinds',
-                handle: crumb('Loại hợp đồng'),
-                element: <P.ContractKinds />,
+                ...guarded(['catalog.view']),
+                children: [
+                  { path: 'seasons', handle: crumb('Mùa'), element: <P.Seasons /> },
+                  { path: 'segments', handle: crumb('Phân khúc thị trường'), element: <P.Segments /> },
+                  { path: 'star-tiers', handle: crumb('Hạng sao'), element: <P.StarTiers /> },
+                  {
+                    path: 'contract-kinds',
+                    handle: crumb('Loại hợp đồng'),
+                    element: <P.ContractKinds />,
+                  },
+                  {
+                    path: 'vehicle-types',
+                    handle: crumb('Loại xe'),
+                    element: <P.VehicleTypes />,
+                  },
+                  { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
+                  { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
+                  { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackSettings /> },
+                  { path: 'exchange-rates', handle: crumb('Tỷ giá'), element: <P.ExchangeRates /> },
+                ],
               },
-              {
-                path: 'vehicle-types',
-                handle: crumb('Loại xe'),
-                element: <P.VehicleTypes />,
-              },
-              { path: 'visa-types', handle: crumb('Loại visa'), element: <P.VisaTypes /> },
-              { path: 'visa-exemptions', handle: crumb('Miễn visa'), element: <P.VisaExemptions /> },
-              { path: 'feedback', handle: crumb('Feedback'), element: <P.FeedbackSettings /> },
-              { path: 'exchange-rates', handle: crumb('Tỷ giá'), element: <P.ExchangeRates /> },
             ],
           },
           {

@@ -39,6 +39,10 @@
   --color-chart-grid: var(--chart-grid);
   --color-chart-target: var(--chart-target);
   --color-print-paper: var(--c-print-paper);
+  --color-photo-ink: var(--c-photo-ink);
+  --color-photo-scrim: var(--c-photo-scrim);
+  /* Kính (glass.css): nền hover trên mặt kính */
+  --color-glass-hover: var(--glass-hover);
   /* Lớp phủ sau Dialog/Sheet: ink (sáng) · paper-dark (tối) */
   --color-scrim: var(--scrim);
 
@@ -101,6 +105,7 @@
   --font-mono: var(--font-family-mono);
   --font-print-zh-serif: var(--font-family-print-zh-serif);
   --font-print-zh-sans: var(--font-family-print-zh-sans);
+  --font-quote: var(--font-family-quote);
 
   --text-display: 28px;
   --text-display--line-height: 1.2;

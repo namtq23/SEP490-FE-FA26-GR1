@@ -7,7 +7,7 @@ import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { NAV_GROUPS } from '@/app/router/nav-config';
 
 /**
- * Kết quả ⌘K: đi nhanh tới trang (đúng menu theo quyền) + vài lệnh tạo mới. Không tìm dữ liệu
+ * Kết quả ô tìm sidebar (phím /): đi nhanh tới trang (đúng menu theo quyền) + vài lệnh tạo mới. Không tìm dữ liệu
  * (NCC, bảng giá, báo giá) — mỗi trang có ô tìm riêng, tìm ở đó đúng ngữ cảnh và đỡ rối.
  */
 export function CommandResults({ search, onDone }: { search: string; onDone: () => void }) {

@@ -37,7 +37,7 @@ function mealsLabel(meals: readonly Meal[]): string {
 /**
  * Dải điểm đến đầu mỗi ngày (destination-band, 56px): chevron thu/mở · "Ngày 1 · Hà Nội" serif +
  * "Thứ Năm 10/12/2026 · 4 dịch vụ" · tổng ngày "vốn … · bán …" · minh hoạ nét vàng. Bấm tiêu đề → chọn
- * ngày (đích của phím `n`); ngày đang chọn có vạch trái teal.
+ * ngày (đích của phím `n`); ngày đang chọn có vạch trái màu chính.
  */
 export function DayBand(props: DayBandProps) {
   const { dayNo, title, date, serviceCount, costUsd, revenueUsd, selected, expanded } = props;

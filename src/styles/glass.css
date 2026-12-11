@@ -1,0 +1,103 @@
+/*
+ * glass.css — chất liệu kính (liquid glass mức nhẹ, kiểu iOS). Chỉ dùng biến từ tokens.css.
+ *
+ * Kính chỉ dành cho lớp nằm TRÊN nội dung khác, nơi độ trong có nghĩa: thấy nội dung cuộn dưới
+ * topbar, thấy trang phía sau menu/hộp thoại. Thẻ dữ liệu, bảng, ô nhập giữ nền đặc (đọc số liệu).
+ *   glass          kính chung trong, nhòe vừa
+ *   app-backdrop   nền khung app bằng ảnh (chọn ở Cấu hình › Hình nền)
+ *   app-dots       nền khung app mặc định: lưới chấm
+ *   glass-sidebar  hộp sidebar: sáng như tấm nội dung, hơi trong
+ *   surface-panel  tấm nội dung trắng (topbar + trang)
+ *   glass-bar      topbar dính đầu bên trong tấm nội dung, trắng mờ
+ *   glass-pop    menu, popover, select, hộp thoại, toast — đặc hơn để chữ luôn rõ
+ * Viền 1px sáng (edge) + vệt sáng mép trên (sheen) + viền tối mảnh ngoài (rim) tạo cảm giác tấm kính.
+ */
+@utility glass {
+  background-color: var(--glass);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-sheen),
+    0 0 0 1px var(--glass-rim),
+    var(--shadow-card-token);
+}
+
+@utility glass-pop {
+  background-color: var(--glass-strong);
+  -webkit-backdrop-filter: blur(40px) saturate(190%);
+  backdrop-filter: blur(40px) saturate(190%);
+  border-color: var(--glass-edge);
+  box-shadow:
+    inset 0 1px 0 var(--glass-sheen),
+    0 0 0 1px var(--glass-rim),
+    var(--shadow-pop-token);
+}
+
+/* Nền khung app khi chọn ảnh (Cấu hình › Hình nền): AppShell đặt ảnh vào --app-backdrop-image. Ảnh nằm ở
+ * lớp ::before để làm nhòe riêng nó (filter trên chính khối sẽ nhòe cả nội dung); tràn mép 60px để viền nhòe
+ * không lộ màu nền. Màu nền dự phòng khi ảnh chưa tải. */
+@utility app-backdrop {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--c-backdrop-mid);
+
+  &::before {
+    content: '';
+    position: absolute;
+    inset: -60px;
+    z-index: -1;
+    background-image: var(--app-backdrop-image);
+    background-size: cover;
+    background-position: center;
+    filter: blur(var(--backdrop-blur, 24px));
+    pointer-events: none;
+  }
+}
+
+/* Nền khung app mặc định: lưới chấm nhỏ trên màu giấy, theo theme sáng/tối. */
+@utility app-dots {
+  background-color: var(--paper);
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--rule-strong) 40%, transparent) 1px,
+    transparent 1.4px
+  );
+  background-size: 18px 18px;
+  background-position: center;
+}
+
+/* Sidebar: trắng như tấm nội dung (--sheet) nhưng hơi trong, nhòe ảnh nền phía sau. */
+@utility glass-sidebar {
+  background-color: color-mix(in oklab, var(--sheet) 86%, transparent);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+
+/* Tấm nội dung (topbar + trang): khối trắng (--sheet) đặc trên nền, không bóng, không viền. Không phải kính: chứa số liệu. */
+@utility surface-panel {
+  background-color: var(--sheet);
+}
+
+@utility glass-bar {
+  background-color: color-mix(in oklab, var(--sheet) 86%, transparent);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  backdrop-filter: blur(var(--glass-blur)) saturate(160%);
+  box-shadow: 0 1px 0 var(--glass-rim);
+}
+
+/* Trình duyệt không hỗ trợ backdrop-filter, hoặc người dùng bật giảm độ trong suốt → nền đặc. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root {
+    --glass: var(--sheet);
+    --glass-strong: var(--sheet);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root,
+  .light,
+  .dark {
+    --glass: var(--sheet);
+    --glass-strong: var(--sheet);
+  }
+}

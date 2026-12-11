@@ -20,7 +20,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            '!rounded-md !border !border-border !bg-popover !text-popover-foreground !font-sans !text-table',
+            'glass-pop !rounded-lg !border !text-popover-foreground !font-sans !text-table',
           description: '!text-caption !text-ink-3',
           actionButton: '!bg-primary !text-primary-foreground !rounded-md',
           cancelButton: '!bg-sheet-2 !text-ink-2 !rounded-md',
