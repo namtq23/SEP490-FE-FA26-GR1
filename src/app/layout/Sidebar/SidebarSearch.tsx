@@ -9,18 +9,9 @@ import { cn } from '@/lib/utils';
 import { isTypingTarget } from '../shortcuts/use-global-shortcuts';
 import { CommandResults } from './CommandResults';
 
-/** Gõ không dấu vẫn ra: "bao gia" khớp "Báo giá". */
-const fold = (s: string) =>
-  s
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '')
-    .replace(/đ/gi, 'd')
-    .toLowerCase();
-const filterPages = (value: string, search: string) => (fold(value).includes(fold(search).trim()) ? 1 : 0);
-
 /**
  * Ô tìm đầu sidebar: gõ thẳng để đi nhanh tới trang theo quyền + lệnh tạo mới, kết quả xổ ngay dưới ô
- * (không mở hộp thoại). Phím `/` đưa con trỏ vào ô. Tìm dữ liệu thì dùng ô tìm của từng trang.
+ * (không mở hộp thoại). Tự lọc trong CommandResults (shouldFilter=false) để gõ Unikey không loạn chữ. Phím `/` đưa con trỏ vào ô. Tìm dữ liệu thì dùng ô tìm của từng trang.
  * Sidebar thu gọn → chỉ còn icon; bấm icon hoặc `/` thì ô nhập hiện cạnh rail.
  */
 export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
@@ -89,7 +80,7 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
       onMouseDown={(e) => e.preventDefault()}
       className="rounded-lg border glass-pop p-1 [&_[cmdk-group-heading]]:px-2 [&_[cmdk-group-heading]]:py-1.5 [&_[cmdk-group-heading]]:text-caption [&_[cmdk-group-heading]]:font-medium [&_[cmdk-group-heading]]:text-ink-3"
     >
-      <CommandResults onDone={close} />
+      <CommandResults search={query} onDone={close} />
     </div>
   );
 
@@ -116,7 +107,7 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
         {active && (
           <Command
             loop
-            filter={filterPages}
+            shouldFilter={false}
             className="absolute top-0 left-full z-40 ml-3 w-72 gap-1 overflow-visible bg-transparent"
           >
             {field}
@@ -128,7 +119,7 @@ export function SidebarSearch({ collapsed }: { collapsed: boolean }) {
   }
 
   return (
-    <Command loop filter={filterPages} className="relative overflow-visible bg-transparent">
+    <Command loop shouldFilter={false} className="relative overflow-visible bg-transparent">
       {field}
       {active && <div className="absolute inset-x-0 top-full z-40 mt-1">{results}</div>}
     </Command>

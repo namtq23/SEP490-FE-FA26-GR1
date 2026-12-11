@@ -2,6 +2,7 @@ import { Check, ChevronDown } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Command, CommandEmpty, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { matchesSearch } from '@/lib/text-search';
 
 export interface StepOption {
   value: string;
@@ -28,9 +29,17 @@ interface StepPickerProps {
 /** Bước chọn tuần tự trên thanh tiến độ (Combobox = Popover + Command). */
 export function StepPicker(p: StepPickerProps) {
   const [open, setOpen] = useState(false);
+  const [search, setSearch] = useState('');
   const done = !!p.value;
+  const filtered = p.options.filter((o) => matchesSearch(`${o.label} ${o.value}`, search));
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setSearch('');
+      }}
+    >
       <PopoverTrigger asChild>
         <button
           type="button"
@@ -51,11 +60,11 @@ export function StepPicker(p: StepPickerProps) {
         </button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-[380px] p-0">
-        <Command>
-          <CommandInput placeholder={p.searchPlaceholder} />
+        <Command shouldFilter={false}>
+          <CommandInput placeholder={p.searchPlaceholder} value={search} onValueChange={setSearch} />
           <CommandList>
             <CommandEmpty>{p.emptyText}</CommandEmpty>
-            {p.options.map((o) => (
+            {filtered.map((o) => (
               <CommandItem
                 key={o.value}
                 value={`${o.label} ${o.value}`}

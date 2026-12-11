@@ -13,6 +13,7 @@ export const PATCH_FIELDS = [
   'singleSupplement',
   'focPolicy',
   'extraKmPrice',
+  'vehicleTypeId',
   'note',
 ] as const;
 

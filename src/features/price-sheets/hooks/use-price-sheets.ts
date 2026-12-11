@@ -1,4 +1,4 @@
-import { useQuery } from '@tanstack/react-query';
+import { useQueries, useQuery } from '@tanstack/react-query';
 import { useServiceMutation } from '@/lib/query';
 import type { Id } from '@/types/common';
 import { USE_MOCK } from '@/lib/config';
@@ -36,6 +36,15 @@ export const usePriceSheet = (id: Id | undefined) =>
     queryKey: priceSheetKeys.detail(id ?? ''),
     queryFn: () => priceSheetService.get(id ?? ''),
     enabled: !!id,
+  });
+
+/** Tải song song nhiều bảng giá (tab So sánh) — dùng lại đúng queryKey/queryFn của usePriceSheet. */
+export const useSheetDetails = (ids: Id[]) =>
+  useQueries({
+    queries: ids.map((id) => ({
+      queryKey: priceSheetKeys.detail(id),
+      queryFn: () => priceSheetService.get(id),
+    })),
   });
 
 export const useCopySources = (sheetId: Id | undefined) =>

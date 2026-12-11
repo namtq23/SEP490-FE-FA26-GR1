@@ -120,6 +120,7 @@ function mapSegment(be: BeSegment): MarketSegment {
     countries: be.countries,
     markupMinPct: be.markupMin ?? 0,
     markupMaxPct: be.markupMax ?? 0,
+    ...(be.markupMin == null && { markupMinUnset: true as const }),
     surchargeNote: be.description ?? undefined,
     sortOrder: be.sortOrder,
     disabled: be.disabled || undefined,

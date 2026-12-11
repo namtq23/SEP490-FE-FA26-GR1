@@ -15,13 +15,18 @@ import s from './TourRequestUi.module.css';
 /**
  * "Lịch trình khách gửi" trong form yêu cầu: mỗi ngày tuyến, điểm đi, khách sạn nghỉ đêm và bữa ăn — AI điền từ
  * văn bản/file đối tác, saler sửa hoặc nhập tay. Không có lịch trình thì để trống.
+ * Mỗi ngày có ô tỉnh/thành (trong các tỉnh của yêu cầu): trợ lý dựng lịch trình theo khách gửi cần biết ngày đó
+ * ở tỉnh nào để chọn dịch vụ đúng khu vực.
  */
 export function RequestItineraryFields({
   rows,
   onChange,
+  provinces = [],
 }: {
   rows: ItineraryRow[];
   onChange: (rows: ItineraryRow[]) => void;
+  /** Tên tỉnh/thành đã chọn cho yêu cầu — lựa chọn cho ô tỉnh từng ngày. */
+  provinces?: string[];
 }) {
   const patch = (index: number, value: Partial<ItineraryRow>) =>
     onChange(rows.map((r, i) => (i === index ? { ...r, ...value } : r)));
@@ -49,6 +54,19 @@ export function RequestItineraryFields({
                 placeholder="Tuyến, vd Hà Nội – Hạ Long"
                 onChange={(e) => patch(index, { title: e.target.value })}
               />
+              <select
+                aria-label={`Tỉnh/thành ngày ${index + 1}`}
+                className={`${s.select} ${s.itineraryProvince}`}
+                value={row.province ?? ''}
+                onChange={(e) => patch(index, { province: e.target.value || null })}
+              >
+                <option value="">— Tỉnh/thành —</option>
+                {[...new Set([...provinces, ...(row.province ? [row.province] : [])])].map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
               <Button
                 type="button"
                 size="icon"

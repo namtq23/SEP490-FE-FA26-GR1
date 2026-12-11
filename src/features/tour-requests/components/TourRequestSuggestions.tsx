@@ -1,4 +1,4 @@
-import { ItineraryDraftPanel } from './ItineraryDraftPanel';
+import type { DraftTarget } from './ItineraryDraftPanel';
 import { useEffect, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { useNavigate } from 'react-router';
@@ -14,7 +14,7 @@ import {
   useSuggestTours,
 } from '../hooks/use-tour-request-ai';
 import type { TourRequest } from '../services/tour-requests.types';
-import { aiErrorMessage, quoteHref } from '../utils/tour-request-ai';
+import { aiErrorMessage, quoteHref, requestMarkup } from '../utils/tour-request-ai';
 import { canCompose } from '../utils/itinerary-draft';
 import { itineraryOf } from '../utils/request-itinerary';
 import {
@@ -60,9 +60,12 @@ const STEPS = ['Đang tìm chuyến giống…', 'Đang tính giá theo bảng g
 export function TourRequestSuggestions({
   request: r,
   canWrite,
+  onDraft,
 }: {
   request: TourRequest;
   canWrite: boolean;
+  /** Gửi yêu cầu dựng nháp lên panel nháp duy nhất của trang (không hiện nháp trong thẻ). */
+  onDraft?: (target: Omit<DraftTarget, 'nonce'>) => void;
 }) {
   const navigate = useNavigate();
   const saved = useSavedSuggestions(r.id);
@@ -80,7 +83,7 @@ export function TourRequestSuggestions({
     r.areaIds.length > 0,
     suggest.data || candidates.length ? candidates.map((c) => c.score) : null,
   );
-  const markup = segments.data?.find((g) => Number(g.id) === r.marketSegmentId)?.markupMinPct ?? null;
+  const markup = requestMarkup(segments.data, r.marketSegmentId);
   const [filter, setFilter] = useState<BudgetFilter>('all');
   const [sort, setSort] = useState<SuggestionSort>('score');
   const [selectedId, setSelectedId] = useState<number | null>(null);
@@ -152,8 +155,16 @@ export function TourRequestSuggestions({
           detail={result?.excluded.note ?? undefined}
         />
       )}
-      {canWrite && compose && (
-        <ItineraryDraftPanel requestId={r.id} hasItinerary={false} canWrite compose listSaved={false} />
+      {canWrite && compose && onDraft && (
+        <div className={s.toolbar}>
+          <span className={s.subtle}>
+            Chưa có chuyến đủ giống. Trợ lý có thể ghép từng ngày theo thứ tự tỉnh/thành của yêu cầu, tham
+            khảo ngày mẫu trong thư viện.
+          </span>
+          <Button variant="outline" onClick={() => onDraft({ compose: true })}>
+            Ghép lịch trình từ ngày mẫu
+          </Button>
+        </div>
       )}
       {candidates.length > 0 && (
         <div className={s.toolbar} role="group" aria-label="So giá với ngân sách">
@@ -207,14 +218,10 @@ export function TourRequestSuggestions({
                   action={
                     canWrite && (
                       <>
-                        {(c.fixes?.length ?? 0) > 0 && (
-                          <ItineraryDraftPanel
-                            requestId={r.id}
-                            hasItinerary={false}
-                            canWrite={canWrite}
-                            baseTourId={c.tourId}
-                            listSaved={false}
-                          />
+                        {(c.fixes?.length ?? 0) > 0 && onDraft && (
+                          <Button variant="outline" onClick={() => onDraft({ baseTourId: c.tourId })}>
+                            Xem bản đã chỉnh
+                          </Button>
                         )}
                         <Button onClick={() => openQuote(c.tourId)}>Tạo báo giá từ tour này →</Button>
                       </>

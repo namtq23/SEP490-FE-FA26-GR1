@@ -26,6 +26,13 @@ export interface MatrixRowDeactivateHandler {
   onDeactivateRow: (item: ServiceItem) => void;
 }
 
+/** Bảng giá xe: loại xe của từng tuyến (hiện ở đầu hàng; có `onChange` thì chọn được). */
+export interface MatrixVehicleTypes {
+  types: { id: number; name: string; seatCapacity: number }[];
+  typeOf: (itemId: Id) => number | null;
+  onChange?: (itemId: Id, vehicleTypeId: number | null) => void;
+}
+
 export interface PriceMatrixProps {
   /** Nhãn ARIA của lưới, vd "Ma trận giá Furama Resort Đà Nẵng — Thu–Đông 2026". */
   label: string;
@@ -48,6 +55,7 @@ export interface PriceMatrixProps {
   deactivate?: MatrixRowDeactivateHandler;
   /** Panel trả về đang mở: các ô đã gắn + bật/tắt. */
   returnMode?: { flagged: Set<string>; onToggle: (key: string) => void };
+  vehicleTypes?: MatrixVehicleTypes;
   className?: string;
 }
 
@@ -179,6 +187,17 @@ export function PriceMatrix(p: PriceMatrixProps) {
             active={row === ctrl.grid.active.row}
             onHide={p.hide ? () => p.hide?.onHideRow(item.id) : undefined}
             onDeactivate={p.deactivate ? () => p.deactivate?.onDeactivateRow(item) : undefined}
+            vehicle={
+              p.vehicleTypes && item.type === 'vehicle'
+                ? {
+                    types: p.vehicleTypes.types,
+                    value: p.vehicleTypes.typeOf(item.id),
+                    onChange: p.locked
+                      ? undefined
+                      : p.vehicleTypes.onChange && ((id) => p.vehicleTypes?.onChange?.(item.id, id)),
+                  }
+                : undefined
+            }
           />
           {columns.map((col, c) => {
             const seg = col.segment;

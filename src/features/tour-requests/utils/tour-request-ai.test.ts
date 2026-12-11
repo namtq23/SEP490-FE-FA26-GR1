@@ -3,7 +3,7 @@ import { HttpError, httpClient } from '@/lib/http-client';
 import { tourRequestAiService } from '../services/tour-request-ai.api';
 import type { ParseResult, TourRequestExtraction } from '../services/tour-request-ai.types';
 import type { TourRequest } from '../services/tour-requests.types';
-import { aiErrorMessage, fieldHint, focFor, quoteHref } from './tour-request-ai';
+import { aiErrorMessage, fieldHint, focFor, quoteHref, requestMarkup, splitGroup } from './tour-request-ai';
 import { initialValues, toInput } from './tour-request-form';
 
 afterEach(() => vi.restoreAllMocks());
@@ -112,14 +112,36 @@ describe('trợ lý tạo chuyến — tạo báo giá từ gợi ý', () => {
     expect([focFor(14), focFor(15), focFor(30), focFor(-1)]).toEqual([0, 1, 2, 0]);
   });
 
-  it('mở form báo giá của tour: số khách chỉ gồm người lớn, trẻ em gửi riêng', () => {
+  it('markup điền sẵn = markup tối thiểu; thị trường chưa đặt thì null để form giữ mặc định', () => {
+    const segs = [
+      { id: '1', markupMinPct: 12 },
+      { id: '2', markupMinPct: 0, markupMinUnset: true as const },
+      { id: '3', markupMinPct: 0 },
+    ];
+    expect([1, 2, 3, 9, null].map((id) => requestMarkup(segs, id))).toEqual([12, null, 0, null, null]);
+    expect(requestMarkup(undefined, 1)).toBeNull();
+  });
+
+  it('tổng số người của yêu cầu đã gồm FOC', () => {
+    expect([20, 15, 16, 31, 32, 0, -3].map(splitGroup)).toEqual([
+      { paying: 19, foc: 1 },
+      { paying: 15, foc: 0 },
+      { paying: 15, foc: 1 },
+      { paying: 30, foc: 1 },
+      { paying: 30, foc: 2 },
+      { paying: 0, foc: 0 },
+      { paying: 0, foc: 0 },
+    ]);
+  });
+
+  it('mở form báo giá của tour: 28 người lớn đã gồm FOC → 27 + 1, trẻ em gửi riêng', () => {
     const url = new URL(quoteHref(request, 18, 12.5), 'http://x');
     expect(url.pathname).toBe('/tours/18/quotation/new');
     expect(Object.fromEntries(url.searchParams)).toEqual({
       tourRequestId: '12',
       partnerId: '7',
       startDate: '2027-01-20',
-      paying: '28',
+      paying: '27',
       foc: '1',
       segmentId: '2',
       markup: '12.5',
