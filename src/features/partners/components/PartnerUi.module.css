@@ -31,13 +31,6 @@
   min-width: 220px;
 }
 /* Khung bảng + chân phân trang, đồng bộ với DataTable: bo góc, viền nhạt, nền giấy, đổ bóng nhẹ. */
-.card {
-  overflow: hidden;
-  border: 1px solid var(--rule);
-  border-radius: var(--radius-xl);
-  background: var(--sheet);
-  box-shadow: var(--shadow-card);
-}
 .table {
   overflow-x: auto;
 }
@@ -64,8 +57,9 @@
   vertical-align: middle;
   font: 600 13px/1.3 var(--font-family-sans);
   white-space: nowrap;
-  color: var(--ink);
-  background: var(--sheet-2);
+  /* Cùng hàng tên cột đỏ BBK như DataTable (table.css). */
+  color: #fff;
+  background: var(--c-brand-red);
 }
 .table a {
   color: var(--primary-ink);

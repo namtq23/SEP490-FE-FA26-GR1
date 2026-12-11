@@ -18,8 +18,11 @@ export interface PaginationBarProps {
 
 /**
  * Chân bảng phân trang dùng chung (25/50/100): "1–25 / 120" · Số dòng · Trang x/y · ‹ ›.
- * DataTable dùng qua DataTablePagination; bảng tự viết (Yêu cầu tour, Đối tác, Tour mẫu) dùng trực tiếp.
+ * DataTable dùng qua DataTablePagination. Nền xanh navy BBK (cùng màu hàng tên cột) — khung đầu/cuối bảng
+ * cùng tông; ô chọn số dòng và nút ‹ › viền trắng mờ để nổi trên nền tối.
  */
+const ON_NAVY = 'on-navy';
+
 export function PaginationBar({
   page,
   pageCount,
@@ -33,17 +36,17 @@ export function PaginationBar({
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-rule px-3 py-2 text-caption text-ink-3">
+    <div className="pagination-navy flex flex-wrap items-center justify-between gap-3 px-3 py-2 text-caption">
       <span aria-live="polite">
         {selected > 0 && (
-          <span className="mr-3 font-semibold text-ink">Đã chọn {formatNumber(selected)}</span>
+          <span className="mr-3 font-semibold">Đã chọn {formatNumber(selected)}</span>
         )}
         {formatNumber(from)}–{formatNumber(to)} / {formatNumber(total)}
       </span>
       <div className="flex items-center gap-2">
         <span>Số dòng</span>
         <Select value={String(pageSize)} onValueChange={(v) => onPageSizeChange(Number(v))}>
-          <SelectTrigger size="sm" className="w-20" aria-label="Số dòng mỗi trang">
+          <SelectTrigger size="sm" className={`w-20 ${ON_NAVY}`} aria-label="Số dòng mỗi trang">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -60,6 +63,7 @@ export function PaginationBar({
         <Button
           variant="outline"
           size="icon-sm"
+          className={ON_NAVY}
           aria-label="Trang trước"
           onClick={() => onPageChange(page - 1)}
           disabled={page <= 1}
@@ -69,6 +73,7 @@ export function PaginationBar({
         <Button
           variant="outline"
           size="icon-sm"
+          className={ON_NAVY}
           aria-label="Trang sau"
           onClick={() => onPageChange(page + 1)}
           disabled={page >= pages}

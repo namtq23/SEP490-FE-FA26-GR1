@@ -1,8 +1,10 @@
 import { useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
-import { Plus, Search } from 'lucide-react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Handshake, Plus, Search } from 'lucide-react';
 import { PageHeader } from '@/components/common/PageHeader';
-import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
+import { DataTable, pageSizeFromParams } from '@/components/common/DataTable';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -11,11 +13,59 @@ import { USE_MOCK } from '@/lib/config';
 import { useOwnerCandidates, usePartners, usePartnerAccess } from '../hooks/use-partners';
 import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
-import { partnerUsage } from '../services/partners.types';
+import { partnerUsage, type Partner } from '../services/partners.types';
 import s from '../components/PartnerUi.module.css';
 import { partnerCountryName } from '../utils/partner-validation';
 
 const ALL_OWNERS = '__all__';
+
+/** Cột danh sách đối tác — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
+const columns: ColumnDef<Partner, unknown>[] = [
+  {
+    id: 'name',
+    header: 'Mã / tên đối tác',
+    meta: { className: 'min-w-64' },
+    cell: ({ row }) => (
+      <div className="min-w-0">
+        <code className="font-mono text-mono text-ink-3">{row.original.code}</code>
+        <Link to={`/partners/${row.original.id}`} className="block font-medium text-ink">
+          {row.original.name}
+        </Link>
+      </div>
+    ),
+  },
+  {
+    id: 'country',
+    header: 'Quốc gia',
+    meta: { className: 'whitespace-nowrap' },
+    cell: ({ row }) => partnerCountryName(row.original.country) ?? '—',
+  },
+  { id: 'contact', header: 'Người liên hệ', cell: ({ row }) => row.original.contactName || '—' },
+  {
+    id: 'email',
+    header: 'Email / điện thoại',
+    cell: ({ row }) => (
+      <div>
+        {row.original.email || '—'}
+        <div className="text-caption text-ink-3">{row.original.phone || '—'}</div>
+      </div>
+    ),
+  },
+  {
+    id: 'owner',
+    header: 'Sale phụ trách',
+    cell: ({ row }) =>
+      row.original.owner ? row.original.owner.fullName : <span className="text-ink-3">Chưa phân công</span>,
+  },
+  {
+    id: 'usage',
+    header: 'Sử dụng',
+    cell: ({ row }) =>
+      partnerUsage(row.original)
+        ? `${row.original.quotationCount} báo giá · ${row.original.requestCount} yêu cầu`
+        : 'Chưa liên kết',
+  },
+];
 
 export function PartnerListPage() {
   const [params, setParams] = useSearchParams();
@@ -31,6 +81,7 @@ export function PartnerListPage() {
   const { canWrite, canViewAll } = usePartnerAccess();
   const candidates = useOwnerCandidates(canViewAll);
   const [adding, setAdding] = useState(false);
+  const navigate = useNavigate();
   if (USE_MOCK)
     return (
       <Banner
@@ -45,19 +96,6 @@ export function PartnerListPage() {
       const p = new URLSearchParams(old);
       if (owner === ALL_OWNERS) p.delete('owner');
       else p.set('owner', owner);
-      p.delete('page');
-      return p;
-    });
-  const changePage = (next: number) =>
-    setParams((old) => {
-      const p = new URLSearchParams(old);
-      p.set('page', String(next));
-      return p;
-    });
-  const changePageSize = (size: number) =>
-    setParams((old) => {
-      const p = new URLSearchParams(old);
-      p.set('pageSize', String(size));
       p.delete('page');
       return p;
     });
@@ -141,73 +179,34 @@ export function PartnerListPage() {
         )}
       </form>
       <PartnerError error={query.error} retry={() => void query.refetch()} />
-      {query.isPending ? (
-        <p role="status">Đang tải đối tác…</p>
-      ) : (
-        !query.isError && (
-          <>
-            <div className={s.card}>
-              <div className={s.table}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Mã / tên đối tác</th>
-                      <th>Quốc gia</th>
-                      <th>Người liên hệ</th>
-                      <th>Email / điện thoại</th>
-                      <th>Sale phụ trách</th>
-                      <th>Sử dụng</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {query.data?.data.map((p) => (
-                      <tr key={p.id}>
-                        <td>
-                          <code>{p.code}</code>
-                          <div>
-                            <Link to={`/partners/${p.id}`}>{p.name}</Link>
-                          </div>
-                        </td>
-                        <td>{partnerCountryName(p.country) ?? '—'}</td>
-                        <td>{p.contactName || '—'}</td>
-                        <td>
-                          {p.email || '—'}
-                          <div className={s.subtle}>{p.phone || '—'}</div>
-                        </td>
-                        <td>
-                          {p.owner ? p.owner.fullName : <span className={s.subtle}>Chưa phân công</span>}
-                        </td>
-                        <td>
-                          {partnerUsage(p)
-                            ? `${p.quotationCount} báo giá · ${p.requestCount} yêu cầu`
-                            : 'Chưa liên kết'}
-                        </td>
-                      </tr>
-                    ))}
-                    {!query.data?.data.length && (
-                      <tr>
-                        <td colSpan={6}>
-                          <div className={s.empty}>
-                            <h2>Chưa có đối tác phù hợp</h2>
-                            <p className={s.subtle}>Thay đổi bộ lọc hoặc thêm đại lý đầu tiên.</p>
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <PaginationBar
-                page={page}
-                pageCount={query.data?.meta.totalPages ?? 0}
-                pageSize={pageSize}
-                total={query.data?.meta.total ?? 0}
-                onPageChange={changePage}
-                onPageSizeChange={changePageSize}
-              />
-            </div>
-          </>
-        )
+      {!query.isError && (
+        <DataTable
+          columns={columns}
+          data={query.data?.data}
+          isLoading={query.isPending}
+          getRowId={(p) => String(p.id)}
+          onRowClick={(p) => navigate(`/partners/${p.id}`)}
+          caption="Danh sách đối tác đại lý"
+          empty={
+            <EmptyState
+              icon={Handshake}
+              title="Chưa có đối tác phù hợp"
+              description="Thay đổi bộ lọc hoặc thêm đại lý đầu tiên."
+            />
+          }
+          serverPagination={{
+            page,
+            pageSize,
+            total: query.data?.meta.total ?? 0,
+            onChange: (next, size) =>
+              setParams((old) => {
+                const p = new URLSearchParams(old);
+                p.set('page', String(next));
+                p.set('pageSize', String(size));
+                return p;
+              }),
+          }}
+        />
       )}
       {adding && <PartnerFormDialog close={() => setAdding(false)} />}
     </div>

@@ -96,7 +96,7 @@ export function quoteColumns({
       id: 'pax',
       header: 'Pax',
       accessorFn: (r) => r.quote.pax,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerAlign: 'right' },
       cell: ({ row }) => {
         const q = row.original.quote;
         return (
@@ -111,14 +111,14 @@ export function quoteColumns({
       id: 'price',
       header: 'Giá/pax US$',
       accessorFn: (r) => r.pricePerPaxUsd,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerAlign: 'right' },
       cell: ({ row }) => <MoneyText value={row.original.pricePerPaxUsd} currency="USD" hideSymbol />,
     },
     {
       id: 'margin',
       header: 'Lãi gộp',
       accessorFn: (r) => r.marginPct,
-      meta: { align: 'right' },
+      meta: { align: 'right', headerAlign: 'right' },
       cell: ({ row }) => {
         const pct = row.original.marginPct;
         const below = floorPct !== null && row.original.pricePerPaxUsd > 0 && pct < floorPct;
@@ -147,6 +147,7 @@ export function quoteColumns({
         )}
       </span>
     ),
+    meta: { align: 'right', headerAlign: 'right' },
   });
   if (showStatus) {
     columns.push({

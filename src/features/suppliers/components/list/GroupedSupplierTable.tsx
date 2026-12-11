@@ -8,6 +8,7 @@ import {
 } from '@tanstack/react-table';
 import { ChevronDown } from 'lucide-react';
 import { useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react';
+import { DataTableFrame } from '@/components/common/DataTable';
 import { ALIGN_CLASS } from '@/components/common/DataTable/column-meta';
 import { SortableHeader } from '@/components/common/DataTable/SortableHeader';
 import { SERVICE_TYPE_ORDER } from '@/lib/labels';
@@ -54,8 +55,7 @@ export function GroupedSupplierTable({ rows, onRowClick, toolbar }: GroupedSuppl
   };
 
   return (
-    <div className="overflow-hidden rounded-xl border border-rule bg-sheet shadow-card">
-      <div className="border-b border-rule px-3 py-2.5">{toolbar}</div>
+    <DataTableFrame toolbar={toolbar}>
       <div className="overflow-x-auto">
         <table className="data-table w-full border-collapse" data-density="comfort">
           <caption className="sr-only">Nhà cung cấp theo loại dịch vụ</caption>
@@ -70,7 +70,7 @@ export function GroupedSupplierTable({ rows, onRowClick, toolbar }: GroupedSuppl
                       key={header.id}
                       scope="col"
                       aria-sort={dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : undefined}
-                      className={`px-3 ${ALIGN_CLASS[meta?.align ?? 'left']} ${meta?.className ?? ''}`}
+                      className={`px-3 ${ALIGN_CLASS[meta?.headerAlign ?? 'left']} ${meta?.className ?? ''}`}
                     >
                       <SortableHeader header={header} />
                     </th>
@@ -85,14 +85,14 @@ export function GroupedSupplierTable({ rows, onRowClick, toolbar }: GroupedSuppl
             const label = `Nhà cung cấp ${SUPPLIER_GROUP_LABELS[g.type]}`;
             return (
               <tbody key={g.type} aria-label={label}>
-                <tr className="bg-sheet-2 hover:bg-sheet-2">
+                <tr className="group-row">
                   <th
                     scope="rowgroup"
                     colSpan={colSpan}
-                    className="px-3 py-2 text-left font-semibold text-ink"
+                    className="px-3 py-2 text-left font-semibold text-inherit"
                   >
                     {label}
-                    <span className="ml-2 text-caption font-normal text-ink-3">{g.rows.length}</span>
+                    <span className="ml-2 text-caption font-normal opacity-80">{g.rows.length}</span>
                   </th>
                 </tr>
                 {visible.map((row) => (
@@ -136,6 +136,6 @@ export function GroupedSupplierTable({ rows, onRowClick, toolbar }: GroupedSuppl
           })}
         </table>
       </div>
-    </div>
+    </DataTableFrame>
   );
 }
