@@ -77,11 +77,11 @@ function StoredQuoteBuilder({
 }: Props & { model: ReturnType<typeof toApiBuilderModel> }) {
   const { quote, calculation } = model;
   const segments = useSegments();
-  // Quyền theo sale phụ trách mã khách (specs/truong-bp-sale): BE chỉ trả báo giá của mã khách mình phụ trách.
+  // Quyền theo báo giá gốc (có apiDetail): người tạo hoặc người được cấp (#110).
   const access = useQuotationAccess(base);
   const canManage = access.canManage;
   const approvalRights = useQuotationApprovalRights(quote.id);
-  const rights = { ...approvalRights, isOwner: canManage };
+  const rights = { ...approvalRights, isOwner: String(approvalRights.userId) === String(quote.ownerId) };
   // Chờ Quản lý duyệt → khoá sửa (BE cũng chặn); rút yêu cầu duyệt để sửa tiếp.
   const editable =
     canManage &&
@@ -124,6 +124,8 @@ function StoredQuoteBuilder({
         editable={editable}
         canManage={canManage}
         rights={rights}
+        canShare={access.canShare}
+        isCollaborator={access.isCollaborator}
       />
       <GroupInfoStrip
         quote={quote}

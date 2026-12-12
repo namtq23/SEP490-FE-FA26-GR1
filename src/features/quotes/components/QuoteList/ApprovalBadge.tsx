@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 import type { Quotation } from '../../services/quotation.types';
 import { APPROVAL_BADGE } from '../../utils/approval-badge';
 
-/** Trạng thái duyệt của bản nháp (Sale cần Trưởng BP Thị trường duyệt trước khi gửi). Bản đã gửi không hiện. */
+/** Trạng thái duyệt của bản nháp (Sale cần Tổng quản duyệt trước khi gửi). Bản đã gửi không hiện. */
 export function ApprovalBadge({
   quote,
   className,

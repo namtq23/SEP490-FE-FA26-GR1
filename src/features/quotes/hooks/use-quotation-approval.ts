@@ -45,7 +45,7 @@ export function useQuotationApprovalRights(quotationId?: Id) {
   };
 }
 
-/** Báo giá đang chờ duyệt (cho Trưởng BP Thị trường); làm mới cùng danh sách báo giá. */
+/** Báo giá đang chờ duyệt (cho Tổng quản); làm mới cùng danh sách báo giá. */
 export const usePendingApprovalQuotations = (enabled: boolean) =>
   useQuery({
     queryKey: [...quoteKeys.all, 'list', 'pending-approval'],
@@ -65,7 +65,7 @@ export const useMyApprovalUpdates = (enabled: boolean) =>
   });
 
 /**
- * Báo giá chờ Trưởng BP Thị trường duyệt (duyệt báo giá tùy chọn): chỉ người có quyền `quotation.approve`, bỏ báo giá
+ * Báo giá chờ Tổng quản duyệt (duyệt báo giá tùy chọn): chỉ người có quyền `quotation.approve`, bỏ báo giá
  * do chính họ tạo. `enabled` = false thì không gọi API (Quản lý, Sale, chế độ demo).
  */
 export function usePendingQuoteApprovals() {

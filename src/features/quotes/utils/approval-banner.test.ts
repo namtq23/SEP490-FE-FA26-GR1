@@ -15,9 +15,7 @@ describe('quotation approval rights', () => {
 
   it('falls back to roles in mock mode (no codes)', () => {
     expect(canSendQuotationDirect(seller, null)).toBe(true);
-    // 0055: Trưởng BP Thị trường duyệt, Tổng quản không duyệt nữa (specs/truong-bp-sale).
-    expect(canApproveQuotation({ id: '9', role: 'sales_head' }, null)).toBe(true);
-    expect(canApproveQuotation(director, null)).toBe(false);
+    expect(canApproveQuotation(director, null)).toBe(true);
     expect(canApproveQuotation(seller, null)).toBe(false);
     expect(canApproveQuotation({ id: '8', role: 'manager' }, null)).toBe(false);
   });
@@ -31,7 +29,7 @@ describe('approvalBannerConfig', () => {
   });
 
   it('walks a seller who needs approval through each state', () => {
-    expect(approvalBannerConfig('NONE', owner)?.title).toMatch(/cần Trưởng BP Thị trường duyệt/);
+    expect(approvalBannerConfig('NONE', owner)?.title).toMatch(/cần Tổng quản duyệt/);
     expect(approvalBannerConfig('PENDING', owner)?.variant).toBe('warning');
     expect(approvalBannerConfig('APPROVED', owner)?.variant).toBe('success');
     const rejected = approvalBannerConfig('REJECTED', owner, {

@@ -7,7 +7,6 @@ describe('devLoginFor', () => {
     const byId = Object.fromEntries(SEED_USERS.map((u) => [u.id, devLoginFor(u)]));
     expect(byId).toMatchObject({
       'u-tuan': 'TQ-01',
-      'u-hoa': 'TBPS-01',
       'u-minh': 'QL-LT',
       'u-lan': 'NV-LT',
       'u-thuha': 'SALE-01',

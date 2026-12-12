@@ -13,8 +13,6 @@ import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
 import { partnerUsage } from '../services/partners.types';
 import { PartnerQuotations } from '../components/PartnerQuotations';
-import { PartnerOwnerDialog } from '../components/PartnerOwnerDialog';
-import { PartnerOwnerHistory } from '../components/PartnerOwnerHistory';
 import s from '../components/PartnerUi.module.css';
 import { partnerCountryName } from '../utils/partner-validation';
 
@@ -24,10 +22,9 @@ export function PartnerDetailPage() {
   const query = usePartner(Number.isInteger(id) && id > 0 ? id : undefined);
   const remove = usePartnerMutation(id);
   const navigate = useNavigate();
-  const { canWrite, canDelete, canAssign } = usePartnerAccess();
+  const { canWrite, canDelete } = usePartnerAccess();
   const [editing, setEditing] = useState(false),
-    [deleting, setDeleting] = useState(false),
-    [assigning, setAssigning] = useState(false);
+    [deleting, setDeleting] = useState(false);
   useBreadcrumbLabel(query.data?.name ?? null);
   if (USE_MOCK) return <p>Danh bạ đối tác sử dụng tài khoản và dữ liệu API.</p>;
   if (!Number.isInteger(id) || id <= 0 || isNotFound(query.error))
@@ -53,11 +50,6 @@ export function PartnerDetailPage() {
             <Button variant="outline" asChild>
               <Link to="/partners">← Danh sách</Link>
             </Button>
-            {canAssign && (
-              <Button variant={canWrite ? 'outline' : 'default'} onClick={() => setAssigning(true)}>
-                {p.owner ? 'Chuyển sale phụ trách' : 'Gán sale phụ trách'}
-              </Button>
-            )}
             {canWrite && <Button onClick={() => setEditing(true)}>Sửa đối tác</Button>}
           </>
         }
@@ -67,10 +59,8 @@ export function PartnerDetailPage() {
         {cell('Người liên hệ', p.contactName)}
         {cell('Email', p.email)}
         {cell('Điện thoại', p.phone)}
-        {cell('Sale phụ trách', p.owner?.fullName ?? 'Chưa phân công')}
       </section>
       <PartnerQuotations key={p.id} partnerId={p.id} />
-      {canAssign && <PartnerOwnerHistory partnerId={p.id} />}
       <section className={s.panel} aria-label="Liên kết sử dụng">
         <h2>Lịch sử liên kết</h2>
         <p>
@@ -92,7 +82,6 @@ export function PartnerDetailPage() {
         </div>
       )}
       {editing && <PartnerFormDialog partner={p} close={() => setEditing(false)} />}
-      {assigning && <PartnerOwnerDialog partner={p} close={() => setAssigning(false)} />}
       <ConfirmDialog
         open={deleting}
         onOpenChange={(open) => {

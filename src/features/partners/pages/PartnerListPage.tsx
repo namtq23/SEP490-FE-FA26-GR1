@@ -8,16 +8,13 @@ import { EmptyState } from '@/components/common/EmptyState';
 import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { USE_MOCK } from '@/lib/config';
-import { useOwnerCandidates, usePartners, usePartnerAccess } from '../hooks/use-partners';
+import { usePartners, usePartnerAccess } from '../hooks/use-partners';
 import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
 import { partnerUsage, type Partner } from '../services/partners.types';
 import s from '../components/PartnerUi.module.css';
 import { partnerCountryName } from '../utils/partner-validation';
-
-const ALL_OWNERS = '__all__';
 
 /** Cột danh sách đối tác — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
 const columns: ColumnDef<Partner, unknown>[] = [
@@ -52,12 +49,6 @@ const columns: ColumnDef<Partner, unknown>[] = [
     ),
   },
   {
-    id: 'owner',
-    header: 'Sale phụ trách',
-    cell: ({ row }) =>
-      row.original.owner ? row.original.owner.fullName : <span className="text-ink-3">Chưa phân công</span>,
-  },
-  {
     id: 'usage',
     header: 'Sử dụng',
     cell: ({ row }) =>
@@ -74,12 +65,10 @@ export function PartnerListPage() {
   const query = usePartners({
     search: params.get('q') ?? '',
     country: params.get('country') ?? '',
-    owner: params.get('owner') ?? undefined,
     page,
     pageSize,
   });
-  const { canWrite, canViewAll } = usePartnerAccess();
-  const candidates = useOwnerCandidates(canViewAll);
+  const { canWrite } = usePartnerAccess();
   const [adding, setAdding] = useState(false);
   const navigate = useNavigate();
   if (USE_MOCK)
@@ -90,15 +79,6 @@ export function PartnerListPage() {
         detail="Thoát chế độ demo báo giá và đăng nhập tài khoản API để sử dụng."
       />
     );
-  /** Lọc sale phụ trách áp ngay khi chọn (không cần bấm Tìm kiếm). */
-  const changeOwner = (owner: string) =>
-    setParams((old) => {
-      const p = new URLSearchParams(old);
-      if (owner === ALL_OWNERS) p.delete('owner');
-      else p.set('owner', owner);
-      p.delete('page');
-      return p;
-    });
   return (
     <div className={s.page}>
       <PageHeader
@@ -120,8 +100,6 @@ export function PartnerListPage() {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const next = new URLSearchParams();
-          const owner = params.get('owner');
-          if (owner) next.set('owner', owner);
           for (const key of ['q', 'country']) {
             const value = String(data.get(key) ?? '').trim();
             if (value) next.set(key, value);
@@ -149,30 +127,11 @@ export function PartnerListPage() {
             placeholder="Ví dụ: TW"
           />
         </label>
-        {canViewAll && (
-          <div className={s.field}>
-            <span>Sale phụ trách</span>
-            <Select value={params.get('owner') ?? ALL_OWNERS} onValueChange={changeOwner}>
-              <SelectTrigger aria-label="Lọc sale phụ trách" className="min-w-48">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value={ALL_OWNERS}>Tất cả</SelectItem>
-                <SelectItem value="unassigned">Chưa phân công</SelectItem>
-                {(candidates.data ?? []).map((c) => (
-                  <SelectItem key={c.id} value={String(c.id)}>
-                    {c.fullName}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-        )}
         <Button type="submit" variant="outline">
           <Search aria-hidden />
           Tìm kiếm
         </Button>
-        {(params.has('q') || params.has('country') || params.has('owner')) && (
+        {(params.has('q') || params.has('country')) && (
           <Button variant="ghost" type="button" onClick={() => setParams({})}>
             Xoá lọc
           </Button>

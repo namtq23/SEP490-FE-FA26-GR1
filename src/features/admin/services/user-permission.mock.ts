@@ -18,7 +18,6 @@ import type {
 /** Vai trò FE → mã vai trò BE (giống admin.api). */
 const ROLE_BE_CODE: Record<Role, string> = {
   department_head: 'TONG_QUAN',
-  sales_head: 'TRUONG_BP_SALE',
   manager: 'QUAN_LY',
   staff: 'NHAN_VIEN_GIA',
   seller: 'SALE',

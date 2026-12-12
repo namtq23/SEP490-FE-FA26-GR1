@@ -19,9 +19,3 @@
 - Kiểm chứng: FE build/typecheck/lint và 20 test báo giá/đối tác đạt. UI thực tế: danh sách mở v2 ID 141 đã xác nhận, vẫn mở v7 ID 193 từ liên kết riêng; Formosa có 3 mã với đủ 9 phiên bản, nháp xuất hiện và v2 được đánh dấu Đang áp dụng.
 
 API contract test ở `services/partners.api.test.ts`. BE có E2E riêng cho CRUD, quyền và bảo vệ liên kết.
-
-## Sale phụ trách mã khách (specs/truong-bp-sale, BE 0055)
-
-- Danh sách có cột **Sale phụ trách** ("Chưa phân công" nếu trống). Người có `partner.view_all` (Trưởng BP Thị trường) lọc được Tất cả / Chưa phân công / từng sale; sale chỉ thấy mã của mình (BE ép).
-- Chi tiết: ô Sale phụ trách; người có `partner.assign` có nút **Gán / Chuyển sale phụ trách** (`PartnerOwnerDialog`, lý do bắt buộc khi chuyển) và khối **Lịch sử phụ trách** (`PartnerOwnerHistory`).
-- API: `PUT /partners/:id/owner`, `GET /partners/:id/owner-history`, `GET /partners/owner/candidates`, `POST /partners/owner/bulk-transfer` (dùng ở F3).

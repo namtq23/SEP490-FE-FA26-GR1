@@ -19,11 +19,8 @@ export type Department =
   | 'sales'
   | 'executive';
 
-/**
- * 6 vai trò (roles-permissions.md + specs/truong-bp-sale). Mã chỉ dùng trong code.
- * `sales_head` = Trưởng bộ phận Thị trường (BE `TRUONG_BP_SALE`, specs/truong-bp-sale); `department_head` = Tổng quản.
- */
-export type Role = 'department_head' | 'sales_head' | 'manager' | 'staff' | 'seller' | 'admin';
+/** 5 vai trò (roles-permissions.md). Mã chỉ dùng trong code. */
+export type Role = 'department_head' | 'manager' | 'staff' | 'seller' | 'admin';
 
 /** Chính sách FOC của NCC, vd "15+1": trả tiền 15 tặng 1. */
 export interface FocPolicy {
