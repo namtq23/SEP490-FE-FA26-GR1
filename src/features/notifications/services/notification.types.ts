@@ -17,16 +17,13 @@ export type NotificationKind =
   | 'quotation_supplier_price_expiring'
   | 'quotation_confirmed'
   | 'quotation_cancelled'
-  // Duyệt báo giá: Trưởng BP Thị trường nhận khi Sale gửi duyệt; Sale nhận khi được duyệt / bị trả về.
+  // Duyệt báo giá: Tổng quản nhận khi Sale gửi duyệt; Sale nhận khi được duyệt / bị trả về.
   | 'quotation_approval_requested'
   | 'quotation_approved'
   | 'quotation_rejected'
   // UC-D08 — nhắc việc sau chốt báo giá (Sale: thiếu feedback; nhân viên visa: đoàn sắp đi chưa xong visa).
   | 'feedback_missing'
-  | 'group_visa_pending'
-  // Sale phụ trách mã khách (BE 0055): được giao / bị chuyển sang sale khác.
-  | 'partner_owner_assigned'
-  | 'partner_owner_revoked';
+  | 'group_visa_pending';
 
 export interface Notification {
   id: Id;

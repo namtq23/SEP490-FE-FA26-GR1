@@ -5,6 +5,8 @@ declare module '@tanstack/react-table' {
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     align?: 'left' | 'right' | 'center';
+    /** Căn tên cột; mặc định luôn trái. Đặt 'right' khi muốn tên cột thẳng với số căn phải (vd. Kho giá). */
+    headerAlign?: 'left' | 'right';
     className?: string;
   }
 }

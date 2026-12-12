@@ -26,7 +26,7 @@ export function userSchema(users: User[], editing?: User) {
     .object({
       name: z.string().trim().min(1, 'Nhập họ tên').max(80, 'Họ tên tối đa 80 ký tự'),
       email: z.string().trim().toLowerCase().pipe(z.email('Email chưa đúng định dạng')),
-      role: z.enum(['department_head', 'sales_head', 'manager', 'staff', 'seller', 'admin']),
+      role: z.enum(['department_head', 'manager', 'staff', 'seller', 'admin']),
       department: z.enum([
         'accommodation',
         'restaurant_attraction',

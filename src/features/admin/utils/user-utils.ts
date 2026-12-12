@@ -67,7 +67,6 @@ export function isLastActiveAdmin(user: Pick<User, 'id' | 'role' | 'status'>, us
 /** Bộ phận hiển thị: bộ phận giá, hoặc khối theo vai trò toàn công ty. */
 const ROLE_UNIT: Record<Role, string> = {
   department_head: 'Ban giám đốc',
-  sales_head: 'Thị trường (Sale)',
   admin: 'Hệ thống',
   seller: 'Kinh doanh',
   manager: '—',

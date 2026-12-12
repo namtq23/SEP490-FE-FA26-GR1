@@ -36,6 +36,8 @@ export interface RateColumnContext {
 
 const NOWRAP = { className: 'whitespace-nowrap' };
 const NOWRAP_RIGHT = { align: 'right' as const, className: 'whitespace-nowrap' };
+/** NET, Quy đổi, Hiệu lực: cả tên cột lẫn giá trị sát lề phải. */
+const RIGHT_BOTH = { align: 'right' as const, headerAlign: 'right' as const, className: 'whitespace-nowrap' };
 
 /**
  * Cột bảng dày Kho giá (S16). Cột theo loại đang lọc: Hạng (khách sạn), PT đơn (khách sạn) /
@@ -109,7 +111,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
           price
         );
       },
-      meta: NOWRAP_RIGHT,
+      meta: RIGHT_BOTH,
     },
     !!ctx.effective && {
       id: 'effective',
@@ -130,7 +132,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
     },
     {
       id: 'approx',
-      header: '≈ Quy đổi',
+      header: 'Quy đổi',
       accessorFn: (e) => approxOther(e.net, e.currency, ctx.exchangeRate).value,
       cell: ({ row }) => {
         const o = approxOther(row.original.net, row.original.currency, ctx.exchangeRate);
@@ -140,7 +142,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
           </span>
         );
       },
-      meta: NOWRAP_RIGHT,
+      meta: RIGHT_BOTH,
     },
     !!extraLabel && {
       id: 'extra',
@@ -176,7 +178,7 @@ export function rateColumns(ctx: RateColumnContext): ColumnDef<RateEntry, unknow
               : undefined;
         return <StatusBadge entity="rate" status={e.validity} suffix={suffix} />;
       },
-      meta: NOWRAP,
+      meta: RIGHT_BOTH,
     },
     {
       id: 'version',

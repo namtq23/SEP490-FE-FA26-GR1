@@ -41,7 +41,6 @@ interface BePaginated<T> {
 /** Map mã vai trò DB (role.code) → Role type ở FE. */
 const ROLE_CODE_MAP: Record<string, Role> = {
   TONG_QUAN: 'department_head',
-  TRUONG_BP_SALE: 'sales_head',
   QUAN_LY: 'manager',
   NHAN_VIEN_GIA: 'staff',
   SALE: 'seller',
@@ -51,7 +50,6 @@ const ROLE_CODE_MAP: Record<string, Role> = {
 /** Map Role type ở FE → mã vai trò DB (role.code). */
 const ROLE_BE_CODE: Record<Role, string> = {
   department_head: 'TONG_QUAN',
-  sales_head: 'TRUONG_BP_SALE',
   manager: 'QUAN_LY',
   staff: 'NHAN_VIEN_GIA',
   seller: 'SALE',

@@ -47,13 +47,13 @@ export function seasonColumns(o: SeasonColumnOptions): ColumnDef<Season, unknown
     {
       accessorKey: 'defaultSurchargePct',
       header: 'Phụ thu mặc định',
-      meta: { align: 'right' },
+      meta: { align: 'right', headerAlign: 'right' },
       cell: ({ row }) => <span className="num">{formatSignedPercent(row.original.defaultSurchargePct)}</span>,
     },
     {
       id: 'sheets',
       header: 'Bảng giá dùng',
-      meta: { align: 'right' },
+      meta: { align: 'right', headerAlign: 'right' },
       accessorFn: (s) => o.usage[s.id] ?? 0,
       cell: ({ row }) => {
         const n = o.usage[row.original.id] ?? 0;
@@ -69,6 +69,7 @@ export function seasonColumns(o: SeasonColumnOptions): ColumnDef<Season, unknown
     {
       id: 'status',
       header: 'Trạng thái',
+      meta: { align: 'right', headerAlign: 'right' },
       cell: ({ row }) => <SeasonStatusBadge season={row.original} today={o.today} />,
     },
     {

@@ -13,6 +13,7 @@ import { useEffect, useMemo, useState, type KeyboardEvent, type MouseEvent, type
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { ALIGN_CLASS } from './column-meta';
+import { DataTableFrame } from './DataTableFrame';
 import { DataTablePagination } from './DataTablePagination';
 import { selectionColumn } from './selection-column';
 import { SortableHeader } from './SortableHeader';
@@ -38,7 +39,7 @@ interface DataTableProps<T> {
   pageSize?: 25 | 50 | 100;
   /** dense = 28px (lưới số liệu) · default = 32px · comfort = 44px (danh sách có ô 2 dòng). */
   density?: 'default' | 'dense' | 'comfort';
-  /** Thanh công cụ (bộ lọc) nằm trong khung bảng, phía trên header. */
+  /** Thanh công cụ (tìm, lọc, sắp xếp) — hiện tách riêng phía trên bảng. */
   toolbar?: ReactNode;
   /** Trang hiện tại (dùng khi phân trang phía server). Khi không truyền → trang tự quản lý nội bộ. */
   pageIndex?: number;
@@ -166,8 +167,7 @@ export function DataTable<T>({
   const showEmpty = !isLoading && rows.length === 0;
 
   return (
-    <div className={cn('overflow-hidden rounded-xl border border-rule bg-sheet shadow-card', className)}>
-      {toolbar && <div className="border-b border-rule px-3 py-2.5">{toolbar}</div>}
+    <DataTableFrame toolbar={toolbar} className={className}>
       <div className="overflow-x-auto">
         <table className="data-table w-full border-collapse" data-density={density}>
           {caption && <caption className="sr-only">{caption}</caption>}
@@ -184,7 +184,8 @@ export function DataTable<T>({
                       aria-sort={
                         sorted === 'asc' ? 'ascending' : sorted === 'desc' ? 'descending' : undefined
                       }
-                      className={cn('px-3', ALIGN_CLASS[meta?.align ?? 'left'], meta?.className)}
+                      // Tên cột mặc định sát lề trái (kể cả cột số căn phải); cột nào cần thì đặt meta.headerAlign.
+                      className={cn('px-3', ALIGN_CLASS[meta?.headerAlign ?? 'left'], meta?.className)}
                     >
                       <SortableHeader header={header} />
                     </th>
@@ -239,6 +240,6 @@ export function DataTable<T>({
       ) : (
         !isLoading && <DataTablePagination table={table} />
       )}
-    </div>
+    </DataTableFrame>
   );
 }

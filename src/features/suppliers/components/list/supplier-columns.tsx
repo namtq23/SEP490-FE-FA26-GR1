@@ -84,7 +84,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     id: 'rating',
     header: 'Đánh giá',
     // Màn hẹp: nhãn đánh giá xuống dòng dưới điểm thay vì đẩy bảng cuộn ngang.
-    meta: { align: 'right' },
+    meta: { align: 'right', headerAlign: 'right' },
     accessorFn: (r) => r.latestSurvey?.score ?? -1,
     cell: ({ row }) => {
       const sv = row.original.latestSurvey;
@@ -101,7 +101,7 @@ const allColumns: ColumnDef<SupplierSummary, unknown>[] = [
     id: 'updated',
     header: 'Cập nhật',
     accessorFn: (r) => r.lastActivityAt,
-    meta: { align: 'right', className: NARROW },
+    meta: { align: 'right', headerAlign: 'right', className: NARROW },
     cell: ({ row }) => (
       <span className="text-ink tabular-nums">{formatDate(row.original.lastActivityAt)}</span>
     ),

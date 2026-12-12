@@ -33,7 +33,6 @@ const vi = {
   },
   roles: {
     department_head: 'Tổng quản',
-    sales_head: 'Trưởng BP Thị trường',
     manager: 'Quản lý',
     staff: 'Nhân viên giá',
     seller: 'Sale',
@@ -130,7 +129,6 @@ const zh: Messages = {
   },
   roles: {
     department_head: '总经理',
-    sales_head: '市场部主管',
     manager: '经理',
     staff: '价格专员',
     seller: '销售',

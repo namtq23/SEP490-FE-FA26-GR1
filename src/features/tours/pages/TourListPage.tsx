@@ -1,5 +1,8 @@
-import { Link, useSearchParams } from 'react-router';
-import { Plus, Search, X } from 'lucide-react';
+import { useMemo } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
+import type { ColumnDef } from '@tanstack/react-table';
+import { Map as MapIcon, Plus, Search, X } from 'lucide-react';
+import { EmptyState } from '@/components/common/EmptyState';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
@@ -12,11 +15,16 @@ import { DeleteTourButton } from '../components/DeleteTourButton';
 import { UnpublishButton } from '../components/TourStatusPanel';
 import { TourError, TourField, TourHeading, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
-import { PaginationBar, pageSizeFromParams } from '@/components/common/DataTable';
+import { DataTable, pageSizeFromParams } from '@/components/common/DataTable';
+import type { TourPage as TourPageData } from '../services/tours.types';
+
+/** Dòng danh sách tour: Tour kèm số ngày đã soạn lịch trình. */
+type TourRow = TourPageData['data'][number];
 
 export function TourListPage() {
   const [params, setParams] = useSearchParams();
   const { can, user } = usePermissions();
+  const navigate = useNavigate();
   // Quản trị: chỉ thấy tour dùng chung (BE ẩn tour riêng của người khác), xem và gỡ chia sẻ.
   const moderator = can('tours.moderate') && !can('quotes.view');
   const pageSize = pageSizeFromParams(params);
@@ -39,6 +47,79 @@ export function TourListPage() {
         label: tourQuery.status === 'DRAFT' ? 'Riêng của tôi' : 'Dùng chung',
       },
   ].filter((x): x is { key: string; label: string } => !!x);
+  /** Cột danh sách chương trình — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
+  const columns = useMemo<ColumnDef<TourRow, unknown>[]>(
+    () => [
+      {
+        id: 'code',
+        header: 'Mã chương trình',
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => (
+          <code className="cursor-help font-mono text-mono text-ink-3" title={CODE_HINT}>
+            {row.original.code}
+          </code>
+        ),
+      },
+      {
+        id: 'name',
+        header: 'Tên chương trình',
+        meta: { className: 'w-1/4 min-w-72' },
+        cell: ({ row }) => (
+          <>
+            <Link to={`/tours/${row.original.id}`} className="font-medium text-ink">
+              {row.original.name}
+            </Link>
+            {row.original.status === 'DRAFT' && (
+              <span className={s.draft} title="Chương trình riêng — chỉ bạn thấy">
+                Riêng
+              </span>
+            )}
+          </>
+        ),
+      },
+      {
+        id: 'duration',
+        header: 'Thời lượng',
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => `${row.original.durationDays} ngày`,
+      },
+      {
+        id: 'planned',
+        header: 'Lịch trình',
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => `${row.original.plannedDayCount}/${row.original.durationDays} ngày đã soạn`,
+      },
+      {
+        id: 'creator',
+        header: 'Người tạo',
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => (isTourOwner(row.original, user?.id) ? 'Bạn' : row.original.createdByName),
+      },
+      {
+        id: 'actions',
+        header: 'Thao tác',
+        enableSorting: false,
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => {
+          const tour = row.original;
+          return (
+            <div className={s.rowActions}>
+              {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
+                <DuplicateTourButton tourId={tour.id} tourName={tour.name} tourCode={tour.code} variant="link" />
+              )}
+              {can('quotes.edit') && isTourOwner(tour, user?.id) && (
+                <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
+              )}
+              {moderator && tour.status === 'ACTIVE' && !isTourOwner(tour, user?.id) && (
+                <UnpublishButton tourId={tour.id} ownerName={tour.createdByName} className="text-danger" />
+              )}
+            </div>
+          );
+        },
+      },
+    ],
+    [can, user?.id, moderator],
+  );
   function filter(key: string, value: string) {
     setParams(
       (old) => {
@@ -175,113 +256,45 @@ export function TourListPage() {
         </div>
       )}
       <TourError error={query.error} retry={() => void query.refetch()} />
-      {query.isPending ? (
-        <p role="status">Đang tải chương trình…</p>
-      ) : (
-        !query.isError && (
-          <>
-            <div className={s.card}>
-              <div className={s.table}>
-                <table>
-                  <thead>
-                    <tr>
-                      <th>Mã chương trình</th>
-                      <th>Tên chương trình</th>
-                      <th>Thời lượng</th>
-                      <th>Lịch trình</th>
-                      <th>Người tạo</th>
-                      <th>Thao tác</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {query.data?.data.map((tour) => (
-                      <tr key={tour.id}>
-                        <td>
-                          <code className={s.code} title={CODE_HINT}>
-                            {tour.code}
-                          </code>
-                        </td>
-                        <td>
-                          <Link to={`/tours/${tour.id}`}>{tour.name}</Link>
-                          {tour.status === 'DRAFT' && (
-                            <span className={s.draft} title="Chương trình riêng — chỉ bạn thấy">
-                              Riêng
-                            </span>
-                          )}
-                        </td>
-                        <td>{tour.durationDays} ngày</td>
-                        <td>
-                          {tour.plannedDayCount}/{tour.durationDays} ngày đã soạn
-                        </td>
-                        <td>{isTourOwner(tour, user?.id) ? 'Bạn' : tour.createdByName}</td>
-                        <td>
-                          <div className={s.rowActions}>
-                            {can('quotes.edit') && tour.status !== 'ARCHIVED' && (
-                              <DuplicateTourButton
-                                tourId={tour.id}
-                                tourName={tour.name}
-                                tourCode={tour.code}
-                                variant="link"
-                              />
-                            )}
-                            {can('quotes.edit') && isTourOwner(tour, user?.id) && (
-                              <DeleteTourButton tourId={tour.id} tourName={tour.name} variant="link" />
-                            )}
-                            {moderator && tour.status === 'ACTIVE' && !isTourOwner(tour, user?.id) && (
-                              <UnpublishButton
-                                tourId={tour.id}
-                                ownerName={tour.createdByName}
-                                className="text-danger"
-                              />
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    ))}
-                    {!query.data?.data.length && (
-                      <tr>
-                        <td colSpan={6}>
-                          <div className={s.empty}>
-                            <h2>Chưa có chương trình phù hợp</h2>
-                            <p>
-                              {moderator
-                                ? 'Chưa có chương trình nào đang dùng chung, hoặc thay đổi bộ lọc.'
-                                : 'Tạo chương trình đầu tiên hoặc thay đổi bộ lọc.'}
-                            </p>
-                            {(active.length > 0 || page > 1) && (
-                              <Button variant="outline" onClick={() => setParams({})}>
-                                Xoá lọc
-                              </Button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    )}
-                  </tbody>
-                </table>
-              </div>
-              <PaginationBar
-                page={page}
-                pageCount={query.data?.meta.totalPages ?? 0}
-                pageSize={pageSize}
-                total={query.data?.meta.total ?? 0}
-                onPageChange={(next) =>
-                  setParams((p) => {
-                    p.set('page', String(next));
-                    return p;
-                  })
-                }
-                onPageSizeChange={(size) =>
-                  setParams((p) => {
-                    p.set('pageSize', String(size));
-                    p.delete('page');
-                    return p;
-                  })
-                }
-              />
-            </div>
-          </>
-        )
+      {!query.isError && (
+        <DataTable
+          columns={columns}
+          data={query.data?.data}
+          isLoading={query.isPending}
+          getRowId={(t) => String(t.id)}
+          onRowClick={(t) => navigate(`/tours/${t.id}`)}
+          density="comfort"
+          caption="Danh sách chương trình tour"
+          empty={
+            <EmptyState
+              icon={MapIcon}
+              title="Chưa có chương trình phù hợp"
+              description={
+                moderator
+                  ? 'Chưa có chương trình nào đang dùng chung, hoặc thay đổi bộ lọc.'
+                  : 'Tạo chương trình đầu tiên hoặc thay đổi bộ lọc.'
+              }
+              action={
+                (active.length > 0 || page > 1) && (
+                  <Button variant="outline" onClick={() => setParams({})}>
+                    Xoá lọc
+                  </Button>
+                )
+              }
+            />
+          }
+          serverPagination={{
+            page,
+            pageSize,
+            total: query.data?.meta.total ?? 0,
+            onChange: (next, size) =>
+              setParams((p) => {
+                p.set('page', String(next));
+                p.set('pageSize', String(size));
+                return p;
+              }),
+          }}
+        />
       )}
     </TourPage>
   );

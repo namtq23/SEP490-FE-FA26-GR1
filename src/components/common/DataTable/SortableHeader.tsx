@@ -10,13 +10,14 @@ export function SortableHeader<T>({ header }: { header: Header<T, unknown> }) {
   if (!header.column.getCanSort()) return <>{content}</>;
   const sorted = header.column.getIsSorted();
   const Icon = sorted === 'asc' ? ArrowUp : sorted === 'desc' ? ArrowDown : ChevronsUpDown;
-  const right = header.column.columnDef.meta?.align === 'right';
+  // Tên cột căn phải: icon sang trái để chữ chạm sát mép phải, thẳng với số bên dưới.
+  const right = header.column.columnDef.meta?.headerAlign === 'right';
   return (
     <button
       type="button"
       onClick={header.column.getToggleSortingHandler()}
       className={cn(
-        'inline-flex items-center gap-1 hover:text-ink focus-visible:outline-2 focus-visible:outline-ring',
+        'inline-flex items-center gap-1 focus-visible:outline-2 focus-visible:outline-ring',
         right && 'flex-row-reverse',
       )}
     >

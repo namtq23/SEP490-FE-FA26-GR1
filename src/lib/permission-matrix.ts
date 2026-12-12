@@ -92,21 +92,6 @@ export const DEFAULT_PERMISSION_MATRIX: PermissionMatrix = {
     catalog: 'R',
     admin: 'none',
   },
-  // Trưởng BP Thị trường: xem mọi báo giá/giá để duyệt báo giá; không lập báo giá (specs/truong-bp-sale §4).
-  sales_head: {
-    my_work: 'R',
-    suppliers: 'R',
-    surveys: 'R',
-    price_entry: 'R',
-    price_approval: 'none',
-    rates: 'R',
-    quotes: 'R',
-    rules: 'R',
-    shared_rules: 'none',
-    reports: 'none',
-    catalog: 'R',
-    admin: 'none',
-  },
   manager: {
     my_work: 'R',
     suppliers: 'E',

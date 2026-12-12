@@ -15,18 +15,6 @@ export const SEED_USERS: User[] = [
     createdAt: '2025-01-05T08:00:00.000Z',
   },
   {
-    id: 'u-hoa',
-    name: 'Đỗ Thu Hoà',
-    shortName: 'Hoà',
-    email: 'hoa.do@bbktravel.vn',
-    role: 'sales_head',
-    department: 'sales',
-    title: 'Trưởng bộ phận Thị trường',
-    status: 'active',
-    isDemoPrimary: true,
-    createdAt: '2025-01-05T08:00:00.000Z',
-  },
-  {
     id: 'u-minh',
     name: 'Lê Minh',
     shortName: 'Lê Minh',

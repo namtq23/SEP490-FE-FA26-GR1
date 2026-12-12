@@ -15,7 +15,6 @@ import type { MyWork } from '../services/dashboard.types';
 import { ADMIN_TYPE_SCALE, AdminWorkView } from './roles/AdminWork';
 import { HeadWorkView, ManagerWorkView } from './roles/ManagerHeadWork';
 import { SellerWorkView, StaffWorkView } from './roles/SellerStaffWork';
-import { SalesHeadWorkView } from './roles/SalesHeadWork';
 
 /** Sale: số báo giá trong tháng — chỉ số duy nhất giữ lại, gộp vào dòng ngày thay cho hàng thẻ KPI. */
 function QuoteCount({ work }: { work: Extract<MyWork, { role: 'seller' }> }) {
@@ -182,7 +181,6 @@ export function MyWorkPage() {
       {data?.role === 'staff' && <StaffWorkView work={data} />}
       {data?.role === 'manager' && <ManagerWorkView work={data} />}
       {data?.role === 'department_head' && <HeadWorkView work={data} />}
-      {data?.role === 'sales_head' && <SalesHeadWorkView work={data} />}
       {data?.role === 'admin' && <AdminWorkView work={data} />}
     </div>
   );
