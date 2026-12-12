@@ -16,7 +16,10 @@ import { UnpublishButton } from '../components/TourStatusPanel';
 import { TourError, TourField, TourHeading, TourPage } from '../components/TourUi';
 import s from './TourListPage.module.css';
 import { DataTable, pageSizeFromParams } from '@/components/common/DataTable';
-import type { Tour } from '../services/tours.types';
+import type { TourPage as TourPageData } from '../services/tours.types';
+
+/** Dòng danh sách tour: Tour kèm số ngày đã soạn lịch trình. */
+type TourRow = TourPageData['data'][number];
 
 export function TourListPage() {
   const [params, setParams] = useSearchParams();
@@ -45,7 +48,7 @@ export function TourListPage() {
       },
   ].filter((x): x is { key: string; label: string } => !!x);
   /** Cột danh sách chương trình — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
-  const columns = useMemo<ColumnDef<Tour, unknown>[]>(
+  const columns = useMemo<ColumnDef<TourRow, unknown>[]>(
     () => [
       {
         id: 'code',
