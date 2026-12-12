@@ -1,11 +1,13 @@
+import type { ColumnDef } from '@tanstack/react-table';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { Banner } from '@/components/common/Banner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { DataTable } from '@/components/common/DataTable';
+import { EmptyState } from '@/components/common/EmptyState';
 import { PageHeader } from '@/components/common/PageHeader';
+import { RowMenu } from '@/components/common/RowMenu';
 import { Button } from '@/components/ui/button';
-import { Skeleton } from '@/components/ui/skeleton';
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import { today } from '@/lib/clock';
 import { formatDate, formatDateTime, formatNumber } from '@/lib/format';
@@ -36,6 +38,78 @@ export function ExchangeRatesPage() {
   const now = today();
   const warning = rates.data && canEdit ? coverageWarning(rates.data, now) : null;
 
+  const columns = useMemo<ColumnDef<ExchangeRatePeriod, unknown>[]>(
+    () => [
+      {
+        id: 'range',
+        header: 'Khoảng ngày',
+        accessorFn: (p) => p.validFrom,
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => (
+          <span className="num">
+            {formatDate(row.original.validFrom)} – {formatDate(row.original.validTo)}
+          </span>
+        ),
+      },
+      {
+        accessorKey: 'rate',
+        header: 'Tỷ giá (VND/USD)',
+        meta: { align: 'right', headerAlign: 'right' },
+        cell: ({ row }) => (
+          <span className="num font-semibold text-ink">
+            {formatNumber(row.original.rate, row.original.rate % 1 ? 2 : 0)}
+          </span>
+        ),
+      },
+      {
+        id: 'state',
+        header: 'Trạng thái',
+        accessorFn: (p) => periodState(p, now),
+        cell: ({ row }) => {
+          const st = STATE[periodState(row.original, now)];
+          return <span className={`rounded-full px-2 py-0.5 text-caption ${st.className}`}>{st.label}</span>;
+        },
+      },
+      { id: 'note', header: 'Ghi chú', accessorFn: (p) => p.note ?? '', cell: ({ row }) => row.original.note ?? '—' },
+      {
+        accessorKey: 'updatedAt',
+        header: 'Cập nhật',
+        meta: { className: 'whitespace-nowrap' },
+        cell: ({ row }) => (
+          <span className="text-caption text-ink-3">
+            {formatDateTime(row.original.updatedAt)}
+            {row.original.updatedByName && ` · ${row.original.updatedByName}`}
+          </span>
+        ),
+      },
+      {
+        id: 'actions',
+        header: () => <span className="sr-only">Thao tác</span>,
+        meta: { align: 'right', className: 'w-10' },
+        cell: ({ row }) => {
+          const p = row.original;
+          return (
+            <RowMenu
+              label={`Thao tác cho kỳ ${formatDate(p.validFrom)} – ${formatDate(p.validTo)}`}
+              items={[
+                { key: 'edit', label: 'Sửa', icon: Pencil, onSelect: () => setDialog({ open: true, period: p }) },
+                {
+                  key: 'delete',
+                  label: 'Xoá',
+                  icon: Trash2,
+                  destructive: true,
+                  separatorBefore: true,
+                  onSelect: () => setDeleting(p),
+                },
+              ].map((i) => ({ ...i, hidden: !canEdit }))}
+            />
+          );
+        },
+      },
+    ],
+    [canEdit, now],
+  );
+
   return (
     <div className="flex flex-col gap-section-gap">
       <PageHeader
@@ -52,78 +126,18 @@ export function ExchangeRatesPage() {
       <SettingsTabs />
       {rates.error ? (
         <Banner variant="danger" title="Chưa tải được tỷ giá" detail={rates.error.message} />
-      ) : !rates.data ? (
-        <Skeleton className="h-64 w-full" />
       ) : (
         <>
           {warning && <Banner variant="warning" title={warning} />}
-          <div className="overflow-x-auto rounded-xl border border-rule bg-sheet shadow-card">
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Khoảng ngày</TableHead>
-                  <TableHead className="text-right">Tỷ giá (VND/USD)</TableHead>
-                  <TableHead>Trạng thái</TableHead>
-                  <TableHead>Ghi chú</TableHead>
-                  <TableHead>Cập nhật</TableHead>
-                  {canEdit && <TableHead className="w-24" aria-label="Thao tác" />}
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {rates.data.length === 0 ? (
-                  <TableRow>
-                    <TableCell colSpan={canEdit ? 6 : 5} className="py-8 text-center text-ink-3">
-                      Chưa có kỳ tỷ giá nào.
-                    </TableCell>
-                  </TableRow>
-                ) : (
-                  rates.data.map((p) => {
-                    const st = STATE[periodState(p, now)];
-                    return (
-                      <TableRow key={p.id}>
-                        <TableCell className="whitespace-nowrap tabular-nums">
-                          {formatDate(p.validFrom)} – {formatDate(p.validTo)}
-                        </TableCell>
-                        <TableCell className="text-right font-semibold tabular-nums">
-                          {formatNumber(p.rate, p.rate % 1 ? 2 : 0)}
-                        </TableCell>
-                        <TableCell>
-                          <span className={`rounded-full px-2 py-0.5 text-caption ${st.className}`}>
-                            {st.label}
-                          </span>
-                        </TableCell>
-                        <TableCell className="text-ink-2">{p.note ?? '—'}</TableCell>
-                        <TableCell className="text-caption whitespace-nowrap text-ink-3">
-                          {formatDateTime(p.updatedAt)}
-                          {p.updatedByName && ` · ${p.updatedByName}`}
-                        </TableCell>
-                        {canEdit && (
-                          <TableCell className="text-right whitespace-nowrap">
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              aria-label="Sửa kỳ tỷ giá"
-                              onClick={() => setDialog({ open: true, period: p })}
-                            >
-                              <Pencil aria-hidden />
-                            </Button>
-                            <Button
-                              size="icon"
-                              variant="ghost"
-                              aria-label="Xoá kỳ tỷ giá"
-                              onClick={() => setDeleting(p)}
-                            >
-                              <Trash2 aria-hidden />
-                            </Button>
-                          </TableCell>
-                        )}
-                      </TableRow>
-                    );
-                  })
-                )}
-              </TableBody>
-            </Table>
-          </div>
+          <DataTable
+            columns={columns}
+            data={rates.data}
+            isLoading={rates.isLoading}
+            getRowId={(p) => String(p.id)}
+            onRowClick={canEdit ? (period) => setDialog({ open: true, period }) : undefined}
+            caption="Danh sách kỳ tỷ giá"
+            empty={<EmptyState title="Chưa có kỳ tỷ giá nào." />}
+          />
         </>
       )}
       {canEdit && (
