@@ -217,5 +217,11 @@ export interface AdminWork extends WorkBase {
   todo: TaskItem[];
 }
 
+/** Trưởng BP Thị trường: duyệt báo giá của sale không được gửi thẳng. */
+export interface SalesHeadWork extends WorkBase {
+  role: 'sales_head';
+}
+
 /** "Việc của tôi" (CAP-2) — một dashboard, nội dung theo vai trò. */
-export type MyWork = SellerWork | StaffWork | ManagerWork | HeadWork | AdminWork | { role: 'none' };
+export type MyWork =
+  SellerWork | StaffWork | ManagerWork | HeadWork | SalesHeadWork | AdminWork | { role: 'none' };

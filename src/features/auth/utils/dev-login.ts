@@ -23,6 +23,8 @@ export function devLoginFor(user: {
       return 'QT-ADMIN';
     case 'department_head':
       return 'TQ-01';
+    case 'sales_head':
+      return 'TBPS-01';
     case 'seller':
       if (user.id === 'u-linh') return 'SALE-02';
       if (user.id === 'u-vy') return null;

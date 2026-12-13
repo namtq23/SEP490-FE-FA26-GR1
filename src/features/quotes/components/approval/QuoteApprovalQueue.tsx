@@ -112,7 +112,7 @@ export function QuoteApprovalTable({
 }
 
 /**
- * Thẻ "Báo giá chờ bạn duyệt" ở màn Báo giá của Tổng quản; chỉ hiện khi có báo giá đang chờ.
+ * Thẻ "Báo giá chờ bạn duyệt" ở màn Báo giá của Trưởng BP Thị trường; chỉ hiện khi có báo giá đang chờ.
  * Ở màn Duyệt giá, báo giá chờ duyệt nằm ở tab riêng (ApprovalQueuePage).
  */
 export function QuoteApprovalQueue() {

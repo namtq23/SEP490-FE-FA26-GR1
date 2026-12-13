@@ -22,7 +22,7 @@ export function approvalBannerConfig(
   status: string,
   rights: ApprovalRights,
   latestReject?: QuotationApprovalEvent,
-  /** Người tạo báo giá + lúc gửi duyệt gần nhất — Tổng quản biết mình đang duyệt báo giá của ai. */
+  /** Người tạo báo giá + lúc gửi duyệt gần nhất — Trưởng BP Thị trường biết mình đang duyệt báo giá của ai. */
   creator?: { name?: string | null; submittedAt?: string | null },
 ): Config | null {
   if (!rights.isOwner) {
@@ -37,20 +37,21 @@ export function approvalBannerConfig(
         detail: `${by}Kiểm tra giá và lịch trình, rồi bấm “Duyệt” hoặc “Trả về” kèm lý do.`,
       };
     }
-    if (status === 'PENDING') return { variant: 'info', title: 'Báo giá đang chờ Tổng quản duyệt' };
+    if (status === 'PENDING')
+      return { variant: 'info', title: 'Báo giá đang chờ Trưởng BP Thị trường duyệt' };
     return null;
   }
   if (rights.canSendDirect && status !== 'PENDING')
     return {
       variant: 'info',
       title: 'Bạn được gửi báo giá trực tiếp cho khách',
-      detail: 'Không cần Tổng quản duyệt. Quản trị có thể thay đổi quyền này.',
+      detail: 'Không cần Trưởng BP Thị trường duyệt. Quản trị có thể thay đổi quyền này.',
     };
   switch (status) {
     case 'PENDING':
       return {
         variant: 'warning',
-        title: 'Đang chờ Tổng quản duyệt',
+        title: 'Đang chờ Trưởng BP Thị trường duyệt',
         detail: rights.canSendDirect
           ? 'Báo giá bị khoá sửa trong lúc chờ. Bạn vẫn gửi thẳng cho khách được (yêu cầu duyệt sẽ tự rút).'
           : 'Báo giá bị khoá sửa trong lúc chờ. Rút yêu cầu duyệt nếu cần sửa tiếp.',
@@ -58,13 +59,13 @@ export function approvalBannerConfig(
     case 'APPROVED':
       return {
         variant: 'success',
-        title: 'Tổng quản đã duyệt — có thể gửi khách',
+        title: 'Trưởng BP Thị trường đã duyệt — có thể gửi khách',
         detail: 'Nếu sửa báo giá, bạn sẽ phải gửi duyệt lại.',
       };
     case 'REJECTED':
       return {
         variant: 'danger',
-        title: `Tổng quản đã trả về${latestReject?.actorName ? ` — ${latestReject.actorName}` : ''}`,
+        title: `Trưởng BP Thị trường đã trả về${latestReject?.actorName ? ` — ${latestReject.actorName}` : ''}`,
         detail: latestReject?.comment
           ? `Lý do: ${latestReject.comment}. Sửa theo góp ý rồi gửi duyệt lại.`
           : 'Sửa theo góp ý rồi gửi duyệt lại.',
@@ -72,7 +73,7 @@ export function approvalBannerConfig(
     default:
       return {
         variant: 'info',
-        title: 'Báo giá cần Tổng quản duyệt trước khi gửi khách',
+        title: 'Báo giá cần Trưởng BP Thị trường duyệt trước khi gửi khách',
         detail: 'Hoàn thiện báo giá rồi bấm “Gửi duyệt”.',
       };
   }
