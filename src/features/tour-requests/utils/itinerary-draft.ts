@@ -43,3 +43,28 @@ export function opLabel(op: ItineraryDraft['ops'][number]) {
   ];
   return parts.filter(Boolean).join(' · ');
 }
+
+/** Nhãn loại dịch vụ và bữa ăn trên dòng của nháp. */
+export const DRAFT_KIND_LABEL: Record<string, string> = {
+  ACCOMMODATION: 'Khách sạn',
+  DINING: 'Ăn uống',
+  ATTRACTION: 'Tham quan',
+  TRANSPORT: 'Xe',
+};
+export const DRAFT_MEAL_LABEL: Record<string, string> = { B: 'Sáng', L: 'Trưa', D: 'Tối' };
+
+type Issue = { message: string; day?: number; ref?: string };
+type Day = { dayNumber: number; items: { name: string; ref?: string }[] };
+
+/**
+ * Một dòng lỗi đọc được ngay: "Ngày 2 · Nhà hàng X: …". Thêm tên dịch vụ khi BE chưa ghi tên trong câu lỗi.
+ * Lỗi không gắn ngày thì giữ nguyên câu.
+ */
+export function issueText(issue: Issue, days: Day[]): string {
+  if (!issue.day) return issue.message;
+  const item = issue.ref
+    ? days.find((d) => d.dayNumber === issue.day)?.items.find((i) => i.ref === issue.ref)
+    : undefined;
+  const named = item && !issue.message.startsWith(item.name) ? `${item.name}: ` : '';
+  return `Ngày ${issue.day} · ${named}${issue.message}`;
+}

@@ -20,7 +20,8 @@ export interface ItineraryDraft {
       dayNumber: number;
       title: string;
       description: string;
-      items: { name: string; source: string; note?: string; meals?: string[] }[];
+      /** `ref` khớp `violations[].ref` để gắn lỗi vào đúng dòng; `kind` là loại dịch vụ. */
+      items: { name: string; source: string; note?: string; meals?: string[]; ref?: string; kind?: string }[];
       why?: { text: string; feedbackIds: number[] }[];
     }[];
     assumptions: string[];
@@ -36,8 +37,15 @@ export interface ItineraryDraft {
     day?: number;
     to?: { name?: string } | null;
   }[];
-  violations: { code: string; message: string }[];
-  warnings: { code: string; message: string }[];
+  /** Lỗi/cảnh báo có `day` (+ `ref` của dòng dịch vụ) khi BE biết chỗ bị lỗi. */
+  violations: DraftIssue[];
+  warnings: DraftIssue[];
+}
+export interface DraftIssue {
+  code: string;
+  message: string;
+  day?: number;
+  ref?: string;
 }
 const path = (id: number) => '/tour-requests/' + id + '/ai/drafts';
 /** Nháp trong danh sách đã lưu; `violations` là lỗi cứng (còn lỗi thì không tạo được lịch trình). */

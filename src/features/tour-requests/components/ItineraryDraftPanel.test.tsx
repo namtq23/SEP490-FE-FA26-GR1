@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { cleanup, render, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { MemoryRouter } from 'react-router';
 import { afterEach, describe, it, expect, vi } from 'vitest';
@@ -139,12 +139,54 @@ describe('draft review', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
     expect(await screen.findByRole('button', { name: 'Tạo lịch trình từ bản này' })).toBeDisabled();
     expect(screen.getByRole('alert', { name: '' }).textContent).toContain(
-      'Lỗi phải sửa trước khi tạo lịch trình (1)',
+      'Chưa tạo được lịch trình: còn 1 lỗi',
     );
     expect(screen.getByText(/Cần đủ 5 ngày, đánh số liên tục./)).toBeTruthy();
     expect(
       screen.getByText((_, el) => el?.tagName === 'SPAN' && /còn 1 lỗi phải sửa/.test(el.textContent ?? '')),
     ).toBeTruthy();
+  });
+  it('marks the failing service row and names it, and lists area notices for Sale', async () => {
+    vi.mocked(itineraryDrafts.create).mockResolvedValue({
+      ...fixture,
+      stale: false,
+      plan: {
+        ...fixture.plan,
+        days: [
+          {
+            dayNumber: 2,
+            title: 'Khám phá Quảng Ninh',
+            description: '',
+            items: [
+              { ref: 'R3', kind: 'DINING', name: 'Nhà hàng Vịnh', source: 'REQUEST', meals: ['L'] },
+              { ref: 'H1', kind: 'ACCOMMODATION', name: 'Khách sạn Bãi Cháy', source: 'REQUEST' },
+            ],
+          },
+        ],
+      },
+      violations: [
+        {
+          code: 'DIETARY',
+          day: 2,
+          ref: 'R3',
+          message: 'chưa được xác nhận phục vụ ăn chay; đổi nhà hàng khác.',
+        },
+      ],
+      warnings: [
+        {
+          code: 'DIETARY_UNAVAILABLE',
+          message: 'Ninh Bình: chưa có nhà hàng nào được xác nhận phục vụ ăn chay.',
+        },
+      ],
+    });
+    mount();
+    fireEvent.click(screen.getByRole('button', { name: 'Xem bản đã chỉnh' }));
+    const day = await screen.findByRole('article', { name: 'Ngày 2' });
+    const row = within(day).getByText('Nhà hàng Vịnh').closest('li')!;
+    expect(row.textContent).toContain('chưa được xác nhận phục vụ ăn chay');
+    expect(within(day).getByText('Khách sạn Bãi Cháy').closest('li')!.textContent).not.toContain('chưa được');
+    expect(screen.getByText(/Ngày 2 · Nhà hàng Vịnh: chưa được xác nhận/)).toBeTruthy();
+    expect(screen.getByText(/Ninh Bình: chưa có nhà hàng nào/)).toBeTruthy();
   });
   it('shows why the price was not estimated instead of a missing-price count', async () => {
     vi.mocked(itineraryDrafts.create).mockResolvedValue({

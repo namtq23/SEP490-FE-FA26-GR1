@@ -6,7 +6,9 @@ import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { itineraryDrafts, type ItineraryDraft } from '../services/itinerary-drafts';
 import { aiErrorMessage } from '../utils/tour-request-ai';
-import { conflictList, DRAFT_LABELS as labels, DRAFT_STEPS, opLabel } from '../utils/itinerary-draft';
+import { conflictList, DRAFT_STEPS, issueText, opLabel } from '../utils/itinerary-draft';
+import { DraftDayCard } from './DraftDayCard';
+import { DraftSummary } from './DraftSummary';
 import { SavedDraftList } from './SavedDraftList';
 import s from './TourRequestUi.module.css';
 /** Yêu cầu dựng nháp gửi từ nơi khác trên trang (thẻ gợi ý, nút ghép ngày mẫu); nonce đổi mỗi lần bấm. */
@@ -45,6 +47,8 @@ export function ItineraryDraftPanel({
     [selected, setSelected] = useState<string[]>([]),
     [confirmStale, setConfirmStale] = useState(false);
   const navigate = useNavigate();
+  /** Cảnh báo không gắn ngày (vd tỉnh không có nhà hàng chay) — hiện thành khung riêng, nổi bật. */
+  const notices = (draft?.warnings ?? []).filter((w) => !w.day);
   const saved = useQuery({
     queryKey: ['itinerary-drafts', requestId],
     queryFn: () => itineraryDrafts.list(requestId),
@@ -141,85 +145,52 @@ export function ItineraryDraftPanel({
       )}
       {draft && (
         <>
-          <h3>{draft.plan.title}</h3>
+          <h3 className="text-base font-semibold text-ink">{draft.plan.title}</h3>
           {draft.violations.length > 0 && (
             <Banner
               variant="danger"
-              title={`Lỗi phải sửa trước khi tạo lịch trình (${draft.violations.length})`}
+              title={`Chưa tạo được lịch trình: còn ${draft.violations.length} lỗi`}
               detail={
                 <>
                   {draft.violations.map((v, i) => (
                     <span key={i} className="block">
-                      • {v.message}
+                      • {issueText(v, draft.plan.days)}
                     </span>
                   ))}
-                  <span className="block">
-                    Bấm dựng lại nháp, hoặc sửa yêu cầu cho rõ hơn rồi dựng lại. Nếu vẫn còn lỗi, lập chương
-                    trình thủ công từ yêu cầu.
+                  <span className="mt-1 block">
+                    Dòng bị lỗi được đánh dấu đỏ trong lịch trình bên dưới. Bấm “Dựng lịch trình bằng AI” để
+                    dựng lại, hoặc sửa yêu cầu / dữ liệu dịch vụ rồi dựng lại.
                   </span>
                 </>
               }
             />
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div>
-              {draft.plan.days.map((day) => (
-                <article key={day.dayNumber} className="mb-4 rounded border p-3">
-                  <h4>
-                    Ngày {day.dayNumber}: {day.title}
-                  </h4>
-                  <p>{day.description}</p>
-                  <ul>
-                    {day.items.map((item, i) => (
-                      <li key={i}>
-                        {item.name} · {labels[item.source] ?? item.source}
-                        {item.meals?.length ? ' · ' + item.meals.join(', ') : ''}
-                        {item.note && ' · ' + item.note}
-                      </li>
-                    ))}
-                  </ul>
-                  {day.why?.map((why, i) => (
-                    <p key={i}>
-                      Vì sao: {why.text}{' '}
-                      {why.feedbackIds.map((id) => (
-                        <span key={id}>[Phản hồi #{id}] </span>
-                      ))}
-                    </p>
+          {notices.length > 0 && (
+            <Banner
+              variant="warning"
+              title="Cần Sale xử lý"
+              detail={
+                <>
+                  {notices.map((v, i) => (
+                    <span key={i} className="block">
+                      • {issueText(v, draft.plan.days)}
+                    </span>
                   ))}
-                </article>
+                </>
+              }
+            />
+          )}
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="flex flex-col gap-3">
+              {draft.plan.days.map((day) => (
+                <DraftDayCard
+                  key={day.dayNumber}
+                  day={day}
+                  issues={[...draft.violations, ...(draft.warnings ?? []).filter((w) => w.day)]}
+                />
               ))}
             </div>
-            <aside>
-              <h4>Đánh giá: {Math.round(draft.score * 100)}/100</h4>
-              {Object.entries(draft.scoreParts).map(([k, v]) => (
-                <p key={k}>
-                  {labels[k] ?? k}: {Math.round(v * 100)}%
-                </p>
-              ))}
-              {draft.estimate?.error && <p>Chưa ước giá: {draft.estimate.error}</p>}
-              {draft.estimate && !draft.estimate.error && (
-                <p>
-                  Ước tính: {draft.estimate.pricePerPerson ?? 'Chưa có giá'} {draft.estimate.currency}/khách ·{' '}
-                  {draft.estimate.missingPriceCount} dòng thiếu giá ·{' '}
-                  {draft.estimate.withinBudget === null
-                    ? 'Chưa kết luận ngân sách'
-                    : draft.estimate.withinBudget
-                      ? 'Trong ngân sách'
-                      : 'Vượt ngân sách'}
-                </p>
-              )}
-              {draft.warnings?.map((v, i) => (
-                <p key={i}>{v.message}</p>
-              ))}
-              <h4>Giả định cần kiểm tra</h4>
-              {draft.plan.assumptions.map((t, i) => (
-                <p key={i}>{t}</p>
-              ))}
-              <h4>Cần hỏi lại khách</h4>
-              {draft.plan.openQuestions.map((t, i) => (
-                <p key={i}>{t}</p>
-              ))}
-            </aside>
+            <DraftSummary draft={draft} />
           </div>
           {draft.ops.map((op) => (
             <label key={op.opId} className="my-2 flex gap-2">
