@@ -171,7 +171,7 @@ export function canDeleteSupplier(
 export type { PermissionArea, PermissionLevel, PermissionMatrix };
 
 /**
- * Gửi báo giá thẳng cho khách, không cần Tổng quản duyệt: mã quyền BE `quotation.send_direct` — mặc định
+ * Gửi báo giá thẳng cho khách, không cần Trưởng BP Thị trường duyệt: mã quyền BE `quotation.send_direct` — mặc định
  * Sale; Quản trị bớt cho từng Sale ở màn Vai trò & quyền. Mock (không có mã quyền): mọi Sale.
  */
 export function canSendQuotationDirect(
@@ -197,13 +197,13 @@ export function canSubmitPriceSheetDirect(
     : user.role === 'staff' || user.role === 'manager';
 }
 
-/** Duyệt / trả về báo giá trước khi gửi: mã quyền BE `quotation.approve` — mặc định Tổng quản. */
+/** Duyệt / trả về báo giá trước khi gửi: mã quyền BE `quotation.approve` — mặc định Trưởng BP Thị trường (0055). */
 export function canApproveQuotation(
   user: PermissionSubject | null | undefined,
   codes: readonly string[] | null,
 ): boolean {
   if (!user) return false;
-  return codes ? codes.includes('quotation.approve') : user.role === 'department_head';
+  return codes ? codes.includes('quotation.approve') : user.role === 'sales_head';
 }
 
 /**

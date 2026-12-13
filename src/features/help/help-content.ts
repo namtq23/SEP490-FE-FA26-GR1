@@ -42,8 +42,9 @@ export const FLOW = [
     key: 'quote',
     title: 'Lập báo giá',
     who: 'Sale',
-    detail: 'Tra giá đã duyệt và lập báo giá tour gửi khách.',
-    roles: ['seller'] as Role[],
+    detail:
+      'Tra giá đã duyệt và lập báo giá tour gửi khách. Sale cần duyệt thì gửi Trưởng BP Thị trường duyệt trước khi gửi.',
+    roles: ['seller', 'sales_head'] as Role[],
   },
 ] as const;
 
@@ -138,6 +139,30 @@ export const ROLE_GUIDES: RoleGuide[] = [
     ],
   },
   {
+    role: 'sales_head',
+    summary:
+      'Bạn duyệt báo giá của những sale không được gửi thẳng cho khách (thay Tổng quản). Bạn xem được mọi báo giá đã gửi nhưng không lập hay sửa báo giá thay sale.',
+    steps: [
+      {
+        title: 'Xem việc trong ngày',
+        detail:
+          'Việc của tôi cho biết số báo giá đang chờ bạn duyệt.',
+        link: { label: 'Mở Việc của tôi', to: '/', perm: 'my_work.view' },
+      },
+      {
+        title: 'Duyệt báo giá',
+        detail:
+          'Mở báo giá trong mục "Báo giá chờ bạn duyệt", kiểm tra giá và lãi gộp rồi bấm Duyệt hoặc Trả về. Trả về bắt buộc ghi lý do để sale sửa. Nháp sale chưa gửi duyệt thì bạn không thấy.',
+        link: { label: 'Mở Báo giá', to: '/quotes', perm: 'quotes.view' },
+      },
+      {
+        title: 'Tra Kho giá',
+        detail: 'Xem giá đang hiệu lực của mọi bộ phận để đối chiếu khi duyệt (chỉ đọc).',
+        link: { label: 'Mở Kho giá', to: '/rates', perm: 'rates.view' },
+      },
+    ],
+  },
+  {
     role: 'department_head',
     summary: 'Bạn theo dõi toàn công ty và duyệt các quy tắc giá dùng chung.',
     steps: [
@@ -201,8 +226,13 @@ export const FAQ: { q: string; a: string; roles?: Role[] }[] = [
   },
   {
     q: 'Phụ thu, Giảm giá và Markup khác nhau thế nào?',
-    roles: ['manager', 'seller', 'department_head'],
+    roles: ['manager', 'seller', 'department_head', 'sales_head'],
     a: 'Phụ thu cộng thêm vào giá dịch vụ khi đủ điều kiện (ví dụ đêm thứ 7). Giảm giá trừ bớt (ví dụ đặt sớm). Markup là phần lợi nhuận BBK cộng lên giá vốn khi báo cho khách, thường khác nhau theo phân khúc thị trường.',
+  },
+  {
+    q: 'Ai duyệt báo giá trước khi gửi khách?',
+    roles: ['seller', 'sales_head', 'department_head'],
+    a: 'Trưởng BP Thị trường. Sale có quyền gửi thẳng thì không cần duyệt; Quản trị bớt quyền này cho sale nào thì báo giá của sale đó phải được Trưởng BP Thị trường duyệt trước khi gửi.',
   },
   {
     q: 'Vì sao tôi không thấy một số mục trên menu?',

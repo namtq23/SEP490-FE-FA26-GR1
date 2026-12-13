@@ -6,6 +6,7 @@ describe('isQuickDemo', () => {
   it('keeps only the requested demo roles in quick login', () => {
     expect(SEED_USERS.filter(isQuickDemo).map((user) => user.id)).toEqual([
       'u-tuan',
+      'u-hoa',
       'u-minh',
       'u-thuha',
       'u-quan',
@@ -22,6 +23,6 @@ describe('isQuickDemo', () => {
   });
 
   it('does not rely on the legacy isDemoPrimary flag', () => {
-    expect(QUICK_DEMO_IDS).toHaveLength(6);
+    expect(QUICK_DEMO_IDS).toHaveLength(7);
   });
 });
