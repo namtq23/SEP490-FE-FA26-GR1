@@ -111,4 +111,40 @@ describe('quotation version comparison', () => {
       ).map((f) => f.key),
     ).toEqual(['payingGuestCount']);
   });
+  it('detects FOC mode, pricing rules, markup, and pricingDate changes (#108)', () => {
+    const [row] = compareQuotationVersions(
+      detail([
+        item({
+          focMode: 'AUTO',
+          baseCostUnitPrice: 100,
+          adjustmentCount: 0,
+          salePriceMode: 'AUTO',
+          markupPercent: 10,
+        }),
+      ]),
+      detail([
+        item({
+          focMode: 'MANUAL',
+          baseCostUnitPrice: 105,
+          adjustmentCount: 2,
+          salePriceMode: 'MANUAL',
+          markupPercent: 15,
+        }),
+      ]),
+    );
+    expect(row.kind).toBe('changed');
+    expect(row.fields.filter((f) => f.changed).map((f) => f.key)).toEqual([
+      'focMode',
+      'baseCostUnitPrice',
+      'adjustmentCount',
+      'salePriceMode',
+      'markupPercent',
+    ]);
+    expect(
+      compareQuotationHeaders(
+        detail([], { pricingDate: '2026-10-01' }),
+        detail([], { pricingDate: '2026-10-15' }),
+      ).map((f) => f.key),
+    ).toEqual(['pricingDate']);
+  });
 });

@@ -16,6 +16,8 @@ export interface DiffRow {
   error?: string;
   oldNet: number | null;
   newNet: number | null;
+  oldMeta?: string | null;
+  newMeta?: string | null;
   patch?: PriceCellPatch;
 }
 
