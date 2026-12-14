@@ -6,7 +6,8 @@ import { useSaveSharedDraft } from './use-rules';
 export function useProposeFromRule() {
   const navigate = useNavigate();
   const save = useSaveSharedDraft();
-  return (rule: PriceRule | PriceException) =>
+  return (rule: PriceRule | PriceException) => {
+    if (save.isPending) return;
     save.mutate(
       {
         input: {
@@ -24,4 +25,5 @@ export function useProposeFromRule() {
       },
       { onSuccess: (shared) => navigate(`/rules/shared?id=${shared.id}`) },
     );
+  };
 }
