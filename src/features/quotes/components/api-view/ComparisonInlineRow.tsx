@@ -39,6 +39,32 @@ export function ComparisonInlineRow({
   const [validation, setValidation] = useState<string | null>(null);
   const dirty = Object.keys(draft).length > 0;
   const [changingSupplier, setChangingSupplier] = useState(false);
+  const isChanged = (key: string) => line.fields.some((f) => f.key === key && f.changed);
+  const modeLabel = (m?: 'AUTO' | 'MANUAL') => (m === 'MANUAL' ? 'Nhập tay' : m === 'AUTO' ? 'Tự động' : null);
+  const focNote = item && (item.focMode || isChanged('focMode')) ? modeLabel(item.focMode) : null;
+  const costRuleParts = item
+    ? [
+        (item.adjustmentCount ?? 0) > 0 || isChanged('adjustmentCount')
+          ? `${item.adjustmentCount ?? 0} quy tắc`
+          : null,
+        item.baseCostUnitPrice != null &&
+        (item.baseCostUnitPrice !== item.costUnitPrice || isChanged('baseCostUnitPrice'))
+          ? `gốc ${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(item.baseCostUnitPrice)}`
+          : null,
+      ].filter(Boolean)
+    : [];
+  const saleRuleParts = item
+    ? [
+        item.salePriceMode === 'MANUAL' || isChanged('salePriceMode')
+          ? item.salePriceMode === 'MANUAL'
+            ? 'Bán nhập tay'
+            : 'Bán theo quy tắc'
+          : null,
+        item.markupPercent != null || isChanged('markupPercent')
+          ? `Markup ${item.markupPercent ?? 0}%`
+          : null,
+      ].filter(Boolean)
+    : [];
   const field = (key: InlineField, label: string, numeric = false) => {
     if (!item) return null;
     const locked =
@@ -102,9 +128,36 @@ export function ComparisonInlineRow({
         {key === 'name' && (
           <small className={styles.supplier}>
             {item.supplierName ?? 'Chưa chọn NCC'}
-            {line.fields.some((f) => f.key === 'dayNumber' && f.changed)
-              ? ` · Ngày ${item.dayNumber ?? 'chưa xếp'}`
-              : ''}
+            {isChanged('dayNumber') ? ` · Ngày ${item.dayNumber ?? 'chưa xếp'}` : ''}
+            {(isChanged('singleRoomCount') || isChanged('singleSupplementTotal')) &&
+              ` · ${item.singleRoomCount ?? 0} phòng đơn (PT ${new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 2 }).format(item.singleSupplementTotal ?? 0)})`}
+          </small>
+        )}
+        {key === 'supplierFocQuantity' && focNote && (
+          <small className={isChanged('focMode') ? `${styles.supplier} ${styles.changed}` : styles.supplier}>
+            {focNote}
+          </small>
+        )}
+        {key === 'costUnitPrice' && costRuleParts.length > 0 && (
+          <small
+            className={
+              isChanged('adjustmentCount') || isChanged('baseCostUnitPrice')
+                ? `${styles.supplier} ${styles.changed}`
+                : styles.supplier
+            }
+          >
+            {costRuleParts.join(' · ')}
+          </small>
+        )}
+        {key === 'unitPrice' && saleRuleParts.length > 0 && (
+          <small
+            className={
+              isChanged('salePriceMode') || isChanged('markupPercent')
+                ? `${styles.supplier} ${styles.changed}`
+                : styles.supplier
+            }
+          >
+            {saleRuleParts.join(' · ')}
           </small>
         )}
         {key === 'name' && editable && item.dayNumber && item.serviceCategory && (

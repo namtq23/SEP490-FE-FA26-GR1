@@ -62,9 +62,14 @@ export function DiffTable(p: DiffTableProps) {
                     {row.serviceLabel}
                   </td>
                   <td className="px-3 text-ink-2">{row.segmentLabel}</td>
-                  <td className={clsx('num px-3', changed && 'bg-danger-wash text-ink-3 line-through')}>
-                    {money(row.oldNet, p.currency) ?? (
-                      <span className="text-ink-3 italic">{error ? '—' : 'Chưa có giá'}</span>
+                  <td className={clsx('num px-3', changed && 'bg-danger-wash text-ink-3')}>
+                    <span className={clsx(changed && row.oldNet !== row.newNet && 'line-through')}>
+                      {money(row.oldNet, p.currency) ?? (
+                        <span className="text-ink-3 italic">{error ? '—' : 'Chưa có giá'}</span>
+                      )}
+                    </span>
+                    {row.oldMeta && (
+                      <div className="text-caption font-normal text-ink-3">{row.oldMeta}</div>
                     )}
                   </td>
                   <td
@@ -76,6 +81,9 @@ export function DiffTable(p: DiffTableProps) {
                     {money(row.newNet, p.currency) ?? '—'}
                     {row.status === 'new' && (
                       <span className="ml-2 text-caption font-medium text-success">Mới</span>
+                    )}
+                    {row.newMeta && (
+                      <div className="text-caption font-normal text-ink-2">{row.newMeta}</div>
                     )}
                   </td>
                   {!p.readOnly && (
