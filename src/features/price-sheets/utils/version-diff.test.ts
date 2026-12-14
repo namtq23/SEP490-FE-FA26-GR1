@@ -4,22 +4,37 @@ import type { ServiceItem } from '@/features/suppliers/services/service-item.typ
 import type { PriceCell } from '../services/price-sheet.types';
 import { versionDiff } from './version-diff';
 
-const segment: MarketSegment = { id: 'seg-1', name: 'Nội địa', code: 'DOM', countryIds: [], active: true };
+const segment: MarketSegment = {
+  id: 'seg-1',
+  name: 'Nội địa',
+  code: 'DOM',
+  countries: [],
+  markupMinPct: 5,
+  markupMaxPct: 20,
+  sortOrder: 1,
+};
 const hotelItem: ServiceItem = {
   id: 'item-1',
   supplierId: 'sup-1',
+  code: 'DLX',
   type: 'hotel',
   name: 'Phòng Deluxe',
-  unit: 'phòng/đêm',
+  isRoh: false,
+  capacity: 2,
   active: true,
+  sortOrder: 1,
 };
 const vehicleItem: ServiceItem = {
   id: 'item-2',
   supplierId: 'sup-2',
+  code: 'BUS45',
   type: 'vehicle',
   name: 'Xe 45 chỗ',
-  unit: 'chuyến',
+  standardKm: 100,
+  standardHours: 8,
+  seats: 45,
   active: true,
+  sortOrder: 2,
 };
 
 const cell = (overrides: Partial<PriceCell> = {}): PriceCell => ({
