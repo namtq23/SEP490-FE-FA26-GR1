@@ -1,4 +1,4 @@
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useMemo, useState } from 'react';
@@ -59,10 +59,11 @@ function SearchableFilterSelect({
 
 /** Lọc người dùng: tên/mã NV/email · bộ phận · vai trò · trạng thái (ghi lên URL). */
 export function UserFilters({ values, onChange, isFiltered, onClear }: UserFiltersProps) {
+  const [q, setQ] = useFilterBarSearch(values.q, (next) => onChange('q', next));
   return (
     <FilterBar
-      search={values.q}
-      onSearchChange={(v) => onChange('q', v)}
+      search={q}
+      onSearchChange={setQ}
       searchPlaceholder="Tìm theo tên, mã NV, email…"
       isFiltered={isFiltered}
       onClear={onClear}

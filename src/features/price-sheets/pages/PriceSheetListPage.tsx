@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -47,6 +47,7 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
     [scopedKey],
   );
   const { values, setFilter, clear, isFiltered } = useUrlFilters(defaults);
+  const [q, setQ] = useFilterBarSearch(values.q, (next) => setFilter('q', next));
   const sheets = usePriceSheets();
   const direct = useDirectPriceSheets(!transportOnly);
   const seasons = useSeasons();
@@ -99,8 +100,8 @@ function PriceSheetListContent({ transportOnly = false }: { transportOnly?: bool
       />
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar
-          search={values.q}
-          onSearchChange={(v) => setFilter('q', v)}
+          search={q}
+          onSearchChange={setQ}
           searchPlaceholder="Tìm nhà cung cấp hoặc mã HĐ"
           isFiltered={isFiltered}
           onClear={clear}

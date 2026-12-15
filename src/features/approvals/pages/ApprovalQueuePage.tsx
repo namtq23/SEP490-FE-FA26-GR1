@@ -4,7 +4,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -49,6 +49,7 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
   const scoped = transportOnly ? (['vehicle'] as ServiceType[]) : user ? editableServiceTypes(user) : null;
   const queue = useApprovalQueue(scoped ? { serviceTypes: scoped } : {});
   const { values, setFilter, clear, isFiltered } = useUrlFilters(DEFAULTS);
+  const [searchInput, setSearchInput] = useFilterBarSearch(values.q, (next) => setFilter('q', next));
   const [nowMs] = useState(() => Date.now());
   const columns = useMemo(() => queueColumns(nowMs), [nowMs]);
   const types = scoped ?? SERVICE_TYPE_ORDER;
@@ -83,8 +84,8 @@ function ApprovalQueueContent({ transportOnly = false }: { transportOnly?: boole
     <>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <FilterBar
-          search={values.q}
-          onSearchChange={(v) => setFilter('q', v)}
+          search={searchInput}
+          onSearchChange={setSearchInput}
           searchPlaceholder="Tìm NCC hoặc mã HĐ"
           lockedChips={deptChip}
           isFiltered={isFiltered}

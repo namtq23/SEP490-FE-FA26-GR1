@@ -1,4 +1,4 @@
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { filterServiceTypes, SERVICE_TYPE_LABELS } from '@/lib/labels';
 import type { Region } from '@/features/settings/services/catalog.types';
@@ -26,10 +26,11 @@ export function SupplierFilters({
   onClear,
   advanced = true,
 }: SupplierFiltersProps) {
+  const [q, setQ] = useFilterBarSearch(values.q, (next) => onChange('q', next));
   return (
     <FilterBar
-      search={values.q}
-      onSearchChange={(v) => onChange('q', v)}
+      search={q}
+      onSearchChange={setQ}
       searchPlaceholder={advanced ? 'Tìm theo tên NCC, mã, mã HĐ' : 'Tìm theo tên NCC, mã'}
       isFiltered={isFiltered}
       onClear={onClear}

@@ -1,11 +1,11 @@
 import { Plus } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { Banner } from '@/components/common/Banner';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { DataTable } from '@/components/common/DataTable';
 import { EmptyState } from '@/components/common/EmptyState';
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { useUrlFilters } from '@/components/common/FilterBar/use-url-filters';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Button } from '@/components/ui/button';
@@ -21,7 +21,6 @@ import type { Season, SeasonType } from '../services/catalog.types';
 import { SEASON_TYPE_LABELS } from '../utils/season-utils';
 
 const DEFAULTS = { q: '', type: 'all', expired: '1' };
-const DEBOUNCE_MS = 300;
 
 /** S24 — Cấu hình › Mùa: CRUD bằng Sheet; mùa đang dùng không xoá được (Xoá vô hiệu + Tắt mùa). */
 export function SeasonsPage() {
@@ -33,25 +32,20 @@ export function SeasonsPage() {
   const toggle = useSetSeasonDisabled();
   const remove = useDeleteSeason();
   const { values, setFilter, clear, isFiltered } = useUrlFilters(DEFAULTS);
+  const [q, setQ] = useFilterBarSearch(values.q, (next) => setFilter('q', next));
   const [sheet, setSheet] = useState<{ open: boolean; season?: Season }>({ open: false });
   const [deleting, setDeleting] = useState<Season | null>(null);
   const now = today();
-  /** Debounce ô tìm kiếm trước khi lọc (khớp cách làm ở màn Người dùng). */
-  const [debouncedQ, setDebouncedQ] = useState(values.q);
-  useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQ(values.q), DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [values.q]);
 
   const rows = useMemo(() => {
-    const q = debouncedQ.trim().toLowerCase();
+    const needle = q.trim().toLowerCase();
     return seasons.data?.filter(
       (s) =>
         (values.expired === '1' || s.endDate >= now) &&
         (values.type === 'all' || s.type === values.type) &&
-        (!q || s.name.toLowerCase().includes(q) || s.code.toLowerCase().includes(q)),
+        (!needle || s.name.toLowerCase().includes(needle) || s.code.toLowerCase().includes(needle)),
     );
-  }, [seasons.data, debouncedQ, values.type, values.expired, now]);
+  }, [seasons.data, q, values.type, values.expired, now]);
 
   const columns = useMemo(
     () =>
@@ -85,8 +79,8 @@ export function SeasonsPage() {
       <SettingsTabs />
       <div className="rounded-xl border border-rule bg-sheet p-3 shadow-card">
         <FilterBar
-          search={values.q}
-          onSearchChange={(v) => setFilter('q', v)}
+          search={q}
+          onSearchChange={setQ}
           searchPlaceholder="Tìm mùa theo tên, mã…"
           isFiltered={isFiltered}
           onClear={clear}
