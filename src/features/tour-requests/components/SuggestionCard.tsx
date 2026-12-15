@@ -67,7 +67,7 @@ export function SuggestionCard({
       aria-current={selected || undefined}
       onClick={(e) => {
         // Bấm vào vùng trống của thẻ cũng mở chi tiết; link/nút bên trong giữ hành vi riêng.
-        if (onSelect && !(e.target as HTMLElement).closest('a,button')) onSelect();
+        if (onSelect && !(e.target as HTMLElement).closest('a,button,summary,details')) onSelect();
       }}
     >
       <header className={s.cardHead}>
