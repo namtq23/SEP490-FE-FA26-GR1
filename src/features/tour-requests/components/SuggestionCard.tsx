@@ -1,5 +1,6 @@
+import { useId, useState } from 'react';
 import { Link } from 'react-router';
-import { PanelRightOpen } from 'lucide-react';
+import { ChevronDown, PanelRightOpen } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import type { ScorePart, SuggestionCandidate, SuggestionEstimate } from '../services/tour-request-ai.types';
@@ -55,6 +56,9 @@ export function SuggestionCard({
   onSelect?: () => void;
 }) {
   const side = budgetSide(c);
+  // Phần điểm, thị trường, rủi ro/thế mạnh dài: thu gọn mặc định, bấm "Xem thêm" mới hiện.
+  const [showWhy, setShowWhy] = useState(false);
+  const whyId = useId();
   const weights = c.marketFit
     ? { area: 0.3, days: 0.15, stars: 0.1, market: 0.1, semantic: 0.2 }
     : SCORE_PART_WEIGHT;
@@ -107,24 +111,6 @@ export function SuggestionCard({
         </p>
       ) : (
         <>
-          <ul className={s.bars} aria-label="Các phần điểm">
-            {PARTS.map((p) => (
-              <li key={p} title={`Trọng số ${Math.round(weights[p] * 100)}%`}>
-                <span>{SCORE_PART_LABEL[p]}</span>
-                <progress
-                  className={s.bar}
-                  max={100}
-                  value={Math.round((c.scoreParts[p] ?? 0) * 100)}
-                  aria-hidden
-                />
-                <span className={s.subtle}>{Math.round((c.scoreParts[p] ?? 0) * 100)}%</span>
-              </li>
-            ))}
-          </ul>
-          {c.scoreParts.feedback !== undefined && (
-            <p>Phản hồi khách: {Math.round(c.scoreParts.feedback * 100)}% (trọng số 15%)</p>
-          )}
-          <SuggestionMarket c={c} />
           <div className={s.price}>
             {c.estimate ? (
               <>
@@ -158,6 +144,39 @@ export function SuggestionCard({
                 <li key={d}>{d}</li>
               ))}
             </ul>
+          )}
+          <Button
+            variant="link"
+            size="sm"
+            className="self-start"
+            aria-expanded={showWhy}
+            aria-controls={whyId}
+            onClick={() => setShowWhy((v) => !v)}
+          >
+            {showWhy ? 'Ẩn bớt' : 'Xem thêm điểm và phản hồi'}
+            <ChevronDown aria-hidden className={showWhy ? 'rotate-180' : undefined} />
+          </Button>
+          {showWhy && (
+            <div id={whyId} className="flex flex-col gap-2">
+              <ul className={s.bars} aria-label="Các phần điểm">
+                {PARTS.map((p) => (
+                  <li key={p} title={`Trọng số ${Math.round(weights[p] * 100)}%`}>
+                    <span>{SCORE_PART_LABEL[p]}</span>
+                    <progress
+                      className={s.bar}
+                      max={100}
+                      value={Math.round((c.scoreParts[p] ?? 0) * 100)}
+                      aria-hidden
+                    />
+                    <span className={s.subtle}>{Math.round((c.scoreParts[p] ?? 0) * 100)}%</span>
+                  </li>
+                ))}
+              </ul>
+              {c.scoreParts.feedback !== undefined && (
+                <p>Phản hồi khách: {Math.round(c.scoreParts.feedback * 100)}% (trọng số 15%)</p>
+              )}
+              <SuggestionMarket c={c} />
+            </div>
           )}
           {(action || onSelect) && (
             <div className={s.actions}>
