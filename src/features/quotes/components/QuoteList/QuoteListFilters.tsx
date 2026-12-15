@@ -1,6 +1,6 @@
 import { CalendarRange, ChevronDown } from 'lucide-react';
 import { DatePicker } from '@/components/common/DatePicker';
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { Button } from '@/components/ui/button';
 import { Label } from '@/components/ui/label';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -35,10 +35,11 @@ export function QuoteListFilters({
   onClear,
   searchPlaceholder = 'Tìm theo mã, đối tác, tour',
 }: QuoteListFiltersProps) {
+  const [search, setSearch] = useFilterBarSearch(values.search, (next) => onChange({ search: next }));
   return (
     <FilterBar
-      search={values.search}
-      onSearchChange={(v) => onChange({ search: v })}
+      search={search}
+      onSearchChange={setSearch}
       searchPlaceholder={searchPlaceholder}
       isFiltered={isFiltered}
       onClear={onClear}

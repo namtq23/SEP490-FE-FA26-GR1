@@ -1,6 +1,6 @@
 import type { ServiceType } from '@/types/common';
 import { DatePicker } from '@/components/common/DatePicker';
-import { FilterBar } from '@/components/common/FilterBar';
+import { FilterBar, useFilterBarSearch } from '@/components/common/FilterBar';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
@@ -48,10 +48,11 @@ export function RateFilters({
   allowedTypes = SERVICE_TYPE_ORDER,
 }: RateFiltersProps) {
   const starValue = values.star === ALL ? null : values.star.split(',');
+  const [q, setQ] = useFilterBarSearch(values.q, (next) => onChange('q', next));
   return (
     <FilterBar
-      search={values.q}
-      onSearchChange={(v) => onChange('q', v)}
+      search={q}
+      onSearchChange={setQ}
       searchPlaceholder="Tìm NCC hoặc dịch vụ"
       isFiltered={isFiltered}
       onClear={onClear}
