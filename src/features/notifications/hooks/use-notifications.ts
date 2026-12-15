@@ -3,11 +3,12 @@ import { notificationService } from '../services/notification.service';
 
 export const notificationKeys = { all: ['notifications'] as const };
 
-export function useNotifications() {
+export function useNotifications(enabled = true) {
   const query = useQuery({
     queryKey: notificationKeys.all,
     queryFn: notificationService.list,
-    refetchInterval: 60_000,
+    refetchInterval: enabled ? 60_000 : false,
+    enabled,
   });
   const unread = query.data?.filter((n) => !n.read).length ?? 0;
   return { ...query, unread };

@@ -13,8 +13,8 @@ import { usePaxTierPricing, useQuotationPricing } from './use-quotation-pricing'
 
 /** Người lập (tên in ở "Prepared by") + ngày hôm nay cho bản gửi khách của báo giá thật. */
 export function useApiPrintContext(detail: BackendQuotationDetail): ApiPrintContext {
-  const { user } = usePermissions();
-  const users = useUsers().data;
+  const { user, can } = usePermissions();
+  const users = useUsers(undefined, can('admin.view') && Number(user?.id) !== detail.createdBy).data;
   // Phụ thu theo phương án của báo giá API (E1-06) bản in tự cộng từ các dòng; số này cho bản gửi trước 0045.
   const supplement = useQuotationPricing(String(detail.id)).data?.singleSupplement.effective;
   return useMemo(() => {

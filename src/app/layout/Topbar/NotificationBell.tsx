@@ -9,6 +9,7 @@ import { formatDateTime } from '@/lib/format';
 import { cn } from '@/lib/utils';
 import { Badge } from '@/components/ui/badge';
 import { APPROVAL_NOTIFICATION_BADGE } from '@/features/quotes/utils/approval-badge';
+import { usePermissions } from '@/features/auth/hooks/use-permissions';
 import {
   useMarkAllNotificationsRead,
   useMarkNotificationRead,
@@ -19,11 +20,15 @@ import type { Notification } from '@/features/notifications/services/notificatio
 /** Chuông thông báo: số chưa đọc; 10 mục mới nhất; bấm → tới màn xử lý và đánh dấu đã đọc. Không toast đẩy. */
 export function NotificationBell() {
   const { t } = useLanguage();
+  const { can } = usePermissions();
+  const canView = can('quotes.view') || can('price_sheets.view') || can('rates.view');
   const [open, setOpen] = useState(false);
   const navigate = useNavigate();
-  const { data, unread, isError } = useNotifications();
+  const { data, unread, isError } = useNotifications(canView);
   const markRead = useMarkNotificationRead();
   const markAll = useMarkAllNotificationsRead();
+
+  if (!canView) return null;
 
   const openItem = (n: Notification) => {
     if (!n.read) markRead.mutate(n.id);

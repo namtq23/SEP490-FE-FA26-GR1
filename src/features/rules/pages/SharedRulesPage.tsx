@@ -26,7 +26,7 @@ export function SharedRulesPage() {
   const canApprove = can('shared_rules.approve');
   const canPropose = can('shared_rules.propose');
   const shared = useSharedRules();
-  const users = useUsers();
+  const users = useUsers(undefined, can('admin.view'));
   const lookup = useRuleLookup();
   const propose = useProposeShared();
   const duplicate = useDuplicateShared();
