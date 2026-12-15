@@ -16,11 +16,11 @@ import type { QuotationCalculation } from '../utils/pricing.types';
 
 /** Tra cứu cho bản gửi khách: tên NCC EN/中文, số sao, khu vực, người lập. */
 export function usePrintLookups(quote: Quotation | undefined): PrintLookups | undefined {
-  const { user } = usePermissions();
+  const { user, can } = usePermissions();
   const suppliers = useSuppliers().data;
   const tiers = useStarTiers().data;
   const regions = useRegions().data;
-  const users = useUsers().data;
+  const users = useUsers(undefined, can('admin.view') && !!quote && quote.ownerId !== user?.id).data;
   return useMemo(() => {
     if (!quote) return undefined;
     const owner = quote.ownerId === user?.id ? user?.name : users?.data?.find((u) => u.id === quote.ownerId)?.name;

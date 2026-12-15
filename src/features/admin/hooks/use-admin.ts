@@ -18,11 +18,12 @@ export const adminKeys = {
   audit: (filter: AuditFilter) => [...adminKeys.all, 'audit', filter] as const,
 };
 
-export const useUsers = (filter?: UserListFilter) =>
+export const useUsers = (filter?: UserListFilter, enabled = true) =>
   useQuery({
     queryKey: adminKeys.users(filter),
     queryFn: () => adminService.listUsers(filter),
     placeholderData: keepPreviousData,
+    enabled,
   });
 export const usePermissionMatrix = () =>
   useQuery({ queryKey: adminKeys.matrix(), queryFn: adminService.getPermissionMatrix });

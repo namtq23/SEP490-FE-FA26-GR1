@@ -48,7 +48,7 @@ export function QuoteBuilder({ quote }: { quote: Quotation }) {
   const regions = useMemo(() => regionData ?? [], [regionData]);
   const partners = usePartnerSuggestions().data ?? [];
   const revisions = useQuotationRevisions(quote.id).data ?? [];
-  const users = useUsers().data;
+  const users = useUsers(undefined, can('admin.view') && quote.ownerId !== user?.id).data;
   const [drawer, setDrawer] = useState<{ open: boolean; type?: ServiceType }>({ open: false });
   const [editDay, setEditDay] = useState<QuotationDay | null>(null);
   const ruleToggle = useRuleToggle(draft, calculation, actions);
