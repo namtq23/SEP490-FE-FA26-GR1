@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router';
 import type { ColumnDef } from '@tanstack/react-table';
 import { Map as MapIcon, Plus, Search, X } from 'lucide-react';
 import { EmptyState } from '@/components/common/EmptyState';
+import { useFilterBarSearch } from '@/components/common/FilterBar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { usePermissions } from '@/features/auth/hooks/use-permissions';
@@ -132,6 +133,7 @@ export function TourListPage() {
       { replace: true },
     );
   }
+  const [q, setQ] = useFilterBarSearch(params.get('q') ?? '', (next) => filter('q', next));
   return (
     <TourPage>
       <TourHeading
@@ -161,8 +163,8 @@ export function TourListPage() {
             <Input
               aria-label="Tìm chương trình"
               placeholder="Tên hoặc mã chương trình (vd TM-0131)…"
-              value={params.get('q') ?? ''}
-              onChange={(e) => filter('q', e.target.value)}
+              value={q}
+              onChange={(e) => setQ(e.target.value)}
             />
           </div>
         </TourField>
