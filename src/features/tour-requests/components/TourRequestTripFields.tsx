@@ -1,4 +1,3 @@
-import { X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
 import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
@@ -7,6 +6,7 @@ import type { ConfidenceField } from '../services/tour-request-ai.types';
 import type { FieldHint } from '../utils/tour-request-ai';
 import type { TourRequestFormValues } from '../utils/tour-request-form';
 import { HintedField } from './HintedField';
+import { ProvincePicker } from './ProvincePicker';
 import s from './TourRequestUi.module.css';
 
 type Hints = Partial<Record<ConfidenceField, FieldHint>>;
@@ -33,38 +33,16 @@ export function TourRequestTripFields({
   const provinces = (areas.data ?? []).filter((a) => /vi[eệ]t\s*nam/i.test(a.countryName));
   const nameOf = (id: number) =>
     provinces.find((a) => Number(a.id) === id)?.name ?? areaNames[id] ?? `#${id}`;
-  const left = provinces.filter((a) => !values.areaIds.includes(Number(a.id)));
   return (
     <>
       <HintedField label="Tỉnh/thành của chuyến" hint={hints.destinations} as="div">
-        <div className={s.chips}>
-          {values.areaIds.map((id) => (
-            <span key={id} className={s.chip}>
-              {nameOf(id)}
-              <button
-                type="button"
-                aria-label={`Bỏ ${nameOf(id)}`}
-                onClick={() => set({ areaIds: values.areaIds.filter((x) => x !== id) })}
-              >
-                <X aria-hidden size={14} />
-              </button>
-            </span>
-          ))}
-          <select
-            aria-label="Thêm tỉnh/thành"
-            className={s.select}
-            value=""
-            disabled={areas.isPending}
-            onChange={(e) => e.target.value && set({ areaIds: [...values.areaIds, Number(e.target.value)] })}
-          >
-            <option value="">{areas.isPending ? 'Đang tải…' : '+ Thêm tỉnh/thành'}</option>
-            {left.map((a) => (
-              <option key={a.id} value={a.id}>
-                {a.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <ProvincePicker
+          options={provinces.map((a) => ({ id: Number(a.id), name: a.name }))}
+          value={values.areaIds}
+          onChange={(areaIds) => set({ areaIds })}
+          nameOf={nameOf}
+          loading={areas.isPending}
+        />
       </HintedField>
       <div className={s.grid}>
         <HintedField label="Ngày về dự kiến" hint={hints.dates}>

@@ -556,3 +556,27 @@
   align-items: center;
   gap: 4px;
 }
+/* Ô chọn tỉnh/thành gõ để lọc (ProvincePicker). Danh sách nằm trong luồng để không bị khung hộp thoại cắt. */
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+.options {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-md, 6px);
+  background: var(--sheet);
+  padding: 4px 0;
+}
+.option {
+  padding: 6px 10px;
+  font-size: 14px;
+  cursor: pointer;
+}
+.option[aria-selected='true'] {
+  background: var(--sheet-2);
+  color: var(--ink);
+}
