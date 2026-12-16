@@ -2,6 +2,7 @@ import { X } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { useSegments, useStarTiers } from '@/features/settings/hooks/use-catalog';
 import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
+import { onDatePaste } from '@/lib/date-paste';
 import type { ConfidenceField } from '../services/tour-request-ai.types';
 import type { FieldHint } from '../utils/tour-request-ai';
 import type { TourRequestFormValues } from '../utils/tour-request-form';
@@ -73,6 +74,7 @@ export function TourRequestTripFields({
             min={values.startDate || undefined}
             value={values.endDate}
             onChange={(e) => set({ endDate: e.target.value })}
+            onPaste={onDatePaste((endDate) => set({ endDate }))}
           />
         </HintedField>
         <HintedField label="Hướng dẫn viên đi theo đoàn" hint={hints.guests}>

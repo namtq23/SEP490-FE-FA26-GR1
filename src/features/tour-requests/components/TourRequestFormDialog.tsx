@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { PartnerPicker } from '@/features/partners/components/PartnerPicker';
 import { useAreas } from '@/features/settings/hooks/use-visa-exemptions';
+import { onDatePaste } from '@/lib/date-paste';
 import { useTourRequestMutation } from '../hooks/use-tour-requests';
 import type { TourRequest } from '../services/tour-requests.types';
 import type { ConfidenceField, ParseResult } from '../services/tour-request-ai.types';
@@ -87,6 +88,7 @@ export function TourRequestFormDialog({
           if (type === 'number') setGuestTouched(true);
           set({ [key]: type === 'number' ? sanitizeGuests(e.target.value) : e.target.value });
         }}
+        onPaste={type === 'date' ? onDatePaste((date) => set({ [key]: date })) : undefined}
       />
       {key === 'startDate' && pastStart && (
         <span role="note" className={s.lowTag}>
