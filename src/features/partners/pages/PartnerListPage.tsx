@@ -9,6 +9,7 @@ import { Banner } from '@/components/common/Banner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { USE_MOCK } from '@/lib/config';
+import { useSegments } from '@/features/settings/hooks/use-catalog';
 import { usePartners, usePartnerAccess } from '../hooks/use-partners';
 import { PartnerFormDialog } from '../components/PartnerFormDialog';
 import { PartnerError } from '../components/PartnerError';
@@ -17,6 +18,11 @@ import s from '../components/PartnerUi.module.css';
 import { partnerCountryName } from '../utils/partner-validation';
 
 /** Cột danh sách đối tác — dùng DataTable chung để khung, lề, chiều cao dòng giống các danh sách khác. */
+const FILTER_KEYS = ['q', 'country', 'segment'] as const;
+/** Select gốc cùng khung với <Input> để hàng lọc thẳng hàng. */
+const SELECT_CLASS =
+  'h-8 w-full min-w-44 rounded-md border border-rule-strong bg-sheet px-2 text-base outline-none md:text-table focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50';
+
 const columns: ColumnDef<Partner, unknown>[] = [
   {
     id: 'name',
@@ -62,9 +68,13 @@ export function PartnerListPage() {
   const [params, setParams] = useSearchParams();
   const page = Math.max(1, Number(params.get('page')) || 1);
   const pageSize = pageSizeFromParams(params);
+  const segmentId = Number(params.get('segment')) || undefined;
+  const segments = useSegments();
+  const segmentOptions = (segments.data ?? []).filter((v) => !v.disabled || Number(v.id) === segmentId);
   const query = usePartners({
     search: params.get('q') ?? '',
     country: params.get('country') ?? '',
+    marketSegmentId: segmentId,
     page,
     pageSize,
   });
@@ -94,13 +104,13 @@ export function PartnerListPage() {
         }
       />
       <form
-        key={`${params.get('q')}-${params.get('country')}`}
+        key={FILTER_KEYS.map((k) => params.get(k)).join('-')}
         className={s.filters}
         onSubmit={(e) => {
           e.preventDefault();
           const data = new FormData(e.currentTarget);
           const next = new URLSearchParams();
-          for (const key of ['q', 'country']) {
+          for (const key of FILTER_KEYS) {
             const value = String(data.get(key) ?? '').trim();
             if (value) next.set(key, value);
           }
@@ -127,11 +137,28 @@ export function PartnerListPage() {
             placeholder="Ví dụ: TW"
           />
         </label>
+        <label className={s.field}>
+          <span>Phân khúc thị trường</span>
+          <select
+            name="segment"
+            aria-label="Lọc phân khúc thị trường"
+            className={SELECT_CLASS}
+            defaultValue={segmentId ? String(segmentId) : ''}
+            onChange={(e) => e.currentTarget.form?.requestSubmit()}
+          >
+            <option value="">Tất cả phân khúc</option>
+            {segmentOptions.map((v) => (
+              <option key={v.id} value={v.id} title={v.countries.join(', ')}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+        </label>
         <Button type="submit" variant="outline">
           <Search aria-hidden />
           Tìm kiếm
         </Button>
-        {(params.has('q') || params.has('country')) && (
+        {FILTER_KEYS.some((k) => params.has(k)) && (
           <Button variant="ghost" type="button" onClick={() => setParams({})}>
             Xoá lọc
           </Button>

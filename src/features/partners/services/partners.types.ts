@@ -14,6 +14,8 @@ export type PartnerInput = Pick<Partner, 'code' | 'name' | 'country' | 'contactN
 export interface PartnerQuery {
   search?: string;
   country?: string;
+  /** Phân khúc thị trường: BE lọc đối tác có quốc gia thuộc danh sách nước của phân khúc. */
+  marketSegmentId?: number;
   page?: number;
   pageSize?: number;
 }
