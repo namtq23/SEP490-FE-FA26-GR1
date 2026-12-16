@@ -15,8 +15,20 @@ const input: TourRequestInput = {
 describe('partner tour request API contract', () => {
   it('lists with the supplied filters on the paginated endpoint', async () => {
     const get = vi.spyOn(httpClient, 'get').mockResolvedValue({ data: [], meta: { total: 0 } });
-    await tourRequestsService.list({ search: 'YC', partnerAgentId: 7, page: 2 });
-    expect(get).toHaveBeenCalledWith('/tour-requests', { search: 'YC', partnerAgentId: 7, page: 2 });
+    await tourRequestsService.list({
+      search: 'YC',
+      partnerAgentId: 7,
+      marketSegmentId: 3,
+      sort: 'departure_asc',
+      page: 2,
+    });
+    expect(get).toHaveBeenCalledWith('/tour-requests', {
+      search: 'YC',
+      partnerAgentId: 7,
+      marketSegmentId: 3,
+      sort: 'departure_asc',
+      page: 2,
+    });
   });
   it('creates and patches by numeric id so duplicate codes stay distinct', async () => {
     const post = vi.spyOn(httpClient, 'post').mockResolvedValue({ id: 42 });

@@ -50,9 +50,13 @@ export type TourRequestInput = Pick<
       | 'budgetCurrency'
     >
   >;
+/** Thứ tự danh sách; API mặc định `newest` (mới ghi nhận trước). */
+export type TourRequestSort = 'newest' | 'oldest' | 'departure_asc' | 'departure_desc';
 export interface TourRequestQuery {
   search?: string;
   partnerAgentId?: number;
+  marketSegmentId?: number;
+  sort?: TourRequestSort;
   page?: number;
   pageSize?: number;
 }
