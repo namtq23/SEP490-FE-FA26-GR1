@@ -29,7 +29,8 @@ export interface TourQuotationRef {
   status: string;
   startDate: string;
 }
-export type PricePreviewStatus = 'PRICED' | 'NO_LINK' | 'NO_PRICE' | 'MULTIPLE' | 'INCOMPLETE';
+/** UNIT_MISMATCH do FE tự suy ra: có giá nhưng đơn vị dòng không dùng được giá đó (BE sẽ để chờ giá). */
+export type PricePreviewStatus = 'PRICED' | 'NO_LINK' | 'NO_PRICE' | 'MULTIPLE' | 'INCOMPLETE' | 'UNIT_MISMATCH';
 /** Số lượng gợi ý theo đoàn (BE): phòng = ⌈người/2⌉, suất ăn/vé = số người, xe = loại ghế đủ chỗ. */
 export interface QuantitySuggestion {
   /** null khi không gợi ý được (đơn vị lạ, chưa phân loại…) — FE tự dùng công thức địa phương. */
@@ -42,6 +43,8 @@ export interface PricePreviewRow {
   dayNumber: number;
   date: string;
   status: PricePreviewStatus;
+  /** Chỉ có khi UNIT_MISMATCH: đơn vị đang chọn ở dòng. */
+  rowUnit?: string | null;
   price: {
     id: number;
     netPrice: number;

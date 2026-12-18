@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { PricePreviewRow } from '../services/tour-quotation.api';
-import { previewLabel, previewSummary } from './price-preview';
+import { checkPreviewUnit, previewLabel, previewSummary, quoteUnitsMatch } from './price-preview';
 
 const base: PricePreviewRow = {
   tourItemId: 1,
@@ -34,5 +34,25 @@ describe('previewSummary', () => {
       pending: 2,
       total: 3,
     });
+  });
+});
+
+describe('đơn vị dòng so với đơn vị giá', () => {
+  const route: PricePreviewRow = {
+    ...priced,
+    price: { id: 3, netPrice: 1926000, currencyCode: 'VND', pricingUnit: 'PACKAGE', supplierName: 'Bắc Hành' },
+  };
+  it('xe theo chuyến dùng được giá gói của tuyến, xe/ngày thì không', () => {
+    expect(quoteUnitsMatch('TRIP', 'PACKAGE', 'TRANSPORT')).toBe(true);
+    expect(quoteUnitsMatch('VEHICLE_DAY', 'PACKAGE', 'TRANSPORT')).toBe(false);
+    expect(quoteUnitsMatch('PAX', 'PERSON', 'DINING')).toBe(true);
+    expect(quoteUnitsMatch('TABLE', 'PERSON', 'DINING')).toBe(false);
+  });
+  it('báo không khớp thay vì báo có giá, và không tính vào số dòng tự có giá', () => {
+    expect(checkPreviewUnit(route, 'TRIP', 'TRANSPORT')).toBe(route);
+    const bad = checkPreviewUnit(route, 'VEHICLE_DAY', 'TRANSPORT')!;
+    expect(bad.status).toBe('UNIT_MISMATCH');
+    expect(previewLabel(bad)).toMatchObject({ tone: 'warn', text: 'Giá tính theo gói, dòng đang theo xe/ngày' });
+    expect(previewSummary([bad, route]).priced).toBe(1);
   });
 });

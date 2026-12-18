@@ -9,7 +9,7 @@ import { suggestRows } from '../utils/quote-rows';
 import { UNIT_OPTIONS, unitLabel } from '../utils/tour-items';
 import { TourNotice } from './TourUi';
 import type { PricePreviewRow, QuantitySuggestion } from '../services/tour-quotation.api';
-import { previewLabel, previewSummary } from '../utils/price-preview';
+import { checkPreviewUnit, previewLabel, previewSummary } from '../utils/price-preview';
 import { QuotePriceChooser } from './QuotePriceChooser';
 import { addDays } from '@/lib/dates';
 import s from './TourQuoteQuantities.module.css';
@@ -39,11 +39,20 @@ export function TourQuoteQuantities({
   // Giữ chữ người dùng gõ sai (vd "2a") để hiện lại trong ô, số thì lưu vào rows.
   const [rawQty, setRawQty] = useState<Record<number, string>>({});
   const [rawTimes, setRawTimes] = useState<Record<number, string>>({});
-  const byItem = new Map(preview?.rows?.map((r) => [r.tourItemId, r]));
+  const categoryOf = new Map(services.map((i) => [i.id, i.serviceCategory]));
+  // Dòng có giá nhưng đơn vị đang chọn không dùng được giá đó thì BE sẽ để chờ giá: báo ngay ở đây.
+  const byItem = new Map(
+    preview?.rows?.map((r) => [
+      r.tourItemId,
+      checkPreviewUnit(r, rows[r.tourItemId]?.unit, categoryOf.get(r.tourItemId) ?? null)!,
+    ]),
+  );
   // Dòng đã chọn giá tay tính như có giá.
   const summary = preview?.rows
     ? previewSummary(
-        preview.rows.map((r) => (rows[r.tourItemId]?.price ? { ...r, status: 'PRICED' as const } : r)),
+        preview.rows.map((r) =>
+          rows[r.tourItemId]?.price ? { ...r, status: 'PRICED' as const } : (byItem.get(r.tourItemId) ?? r),
+        ),
       )
     : null;
   const patch = (id: number, value: Partial<QuantityRow>) =>
