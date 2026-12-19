@@ -32,7 +32,7 @@ export function PickTourView() {
       />
       <section className="flex flex-col gap-4" aria-label="Chọn chương trình mẫu">
         <div className="relative max-w-md">
-          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted" />
+          <Search aria-hidden className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -83,15 +83,15 @@ export function PickTourView() {
                   to={`/tours/${tour.id}/quotation/new`}
                   className="flex h-full flex-col gap-2 rounded-xl border border-rule bg-sheet p-4 shadow-card transition hover:border-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                 >
-                  <span className="text-caption text-muted">{tour.code}</span>
+                  <span className="text-caption text-muted-foreground">{tour.code}</span>
                   <span className="text-body font-medium">{tour.name}</span>
-                  <span className="mt-auto flex items-center gap-3 text-caption text-muted">
+                  <span className="mt-auto flex items-center gap-3 text-caption text-muted-foreground">
                     <span className="inline-flex items-center gap-1">
                       <CalendarRange aria-hidden className="size-3.5" />
                       {tour.durationDays} ngày · {tour.plannedDayCount} ngày đã soạn
                     </span>
                   </span>
-                  <span className="text-caption text-muted">Người tạo: {tour.createdByName}</span>
+                  <span className="text-caption text-muted-foreground">Người tạo: {tour.createdByName}</span>
                 </Link>
               </li>
             ))}
