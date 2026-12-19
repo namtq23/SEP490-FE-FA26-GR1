@@ -105,25 +105,6 @@ export function ServiceItemSheet({
         >
           <Input {...fieldA11y('svc-name', err('name'))} {...register('name')} autoComplete="off" />
         </FormField>
-        <FormField
-          id="svc-code"
-          label="Mã dịch vụ"
-          required={!SUPPLIERS_API}
-          error={err('code')}
-          hint={
-            SUPPLIERS_API
-              ? 'Hệ thống tự tạo — cơ sở dữ liệu chưa lưu mã riêng'
-              : 'Dùng trong file Excel bảng giá'
-          }
-        >
-          <Input
-            {...fieldA11y('svc-code', err('code'), true)}
-            {...register('code', { setValueAs: (v: string) => v.toUpperCase() })}
-            className="font-mono uppercase"
-            disabled={SUPPLIERS_API}
-          />
-        </FormField>
-        <div className="hidden sm:block" />
         <ServiceTypeFields form={form} />
         {/* API thật: BE/DB chưa có cột tên EN/中文 cho dịch vụ khác hạng phòng (gói schema đợt 2) → khoá, không nhận rồi bỏ mất. */}
         <FormField
