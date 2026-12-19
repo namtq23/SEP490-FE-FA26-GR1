@@ -5,7 +5,7 @@ import { labels } from './types';
 import s from './operations-styles';
 import { RequestHistory } from './RequestHistory';
 import { TransportSummary } from './TransportSummary';
-import { bulkGuestActions, runBulk } from './bulk-guest-actions';
+import { bulkGuestActions, runBulk, undeliveredCount } from './bulk-guest-actions';
 const actionLabels: Record<string, string> = {
   SUBMITTED: 'Gửi yêu cầu',
   ACCEPTED: 'Nhận việc',
@@ -79,6 +79,9 @@ export function RequestPanel({
   const canConfirm = seller && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status) && !req.customerConfirmed;
   const confirmReady = !(req.kind === 'VISA' && (!req.details.rateId || !req.details.guestIds.length));
   const bulk = req.kind === 'VISA' && !closed ? bulkGuestActions(req, group.guests, staff, seller) : [];
+  // Backend chỉ cho hoàn tất phiếu khi mọi khách đã được Seller bàn giao: khoá nút sẵn để khỏi bấm nhầm.
+  const undelivered = req.kind === 'VISA' ? undeliveredCount(req, group.guests) : 0;
+  const completeLock = undelivered ? `Chờ Seller bàn giao ${undelivered} khách` : undefined;
   const hint = claimable
     ? 'Phiếu mở, chưa có người nhận. Bấm “Nhận việc” để phụ trách phiếu này.'
     : staff
@@ -90,8 +93,9 @@ export function RequestPanel({
             : req.details.rateId
               ? 'Đã chuẩn bị danh sách và giá. Chờ seller xác nhận với partner.'
               : 'Tiếp theo: chọn khách và giá visa ở tab “Hồ sơ khách”.',
-          PROCESSING:
-            'Hồ sơ đã nộp. Ghi “Có kết quả” khi có e-visa; seller bàn giao xong thì hoàn tất phiếu.',
+          PROCESSING: undelivered
+            ? `Hồ sơ đã nộp. Ghi “Có kết quả” khi có e-visa. ${completeLock} rồi mới hoàn tất phiếu.`
+            : 'Seller đã bàn giao visa cho cả đoàn. Hoàn tất phiếu.',
         }[req.status]
       : seller
         ? {
@@ -144,7 +148,12 @@ export function RequestPanel({
               </Button>
             )}
             {primary.map((status) => (
-              <Button key={status} disabled={pending} onClick={() => void send({ action: 'STATUS', status })}>
+              <Button
+                key={status}
+                disabled={pending || (status === 'COMPLETED' && !!completeLock)}
+                title={status === 'COMPLETED' ? completeLock : undefined}
+                onClick={() => void send({ action: 'STATUS', status })}
+              >
                 {actionLabels[status]}
               </Button>
             ))}

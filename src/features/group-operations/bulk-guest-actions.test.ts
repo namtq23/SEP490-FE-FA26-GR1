@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { bulkGuestActions, runBulk } from './bulk-guest-actions';
+import { bulkGuestActions, runBulk, undeliveredCount } from './bulk-guest-actions';
 import type { Detail, Request } from './types';
 
 const guest = (id: number, visaStatus: string, missing: string[] = []) =>
@@ -84,5 +84,18 @@ describe('runBulk', () => {
       ),
     ).toBe(false);
     expect(act).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('undeliveredCount', () => {
+  it('counts only guests in the ticket that are not delivered yet', () => {
+    const guests = [
+      guest(1, 'DELIVERED'),
+      guest(2, 'RESULT_READY'),
+      guest(3, 'PROCESSING'),
+      guest(4, 'MISSING'),
+    ];
+    expect(undeliveredCount(req('PROCESSING', [1, 2, 3]), guests)).toBe(2);
+    expect(undeliveredCount(req('PROCESSING', [1]), guests)).toBe(0);
   });
 });

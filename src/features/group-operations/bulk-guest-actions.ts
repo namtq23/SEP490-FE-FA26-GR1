@@ -36,6 +36,11 @@ export function bulkGuestActions(
   return actions.filter((a) => a.guestIds.length > 1);
 }
 
+/** Số khách trong phiếu chưa được Seller bàn giao visa; còn > 0 thì backend chưa cho hoàn tất phiếu. */
+export function undeliveredCount(req: Request, guests: Guest[]): number {
+  return guests.filter((g) => req.details.guestIds.includes(g.id) && g.visaStatus !== 'DELIVERED').length;
+}
+
 /** Gửi lần lượt từng khách, lấy revision mới của phiếu sau mỗi lần; dừng ở lỗi đầu tiên (trang đã báo lỗi). */
 export async function runBulk(
   act: (id: number, input: object) => Promise<unknown>,
