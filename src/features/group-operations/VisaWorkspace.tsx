@@ -12,12 +12,15 @@ export function VisaWorkspace({
   rates,
   save,
   pending,
+  onPrepared,
 }: {
   group: Detail;
   req: Request;
   rates: Rate[];
   save: (path: string, input: object, method?: 'post' | 'patch' | 'delete') => Promise<unknown>;
   pending: boolean;
+  /** Lưu xong danh sách và giá: việc tiếp theo nằm ở phiếu visa (chờ Seller xác nhận với partner). */
+  onPrepared?: () => void;
 }) {
   const [editing, setEditing] = useState(false);
   const [sharedOpen, setSharedOpen] = useState(false);
@@ -94,8 +97,10 @@ export function VisaWorkspace({
                 revision,
                 body: 'Nhân viên visa chuẩn bị danh sách và giá để seller xác nhận với partner',
               })
-            )
+            ) {
               setEditing(false);
+              if (ids.length) onPrepared?.();
+            }
           }}
         >
           <p>

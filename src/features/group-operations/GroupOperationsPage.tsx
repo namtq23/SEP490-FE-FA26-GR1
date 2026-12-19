@@ -237,6 +237,10 @@ function Workspace({ mode }: { mode: Mode }) {
                           rates={rates.data ?? []}
                           save={save}
                           pending={mutation.isPending}
+                          onPrepared={() => {
+                            setView('request');
+                            detailSection.current?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+                          }}
                         />
                       ))}
                   </div>
