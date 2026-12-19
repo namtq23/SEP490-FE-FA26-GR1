@@ -1,4 +1,3 @@
-import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { toast } from 'sonner';
 import { Banner } from '@/components/common/Banner';
@@ -13,24 +12,14 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Skeleton } from '@/components/ui/skeleton';
 import { errorMessage } from '@/lib/query';
-import { ROLE_ORDER } from '@/lib/labels';
 import { SinglePageLayout } from '@/app/layout/SinglePageLayout';
-import type { User } from '@/features/admin/services/user.types';
-import { DemoAccountCard } from '../../components/DemoAccountCard';
-import { OtherAccountsList } from '../../components/OtherAccountsList';
 import { useAuth } from '../../hooks/use-auth';
-import { useDemoAccounts } from '../../hooks/use-demo-accounts';
-import { isQuickDemo } from '../../utils/quick-demo';
 import { useLanguage } from '@/lib/i18n';
 
 export function LoginPage() {
-  const { login, loginAs, forgotPassword } = useAuth();
-  const accounts = useDemoAccounts();
+  const { login, forgotPassword } = useAuth();
   const { t } = useLanguage();
-  const [showOthers, setShowOthers] = useState(false);
-  const [showDemo, setShowDemo] = useState(false);
   const [pending, setPending] = useState(false);
   const [loginValue, setLoginValue] = useState('');
   const [passwordValue, setPasswordValue] = useState('');
@@ -38,11 +27,6 @@ export function LoginPage() {
   const [forgotEmail, setForgotEmail] = useState('');
   const [forgotPending, setForgotPending] = useState(false);
   const [forgotError, setForgotError] = useState<string | null>(null);
-
-  const primary = (accounts.data ?? [])
-    .filter(isQuickDemo)
-    .sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role));
-  const others = (accounts.data ?? []).filter((u) => !isQuickDemo(u));
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
@@ -52,17 +36,6 @@ export function LoginPage() {
       await login({ login: loginValue.trim(), password: passwordValue });
     } catch (error) {
       setPasswordValue('');
-      toast.error(errorMessage(error));
-    } finally {
-      setPending(false);
-    }
-  };
-
-  const enter = async (user: User) => {
-    setPending(true);
-    try {
-      await loginAs(user.id);
-    } catch (error) {
       toast.error(errorMessage(error));
     } finally {
       setPending(false);
@@ -178,46 +151,6 @@ export function LoginPage() {
         </DialogContent>
       </Dialog>
 
-      <div className="border-t border-rule pt-6">
-        <Button
-          variant="ghost"
-          size="sm"
-          className="text-ink-2 hover:text-ink"
-          onClick={() => setShowDemo((v) => !v)}
-          aria-expanded={showDemo}
-        >
-          {t.login.quickDemo} {showDemo ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-        </Button>
-
-        {showDemo && (
-          <div className="mt-4">
-            <p className="mb-3 text-caption text-ink-3">{t.login.quickDemoHint}</p>
-            {accounts.isError && <Banner variant="danger" title={t.login.demoLoadError} className="mb-4" />}
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {accounts.isLoading
-                ? Array.from({ length: 5 }, (_, i) => <Skeleton key={i} className="h-24 w-full" />)
-                : primary.map((u) => (
-                    <DemoAccountCard
-                      key={u.id}
-                      user={u}
-                      onSelect={enter}
-                      pending={pending}
-                    />
-                  ))}
-            </div>
-            <div className="mt-4">
-              <Button variant="link" onClick={() => setShowOthers((v) => !v)} aria-expanded={showOthers}>
-                {t.login.otherAccounts} {showOthers ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-              </Button>
-              {showOthers && (
-                <div className="mt-3">
-                  <OtherAccountsList users={others} onSelect={enter} pending={pending} />
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
     </SinglePageLayout>
   );
 }

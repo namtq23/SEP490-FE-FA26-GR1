@@ -83,29 +83,9 @@ describe('LoginPage', () => {
     await waitFor(() => expect(passwordInput).toHaveValue(''));
   });
 
-  it('rejects login for a locked account via the demo accounts list', async () => {
-    vi.spyOn(toast, 'error').mockImplementation(() => '');
-    const user = userEvent.setup();
+  it('does not show the quick-demo accounts section', () => {
     renderLogin();
-
-    // Open the quick-demo section and the "other accounts" list, which includes locked u-bao.
-    await user.click(screen.getByRole('button', { name: /Tài khoản demo nhanh/ }));
-    await waitFor(() => expect(screen.getByRole('button', { name: /Tài khoản khác/ })).toBeInTheDocument());
-    await user.click(screen.getByRole('button', { name: /Tài khoản khác/ }));
-
-    const lockedButton = await screen.findByRole('button', { name: /Phan Quốc Bảo/ });
-    expect(lockedButton).toBeDisabled();
-  });
-
-  it('logs in as a quick-demo primary account by clicking its card', async () => {
-    const user = userEvent.setup();
-    renderLogin();
-
-    await user.click(screen.getByRole('button', { name: /Tài khoản demo nhanh/ }));
-    const card = await screen.findByRole('button', { name: /Đỗ Minh Quân/ });
-    await user.click(card);
-
-    await waitFor(() => expect(getSessionUserId()).toBe('u-quan'));
+    expect(screen.queryByRole('button', { name: /Tài khoản demo nhanh/ })).not.toBeInTheDocument();
   });
 
   it('opens the forgot-password dialog, sends successfully, and shows a toast', async () => {
