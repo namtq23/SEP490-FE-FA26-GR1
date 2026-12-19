@@ -5,6 +5,7 @@ import { labels } from './types';
 import s from './operations-styles';
 import { RequestHistory } from './RequestHistory';
 import { TransportSummary } from './TransportSummary';
+import { bulkGuestActions, runBulk } from './bulk-guest-actions';
 const actionLabels: Record<string, string> = {
   SUBMITTED: 'Gửi yêu cầu',
   ACCEPTED: 'Nhận việc',
@@ -77,6 +78,7 @@ export function RequestPanel({
   if (seller && !closed) buttons.push('CANCELLED');
   const canConfirm = seller && ['ACCEPTED', 'NEEDS_INFO'].includes(req.status) && !req.customerConfirmed;
   const confirmReady = !(req.kind === 'VISA' && (!req.details.rateId || !req.details.guestIds.length));
+  const bulk = req.kind === 'VISA' && !closed ? bulkGuestActions(req, group.guests, staff, seller) : [];
   const hint = claimable
     ? 'Phiếu mở, chưa có người nhận. Bấm “Nhận việc” để phụ trách phiếu này.'
     : staff
@@ -88,7 +90,8 @@ export function RequestPanel({
             : req.details.rateId
               ? 'Đã chuẩn bị danh sách và giá. Chờ seller xác nhận với partner.'
               : 'Tiếp theo: chọn khách và giá visa ở tab “Hồ sơ khách”.',
-          PROCESSING: 'Cập nhật tiến độ từng khách. Khi tất cả đã bàn giao thì hoàn tất phiếu.',
+          PROCESSING:
+            'Hồ sơ đã nộp. Ghi “Có kết quả” khi có e-visa; seller bàn giao xong thì hoàn tất phiếu.',
         }[req.status]
       : seller
         ? {
@@ -165,6 +168,25 @@ export function RequestPanel({
         <TransportSummary details={req.details} />
       )}
       <p className="whitespace-pre-wrap">{req.details.requirements}</p>
+      {bulk.length > 0 && (
+        <div className={s.actions} role="group" aria-label="Cập nhật nhiều khách">
+          {bulk.map((b) => (
+            <Button
+              key={b.status}
+              size="sm"
+              variant="outline"
+              disabled={pending}
+              onClick={() => {
+                void runBulk(act, req, b, body.trim() || 'Cập nhật nhiều khách').then((ok) => {
+                  if (ok) setBody('');
+                });
+              }}
+            >
+              {b.label} · tất cả {b.guestIds.length} khách
+            </Button>
+          ))}
+        </div>
+      )}
       {req.kind === 'VISA' && (
         <div className={s.table}>
           <table>
