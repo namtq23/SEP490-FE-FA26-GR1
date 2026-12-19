@@ -62,20 +62,31 @@ const SOUTH_PROVINCES = new Set([
   'an giang',
 ]);
 
-/** Tìm Tỉnh/thành khớp từ chuỗi địa chỉ (ưu tiên tên dài hơn để tránh khớp nhầm). */
+/** Tìm Tỉnh/thành khớp từ chuỗi địa chỉ (duyệt từ cuối địa chỉ lên, khớp nguyên từ, ưu tiên tên dài hơn). */
 export function matchAreaFromAddress<T extends AreaOption>(
   addressText: string,
   areas: T[],
   countryId?: string,
 ): T | undefined {
-  const haystack = normalizeVn(addressText);
-  if (!haystack) return undefined;
+  if (!addressText.trim()) return undefined;
   const scoped = countryId ? areas.filter((a) => a.countryId === countryId) : areas;
   const sorted = [...scoped].sort((a, b) => b.name.length - a.name.length);
-  return sorted.find((area) => {
-    const needle = normalizeVn(area.name);
-    return needle.length >= 2 && haystack.includes(needle);
-  });
+  const segments = addressText
+    .split(',')
+    .map((s) => normalizeVn(s))
+    .filter(Boolean)
+    .reverse();
+
+  for (const seg of segments) {
+    const hit = sorted.find((area) => {
+      const needle = normalizeVn(area.name);
+      if (needle.length < 2) return false;
+      const re = new RegExp(`(?:^|\\s)${needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\s|$)`);
+      return re.test(seg);
+    });
+    if (hit) return hit;
+  }
+  return undefined;
 }
 
 /** Suy ra Vùng miền (Bắc / Trung / Nam) từ tên Tỉnh/thành. */

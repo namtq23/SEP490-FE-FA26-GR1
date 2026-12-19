@@ -69,7 +69,7 @@ export function annualContractEnd(validFrom: string): string {
  * Quy ước số HĐ: `<mã NCC>-<năm>-<số thứ tự 2 chữ số>`, vd `HGD-2026-01`.
  * Mã NCC viết hoa/số, năm 4 số, đuôi ≥ 2 số (HĐ thứ 100+ của một NCC vẫn hợp lệ).
  */
-export const CONTRACT_CODE_PATTERN = /^[A-Z0-9]{2,12}-\d{4}-\d{2,}$/;
+export const CONTRACT_CODE_PATTERN = /^[A-Z0-9]+(?:-[A-Z0-9]+)*-\d{4}-\d{2,}$/;
 export const CONTRACT_CODE_HINT = 'vd HGD-2026-01 — <mã NCC>-<năm>-<số thứ tự>';
 const CONTRACT_CODE_MESSAGE = 'Số HĐ theo mẫu <mã NCC>-<năm>-<số thứ tự>, vd HGD-2026-01';
 export const CONTRACT_CODE_TAKEN = 'Số HĐ đã tồn tại ở NCC này — chọn số khác';
