@@ -5,6 +5,8 @@ import type { Id, ServiceType } from '@/types/common';
 import type { Quotation, QuotationDay } from '../../services/quotation.types';
 import { artForDay } from '@/lib/places';
 import type { QuotationCalculation } from '../../utils/pricing.types';
+import { profitOnCostPct } from '../../utils/pricing';
+import { formatMarginPct } from '../../utils/margin-format';
 import { ItineraryDayBlock } from './ItineraryDayBlock';
 import type { RowHandlers } from './ItineraryRow';
 import { ITINERARY_COLUMNS } from './item-meta';
@@ -214,20 +216,27 @@ export function ItineraryTable(props: ItineraryTableProps) {
                 />
               </td>
               <td className="px-3 text-caption font-normal">
+                <span className="block text-ink-2" title="Lãi gộp = Tổng bán − Tổng vốn">
+                  Lãi gộp {formatNumber(t.grossMarginUsd, 2)}
+                </span>
                 <span
                   className={
                     calculation.floorGapPerPaxUsd !== null
                       ? 'flex items-center gap-1 text-gold-ink'
-                      : 'text-ink-2'
+                      : 'block text-ink-2'
                   }
+                  title="Biên lãi gộp = Lãi gộp ÷ Tổng bán × 100 (so với sàn lãi gộp)"
                 >
                   {calculation.floorGapPerPaxUsd !== null && (
                     <TriangleAlert aria-hidden className="size-3.5" />
                   )}
-                  Lãi gộp {formatPercent(t.marginPct)}
+                  Biên lãi gộp {formatMarginPct(t.marginPct, props.floorPct)}
                   {calculation.floorGapPerPaxUsd !== null && props.floorPct !== null
                     ? ` — dưới sàn ${formatPercent(props.floorPct, 0)}`
                     : ''}
+                </span>
+                <span className="block text-ink-2" title="% lãi trên vốn = Lãi gộp ÷ Tổng vốn × 100">
+                  % lãi trên vốn {formatPercent(profitOnCostPct(t))}
                 </span>
                 {singleTotal > 0 && (
                   <span className="block text-ink-2">

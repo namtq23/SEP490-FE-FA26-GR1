@@ -3,6 +3,8 @@ import { MoneyText } from '@/components/common/MoneyText';
 import { formatMoney, formatPercent } from '@/lib/format';
 import type { Quotation } from '../../services/quotation.types';
 import type { QuotationCalculation } from '../../utils/pricing.types';
+import { profitOnCostPct } from '../../utils/pricing';
+import { formatMarginPct } from '../../utils/margin-format';
 import { singleSupplementIncluded } from '../../utils/single-supplement';
 import { supplierFocBenefit } from '../../utils/supplier-foc-benefit';
 import styles from './QuotationStatement.module.css';
@@ -41,10 +43,18 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
           </dd>
         </div>
         <div>
-          <dt>Lãi gộp</dt>
-          <dd className={below ? 'text-gold-ink' : undefined}>
-            <MoneyText value={t.grossMarginUsd} currency="USD" /> · {formatPercent(t.marginPct)}
+          <dt title="Lãi gộp = Doanh thu − Tổng vốn">Lãi gộp</dt>
+          <dd>
+            <MoneyText value={t.grossMarginUsd} currency="USD" />
           </dd>
+        </div>
+        <div>
+          <dt title="Biên lãi gộp = Lãi gộp ÷ Doanh thu × 100 (so với sàn lãi gộp)">Biên lãi gộp</dt>
+          <dd className={below ? 'text-gold-ink' : undefined}>{formatMarginPct(t.marginPct, floorPct)}</dd>
+        </div>
+        <div>
+          <dt title="% lãi trên vốn = Lãi gộp ÷ Tổng vốn × 100">% lãi trên vốn</dt>
+          <dd>{formatPercent(profitOnCostPct(t))}</dd>
         </div>
         <div>
           <dt>
@@ -67,8 +77,8 @@ export function QuotationStatement({ quote, calculation, floorPct }: Props) {
       {below && (
         <p className={styles.warning} role="status">
           <TriangleAlert aria-hidden />
-          Dưới sàn {formatPercent(floorPct, 0)} · cần +{formatMoney(calculation.floorGapPerPaxUsd!, 'USD')} /
-          pax
+          Biên lãi gộp dưới sàn {formatPercent(floorPct, 0)} · cần +
+          {formatMoney(calculation.floorGapPerPaxUsd!, 'USD')} / pax
         </p>
       )}
     </section>

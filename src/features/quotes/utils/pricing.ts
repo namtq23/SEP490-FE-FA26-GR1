@@ -74,6 +74,11 @@ export function sumTotals(calcs: ItemCalc[], quote: Quotation): QuotationTotals 
   };
 }
 
+/** % lãi trên vốn = lãi gộp ÷ tổng vốn × 100 (markup thực tế của cả báo giá); 0 khi chưa có vốn. */
+export function profitOnCostPct(totals: QuotationTotals): number {
+  return totals.totalCostUsd > 0 ? (totals.grossMarginUsd / totals.totalCostUsd) * 100 : 0;
+}
+
 /** US$/pax cần thêm để đạt sàn lãi gộp; null nếu đã đạt hoặc không có sàn. */
 export function floorGapPerPax(totals: QuotationTotals, pax: number, floorPct: number | null): number | null {
   if (floorPct === null || pax <= 0 || totals.totalRevenueUsd <= 0) return null;

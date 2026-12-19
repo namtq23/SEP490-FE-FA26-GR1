@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { computeFocQty, formatFocPolicy, parseFocPolicy } from './foc';
-import { computeQuotation, floorGapPerPax } from './pricing';
+import { computeQuotation, emptyTotals, floorGapPerPax, profitOnCostPct } from './pricing';
 import { WEEKEND_RULE, ctxWith, hotel, makeItem, makeQuote } from './pricing.fixtures';
 import type { PricingRule } from './pricing.types';
 
@@ -498,5 +498,17 @@ describe('Phương án khách sạn', () => {
   it('đổi phương án được chọn cập nhật tổng', () => {
     const quote = makeQuote(baseQuote().items, { selectedOption: 'B' });
     expect(computeQuotation(quote, ctxWith()).totals.totalRevenueUsd).toBe(1372);
+  });
+});
+
+describe('profitOnCostPct', () => {
+  it('lãi ÷ vốn × 100, khác biên lãi gộp (lãi ÷ doanh thu)', () => {
+    const t = { ...emptyTotals(21), totalCostUsd: 3528.32, totalRevenueUsd: 4047.1, grossMarginUsd: 518.78 };
+    expect(profitOnCostPct(t)).toBeCloseTo(14.703, 2);
+    expect((t.grossMarginUsd / t.totalRevenueUsd) * 100).toBeCloseTo(12.818, 2);
+  });
+
+  it('chưa có vốn → 0', () => {
+    expect(profitOnCostPct(emptyTotals())).toBe(0);
   });
 });
