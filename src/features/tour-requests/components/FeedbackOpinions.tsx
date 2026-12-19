@@ -36,10 +36,16 @@ const TONE_ICON = {
 } as const;
 
 /** Một thay đổi áp cho mọi ý trong nhóm (các khách nói cùng một ý). */
-const patchMany = (ids: number[], { status, aspect }: Change) =>
-  Promise.all(
-    ids.map((id) => httpClient.patch('/feedback-opinions/' + id, { reviewStatus: status, aspect })),
-  );
+const BULK_LIMIT = 1000;
+/** PATCH /feedback-opinions duyệt cả lô trong một giao dịch (BE giới hạn 1000 id mỗi lần). */
+async function patchMany(ids: number[], { status, aspect }: Change) {
+  for (let i = 0; i < ids.length; i += BULK_LIMIT)
+    await httpClient.patch('/feedback-opinions', {
+      ids: ids.slice(i, i + BULK_LIMIT),
+      reviewStatus: status,
+      aspect,
+    });
+}
 
 /**
  * Ý kiến khách hàng do AI tách từ phản hồi (khen/chê theo từng dịch vụ), ý trùng của nhiều khách gộp một dòng.
