@@ -63,7 +63,7 @@ export function AppShell() {
       <Sidebar collapsed={collapsed} onToggle={() => setManual(!collapsed)} />
       <div
         ref={panelRef}
-        className="m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl surface-panel"
+        className="relative m-2 flex min-w-0 flex-1 flex-col overflow-y-auto rounded-xl surface-panel"
       >
         <Topbar onShowShortcuts={openHelp} />
         {/* MOCK_QUOTATION_DEMO: gỡ dòng banner này và hai import liên quan khi bỏ preview. */}
